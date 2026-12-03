@@ -70,11 +70,20 @@ public sealed class OfficeWindow : MatWindow
         Document = document;
         var definition = AppInfo.Definition;
         var settings = SettingsService.Get();
-        Width = settings.WindowWidth;
-        Height = settings.WindowHeight;
         MinWidth = 760;
         MinHeight = 460;
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        // where the window moved last was (MatDesktop: off the screens connected now centred in its default size, maximised again on its screen);
+        // a further window beside the newest open one. Every window tells where it went: the last one moved is where the next start begins.
+        var defaults = new AppSettings();
+        RestorePlacement(StartPlacement(app, settings), new Size(defaults.WindowWidth, defaults.WindowHeight));
+        PlacementChanged += (_, placement) => SettingsService.Remember(current => current with
+        {
+            WindowX = placement.X,
+            WindowY = placement.Y,
+            WindowWidth = placement.Width,
+            WindowHeight = placement.Height,
+            WindowMode = placement.Mode.ToString(),
+        });
         UseOwnTitleBar();
 
         Commands = new OfficeCommandRegistry();
@@ -990,6 +999,30 @@ public sealed class OfficeWindow : MatWindow
         }
     }
 
+    // ===== Placement =====
+
+    /// <summary>How far a further window starts right of and below the newest open one (device-independent pixels).</summary>
+    public const int CascadeStep = 32;
+
+    /// <summary>
+    /// Where a new window starts: with no other document window open where the window moved last was (the remembered placement, by MatDesktop's rule);
+    /// a further one <see cref="CascadeStep"/> right of and below the newest open window, in its size and mode, so it never covers it exactly – centred on
+    /// the primary screen in that size when the step would leave the screens.
+    /// </summary>
+    private MatWindowPlacement StartPlacement(OfficeApplication app, AppSettings settings)
+    {
+        var newest = app.DocumentWindows.LastOrDefault(window => window != this && window.Placement is { X: not null, Y: not null });
+        if (newest?.Placement is not { X: { } x, Y: { } y } open)
+        {
+            return new MatWindowPlacement(settings.WindowX, settings.WindowY, settings.WindowWidth, settings.WindowHeight, MatWindowPlacement.ParseMode(settings.WindowMode));
+        }
+
+        var step = (int)Math.Round(CascadeStep * (newest.DesktopScaling > 0 ? newest.DesktopScaling : 1));
+        return MatWindowPlacement.IsVisible(x + step, y + step, open.Width, open.Height, ScreenAreas())
+            ? open with { X = x + step, Y = y + step }
+            : open with { X = null, Y = null };
+    }
+
     // ===== Closing =====
 
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -1076,7 +1109,7 @@ public sealed class OfficeWindow : MatWindow
         return true;
     }
 
-    /// <summary>The window really closes: remember its size, drop the recovery file (unless the setup asked to keep it).</summary>
+    /// <summary>The window really closes: remember where it is when it moved a moment ago, drop the recovery file (unless the setup asked to keep it).</summary>
     private void Finish()
     {
         if (!_keepRecovery)
@@ -1084,10 +1117,8 @@ public sealed class OfficeWindow : MatWindow
             DocumentService.DiscardRecovery(Document);
         }
 
-        if (WindowState == WindowState.Normal && Bounds.Width > 0)
-        {
-            SettingsService.Remember(current => current with { WindowWidth = Bounds.Width, WindowHeight = Bounds.Height });
-        }
+        // a move or resize the timer of PlacementChanged has not told yet
+        CapturePlacement();
     }
 
     private async Task<bool> GuardAsync(string action, Action work)

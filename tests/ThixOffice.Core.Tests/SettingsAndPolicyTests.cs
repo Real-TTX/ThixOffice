@@ -57,6 +57,20 @@ public sealed class SettingsAndPolicyTests
     }
 
     [Fact]
+    public void The_window_place_and_mode_are_remembered_and_a_strange_mode_is_normal()
+    {
+        using var data = new TestData();
+        Assert.Equal((null, null, "Normal"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowX = -1800, WindowY = 120, WindowMode = "Maximized" });
+        Assert.Equal((-1800, 120, "Maximized"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowMode = "Minimized" });
+        Assert.Equal("Normal", SettingsService.Get().WindowMode);
+        Assert.Equal((-1800, 120), (SettingsService.Get().WindowX, SettingsService.Get().WindowY));
+    }
+
+    [Fact]
     public void A_locked_configuration_refuses_changes_but_the_app_still_remembers_its_window()
     {
         using var data = new TestData();
