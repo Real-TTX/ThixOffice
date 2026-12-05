@@ -34,6 +34,8 @@
     <InternalsVisibleTo Include="ThixMail.Core" />
     <InternalsVisibleTo Include="ThixMail.Tests" />
     <InternalsVisibleTo Include="ThixMail.Core.Tests" />
+    <InternalsVisibleTo Include="ThixData" />
+    <InternalsVisibleTo Include="ThixData.Tests" />
     <InternalsVisibleTo Include="ThixContacts.Tests" />
   </ItemGroup>
 

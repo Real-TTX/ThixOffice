@@ -28,6 +28,7 @@
     <Project Path="tests/ThixContacts.Core.Tests/ThixContacts.Core.Tests.csproj" />
     <Project Path="tests/ThixContacts.Tests/ThixContacts.Tests.csproj" />
     <Project Path="tests/ThixData.Core.Tests/ThixData.Core.Tests.csproj" />
+    <Project Path="tests/ThixData.Tests/ThixData.Tests.csproj" />
     <Project Path="tests/ThixMail.Core.Tests/ThixMail.Core.Tests.csproj" />
     <Project Path="tests/ThixMail.Tests/ThixMail.Tests.csproj" />
     <Project Path="tests/ThixOffice.Pim.Tests/ThixOffice.Pim.Tests.csproj" />

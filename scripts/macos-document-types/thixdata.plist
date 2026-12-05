@@ -1,0 +1,51 @@
+  <!--
+    ThixData's document types for Finder (CFBundleDocumentTypes, put into Info.plist by package-macos.sh). Like the Windows
+    registration only what ThixData can open now: Access databases (.accdb, its own format, and Access 2000-2003's .mdb) and SQLite
+    databases (.sqlite, .sqlite3, .db), all as "Alternate": ThixData appears under "Öffnen mit". It becomes the default only for the
+    types the user chose (install options, SETUP-08: "ThixData --configure --file-types=…", Launch Services). macOS declares no
+    type identifiers for these files, so they are matched by their extensions. @DOCUMENT_ICON@ is the document icon of the bundle.
+  -->
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Access-Datenbank</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>accdb</string></array>
+      <key>CFBundleTypeMIMETypes</key>
+      <array><string>application/msaccess</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>@DOCUMENT_ICON@</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Access 2000-2003-Datenbank</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>mdb</string></array>
+      <key>CFBundleTypeMIMETypes</key>
+      <array><string>application/x-msaccess</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>@DOCUMENT_ICON@</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>SQLite-Datenbank</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>sqlite</string><string>sqlite3</string><string>db</string></array>
+      <key>CFBundleTypeMIMETypes</key>
+      <array><string>application/vnd.sqlite3</string></array>
+      <key>CFBundleTypeIconFile</key>
+      <string>@DOCUMENT_ICON@</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+    </dict>
+  </array>

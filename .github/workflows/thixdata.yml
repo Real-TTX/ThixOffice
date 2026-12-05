@@ -1,0 +1,66 @@
+name: thixdata
+# Builds, tests and packages ThixData (the reusable _desktop.yml does the work). Its run number is ThixData's build
+# number, so ThixData counts on its own. A cancelled macOS job (no runner) is repeated by a new run. Manually: Actions › thixdata › Run workflow.
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixData/**'
+      - 'src/ThixData.Core/**'
+      - 'src/ThixData.Access/**'
+      - 'src/ThixOffice.Core/**'
+      - 'src/ThixOffice.Desktop/**'
+      - 'src/ThixOffice.Text/**'
+      - 'src/ThixOffice.Text.Skia/**'
+      - 'tests/ThixOffice.Core.Tests/**'
+      - 'tests/ThixOffice.Desktop.Tests/**'
+      - 'tests/ThixData.Core.Tests/**'
+      - 'tests/ThixData.Tests/**'
+      - 'branding/thixdata/**'
+      - 'scripts/package-macos.sh'
+      - 'scripts/macos-document-types/thixdata.plist'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/_desktop.yml'
+      - '.github/workflows/thixdata.yml'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixData/**'
+      - 'src/ThixData.Core/**'
+      - 'src/ThixData.Access/**'
+      - 'src/ThixOffice.Core/**'
+      - 'src/ThixOffice.Desktop/**'
+      - 'src/ThixOffice.Text/**'
+      - 'src/ThixOffice.Text.Skia/**'
+      - 'tests/ThixOffice.Core.Tests/**'
+      - 'tests/ThixOffice.Desktop.Tests/**'
+      - 'tests/ThixData.Core.Tests/**'
+      - 'tests/ThixData.Tests/**'
+      - 'branding/thixdata/**'
+      - 'scripts/package-macos.sh'
+      - 'scripts/macos-document-types/thixdata.plist'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/_desktop.yml'
+      - '.github/workflows/thixdata.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run per branch at a time: two quick pushes must not publish ThixData to the same channel at once (queued, not cancelled).
+concurrency:
+  group: thixdata-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    uses: ./.github/workflows/_desktop.yml
+    with:
+      app-name: ThixData
+      app-id: thixdata
+      project: src/ThixData/ThixData.csproj
+      tests: tests/ThixOffice.Core.Tests/ThixOffice.Core.Tests.csproj tests/ThixOffice.Desktop.Tests/ThixOffice.Desktop.Tests.csproj tests/ThixData.Core.Tests/ThixData.Core.Tests.csproj tests/ThixData.Tests/ThixData.Tests.csproj
+      build-number: ${{ github.run_number }}

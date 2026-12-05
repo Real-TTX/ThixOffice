@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    The file icon of ThixData's databases (Explorer, Finder): a white page with a folded corner and grey rows of a table, and
+    ThixData's tile as a badge at the bottom right (a white drum), set off by a white ring.
+  -->
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#D8605D"/>
+      <stop offset="1" stop-color="#8C2B2E"/>
+    </linearGradient>
+  </defs>
+  <path d="M52 14h100l62 62v150a16 16 0 0 1-16 16H52a16 16 0 0 1-16-16V30a16 16 0 0 1 16-16z" fill="#FFFFFF" stroke="#CDD5E1" stroke-width="5"/>
+  <path d="M152 14v46a16 16 0 0 0 16 16h46z" fill="#EFD0D0"/>
+  <rect x="60" y="92" width="120" height="18" rx="3" fill="#D3DCE8"/>
+  <g stroke="#D3DCE8" stroke-width="6">
+    <line x1="60" y1="130" x2="180" y2="130"/>
+    <line x1="60" y1="154" x2="180" y2="154"/>
+    <line x1="60" y1="178" x2="110" y2="178"/>
+  </g>
+  <rect x="118" y="130" width="122" height="122" rx="30" fill="url(#badge)" stroke="#FFFFFF" stroke-width="8"/>
+  <path d="M148 168v46c0 9 14 16 31 16s31-7 31-16v-46z" fill="#FFFFFF"/>
+  <path d="M148 191c0 9 14 16 31 16s31-7 31-16" fill="none" stroke="#B0585A" stroke-width="5"/>
+  <ellipse cx="179" cy="168" rx="31" ry="12" fill="#FFFFFF"/>
+  <ellipse cx="179" cy="168" rx="23" ry="7" fill="#EFD0D0"/>
+</svg>

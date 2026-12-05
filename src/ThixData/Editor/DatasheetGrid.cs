@@ -684,6 +684,17 @@ public sealed class DatasheetGrid : Control
 
         if (row >= TotalRows)
         {
+            // leaving a typed new record downwards (Enter on its last field, ↓) saves it, and the next new record follows – as in Access
+            if (IsNewRow && HasPendingRow)
+            {
+                if (SavePendingRow())
+                {
+                    SelectCell(_source.Count, wrap ? 0 : CurrentColumn);
+                }
+
+                return;
+            }
+
             row = TotalRows - 1;
             if (wrap)
             {

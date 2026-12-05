@@ -8,6 +8,7 @@ Akzentfarbe – den Farben, an denen Windows-Nutzer Word, Excel und PowerPoint e
 | **ThixWrite** | `#185ABD` | `#4F8DEA → #1450B0` | beschriebenes Blatt mit Eselsohr, ein Stift schreibt die letzte Zeile |
 | **ThixCalc** | `#107C41` | `#34B26C → #0C6B37` | Tabellenblatt mit Kopfzeile und -spalte, markierte Zelle, Säulendiagramm als Plakette |
 | **ThixShow** | `#C43E1C` | `#F0784F → #B0361A` | Folie auf dem Ständer mit Titel, Kreisdiagramm (ein Stück hervorgehoben) und Text |
+| **ThixData** | `#A4373A` | `#D8605D → #8C2B2E` | Datenbank-Trommel aus drei Schichten, davor eine Tabellenkarte mit Kopfzeile, Datensatzmarkierer und gewähltem Datensatz |
 
 Je App ein Ordner `branding/<id>/` mit den Detailstufen:
 

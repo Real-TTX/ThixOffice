@@ -259,15 +259,30 @@ internal sealed class RelationshipCanvas(DataEditor editor) : Control
             var end = FieldPoint(relationship.ForeignTable, relationship.ForeignFields[0], !fromRight);
             var selected = relationship == _selected;
             var pen = new Pen(selected ? Ui.Brush("Mat.Accent") : Ui.Brush("Mat.TextMuted"), selected ? 2.5 : 1.5);
-            var middle = (start.X + end.X) / 2;
+            // the line turns in the gap before the related table; when its way there crosses another table it runs below the tables between
+            var leave = fromRight ? from.Right + Gap / 2 : from.X - Gap / 2;
+            var arrive = fromRight ? to.X - Gap / 2 : to.Right + Gap / 2;
+            var between = _cards.Where(c => !string.Equals(c.Key, relationship.PrimaryTable, StringComparison.OrdinalIgnoreCase)
+                                            && !string.Equals(c.Key, relationship.ForeignTable, StringComparison.OrdinalIgnoreCase)
+                                            && c.Value.Right > Math.Min(leave, arrive) && c.Value.X < Math.Max(leave, arrive))
+                .Select(c => c.Value).ToList();
             var geometry = new StreamGeometry();
             using (var g = geometry.Open())
             {
                 g.BeginFigure(start, false);
-                g.LineTo(new Point(start.X + (fromRight ? 14 : -14), start.Y));
-                g.LineTo(new Point(middle, start.Y));
-                g.LineTo(new Point(middle, end.Y));
-                g.LineTo(new Point(end.X + (fromRight ? -14 : 14), end.Y));
+                if (between.Any(card => card.Top <= start.Y && start.Y <= card.Bottom))
+                {
+                    var lane = between.Max(card => card.Bottom) + Gap / 4;
+                    g.LineTo(new Point(leave, start.Y));
+                    g.LineTo(new Point(leave, lane));
+                    g.LineTo(new Point(arrive, lane));
+                }
+                else
+                {
+                    g.LineTo(new Point(arrive, start.Y));
+                }
+
+                g.LineTo(new Point(arrive, end.Y));
                 g.LineTo(end);
                 g.EndFigure(false);
             }

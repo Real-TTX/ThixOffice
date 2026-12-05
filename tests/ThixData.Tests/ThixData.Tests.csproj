@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of ThixData: the real app rendered headless (Avalonia + Skia), driven by real key and text input: the datasheet,
+    undo, design and SQL views, files (.accdb, .mdb, .sqlite), the install options and the snapshots
+    (THIXDATA_SCREENSHOTS=<folder> keeps them – look at them).
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SupportedOSPlatformVersion Condition="'$(OS)' == 'Windows_NT'">10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.22" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixOffice.Core\ThixOffice.Core.csproj" />
+    <ProjectReference Include="..\..\src\ThixOffice.Desktop\ThixOffice.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\ThixData.Access\ThixData.Access.csproj" />
+    <ProjectReference Include="..\..\src\ThixData.Core\ThixData.Core.csproj" />
+    <ProjectReference Include="..\..\src\ThixData\ThixData.csproj" />
+  </ItemGroup>
+
+</Project>
