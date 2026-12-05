@@ -29,6 +29,9 @@
     <InternalsVisibleTo Include="ThixContacts.Core" />
     <InternalsVisibleTo Include="ThixContacts.Core.Tests" />
     <InternalsVisibleTo Include="ThixContacts.Tests" />
+    <InternalsVisibleTo Include="ThixData.Core" />
+    <InternalsVisibleTo Include="ThixData.Core.Tests" />
+    <InternalsVisibleTo Include="ThixData.Tests" />
   </ItemGroup>
 
   <ItemGroup>

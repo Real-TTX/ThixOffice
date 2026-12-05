@@ -85,6 +85,13 @@ public sealed partial class DataSession : IDisposable
         SavedSchema = Schema;
     }
 
+    /// <summary>Takes a schema that describes the same database (the sources of a file just saved, another format); not undoable, not a change.</summary>
+    internal void ReplaceSchema(DatabaseSchema schema)
+    {
+        SetSchema(schema);
+        SavedSchema = schema;
+    }
+
     /// <summary>Sets the seed of a table's AutoWert (read from an Access file).</summary>
     public void SeedAutoNumber(string table, long next) => _autoNumbers[table] = next;
 

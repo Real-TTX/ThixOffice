@@ -10,6 +10,9 @@ internal static class AccessText
 {
     static AccessText() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
+    /// <summary>The longest text Jet stores compressed.</summary>
+    public const int MaxCompressedLength = 1024;
+
     public static string Decode(ReadOnlySpan<byte> bytes, bool jet3, int codePage = 1252)
     {
         if (jet3)
@@ -62,7 +65,8 @@ internal static class AccessText
     /// </summary>
     public static byte[] Encode(string text, bool compress)
     {
-        if (compress && text.Length > 0 && text.All(ch => ch is > '\0' and < (char)256))
+        // Jet compresses only texts of at most 1024 characters (a longer memo is read as plain UTF-16)
+        if (compress && text.Length > 0 && text.Length <= MaxCompressedLength && text.All(ch => ch is > '\0' and < (char)256))
         {
             var bytes = new byte[text.Length + 2];
             bytes[0] = 0xFF;

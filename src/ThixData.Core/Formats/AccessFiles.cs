@@ -188,7 +188,7 @@ public static partial class AccessFiles
                 {
                     using var command = connection.CreateCommand();
                     command.CommandText = $"UPDATE {SqliteSchema.Quote(table.Name)} SET {SqliteSchema.Quote(field.Name)} = " +
-                                          $"strftime('%Y-%m-%d %H:%M:%S', {SqliteSchema.Quote(field.Name)} - 2415018.5) WHERE typeof({SqliteSchema.Quote(field.Name)}) IN ('real', 'integer')";
+                                          $"strftime('%Y-%m-%d %H:%M:%S', {SqliteSchema.Quote(field.Name)} + 2415018.5) WHERE typeof({SqliteSchema.Quote(field.Name)}) IN ('real', 'integer')";
                     command.ExecuteNonQuery();
                 }
             }
@@ -252,10 +252,27 @@ public static partial class AccessFiles
         return losses;
     }
 
-    public static void Refresh(DataSession session, byte[] file, DatabaseFormat format)
+    /// <summary>
+    /// After a save into an Access file: the sources of the schema become the tables, columns and indexes of the file just written (the next save
+    /// rewrites only what changes after this one).
+    /// </summary>
+    public static void Refresh(DataSession session, byte[] file, DatabaseFormat format, string? password = null)
     {
-        _ = session;
-        _ = file;
-        _ = format;
+        var database = AccessDatabase.Open(file, password);
+        var tables = session.Schema.Tables.Select(table =>
+        {
+            if (database.Tables.FirstOrDefault(t => string.Equals(t.Name, table.Name, StringComparison.OrdinalIgnoreCase)) is not { } written)
+            {
+                return table;
+            }
+
+            return table with
+            {
+                Source = written,
+                Fields = table.Fields.Select(f => f with { Source = written.Column(f.Name) }).ToList(),
+                Indexes = table.Indexes.Select(i => i with { Source = written.Indexes.FirstOrDefault(x => string.Equals(x.Name, i.Name, StringComparison.OrdinalIgnoreCase)) }).ToList(),
+            };
+        }).ToList();
+        session.ReplaceSchema(session.Schema with { Format = format, Tables = tables });
     }
 }

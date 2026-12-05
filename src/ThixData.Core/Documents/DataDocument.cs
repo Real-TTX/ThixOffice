@@ -164,6 +164,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
                 ? buffer.ToArray()
                 : ReadAll(stream);
             var (session, notes) = AccessFiles.Read(bytes, password);
+            _accessPassword = password;
             StartTable = null;
             Replace(session, bytes, notes);
             return;
@@ -173,6 +174,9 @@ public sealed class DataDocument : OfficeDocument, IDisposable
     }
 
     private bool _writeAheadLog;
+
+    /// <summary>The database password of the Access file it came from (Jet 4), kept for its next save.</summary>
+    private string? _accessPassword;
 
     private static byte[] ReadAll(Stream stream)
     {
@@ -198,7 +202,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
         }
 
         var format = string.Equals(type.Extension, ".mdb", StringComparison.OrdinalIgnoreCase) ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
-        var bytes = AccessFiles.Write(_session, _accessFile, format);
+        var bytes = AccessFiles.Write(_session, _accessFile, format, _accessPassword);
         stream.Write(bytes);
         _pendingAccessFile = bytes;
     }
@@ -214,7 +218,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
             {
                 _accessFile = _pendingAccessFile;
                 var format = string.Equals(type.Extension, ".mdb", StringComparison.OrdinalIgnoreCase) ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
-                AccessFiles.Refresh(_session, _accessFile, format);
+                AccessFiles.Refresh(_session, _accessFile, format, _accessPassword);
             }
 
             _pendingAccessFile = null;
