@@ -26,6 +26,7 @@ public sealed class AccessEditor
     private readonly PageAllocator _pages;
     private readonly List<(AccessTableDefinition Definition, IEnumerable<object?[]> Rows)> _writes = [];
     private readonly HashSet<int> _drops = [];
+    private IReadOnlyList<AccessRelationship>? _relationships;
     private bool _committed;
 
     public AccessEditor(byte[] file, string? password = null)
@@ -69,6 +70,12 @@ public sealed class AccessEditor
         _drops.Add(table.Definition.Page);
     }
 
+    /// <summary>
+    /// The relationships the file has after the commit (table names as written). Those the file had stay as they are; new ones get their rows in
+    /// MSysRelationships, a catalog row and – with referential integrity – an index on both tables; missing ones are removed with all of it.
+    /// </summary>
+    public void SetRelationships(IReadOnlyList<AccessRelationship> relationships) => _relationships = relationships;
+
     // ------------------------------------------------------------------------------------------------------------ plans
 
     private sealed class PlannedRealIndex
@@ -101,7 +108,10 @@ public sealed class AccessEditor
 
         public int RelatedPage { get; set; }
 
-        public string? RelatedIndexName { get; init; }
+        /// <summary>The other table when it is written now (its page and index numbers come from it).</summary>
+        public TablePlan? RelatedPlan { get; set; }
+
+        public string? RelatedIndexName { get; set; }
 
         public int RelatedIndexNumber { get; set; } = -1;
 
@@ -164,6 +174,11 @@ public sealed class AccessEditor
         foreach (var (definition, rows) in _writes)
         {
             plans.Add(PlanUserTable(definition, rows.ToList()));
+        }
+
+        if (_relationships is not null)
+        {
+            ApplyRelationshipChanges(plans);
         }
 
         // a table not written that names a dropped table (or an index whose number changes) in a relationship is written again as it is
@@ -574,7 +589,7 @@ public sealed class AccessEditor
         {
             foreach (var logical in plan.LogicalIndexes.Where(l => l.IsForeignKey))
             {
-                var other = plans.FirstOrDefault(p => p.OriginalPage == logical.RelatedPage);
+                var other = logical.RelatedPlan ?? plans.FirstOrDefault(p => p.OriginalPage != 0 && p.OriginalPage == logical.RelatedPage);
                 if (other is not null)
                 {
                     logical.RelatedPage = other.TdefPage;
@@ -764,6 +779,186 @@ public sealed class AccessEditor
         }
     }
 
+    // ------------------------------------------------------------------------------------------------------------ relationships
+
+    private const int NoIntegrityFlag = 0x02;
+    private const int CascadeUpdatesFlag = 0x100;
+    private const int CascadeDeletesFlag = 0x1000;
+    private const int LeftJoinFlag = 0x01000000;
+    private const int RightJoinFlag = 0x02000000;
+
+    private static bool SameRelationship(AccessRelationship a, AccessRelationship b) =>
+        string.Equals(a.Name, b.Name, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(a.PrimaryTable, b.PrimaryTable, StringComparison.OrdinalIgnoreCase) && string.Equals(a.ForeignTable, b.ForeignTable, StringComparison.OrdinalIgnoreCase)
+        && a.PrimaryColumns.SequenceEqual(b.PrimaryColumns, StringComparer.OrdinalIgnoreCase) && a.ForeignColumns.SequenceEqual(b.ForeignColumns, StringComparer.OrdinalIgnoreCase)
+        && a.EnforceIntegrity == b.EnforceIntegrity && a.CascadeUpdates == b.CascadeUpdates && a.CascadeDeletes == b.CascadeDeletes && a.JoinType == b.JoinType;
+
+    /// <summary>The relationships of the file under the names the tables have after the commit.</summary>
+    private List<AccessRelationship> OriginalRelationships(List<TablePlan> plans)
+    {
+        string NameNow(string original)
+        {
+            var table = _base.Tables.FirstOrDefault(t => string.Equals(t.Name, original, StringComparison.OrdinalIgnoreCase));
+            return table is null ? original : plans.FirstOrDefault(p => p.OriginalPage == table.Definition.Page)?.Name ?? original;
+        }
+
+        return _base.Relationships.Select(r => r with { PrimaryTable = NameNow(r.PrimaryTable), ForeignTable = NameNow(r.ForeignTable) }).ToList();
+    }
+
+    private TablePlan PlanOf(List<TablePlan> plans, string name)
+    {
+        var plan = plans.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (plan is not null)
+        {
+            return plan;
+        }
+
+        var table = _base.Tables.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && !_drops.Contains(t.Definition.Page))
+                    ?? throw new InvalidDataException($"Die Tabelle „{name}“ der Beziehung gibt es nicht.");
+        plan = PlanUnchanged(table);
+        plans.Add(plan);
+        return plan;
+    }
+
+    /// <summary>Removes the indexes of relationships that go and adds those of new ones (both tables are written).</summary>
+    private void ApplyRelationshipChanges(List<TablePlan> plans)
+    {
+        var before = OriginalRelationships(plans);
+        var after = _relationships!;
+        var removed = before.Where(r => !after.Any(a => SameRelationship(a, r))).ToList();
+        var added = after.Where(a => !before.Any(r => SameRelationship(a, r))).ToList();
+        foreach (var relationship in removed.Where(r => r.EnforceIntegrity))
+        {
+            foreach (var name in new[] { relationship.PrimaryTable, relationship.ForeignTable })
+            {
+                if (plans.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) is null
+                    && _base.Tables.All(t => !string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) || _drops.Contains(t.Definition.Page)))
+                {
+                    continue; // the table goes itself
+                }
+
+                var plan = PlanOf(plans, name);
+                var foreignIndex = string.Equals(name, relationship.ForeignTable, StringComparison.OrdinalIgnoreCase)
+                    ? plan.LogicalIndexes.FirstOrDefault(l => l.IsForeignKey && string.Equals(l.Name, relationship.Name, StringComparison.OrdinalIgnoreCase))
+                    : null;
+                var primaryIndex = string.Equals(name, relationship.PrimaryTable, StringComparison.OrdinalIgnoreCase)
+                    ? plan.LogicalIndexes.FirstOrDefault(l => l.IsForeignKey && string.Equals(l.RelatedIndexName, relationship.Name, StringComparison.OrdinalIgnoreCase))
+                    : null;
+                foreach (var index in new[] { foreignIndex, primaryIndex })
+                {
+                    if (index is not null)
+                    {
+                        plan.LogicalIndexes.Remove(index);
+                    }
+                }
+            }
+        }
+
+        foreach (var relationship in added.Where(r => r.EnforceIntegrity))
+        {
+            var primary = PlanOf(plans, relationship.PrimaryTable);
+            var foreign = PlanOf(plans, relationship.ForeignTable);
+            var primaryKey = primary.RealIndexes.FirstOrDefault(r => (r.Flags & 0x01) != 0 && r.Columns.Count == relationship.PrimaryColumns.Count
+                                                                     && r.Columns.All(c => relationship.PrimaryColumns.Contains(c.Column.Name, StringComparer.OrdinalIgnoreCase)))
+                             ?? throw new InvalidDataException($"Referentielle Integrität braucht einen eindeutigen Index auf {string.Join(", ", relationship.PrimaryColumns)} in „{relationship.PrimaryTable}“.");
+            var foreignColumns = relationship.ForeignColumns.Select(name => (Column: foreign.Columns.First(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)), Ascending: true)).ToList();
+            var foreignReal = foreign.RealIndexes.FirstOrDefault(r => r.Columns.Count == foreignColumns.Count && r.Columns.Zip(foreignColumns).All(p => p.First.Column == p.Second.Column && p.First.Ascending));
+            if (foreignReal is null)
+            {
+                foreignReal = new PlannedRealIndex { Columns = foreignColumns, Flags = 0x80, Number = foreign.RealIndexes.Count };
+                foreign.RealIndexes.Add(foreignReal);
+            }
+
+            var primaryName = UniqueIndexName(primary, ".r");
+            var cascadeUpdates = (byte)(relationship.CascadeUpdates ? 1 : 0);
+            var cascadeDeletes = (byte)(relationship.CascadeDeletes ? 1 : 0);
+            foreign.LogicalIndexes.Add(new PlannedLogicalIndex
+            {
+                Name = relationship.Name,
+                Real = foreignReal,
+                Type = 0x02,
+                RelatedTableType = 0x02,
+                RelatedPlan = primary,
+                RelatedIndexName = primaryName,
+                CascadeUpdates = cascadeUpdates,
+                CascadeDeletes = cascadeDeletes,
+            });
+            primary.LogicalIndexes.Add(new PlannedLogicalIndex
+            {
+                Name = primaryName,
+                Real = primaryKey,
+                Type = 0x02,
+                RelatedTableType = 0x01,
+                RelatedPlan = foreign,
+                RelatedIndexName = relationship.Name,
+                CascadeUpdates = cascadeUpdates,
+                CascadeDeletes = cascadeDeletes,
+            });
+        }
+
+        // the indexes of every table written are numbered without gaps again; a physical index no logical index uses any more goes (Jet refuses it)
+        foreach (var plan in plans)
+        {
+            plan.RealIndexes.RemoveAll(real => plan.LogicalIndexes.All(logical => !ReferenceEquals(logical.Real, real)));
+            for (var index = 0; index < plan.RealIndexes.Count; index++)
+            {
+                plan.RealIndexes[index].Number = index;
+            }
+
+            for (var index = 0; index < plan.LogicalIndexes.Count; index++)
+            {
+                plan.LogicalIndexes[index].Number = index;
+            }
+        }
+
+        // a relationship index of an unchanged pair points to the other table's plan when it is written too
+        foreach (var plan in plans)
+        {
+            foreach (var logical in plan.LogicalIndexes.Where(l => l.IsForeignKey && l.RelatedPlan is null))
+            {
+                logical.RelatedPlan = plans.FirstOrDefault(p => p.OriginalPage != 0 && p.OriginalPage == logical.RelatedPage);
+            }
+        }
+    }
+
+    private static string UniqueIndexName(TablePlan plan, string stem)
+    {
+        for (var letter = 'B'; ; letter++)
+        {
+            var name = stem + letter;
+            if (letter > 'Z')
+            {
+                name = stem + Guid.NewGuid().ToString("N")[..4].ToUpperInvariant();
+            }
+
+            if (plan.LogicalIndexes.All(l => !string.Equals(l.Name, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                return name;
+            }
+        }
+    }
+
+    /// <summary>The rows of MSysRelationships of a relationship (one per field pair).</summary>
+    private static IEnumerable<Dictionary<string, object?>> RelationshipRows(AccessRelationship relationship)
+    {
+        var flags = (relationship.EnforceIntegrity ? 0 : NoIntegrityFlag) | (relationship.CascadeUpdates ? CascadeUpdatesFlag : 0) | (relationship.CascadeDeletes ? CascadeDeletesFlag : 0)
+                    | (relationship.JoinType == 2 ? LeftJoinFlag : relationship.JoinType == 3 ? RightJoinFlag : 0) | (relationship.IsOneToOne ? 0x01 : 0);
+        for (var index = 0; index < relationship.ForeignColumns.Count; index++)
+        {
+            yield return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["ccolumn"] = relationship.ForeignColumns.Count,
+                ["grbit"] = flags,
+                ["icolumn"] = index,
+                ["szColumn"] = relationship.ForeignColumns[index],
+                ["szObject"] = relationship.ForeignTable,
+                ["szReferencedColumn"] = relationship.PrimaryColumns[index],
+                ["szReferencedObject"] = relationship.PrimaryTable,
+                ["szRelationship"] = relationship.Name,
+            };
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------------------ catalog
 
     private static int Int(object? value) => value switch
@@ -786,6 +981,7 @@ public sealed class AccessEditor
         var now = DateTime.Now;
         var catalogChanged = _drops.Count > 0;
         var newIds = new List<int>();
+        var newRelationshipIds = new List<int>();
         foreach (var plan in plans)
         {
             var row = plan.OriginalPage != 0 ? catalog.FirstOrDefault(r => Int(r.GetValueOrDefault("Type")) == 1 && (Int(r.GetValueOrDefault("Id")) & 0x00FFFFFF) == plan.OriginalPage) : null;
@@ -821,7 +1017,37 @@ public sealed class AccessEditor
         var renames = plans.Where(p => p.OriginalPage != 0)
             .Select(p => (Old: _base.Tables.First(t => t.Definition.Page == p.OriginalPage).Name, New: p.Name))
             .Where(r => !string.Equals(r.Old, r.New, StringComparison.Ordinal)).ToList();
-        if (_base.SystemTable("MSysRelationships") is { } relationships && (renames.Count > 0 || dropped.Count > 0))
+        if (_relationships is not null && _base.SystemTable("MSysRelationships") is { } wantedTable)
+        {
+            var before = OriginalRelationships(plans);
+            var removed = before.Where(r => !_relationships.Any(a => SameRelationship(a, r))).Select(r => r.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var added = _relationships.Where(a => !before.Any(r => SameRelationship(a, r))).ToList();
+            var rows = _relationships.SelectMany(RelationshipRows).ToList();
+            RewriteSystemTable(wantedTable.Definition, rows);
+            var relationshipsContainer = catalog.First(r => Int(r.GetValueOrDefault("Type")) == 3 && string.Equals(r.GetValueOrDefault("Name") as string, "Relationships", StringComparison.OrdinalIgnoreCase));
+            catalog.RemoveAll(r => Int(r.GetValueOrDefault("Type")) == 8 && removed.Contains(r.GetValueOrDefault("Name") as string ?? string.Empty)
+                                   && added.All(a => !string.Equals(a.Name, r.GetValueOrDefault("Name") as string, StringComparison.OrdinalIgnoreCase)));
+            var negativeIds = catalog.Select(r => Int(r.GetValueOrDefault("Id"))).Where(id => id < 0).ToList();
+            var nextId = negativeIds.Count == 0 ? int.MinValue : negativeIds.Max() + 1;
+            foreach (var relationship in added.Where(a => catalog.All(r => !(Int(r.GetValueOrDefault("Type")) == 8 && string.Equals(r.GetValueOrDefault("Name") as string, a.Name, StringComparison.OrdinalIgnoreCase)))))
+            {
+                catalog.Add(new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["Id"] = nextId,
+                    ["ParentId"] = Int(relationshipsContainer.GetValueOrDefault("Id")),
+                    ["Name"] = relationship.Name,
+                    ["Type"] = (short)8,
+                    ["DateCreate"] = now,
+                    ["DateUpdate"] = now,
+                    ["Flags"] = 0,
+                    ["Owner"] = template?.GetValueOrDefault("Owner"),
+                });
+                newRelationshipIds.Add(nextId++);
+            }
+
+            catalogChanged = true;
+        }
+        else if (_base.SystemTable("MSysRelationships") is { } relationships && (renames.Count > 0 || dropped.Count > 0))
         {
             var rows = relationships.Rows.Select(r => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)).ToList();
             var gone = rows.Where(r => dropped.Any(t => string.Equals(t.Name, r.GetValueOrDefault("szObject") as string, StringComparison.OrdinalIgnoreCase)
@@ -848,27 +1074,57 @@ public sealed class AccessEditor
             RewriteSystemTable(relationships.Definition, rows);
         }
 
-        if (_base.SystemTable("MSysACEs") is { } aces && (newIds.Count > 0 || dropped.Count > 0))
+        var removedRelationshipIds = _base.CatalogRows.Where(r => Int(r.GetValueOrDefault("Type")) == 8).Select(r => Int(r.GetValueOrDefault("Id")))
+            .Where(id => catalog.All(r => !(Int(r.GetValueOrDefault("Type")) == 8 && Int(r.GetValueOrDefault("Id")) == id))).ToHashSet();
+        if (_base.SystemTable("MSysACEs") is { } aces && (newIds.Count > 0 || dropped.Count > 0 || newRelationshipIds.Count > 0 || removedRelationshipIds.Count > 0))
         {
             var rows = aces.Rows.Select(r => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)).ToList();
-            rows.RemoveAll(r => dropped.Any(t => t.ObjectId == Int(r.GetValueOrDefault("ObjectId"))));
-            var templateId = template is null ? (int?)null : Int(template.GetValueOrDefault("Id"));
-            var pattern = rows.Where(r => templateId is not null && Int(r.GetValueOrDefault("ObjectId")) == templateId && Int(template!.GetValueOrDefault("Type")) == 1).ToList();
-            if (pattern.Count == 0)
-            {
-                // no user table yet: the inheritable permissions of the container, the creator's for the database's owner
-                var owner = catalog.FirstOrDefault(r => string.Equals(r.GetValueOrDefault("Name") as string, "MSysDb", StringComparison.OrdinalIgnoreCase))?.GetValueOrDefault("Owner");
-                pattern = rows.Where(r => Int(r.GetValueOrDefault("ObjectId")) == parentId && r.GetValueOrDefault("FInheritable") is true).ToList();
-                pattern = pattern.Select((r, i) => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)
+            rows.RemoveAll(r => dropped.Any(t => t.ObjectId == Int(r.GetValueOrDefault("ObjectId"))) || removedRelationshipIds.Contains(Int(r.GetValueOrDefault("ObjectId"))));
+            var owner = catalog.FirstOrDefault(r => string.Equals(r.GetValueOrDefault("Name") as string, "MSysDb", StringComparison.OrdinalIgnoreCase))?.GetValueOrDefault("Owner");
+
+            // what Jet gives a new object without a pattern: the inheritable permissions of its container, the first (the creator's) for the database's owner
+            List<Dictionary<string, object?>> Inherited(int containerId) => rows
+                .Where(r => Int(r.GetValueOrDefault("ObjectId")) == containerId && r.GetValueOrDefault("FInheritable") is true)
+                .Select((r, i) => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)
                 {
                     ["SID"] = i == 0 && owner is not null ? owner : r.GetValueOrDefault("SID"),
                     ["FInheritable"] = false,
                 }).ToList();
+
+            var templateId = template is null ? (int?)null : Int(template.GetValueOrDefault("Id"));
+            var pattern = rows.Where(r => templateId is not null && Int(r.GetValueOrDefault("ObjectId")) == templateId && Int(template!.GetValueOrDefault("Type")) == 1).ToList();
+            if (pattern.Count == 0)
+            {
+                pattern = Inherited(parentId);
             }
 
             foreach (var id in newIds)
             {
                 foreach (var entry in pattern)
+                {
+                    rows.Add(new Dictionary<string, object?>(entry, StringComparer.OrdinalIgnoreCase) { ["ObjectId"] = id, ["FInheritable"] = false });
+                }
+            }
+
+            // a relationship takes the permissions of a relationship the file has, else what the container "Relationships" passes on
+            var relationshipIds = catalog.Where(r => Int(r.GetValueOrDefault("Type")) == 8).Select(r => Int(r.GetValueOrDefault("Id"))).ToHashSet();
+            var relationshipsContainerId = catalog.Where(r => Int(r.GetValueOrDefault("Type")) == 3 && string.Equals(r.GetValueOrDefault("Name") as string, "Relationships", StringComparison.OrdinalIgnoreCase))
+                .Select(r => Int(r.GetValueOrDefault("Id"))).FirstOrDefault();
+            var relationshipPattern = rows.Where(r => relationshipIds.Contains(Int(r.GetValueOrDefault("ObjectId"))) && !newRelationshipIds.Contains(Int(r.GetValueOrDefault("ObjectId"))))
+                .GroupBy(r => Int(r.GetValueOrDefault("ObjectId"))).FirstOrDefault()?.ToList();
+            if (relationshipPattern is null or { Count: 0 })
+            {
+                relationshipPattern = Inherited(relationshipsContainerId);
+            }
+
+            if (relationshipPattern.Count == 0)
+            {
+                relationshipPattern = pattern;
+            }
+
+            foreach (var id in newRelationshipIds)
+            {
+                foreach (var entry in relationshipPattern)
                 {
                     rows.Add(new Dictionary<string, object?>(entry, StringComparer.OrdinalIgnoreCase) { ["ObjectId"] = id, ["FInheritable"] = false });
                 }

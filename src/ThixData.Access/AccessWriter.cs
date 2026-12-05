@@ -531,18 +531,6 @@ internal static class IndexBuilder
         return order != 0 ? order : a.Row.CompareTo(b.Row);
     }
 
-    private static int PrefixLength(byte[] first, byte[] last)
-    {
-        var length = 0;
-        var max = Math.Min(first.Length, last.Length);
-        while (length < max && first[length] == last[length])
-        {
-            length++;
-        }
-
-        return length;
-    }
-
     private static List<List<Entry>> Pack(List<Entry> entries, int capacity, bool leaf)
     {
         var groups = new List<List<Entry>>();
@@ -551,16 +539,11 @@ internal static class IndexBuilder
         foreach (var entry in entries)
         {
             var size = entry.Key.Length + (leaf ? 4 : 8);
-            if (group.Count > 0)
+            if (group.Count > 0 && sizes + size > capacity)
             {
-                var prefix = PrefixLength(group[0].Key, entry.Key);
-                var total = sizes + size - group.Count * prefix; // every entry but the first omits the prefix
-                if (total > capacity)
-                {
-                    groups.Add(group);
-                    group = [];
-                    sizes = 0;
-                }
+                groups.Add(group);
+                group = [];
+                sizes = 0;
             }
 
             group.Add(entry);
@@ -590,22 +573,14 @@ internal static class IndexBuilder
             BinaryPrimitives.WriteInt32LittleEndian(page[16..], index < groups.Count - 1 ? numbers[index + 1] : 0);
             // the node at the right edge names its last child as the tail
             BinaryPrimitives.WriteInt32LittleEndian(page[20..], !leaf && index == groups.Count - 1 && group.Count > 0 ? group[^1].ChildPage : 0);
-            var prefix = group.Count == 0 ? 0 : PrefixLength(group[0].Key, group[^1].Key);
-            BinaryPrimitives.WriteUInt16LittleEndian(page[24..], (ushort)prefix);
+            // no common prefix (offset 24 stays 0): Jet writes its pages so, and it splits a page whose entries share one when it inserts
             page[26] = (byte)level;
             var position = EntriesStart;
-            if (group.Count > 0)
-            {
-                group[0].Key.AsSpan(0, prefix).CopyTo(page[position..]);
-                position += prefix;
-            }
-
-            var total = prefix;
+            var total = 0;
             foreach (var entry in group)
             {
-                var rest = entry.Key.AsSpan(prefix);
-                rest.CopyTo(page[position..]);
-                position += rest.Length;
+                entry.Key.CopyTo(page[position..]);
+                position += entry.Key.Length;
                 page[position] = (byte)(entry.Page >> 16);
                 page[position + 1] = (byte)(entry.Page >> 8);
                 page[position + 2] = (byte)entry.Page;
@@ -617,7 +592,7 @@ internal static class IndexBuilder
                     position += 4;
                 }
 
-                total += entry.Key.Length + (leaf ? 4 : 8) - prefix;
+                total += entry.Key.Length + (leaf ? 4 : 8);
                 page[EntryMaskOffset + total / 8] |= (byte)(1 << (total % 8));
             }
 

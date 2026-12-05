@@ -122,3 +122,51 @@ public sealed class DocumentFlowTests(ITestOutputHelper output)
         }
     }
 }
+
+[Collection("documents")]
+public sealed class RelationshipFlowTests(ITestOutputHelper output)
+{
+    [Fact]
+    public void New_and_removed_relationships_are_what_Jet_enforces()
+    {
+        using var data = new TestData();
+        var path = data.File("Beziehungen.mdb");
+        File.WriteAllBytes(path, AccessReaderTests.Fixture("jet4-types.mdb"));
+        using var document = DocumentService.Open(path, name => new DataDocument(name));
+        var session = document.Session;
+        // a table of positions related to Bestellungen; the old relationship Kunden–Bestellungen goes
+        session.CreateTable(new TableSchema("Positionen", [new FieldSchema("ID", FieldType.Long) { IsAutoNumber = true }, new FieldSchema("BestellNr", FieldType.Long), new FieldSchema("Menge", FieldType.Integer)])
+        {
+            Indexes = [new IndexSchema("PrimaryKey", [new IndexColumn("ID")], IsUnique: true, IsPrimary: true)],
+        });
+        session.InsertRow("Positionen", new Dictionary<string, object?> { ["BestellNr"] = 1L, ["Menge"] = 3L });
+        session.SetRelationships([new RelationshipSchema("BestellungenPositionen", "Bestellungen", ["BestellNr"], "Positionen", ["BestellNr"], EnforceIntegrity: true, CascadeDeletes: true)]);
+        DocumentService.Save(document);
+
+        var read = AccessDatabase.Open(File.ReadAllBytes(path));
+        var relationship = Assert.Single(read.Relationships);
+        Assert.Equal("BestellungenPositionen", relationship.Name);
+        Assert.True(relationship.CascadeDeletes);
+
+        // the document reads its saved file as the base of the next save
+        using var reopened = DocumentService.Open(path, name => new DataDocument(name));
+        Assert.Single(reopened.Session.Schema.Relationships);
+
+        if (!JetOracle.IsAvailable)
+        {
+            return;
+        }
+
+        var jet = JetOracle.Run(path, """
+            try { [void]$db.Execute("INSERT INTO Positionen (BestellNr, Menge) VALUES (999, 1)"); 'NEW-NOT-ENFORCED' } catch { if ($_.Exception.Message -like '*related record is required*') { 'NEW-ENFORCED' } else { 'NEW: ' + $_.Exception.Message } }
+            try { [void]$db.Execute("INSERT INTO Positionen (BestellNr, Menge) VALUES (1, 2)"); 'VALID-OK' } catch { 'VALID: ' + $_.Exception.Message }
+            try { [void]$db.Execute("INSERT INTO Bestellungen (KundenNr, Betrag) VALUES (999, 1)"); 'OLD-GONE' } catch { 'OLD-STILL-ENFORCED: ' + $_.Exception.Message }
+            [void]$db.Execute("DELETE FROM Bestellungen WHERE BestellNr = 1")
+            Query 'SELECT Count(*) FROM Positionen'
+            """);
+        output.WriteLine(jet);
+        var lines = jet.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["NEW-ENFORCED", "VALID-OK", "OLD-GONE", "0"], lines);
+        JetOracle.Compact(path);
+    }
+}

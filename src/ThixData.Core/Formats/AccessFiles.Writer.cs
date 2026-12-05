@@ -26,7 +26,11 @@ public static partial class AccessFiles
             ? new AccessEditor(baseFile!, password)
             : new AccessEditor(AccessEditor.CreateEmpty(format == DatabaseFormat.Mdb ? AccessFormat.Jet4 : needsBigInt ? AccessFormat.Ace16 : AccessFormat.Ace14));
         var original = editor.Database;
-        CheckRelationships(session, sameFamily ? original : null);
+        if (!sameFamily || session.RelationshipsChanged || session.Schema.Relationships.Count != original.Relationships.Count)
+        {
+            editor.SetRelationships(session.Schema.Relationships.Select(r => new AccessRelationship(r.Name, r.PrimaryTable, r.PrimaryFields, r.ForeignTable, r.ForeignFields,
+                r.EnforceIntegrity, r.CascadeUpdates, r.CascadeDeletes, !r.IsOneToMany, r.Join switch { RelationshipJoin.LeftOuter => 2, RelationshipJoin.RightOuter => 3, _ => 1 })).ToList());
+        }
 
         var kept = new HashSet<int>();
         foreach (var table in session.Schema.Tables)
@@ -59,35 +63,6 @@ public static partial class AccessFiles
         catch (InvalidDataException exception)
         {
             throw new BusinessException("Die Access-Datei konnte nicht geschrieben werden: " + exception.Message);
-        }
-    }
-
-    /// <summary>
-    /// Relationships ThixData writes into Access files: those the file had (kept, renamed with their tables, dropped with them). New or changed
-    /// relationships are refused in words for now.
-    /// </summary>
-    private static void CheckRelationships(DataSession session, AccessDatabase? original)
-    {
-        var wanted = session.Schema.Relationships;
-        if (wanted.Count == 0)
-        {
-            return;
-        }
-
-        var tableNames = session.Schema.Tables.ToDictionary(t => t.Name, t => (t.Source as AccessTable)?.Name, StringComparer.OrdinalIgnoreCase);
-        foreach (var relationship in wanted)
-        {
-            var primary = tableNames.GetValueOrDefault(relationship.PrimaryTable);
-            var foreign = tableNames.GetValueOrDefault(relationship.ForeignTable);
-            var match = original?.Relationships.FirstOrDefault(r =>
-                string.Equals(r.PrimaryTable, primary, StringComparison.OrdinalIgnoreCase) && string.Equals(r.ForeignTable, foreign, StringComparison.OrdinalIgnoreCase)
-                && r.EnforceIntegrity == relationship.EnforceIntegrity && r.CascadeDeletes == relationship.CascadeDeletes && r.CascadeUpdates == relationship.CascadeUpdates
-                && r.PrimaryColumns.Count == relationship.PrimaryFields.Count);
-            if (match is null)
-            {
-                throw new BusinessException($"Die Beziehung zwischen „{relationship.PrimaryTable}“ und „{relationship.ForeignTable}“ ist neu oder geändert. " +
-                                            "Neue Beziehungen speichert ThixData in Access-Dateien noch nicht – speichern Sie als SQLite-Datenbank oder legen Sie die Beziehung in Access an.");
-            }
         }
     }
 
