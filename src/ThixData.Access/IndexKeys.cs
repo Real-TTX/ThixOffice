@@ -89,12 +89,18 @@ internal static class IndexKeys
                 var negative = (numeric[0] & 0x80) != 0;
                 if (legacyNumeric)
                 {
-                    if (negative == ascending)
+                    // Jet 4: ascending = sign byte FF / 00 and a negative number's bytes flipped; descending = all of that flipped (read from
+                    // indexes Jet 4.0 built itself – Jackcess's legacy rule differs for descending keys and Jet then misses entries)
+                    if (negative)
                     {
                         Invert(numeric, 0, numeric.Length);
                     }
 
                     numeric[0] = negative ? (byte)0x00 : (byte)0xFF;
+                    if (!ascending)
+                    {
+                        Invert(numeric, 0, numeric.Length);
+                    }
                 }
                 else
                 {

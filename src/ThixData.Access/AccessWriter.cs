@@ -449,9 +449,10 @@ internal static class UsageMapWriter
     public static byte[] Row(IReadOnlyCollection<int> pages, PageAllocator allocator, bool forceReference = false)
     {
         var row = new byte[RowLength];
-        if (!forceReference && (pages.Count == 0 || pages.Max() - pages.Min() < InlinePages))
+        // an inline map starts at a multiple of 8: Jet moves its bitmap by whole bytes when a page below the start joins it
+        var start = pages.Count == 0 ? 0 : pages.Min() / 8 * 8;
+        if (!forceReference && (pages.Count == 0 || pages.Max() - start < InlinePages))
         {
-            var start = pages.Count == 0 ? 0 : pages.Min();
             row[0] = UsageMap.Inline;
             BinaryPrimitives.WriteInt32LittleEndian(row.AsSpan(1), start);
             foreach (var page in pages)
@@ -571,13 +572,15 @@ internal static class IndexBuilder
             BinaryPrimitives.WriteInt32LittleEndian(page[4..], tdefPage);
             BinaryPrimitives.WriteInt32LittleEndian(page[12..], index > 0 ? numbers[index - 1] : 0);
             BinaryPrimitives.WriteInt32LittleEndian(page[16..], index < groups.Count - 1 ? numbers[index + 1] : 0);
-            // the node at the right edge names its last child as the tail
-            BinaryPrimitives.WriteInt32LittleEndian(page[20..], !leaf && index == groups.Count - 1 && group.Count > 0 ? group[^1].ChildPage : 0);
+            // a node right above the leaves with more than one child names its last child only as the "child tail" (offset 20), not as an
+            // entry – as Jet writes it (Jet refuses to insert into a tree that has it as an entry; Jackcess's IndexPageCache promoteTail)
+            var tail = level == 1 && group.Count > 1 ? group[^1] : null;
+            BinaryPrimitives.WriteInt32LittleEndian(page[20..], tail?.ChildPage ?? 0);
             // no common prefix (offset 24 stays 0): Jet writes its pages so, and it splits a page whose entries share one when it inserts
             page[26] = (byte)level;
             var position = EntriesStart;
             var total = 0;
-            foreach (var entry in group)
+            foreach (var entry in tail is null ? group : group.Take(group.Count - 1))
             {
                 entry.Key.CopyTo(page[position..]);
                 position += entry.Key.Length;

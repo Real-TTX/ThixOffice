@@ -91,6 +91,9 @@ public sealed class AccessEditor
         public List<int> IndexPages { get; set; } = [];
 
         public uint UsageMap { get; set; }
+
+        /// <summary>The entries written (rows without a value are left out of an index that ignores nulls).</summary>
+        public int EntryCount { get; set; }
     }
 
     private sealed class PlannedLogicalIndex
@@ -215,7 +218,24 @@ public sealed class AccessEditor
 
         UpdateCatalog(plans);
         UpdateGlobalUsageMap();
+        ClearFreePages();
         return _file.Data;
+    }
+
+    /// <summary>
+    /// Every page the global usage map calls free is emptied (released pages are cleared already; Access's own empty databases carry free pages
+    /// that still hold what they once held): Jet takes free pages again, and nothing of an old page should look alive then – Jackcess too
+    /// invalidates the pages it frees.
+    /// </summary>
+    private void ClearFreePages()
+    {
+        foreach (var page in UsageMap.Pages(_file, AccessFile.MakePointer(1, 0)))
+        {
+            if (page > 2 && page < _file.PageCount && _file.Page(page).IndexOfAnyExcept((byte)0) >= 0)
+            {
+                _file.Page(page).Clear();
+            }
+        }
     }
 
     private TablePlan PlanUserTable(AccessTableDefinition definition, List<object?[]> rows)
@@ -548,13 +568,20 @@ public sealed class AccessEditor
         foreach (var real in plan.RealIndexes)
         {
             var entries = new List<IndexBuilder.Entry>(plan.Rows.Count);
+            var ignoreNulls = (real.Flags & 0x02) != 0;
             for (var index = 0; index < plan.Rows.Count; index++)
             {
                 var row = plan.Rows[index];
+                if (ignoreNulls && real.Columns.All(c => row[plan.Columns.IndexOf(c.Column)] is null))
+                {
+                    continue; // "Nullwerte ignorieren": a row without a value in the index has no entry
+                }
+
                 var key = IndexKeys.Key(real.Columns, column => row[plan.Columns.IndexOf(column)], legacyNumeric: !_file.IsAce);
                 entries.Add(new IndexBuilder.Entry(key, places[index].Page, places[index].Row));
             }
 
+            real.EntryCount = entries.Count;
             (real.Root, real.IndexPages) = IndexBuilder.Build(entries, _pages, plan.TdefPage);
         }
 
@@ -648,7 +675,7 @@ public sealed class AccessEditor
         foreach (var real in plan.RealIndexes)
         {
             Int(0);
-            Int(plan.Rows.Count);
+            Int(real.EntryCount);
             Int(0);
         }
 

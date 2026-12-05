@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <None Include="Fixtures\**\*.mdb;Fixtures\**\*.accdb;Fixtures\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Jackcess\*.java" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

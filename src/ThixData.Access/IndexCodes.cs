@@ -163,7 +163,9 @@ internal sealed class IndexCodes
             if (handler.Inline is { } inline)
             {
                 output.AddRange(inline);
-                charOffset++;
+                // the position of later extra codes counts sort characters: "Æ" is two of them ("AE"), one weight byte each in
+                // General Legacy, two in General (checked against Jet 4.0; Jackcess counts one per character)
+                charOffset += Math.Max(1, _general ? inline.Length / 2 : inline.Length);
             }
 
             if (handler.Type == CharType.Simple)
@@ -232,7 +234,6 @@ internal sealed class IndexCodes
         }
 
         output.Add(EndExtraText);
-        _ = _general;
     }
 
     private sealed class ExtraCodes
