@@ -72,6 +72,8 @@ jobs:
           if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then channel=local; fi
           date=$(date -u +%Y%m%d)
           build=${{ inputs.build-number }}
+          # a local build has no build number (local-<date>, BuildNumber 0), also when CI builds a branch or a pull request
+          if [ "$channel" = local ]; then build=0; fi
           major=$(sed -n "s:.*<${APP_NAME}Major>\(.*\)</${APP_NAME}Major>.*:\1:p" Directory.Build.props)
           minor=$(sed -n "s:.*<${APP_NAME}Minor>\(.*\)</${APP_NAME}Minor>.*:\1:p" Directory.Build.props)
           if [ -z "$major" ] || [ -z "$minor" ]; then echo "Directory.Build.props has no ${APP_NAME}Major/Minor" >&2; exit 1; fi
