@@ -31,7 +31,7 @@ gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of con
 launcher entry and ThixWrite 1d (gaps in docs/PLAN.md). Do not build ribbon controls of
 your own (a picture gallery is a `RibbonFlyoutButton` through `CreateRibbonContent`).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.3.2** (a copy), xunit +
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.4.0** (a copy), xunit +
 Avalonia.Headless. Reference apps (sibling folders): ThixCalendar (structure, setup, OTA), ThixNote (document app: file types,
 update on exit), ThixClip (`--snapshot`), ThixFred (CI that publishes Windows even when macOS fails). Never use, reference or
 copy anything from MatOffice.
@@ -49,7 +49,9 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            DocumentType (Extension, ProgId, Description, Support Supported|Planned|Export, IsDefault, MimeType, UTI;
                            DocumentType.Pdf), ExportTypes (written as a copy only: PDF in every app) + SaveAsTypes + ExportTypeOf,
                            AppSettings (+ CloudSettings: address, account, device, protected token; AppValues: an app's small remembered
-                           choices – SettingsService.AppValue/RememberAppValue, no lock like the window size), DriveOrigin (+ DriveSyncState),
+                           choices – SettingsService.AppValue/RememberAppValue, no lock like the window size; WindowX / WindowY / WindowWidth /
+                           WindowHeight / WindowMode of the document window moved last – MatDesktop's MatWindowPlacement, only
+                           SettingsService.Remember writes it), DriveOrigin (+ DriveSyncState),
                            RecentDocument (+ Drive: RecentDriveItem, Item, Order), BusinessException(message, field), Printing
                            (PrinterInfo, PrintRange, PaperSize: label + DEVMODE code + CUPS name, IPrintablePages: sizes, pixel
                            bands, PDF; PrintJob)
@@ -99,7 +101,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            (libcups: destinations; the pages as PDF to cupsPrintFile with the media option)
   MatCloud/                COPY of the MatCloud contract 1.5.0 (never edited here): CloudContract, MatCloudClient(.Drive), CloudHandoff
 src/ThixOffice.Desktop     shared Avalonia UI
-  MatDesktop/              COPY of MatDesign's desktop toolkit 0.3.1 (never edited here)
+  MatDesktop/              COPY of MatDesign's desktop toolkit 0.4.0 (never edited here)
   OfficeApplication        base Application of every app: Definition, CreateDocument, CreateEditor, AddCommands, CreateRibbon(window),
                            CreateBackstageItems(window), SelfTestChecks, SnapshotScenes + ShowSnapshotScene/EndSnapshotScene,
                            FillSampleDocument; start-up (self test, Windows setup modes, single instance forwarding files, recovery,
@@ -119,7 +121,10 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            to the running instance – tested per app in InstallOptionsTests)
   Shell/                   OfficeWindow (MatWindow per document: title bar with logo, word mark, MatQuickAccess, document name +
                            unsaved dot, CommandSearchBox; MatRibbon; message bar; editor; status bar; backstage over it all;
-                           keyboard; unsaved prompt; recovery timer), OfficeRibbonBinding + OfficeRibbonItems (see below),
+                           keyboard; unsaved prompt; recovery timer; starts where the window moved last was – MatWindow.RestorePlacement:
+                           off the screens connected now centred in its default size, maximised or full screen again on the screen where it
+                           was –, a further one CascadeStep beside the newest open window (StartPlacement), centred in that size when the
+                           step leaves the screens; every window tells PlacementChanged → SettingsService.Remember), OfficeRibbonBinding + OfficeRibbonItems (see below),
                            OfficeBackstage (MatBackstage with the pages by id; BackstageItem/BackstageContent), OfficeStatusBar
                            (MatStatusBar: texts by id + zoom), OfficeEditor (the app's part; Zoom 10–500 %, OpeningWarning, RequestZoomLevel), CommandSearchBox
                            ("Was möchten Sie tun?"; SetContentSearch(ContentSearch) makes it Outlook's "Suchen": the text searches the content
@@ -1136,7 +1141,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   the app's `SelfTestChecks`: ThixWrite types into a real editor, formats, saves docx, reopens and compares, keeps a table, draws a
   page with Skia, exports a PDF, prints through GDI into "Microsoft Print to PDF" when the machine has it); CI runs it.
 - Icons: `cd tools && npm install && node render-icons.js` (`--preview <png>` draws every app at 16–256 px on light and dark – look).
-- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.3.2 from branch `dev`,
+- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.4.0 from branch `dev`,
   `src/MatDesktop`, version in `matdesktop.version`): never edit it here; copy again with `node tools/matdesktop-copy.js
   <path>/ThixOffice/src/ThixOffice.Desktop` in MatDesign. `RulesTests.The_copy_of_MatDesktop_is_unchanged` holds it. Icons the
   sprite lacks go into MatDesign's sprite first.

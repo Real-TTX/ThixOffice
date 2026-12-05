@@ -33,7 +33,10 @@ public static class SettingsService
         return Save(_ => next);
     }
 
-    /// <summary>What the app remembers by itself (window size, folded ribbon): no configuration lock, values clamped.</summary>
+    /// <summary>The modes of a document window that are remembered (MatDesktop's MatWindowMode): never minimised.</summary>
+    private static readonly HashSet<string> WindowModes = new(StringComparer.Ordinal) { "Normal", "Maximized", "FullScreen" };
+
+    /// <summary>What the app remembers by itself (window place, size and mode, folded ribbon): no configuration lock, values clamped.</summary>
     public static AppSettings Remember(Func<AppSettings, AppSettings> change)
     {
         var current = Store.Read();
@@ -42,6 +45,9 @@ public static class SettingsService
         {
             WindowWidth = Math.Clamp(next.WindowWidth, 760, 4000),
             WindowHeight = Math.Clamp(next.WindowHeight, 460, 3000),
+            WindowX = next.WindowX,
+            WindowY = next.WindowY,
+            WindowMode = WindowModes.Contains(next.WindowMode) ? next.WindowMode : "Normal",
             IsRibbonCollapsed = next.IsRibbonCollapsed,
             AppValues = next.AppValues.Count <= MaxAppValues ? next.AppValues : current.AppValues,
         });

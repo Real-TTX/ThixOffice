@@ -57,9 +57,21 @@ public sealed record AppSettings
     /// <summary>The ribbon shows only its tabs (Strg+F1).</summary>
     public bool IsRibbonCollapsed { get; init; }
 
+    /// <summary>The normal size of a document window (device-independent pixels; also while it is maximised: the size it goes back to).</summary>
     public double WindowWidth { get; init; } = 1180;
 
     public double WindowHeight { get; init; } = 760;
+
+    /// <summary>
+    /// Where the document window moved last was: its top left corner in the units of the desktop (MatDesktop's MatWindowPlacement), null when none was
+    /// ever placed (it starts centred). At the start MatDesktop checks it against the screens connected now.
+    /// </summary>
+    public int? WindowX { get; init; }
+
+    public int? WindowY { get; init; }
+
+    /// <summary>How that window was shown: Normal, Maximized or FullScreen (MatWindowMode; the first window of a start is shown so again).</summary>
+    public string WindowMode { get; init; } = "Normal";
 
     /// <summary>
     /// Small choices an app remembers by itself between sessions, by key (ThixShow: the screen of the show, Referentenansicht,
