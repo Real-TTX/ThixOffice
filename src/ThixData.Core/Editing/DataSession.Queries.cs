@@ -68,10 +68,11 @@ public sealed partial class DataSession
     /// <summary>The parameters a PARAMETERS clause of the query declares (asked for before it runs, in order).</summary>
     public IReadOnlyList<string> DeclaredParameters(string sql) => IsSqliteFile ? [] : AccessSql.DeclaredParameters(sql);
 
+    /// <summary>The name SQLite did not find: <c>no such column: Stadt</c> or <c>no such column: "Stadt" - should this be a string literal …</c>.</summary>
     private static string? MissingColumn(SqliteException exception)
     {
-        var match = Regex.Match(exception.Message, "no such column: (.+)$", RegexOptions.CultureInvariant);
-        return match.Success ? match.Groups[1].Value.Trim().Trim('"') : null;
+        var match = Regex.Match(exception.Message, "no such column: (?:\"(?<name>[^\"]+)\"|(?<name>[^\\s']+))", RegexOptions.CultureInvariant);
+        return match.Success ? match.Groups["name"].Value : null;
     }
 
     private static string Clean(string message) => Regex.Replace(message, "^SQLite Error \\d+: ", string.Empty).Trim('\'', ' ', '.');
