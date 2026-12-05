@@ -40,7 +40,28 @@ internal static class DataSelfTest
             var reopened = DocumentService.Open(sqlite, name => new DataDocument(name));
             Check(reopened.Session.CountRows(SampleDatabase.Lines, RowQuery.All) == 10, "the SQLite file has every row");
             reopened.Dispose();
-            return Task.FromResult("sample, datasheet, undo, Access SQL, SQLite round trip");
+
+            // Access files of both generations: tables, indexes (the text sort orders' code tables), relationships, then a change saved into the file
+            foreach (var name in new[] { "Kunden.accdb", "Kunden.mdb" })
+            {
+                using var sample = new DataDocument("Datenbank1");
+                SampleDatabase.Fill(sample);
+                var relationships = sample.Session.Schema.Relationships.Count;
+                var path = Path.Combine(folder, name);
+                DocumentService.SaveAs(sample, path);
+                using (var access = DocumentService.Open(path, n => new DataDocument(n)))
+                {
+                    Check(access.Session.CountRows(SampleDatabase.Customers, RowQuery.All) == 7, $"the {name} file has every customer");
+                    Check(access.Session.Schema.Relationships.Count == relationships, $"the {name} file keeps the relationships");
+                    access.Session.InsertRow(SampleDatabase.Customers, new Dictionary<string, object?> { ["Firma"] = "Selbsttest GmbH" });
+                    DocumentService.Save(access);
+                }
+
+                using var again = DocumentService.Open(path, n => new DataDocument(n));
+                Check(again.Session.CountRows(SampleDatabase.Customers, RowQuery.All) == 8, $"a row saved into the {name} file is there");
+            }
+
+            return Task.FromResult("sample, datasheet, undo, Access SQL, SQLite round trip, .accdb and .mdb written, changed and read again");
         }
         finally
         {
