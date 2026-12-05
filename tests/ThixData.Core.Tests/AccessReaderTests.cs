@@ -15,7 +15,7 @@ public sealed class AccessReaderTests(ITestOutputHelper output)
         output.WriteLine($"{database.Format} sort {database.SortOrder}");
         foreach (var table in database.Tables)
         {
-            output.WriteLine($"TABLE {table.Name} rows={table.RowCount} next={table.NextAutoNumber} desc={table.Description}");
+            output.WriteLine($"TABLE {table.Name} rows={table.RowCount} last={table.LastAutoNumber} desc={table.Description}");
             foreach (var column in table.Columns)
             {
                 output.WriteLine($"   {column.Name} {column.Type} len={column.Length} flags={column.Flags:X2}/{column.ExtendedFlags:X2} num={column.Number} p={column.Precision} s={column.Scale} req={column.IsRequired} desc={column.Description} def={column.DefaultValue} rule={column.ValidationRule} azl={column.AllowZeroLength}");
@@ -82,5 +82,52 @@ public sealed class AccessQuerySqlTests
 
             Assert.Equal(jet, Normalize(query.Sql));
         }
+    }
+}
+
+public sealed class AccessStructureDumpTests(ITestOutputHelper output)
+{
+    [Fact]
+    public void DumpStructures()
+    {
+        var database = AccessDatabase.Open(AccessReaderTests.Fixture("jet4-types.mdb"));
+        foreach (var table in database.Tables.Where(t => t.Name is "Kunden" or "Bestellungen"))
+        {
+            output.WriteLine($"TABLE {table.Name} page={table.Definition.Page} type={table.Definition.TableType:X2} umaps used={table.Definition.UsedPages:X8} free={table.Definition.FreePages:X8} colmaps={string.Join(",", table.Definition.ColumnUsageMaps.Select(m => $"{m.Column}:{m.Used:X8}/{m.Free:X8}"))} trailer={Convert.ToHexString(table.Definition.Trailer)}");
+            foreach (var real in table.Definition.RealIndexes)
+            {
+                output.WriteLine($"  REAL {real.Number} root={real.RootPage} umap={real.UsageMap:X8} flags={real.Flags:X2} raw={Convert.ToHexString(real.Raw)}");
+            }
+
+            foreach (var logical in table.Definition.LogicalIndexes)
+            {
+                output.WriteLine($"  LOGICAL {logical.Name} num={logical.Number} real={logical.RealIndex} type={logical.Type} raw={Convert.ToHexString(logical.Raw)}");
+            }
+
+            foreach (var column in table.Columns)
+            {
+                output.WriteLine($"  COL {column.Name} {Convert.ToHexString(column.Definition)}");
+            }
+        }
+
+        var aces = database.SystemTable("MSysACEs")!.Value;
+        var names = database.CatalogRows.ToDictionary(r => Convert.ToInt32(r["Id"]), r => $"{r["Name"]}/{r["Type"]}/{r["ParentId"]}/flags={r["Flags"]}/owner={(r["Owner"] is byte[] b ? Convert.ToHexString(b) : "")}");
+        foreach (var row in aces.Rows)
+        {
+            output.WriteLine($"ACE obj={row["ObjectId"]} ({names.GetValueOrDefault(Convert.ToInt32(row["ObjectId"]))}) acm={row["ACM"]} inh={row["FInheritable"]} sid={(row["SID"] is byte[] s ? Convert.ToHexString(s) : "")}");
+        }
+
+        foreach (var row in database.CatalogRows)
+        {
+            output.WriteLine($"CAT {names[Convert.ToInt32(row["Id"])]} id={row["Id"]} props={(row["LvProp"] is byte[] p ? p.Length : 0)}");
+        }
+
+        var page1 = database.File.Page(1);
+        for (var row = 0; row < database.File.RowCount(1); row++)
+        {
+            output.WriteLine($"PAGE1 row {row}: {Convert.ToHexString(database.File.Row(1, row))}");
+        }
+
+        output.WriteLine($"pages={database.File.PageCount} sort={database.File.SortOrder} ver={database.File.SortOrderVersion}");
     }
 }

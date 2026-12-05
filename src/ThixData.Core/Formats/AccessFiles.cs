@@ -69,7 +69,7 @@ public static partial class AccessFiles
                 {
                     session.BuildTable(table, schema.Relationships);
                     Load(session, table, source);
-                    session.SeedAutoNumber(table.Name, source.NextAutoNumber);
+                    session.SeedAutoNumber(table.Name, source.LastAutoNumber + 1);
                 }
             });
             store.Execute("PRAGMA foreign_keys = ON");

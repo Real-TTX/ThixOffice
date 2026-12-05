@@ -56,8 +56,8 @@ public sealed class AccessTable
     /// <summary>How many rows the definition counts.</summary>
     public int RowCount => Definition.RowCount;
 
-    /// <summary>The next AutoWert Access would give.</summary>
-    public int NextAutoNumber => Definition.NextAutoNumber;
+    /// <summary>The last AutoWert Access handed out (the next row gets one more).</summary>
+    public int LastAutoNumber => Definition.LastAutoNumber;
 
     public AccessIndex? PrimaryKey => Indexes.FirstOrDefault(i => i.IsPrimaryKey);
 

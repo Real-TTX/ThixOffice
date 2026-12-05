@@ -11,6 +11,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Jackcess's empty databases and the code tables of Access's text sort orders (Apache License 2.0, see Resources/NOTICE-jackcess.txt). -->
+    <EmbeddedResource Include="Resources/index_codes_*.txt;Resources/*.mdb;Resources/*.accdb" LogicalName="ThixData.Access.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="ThixData.Core" />
     <InternalsVisibleTo Include="ThixData.Core.Tests" />
   </ItemGroup>

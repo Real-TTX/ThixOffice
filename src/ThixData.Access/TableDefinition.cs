@@ -45,7 +45,8 @@ internal sealed class TableDefinition
 
     public int RowCount { get; private init; }
 
-    public int NextAutoNumber { get; private init; }
+    /// <summary>The last AutoWert handed out (the next row gets one more).</summary>
+    public int LastAutoNumber { get; private init; }
 
     public int NextComplexAutoNumber { get; private init; }
 
@@ -208,7 +209,7 @@ internal sealed class TableDefinition
             Bytes = bytes,
             Pages = pages,
             RowCount = Int(0x10),
-            NextAutoNumber = Int(0x14),
+            LastAutoNumber = Int(0x14),
             NextComplexAutoNumber = Int(0x1C),
             TableType = span[0x28],
             MaxColumns = Short(0x29),
