@@ -170,3 +170,36 @@ public sealed class RelationshipFlowTests(ITestOutputHelper output)
         JetOracle.Compact(path);
     }
 }
+
+/// <summary>What a save cannot keep is named before it happens (the editor asks with this list).</summary>
+[Collection("documents")]
+public sealed class SaveLossTests
+{
+    private static ThixOffice.Core.Models.DocumentType TypeOf(string extension) => ThixDataApp.Definition.SupportedTypes.First(t => t.Extension == extension);
+
+    [Fact]
+    public void Queries_ThixData_cannot_write_into_Access_files_are_named_before_saving()
+    {
+        using var data = new TestData();
+        var path = data.File("Abfragen.mdb");
+        File.WriteAllBytes(path, AccessReaderTests.Fixture("jet4-types.mdb"));
+        using var document = DocumentService.Open(path, name => new DataDocument(name));
+        var session = document.Session;
+        Assert.Empty(document.SaveLosses(TypeOf(".mdb")));
+
+        session.SaveQuery(new QuerySchema("NeueAbfrage", "SELECT Firma FROM Kunden"));
+        var deleted = session.Schema.Queries.First(q => q.Name != "NeueAbfrage").Name;
+        session.DeleteQuery(deleted);
+        var losses = document.SaveLosses(TypeOf(".mdb"));
+        Assert.Equal(2, losses.Count);
+        Assert.Contains("„NeueAbfrage“", losses[0]);
+        Assert.Contains($"„{deleted}“", losses[1]);
+
+        // another Access version starts from an empty file: every query is named
+        var all = Assert.Single(document.SaveLosses(TypeOf(".accdb")));
+        Assert.StartsWith($"{session.Schema.Queries.Count} Abfragen", all);
+
+        // SQLite keeps what it can run as views
+        Assert.NotEmpty(document.SaveLosses(TypeOf(".sqlite")));
+    }
+}

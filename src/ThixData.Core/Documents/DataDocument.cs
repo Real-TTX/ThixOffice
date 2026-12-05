@@ -1,3 +1,4 @@
+using ThixData.Access;
 using ThixData.Core.Editing;
 using ThixData.Core.Formats;
 using ThixData.Core.Model;
@@ -262,6 +263,57 @@ public sealed class DataDocument : OfficeDocument, IDisposable
         "Modul" => "Module",
         _ => "Verknüpfte Tabellen",
     };
+
+    /// <summary>
+    /// What the database loses when it is saved as <paramref name="type"/>, in German (empty: nothing). Access files: ThixData does not write
+    /// saved queries into them yet – new, changed and renamed queries are missing from the file, deleted ones stay in it; a new Access file
+    /// (another version, a SQLite database, a new database) gets no queries and none of the forms, reports, macros and modules. SQLite files:
+    /// <see cref="AccessFiles.SqliteLosses"/>.
+    /// </summary>
+    public IReadOnlyList<string> SaveLosses(DocumentType type)
+    {
+        var schema = _session.Schema;
+        if (ThixDataApp.IsSqliteExtension(type.Extension))
+        {
+            return _session.IsSqliteFile ? [] : AccessFiles.SqliteLosses(schema);
+        }
+
+        var format = string.Equals(type.Extension, ".mdb", StringComparison.OrdinalIgnoreCase) ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
+        var losses = new List<string>();
+        static string Names(IReadOnlyCollection<string> names) => string.Join(", ", names.Take(5).Select(n => $"„{n}“")) + (names.Count > 5 ? " …" : string.Empty);
+        if (_accessFile is null || _session.Format != format)
+        {
+            var queries = schema.Queries.Select(q => q.Name).ToList();
+            if (queries.Count > 0)
+            {
+                losses.Add($"{queries.Count} {(queries.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(queries)}) – ThixData schreibt Abfragen noch nicht in Access-Dateien");
+            }
+
+            if (schema.Objects.Count > 0)
+            {
+                losses.Add($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module");
+            }
+
+            return losses;
+        }
+
+        var changed = schema.Queries
+            .Where(q => q.Source is not AccessQuery source || !string.Equals(source.Name, q.Name, StringComparison.Ordinal) || !string.Equals(source.Sql, q.Sql, StringComparison.Ordinal))
+            .Select(q => q.Name).ToList();
+        if (changed.Count > 0)
+        {
+            losses.Add($"{changed.Count} neue oder geänderte {(changed.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(changed)}) – ThixData schreibt Abfragen noch nicht in Access-Dateien; die Datei behält den alten Stand");
+        }
+
+        var kept = schema.Queries.Select(q => q.Source).OfType<AccessQuery>().Select(q => q.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var deleted = AccessDatabase.Open(_accessFile, _accessPassword).Queries.Where(q => !q.IsHidden && !kept.Contains(q.Name)).Select(q => q.Name).ToList();
+        if (deleted.Count > 0)
+        {
+            losses.Add($"{deleted.Count} gelöschte {(deleted.Count == 1 ? "Abfrage bleibt" : "Abfragen bleiben")} in der Access-Datei ({Names(deleted)})");
+        }
+
+        return losses;
+    }
 
     /// <summary>Throws when the document cannot be saved as <paramref name="type"/> (nothing at the moment; kept for the editor's question).</summary>
     public static void CheckSaveType(DocumentType type)

@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using MatDesktop;
+using ThixData.Core;
 using ThixData.Core.Documents;
 using ThixData.Core.Editing;
 using ThixData.Core.Model;
@@ -476,7 +477,37 @@ public sealed class DataEditor : OfficeEditor
     }
 
     /// <summary>Before a save: every open view stores its input (a design is applied, a query's SQL saved, a new row saved).</summary>
-    public override Task<bool> ConfirmSaveAsync(string path) => Task.FromResult(LeaveAll());
+    /// <summary>The losses the user accepted last (asked again only when the set changes).</summary>
+    private IReadOnlyList<string> _acceptedLosses = [];
+
+    /// <summary>Every open view stores its input; then, when the file cannot hold everything (queries in Access files, Access's objects in SQLite), the user decides.</summary>
+    public override async Task<bool> ConfirmSaveAsync(string path)
+    {
+        if (!LeaveAll())
+        {
+            return false;
+        }
+
+        if (ThixDataApp.Definition.SupportedTypeOf(path) is not { } type
+            || Document.SaveLosses(type) is not { Count: > 0 } losses
+            || !losses.Except(_acceptedLosses).Any())
+        {
+            return true;
+        }
+
+        var lost = string.Join(Environment.NewLine, losses.Select(loss => "• " + loss));
+        var save = await QuestionDialog.AskAsync(Window, $"Als {type.Description} speichern",
+            $"Folgendes ist in der gespeicherten Datei nicht enthalten:{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}Möchten Sie trotzdem speichern?",
+            new DialogChoice("Trotzdem speichern", "save", "MatButton.Primary", IsDefault: true),
+            new DialogChoice("Abbrechen", "x", IsCancel: true));
+        if (save != 0)
+        {
+            return false;
+        }
+
+        _acceptedLosses = losses;
+        return true;
+    }
 
     /// <summary>Every open view stores its input; false when one refused (its tab comes to the front).</summary>
     public bool LeaveAll()
