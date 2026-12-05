@@ -1,0 +1,10 @@
+VIEW	AlleKunden	SELECT * FROM Kunden ORDER BY Firma; 
+VIEW	KundenMitUmsatz	SELECT Kunden.Firma, Sum(Bestellungen.Betrag) AS Summe, Count(*) AS Anzahl FROM Kunden INNER JOIN Bestellungen ON Kunden.KundenNr = Bestellungen.KundenNr WHERE Bestellungen.Bestelldatum >= #10/1/2026# GROUP BY Kunden.Firma HAVING Sum(Bestellungen.Betrag) > 50 ORDER BY Sum(Bestellungen.Betrag) DESC; 
+VIEW	OhneBestellung	SELECT Kunden.Firma FROM Kunden LEFT JOIN Bestellungen ON Kunden.KundenNr = Bestellungen.KundenNr WHERE Bestellungen.BestellNr Is Null; 
+PROC	AlteLoeschen	DELETE * FROM Bestellungen WHERE Bestelldatum < #1/1/2020#; 
+PROC	Anfuegen	INSERT INTO Leer ( Name ) SELECT Ort FROM Kunden WHERE Ort Is Not Null; 
+PROC	Kreuztabelle	TRANSFORM Sum(Betrag) AS SummeBetrag SELECT KundenNr FROM Bestellungen GROUP BY KundenNr PIVOT Format(Bestelldatum, 'yyyy-mm'); 
+PROC	KundenNachOrt	PARAMETERS WelcherOrt Text ( 50 ); SELECT * FROM Kunden WHERE Ort = WelcherOrt; 
+PROC	OrteUnion	SELECT Ort FROM Kunden UNION SELECT 'Berlin' FROM Leer; 
+PROC	PreiseErhoehen	UPDATE Bestellungen SET Betrag = Betrag * 1.1 WHERE Bezahlt = False; 
+PROC	TabelleErstellen	SELECT Firma, Ort INTO KundenKopie FROM Kunden; 

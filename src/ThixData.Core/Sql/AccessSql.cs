@@ -561,6 +561,10 @@ public static class AccessSql
             ExpectSymbol("(");
             var value = Current.IsSymbol("*") ? (Next().Text == "*" ? "1" : "1") : Expression();
             ExpectSymbol(")");
+            if (Accept("AS"))
+            {
+                Next(); // the name of the value column is not shown: its columns are the pivot's values
+            }
             if (Current.Kind == TokenKind.Symbol && Current.Text is not ("," or ";") && !Current.Is("SELECT"))
             {
                 throw new AccessSqlException("ThixData führt Kreuztabellen mit einer einfachen Aggregatfunktion nach TRANSFORM aus (z. B. Sum([Betrag])).");

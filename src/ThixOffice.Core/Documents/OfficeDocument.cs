@@ -103,6 +103,12 @@ public abstract class OfficeDocument
     /// <summary>Loads the content (the file is opened by the business layer).</summary>
     protected abstract void Read(Stream stream);
 
+    /// <summary>
+    /// Reads a file that is not encrypted the Office way. A format with a password of its own (ThixData: an Access database password) gets the typed
+    /// <paramref name="password"/> and throws <see cref="PasswordRequiredException"/> / <see cref="WrongPasswordException"/> like an Office file.
+    /// </summary>
+    protected virtual void Read(Stream stream, string? password) => Read(stream);
+
     /// <summary>Writes the content (into a temporary file that replaces the document once it is complete).</summary>
     protected abstract void Write(Stream stream);
 
@@ -134,7 +140,7 @@ public abstract class OfficeDocument
 
         if (kind == EncryptedFileKind.None)
         {
-            Read(stream);
+            Read(stream, password);
             Password = null;
             return;
         }

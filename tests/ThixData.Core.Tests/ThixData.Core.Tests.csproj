@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of ThixData's core and of the Access format: the working copy, the session (undo, design changes, relationships), Access SQL against
+    SQLite, CSV, and the Access files – real .mdb files made by Microsoft's Jet 4.0 (Fixtures/make-fixtures.ps1) read, written and read
+    again; on Windows the files ThixData writes are checked by Jet itself (32-bit, env-free: skipped where it is missing).
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixOffice.Core\ThixOffice.Core.csproj" />
+    <ProjectReference Include="..\..\src\ThixData.Core\ThixData.Core.csproj" />
+    <ProjectReference Include="..\..\src\ThixData.Access\ThixData.Access.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\**\*.mdb;Fixtures\**\*.accdb;Fixtures\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

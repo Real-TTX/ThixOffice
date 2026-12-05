@@ -128,9 +128,11 @@ public sealed class DataDocument : OfficeDocument, IDisposable
     /// <summary>True for the first bytes of a SQLite file.</summary>
     public static bool IsSqlite(ReadOnlySpan<byte> header) => header.Length >= 16 && header[..16].SequenceEqual(SqliteHeader);
 
-    protected override void Read(Stream stream) => ReadFrom(stream, OpeningPath);
+    protected override void Read(Stream stream) => ReadFrom(stream, OpeningPath, null);
 
-    private void ReadFrom(Stream stream, string? path)
+    protected override void Read(Stream stream, string? password) => ReadFrom(stream, OpeningPath, password);
+
+    private void ReadFrom(Stream stream, string? path, string? password = null)
     {
         var header = new byte[32];
         var read = stream.Read(header, 0, header.Length);
@@ -161,7 +163,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
             var bytes = stream is MemoryStream memory && memory.TryGetBuffer(out var buffer) && buffer.Offset == 0 && buffer.Count == memory.Length
                 ? buffer.ToArray()
                 : ReadAll(stream);
-            var (session, notes) = AccessFiles.Read(bytes);
+            var (session, notes) = AccessFiles.Read(bytes, password);
             StartTable = null;
             Replace(session, bytes, notes);
             return;
