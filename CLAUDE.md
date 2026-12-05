@@ -7,7 +7,8 @@ The binding plan is `docs/PLAN.md` (German): architecture (section 4), phases (s
 
 An office suite of **separate native desktop apps** for **Windows and macOS** in one repository: **ThixWrite** (Word's place,
 accent `#185ABD`), **ThixCalc** (Excel, `#107C41`), **ThixShow** (PowerPoint, `#C43E1C`) and **ThixContacts** (Outlook's people, `#8764B8`; a
-workspace app, see "The workspace mode") and **ThixMail** (Outlook's mail, `#0F6CBD`; a workspace app, section "ThixMail"). Windows users find everything
+workspace app, see "The workspace mode") and **ThixMail** (Outlook's mail, `#0F6CBD`; a workspace app, section "ThixMail") and **ThixData** (Access, `#A4373A`; .accdb, .mdb and SQLite
+files, section "ThixData"). Windows users find everything
 where Word/Excel/PowerPoint have it (ribbon, "Datei" = backstage, quick access, "Was möchten Sie tun?"), and the apps look like
 the other Thix apps (MatDesktop, "Apple-like"). Office formats are the default (docx/xlsx/pptx), ODF follows per app. Each
 document is a window of its own, all in one process per app (like Word). UI language German (the Office apps say **"Sie"**,
@@ -27,7 +28,7 @@ IMAP/SMTP accounts with auto-configuration, offline store and sync, reading pane
 ThixMail's Mail | Kalender | Personen (done, first version):** the calendar and the people of the ThixCloud account inside ThixMail, invitations (section
 "ThixMail", "Calendar and people in ThixMail"). **Phase 4, first version of ThixShow (done):** the
 slide editor, thumbnails, sorter, show and presenter view, the German PowerPoint ribbon, printing/PDF (section "ThixShow's editor";
-gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of contents, comments, spelling (shared seam), Referenzen/Überprüfen, odt. **ODF for ThixCalc (done):** .ods read and write (section "OpenDocument Spreadsheet"). **Password-protected documents (done):** Office's "Mit Kennwort verschlüsseln" and LibreOffice's ODF encryption in every document app (section "Password-protected documents"). Next the
+gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of contents, comments, spelling (shared seam), Referenzen/Überprüfen, odt. **ODF for ThixCalc (done):** .ods read and write (section "OpenDocument Spreadsheet"). **Password-protected documents (done):** Office's "Mit Kennwort verschlüsseln" and LibreOffice's ODF encryption in every document app (section "Password-protected documents"). **Phase 8, ThixData (first version):** Access databases (.accdb/.mdb, read and written without Access, judged by Jet 4.0) and SQLite files in a SQLite working copy, Access SQL, datasheet, design, relationships (section "ThixData"; gaps in docs/PLAN.md Phase 8). Next the
 launcher entry and ThixWrite 1d (gaps in docs/PLAN.md). Do not build ribbon controls of
 your own (a picture gallery is a `RibbonFlyoutButton` through `CreateRibbonContent`).
 
@@ -223,6 +224,21 @@ src/ThixMail               App (workspace), Editor/ (MailEditor: navigation rail
                            MoveDialog), Compose/ComposeWindow (own commands + ribbon, AddressField, DocumentSurface
                            editor, HtmlExport on send), Pages/ (AccountsPage + AccountForm, MailSettings: the four settings tabs + SignaturesPanel,
                            MailPages: printing/PDF of a message), MailNotifier (IMailNotifier seam), SampleMailbox, MailSelfTest
+src/ThixData.Access        (BCL only) Access files without Access: AccessFile (pages, Jet3/Jet4/ACE versions, RC4 header, database password,
+                           RowBounds/Row, AppendPages), UsageMap, TableDefinition (+ RealIndex/LogicalIndex), RowCodec, AccessText (compressed
+                           Unicode ≤ 1024 chars), AccessProperties (LvProp "MR2"), AccessDatabase (Open, Tables, Relationships, Queries from
+                           MSysQueries, Objects, SystemTable), AccessQueries; writing: AccessDefinitions, AccessWriter (DataPageWriter,
+                           LongValueWriter, RowEncoder, UsageMapWriter, IndexBuilder), IndexKeys + IndexCodes (Jackcess's code tables, Resources/),
+                           AccessEditor (CreateEmpty from Jackcess's empty databases, WriteTable, DropTable, SetRelationships, Commit)
+src/ThixData.Core          (no UI) ThixDataApp.Definition (.accdb default, .mdb, .sqlite/.sqlite3/.db; accent #A4373A), Model/ (FieldType with
+                           Access's types, Schema: FieldSchema/IndexSchema/TableSchema/RelationshipSchema/QuerySchema, DatabaseFormat), Store/
+                           (DataStore = the SQLite working copy, SqliteSchema, FieldValues: storage, German input/format), Sql/ (AccessSql: Access
+                           SQL → SQLite, DataFunctions/AccessFunctions registered on the connection), Editing/ (DataSession: rows, design changes,
+                           relationships, queries – every change one undo step; RowQuery), Formats/ (AccessFiles read/write/refresh, DataCsv),
+                           Documents/DataDocument (sniffs SQLite/Access, SaveLosses)
+src/ThixData               App, DataSelfTest, Editor/ (DataEditor: navigation pane | object tabs; DatasheetView + DatasheetGrid (own drawing,
+                           TextBox editor, pending new row), TableDesignView, QueryView (SQL | datasheet), RelationshipsView (+ RelationshipCanvas),
+                           NavigationPane, DataCommands/DataFieldCommands/DataCommandIds, DataRibbon, SampleDatabase), Dialogs/
 src/ThixWrite.Desktop      ThixWrite's text surface shared with ThixMail: DocumentSurface (+ CaretLayer, WriteInputClient; IsStory, IsReadOnly), PagePictures +
                            FormattingMarks, WriteFonts, DocumentPalette (the exempted colour file of ThixWrite and ThixMail), SpellingSupport
                            (spelling as you type for any surface: queue, wavy lines, context menu entries), ClipboardHtml (HTML of other programs)
@@ -312,6 +328,10 @@ tests/ThixMail.Core.Tests       EmbeddingTests (7c against SampleCloud + SampleM
 tests/ThixMail.Tests            EmbeddingUiTests (Strg+1/2/3, the sign-in, appointments, contacts, the invitation bar), the real ThixMail headless: add an account (test, certificate), read (pictures blocked/loaded), reply + Strg+Eingabe,
                                 send checks, delete + undo, drag onto a folder, search, conversations, offline/online, notifications, .eml, settings tabs,
                                 200,000 rows, the fixture mails as pictures (<folder>/mails), snapshots, no literal colours
+tests/ThixData.Core.Tests       Access files read/written and judged by Jet 4.0 (and Jackcess when configured), index keys against Jet's, the session, Access
+                                SQL, CSV, SQLite files of other programs, what a save would lose
+tests/ThixData.Tests            the real ThixData headless: datasheet input and undo, refused values, SQL view, Strg+S into .accdb/.mdb/.sqlite,
+                                install options, the self test's checks, snapshots, no literal colours
 tests/ThixShow.Core.Tests       colours against documented Office values, preset formulas against known paths, inheritance, rendering
                                 (fixed-width measurer, Skia pixels, PDF), pptx round trips + validator + preservation fixtures, editing
                                 (random undo/redo), show engine timelines and frames, 200-slide performance
@@ -509,6 +529,31 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   overlaps; `MessageView.ShowInvitation` draws the bar (Zusagen | Mit Vorbehalt | Absagen, "Aus Kalender entfernen" for a CANCEL); answers write the
   appointment (key `CalendarBook.KeyOfInvitation(uid)`, the same on every computer) and send the REPLY. Sent invitations: multipart/alternative with
   text/calendar;method=… plus invite.ics (`MailComposer.WithCalendar`).
+
+## ThixData
+
+- **One working copy per database:** `DataDocument` reads the file (SQLite header or Jet/ACE page 0) into a `DataStore` (a SQLite file in the
+  temporary folder, `DataStore.WorkingDirectory`); `DataSession` is the only way to change it (rows, `ChangeTable` with sources for renamed fields,
+  relationships, saved queries), every change ONE undo step (row steps, or snapshot steps for design changes). Access dates are OLE serials (REAL)
+  in the working copy, SQLite files keep their text; `FieldValues` converts (German input and display, `TwoDigitYearMax` 2029).
+- **SQL:** an Access database runs Access SQL through `AccessSql.Translate` (wildcards, `#dates#`, `&`, IIf/Nz/Format/Date… as `access_*` functions,
+  comparisons through the collation THIX = without case, crosstabs, PARAMETERS, action queries; a missing name = `ParameterRequiredException`), a
+  SQLite file runs SQLite SQL. Saved Access queries become TEMP views of the working copy (`EnsureQueryViews`).
+- **Access files:** `AccessFiles.Read` maps `ThixData.Access` onto the schema (the Access objects stay as `Source`), `AccessFiles.Write` hands the
+  session to `AccessEditor`: into the file it came from only changed tables are rewritten (`ChangedTables`, renamed, dropped), relationships only when
+  they changed; another format or a new database starts from an empty Access file of the right version. After a save `Refresh` re-attaches the
+  sources. Saved queries are NOT written into Access files yet: `DataDocument.SaveLosses` names that (and what SQLite cannot hold), the editor asks.
+- **Writer rules learned from Jet 4.0 (keep them):** index pages without a common prefix; a node right above the leaves names its last child only as
+  the child tail (offset 20); inline usage maps start at a multiple of 8; descending Dezimal keys = the ascending key flipped; extra codes count sort
+  characters (Æ = AE); indexes that ignore nulls leave such rows out; every free page is emptied; logical indexes of relationships point to the other
+  table's index by NUMBER; new relationship catalog rows take negative ids and the container's inheritable permissions.
+- **Checks:** tests/ThixData.Core.Tests – Jet 4.0 (`JetOracle`: 32-bit PowerShell + ADO/JRO, skipped where missing) reads, searches, inserts, enforces
+  and compacts what ThixData writes; `IndexKeyTests` compare every key type with Jet's own pages; `JackcessOracle` (env `THIXDATA_JAVA` +
+  `THIXDATA_JACKCESS_CLASSPATH`) checks .accdb and .mdb with Jackcess/Check.java. Fixtures/make-fixtures.ps1 made jet4-types.mdb with Jet.
+- **UI:** `DataEditor` = navigation pane | tabs of open objects (`IObjectView`: datasheet, design, query, relationships, info), contextual tabs
+  (Tabellenfelder, Entwurf, Abfrageentwurf, Beziehungsentwurf); `DatasheetGrid` draws itself and hosts one TextBox editor; leaving a typed new row
+  (Enter on its last field, ↓, another row, Umschalt+Eingabe) saves it. Snapshot scenes `main-design`, `main-query`, `main-sql`,
+  `main-relationships`, `main-filter` on `SampleDatabase` ("Kundenverwaltung"); `THIXDATA_SCREENSHOTS=<folder> dotnet test tests/ThixData.Tests`.
 
 ## ThixCloud and ThixDrive (shared by every app)
 

@@ -972,8 +972,47 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
 
 Offen: Umfang von 7d und ob ThixContacts später auch ohne ThixCloud per CardDAV synchronisiert.
 
-### Später
-ThixData.
+### Phase 8 – ThixData (Access' Platz)
+
+Auftrag (2026-12-05): „eine weitere ThixApp wie ThixWrite – es fehlt noch Access! bitte auch Sqlite-Datei und Accessdb“. ThixData ist eine
+Dokument-App wie ThixWrite (ein Fenster je Datenbank, Akzent `#A4373A`, Id `thixdata`, Version 0.1), Standardformat **.accdb**, außerdem .mdb,
+.sqlite, .sqlite3 und .db.
+
+**Entscheidungen**
+
+- **Arbeitskopie in SQLite** (`Microsoft.Data.Sqlite`) je geöffneter Datenbank im Temp-Ordner: Datenblatt, Abfragen, Rückgängig und Beziehungen
+  arbeiten immer auf SQLite, egal woher die Datei kommt. Access-Datumswerte liegen dort als OLE-Datum (REAL), damit Access-SQL rechnet wie Access;
+  SQLite-Dateien behalten ihre ISO-Texte. Speichern schreibt atomar die Zieldatei.
+- **Access-SQL wird übersetzt** (`AccessSql`: eigener Parser, Access-Funktionen als `access_*`, LIKE mit `*`/`?`, Vergleiche ohne Groß/Klein über
+  die Sortierung THIX, Kreuztabellen, PARAMETERS, Aktionsabfragen) – SQLite-Dateien sprechen SQLite-SQL.
+- **Access-Dateien ohne Access** (`ThixData.Access`, nur BCL): Seiten, RC4-Kopf, Usage Maps, Tabellendefinitionen, Zeilen aller Typen, Long
+  Values, Eigenschaften (LvProp), Indizes, MSysRelationships, MSysQueries als SQL. Der Writer schreibt **nur geänderte Tabellen** neu in die Datei,
+  aus der sie kamen (alles andere bleibt Byte für Byte), neue Datenbanken entstehen aus Jackcess' leeren Vorlagen (Apache 2.0). Indexschlüssel
+  der Textsortierungen „Allgemein – Legacy“ (Jet 4) und „Allgemein“ (ab Access 2010) aus Jackcess' Codetabellen.
+- **Richter sind die Originale:** Jet 4.0 (32 Bit, Teil von Windows) prüft jede geschriebene .mdb – lesen, über Indizes suchen, einfügen,
+  Beziehungen durchsetzen, Löschweitergabe, `CompactDatabase`; `IndexKeyTests` halten jeden Schlüsseltyp (auf- und absteigend) gegen die Schlüssel,
+  die Jet selbst schreibt. .accdb prüft Jackcess (`THIXDATA_JAVA`, `THIXDATA_JACKCESS_CLASSPATH`, sonst übersprungen): jede Tabelle, jeder Index
+  vollständig, sortiert und durchsuchbar. ACE selbst ist hier nicht installiert.
+- **Was verloren ginge, wird vorher genannt** (`DataDocument.SaveLosses` → Frage „Trotzdem speichern“).
+
+**Stand (erste Version, Branch `feature/data`):** Navigationsbereich, Datenblatt (Neu-Zeile, Navigation, Sortieren, Filtern, Suchen/Ersetzen,
+Zwischenablage), Entwurfsansicht mit Feldeigenschaften, SQL-Ansicht und Abfrage-Datenblatt, Beziehungen (Diagramm + Liste, Bearbeiten), CSV
+Import/Export, Access-Menüband (Start, Erstellen, Externe Daten, Datenbanktools, kontextabhängige Registerkarten), Beispieldatenbank
+„Kundenverwaltung“, Snapshots, Selbsttest (auch .accdb/.mdb), CI `thixdata.yml`, Logos.
+
+Beim Prüfen mit Jet gefunden und behoben (für künftige Writer-Arbeit merken): Indexseiten ohne gemeinsames Präfix schreiben (Jet scheiterte beim
+Einfügen); auf Knoten direkt über den Blättern ist das letzte Kind nur der „Child Tail“ (Offset 20), kein Eintrag; Inline-Usage-Maps beginnen bei
+einem Vielfachen von 8 (Jet verschiebt sie byteweise); absteigende Dezimal-Schlüssel = der aufsteigende Schlüssel invertiert (Jackcess' Regel
+weicht ab); Akzent-Codes zählen Sortierzeichen (Æ = AE); „Nullwerte ignorieren“ lässt solche Zeilen aus dem Index; freie Seiten werden geleert.
+
+**Lücken / nächste Schritte**
+
+1. **Abfragen in Access-Dateien schreiben** (MSysQueries-Zeilen aus dem SQL zerlegen; Prüfung: Jet liest sie über ADOX zurück wie
+   `Fixtures/jet4-types.queries.txt`). Bis dahin fragt das Speichern.
+2. Formulare und Berichte (gelistet und behalten, nicht geöffnet), berechnete Felder (Tabelle wird abgelehnt), Anlagen bearbeiten, mehrwertige Felder.
+3. Verschlüsselte .accdb (Office-Verschlüsselung der Datenbank), Access 97 (Jet 3, nur lesen?).
+4. Abfrageentwurf als Raster (QBE) neben der SQL-Ansicht; Nachschlagefelder; Indizes-Dialog.
+5. ThixCloud: App-Id im MatCloud-Vertrag, ThixLauncher-Katalogeintrag (`branding/launcher/thixdata.png`).
 
 ## 6. Launcher
 

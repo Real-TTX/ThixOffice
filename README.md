@@ -13,6 +13,7 @@ und die aussieht wie die übrigen Thix-Apps.
 | **ThixShow** | PowerPoint | pptx, pptm, odp | erste Version (Phase 4), Präsentationen in ThixDrive |
 | **ThixContacts** | Outlook › Personen | vCard (Import/Export), CSV | erste Version (Phase 7a), Kontakte über die ThixCloud abgeglichen |
 | **ThixMail** | Outlook › E-Mail, Kalender, Personen | IMAP/SMTP, eml, iCalendar-Einladungen | erste Version (Phase 7b/7c), Kalender und Personen über die ThixCloud |
+| **ThixData** | Access | accdb, mdb, SQLite, CSV | erste Version (Phase 8) |
 
 Der Plan steht in [docs/PLAN.md](docs/PLAN.md).
 
@@ -385,6 +386,46 @@ und die Tasten von Outlook für Mac, wo sie abweichen (⌘J weiterleiten, ⌘T/�
 | ![Kalender](docs/images/thixmail-main-calendar-light.png) | ![Einladung](docs/images/thixmail-main-invitation-light.png) |
 | ![Personen](docs/images/thixmail-main-people-dark.png) | ![Termin](docs/images/thixmail-dialog-appointment-light.png) |
 
+## ThixData – erste Version
+
+ThixData ist die Datenbank der Suite – Access' Platz. Es öffnet **Access-Datenbanken** (.accdb ab Access 2007, .mdb von Access 2000–2003) und
+**SQLite-Dateien** (.sqlite, .sqlite3, .db) ohne Access oder einen Treiber, bearbeitet sie wie Access und speichert sie wieder im selben Format.
+
+- **Oberfläche wie Access:** links der Navigationsbereich „Alle Access-Objekte“ (Tabellen, Abfragen; Formulare, Berichte, Makros und Module einer
+  Access-Datei werden gelistet und beim Speichern unverändert behalten), rechts die geöffneten Objekte als Registerkarten, oben das Menüband mit
+  Start, Erstellen, Externe Daten, Datenbanktools und den kontextabhängigen Registerkarten Tabellenfelder, Entwurf, Abfrageentwurf und
+  Beziehungsentwurf.
+- **Datenblatt:** Datensatzmarkierer, die neue Zeile „(Neu)“ – verlassen Sie sie mit Eingabe oder ↓, ist der Datensatz gespeichert –, Navigation
+  „1 von 7“, Sortieren, Filtern (Auswahl, Spaltenfilter, Filter ein/aus), Suchen und Ersetzen, Kopieren und Einfügen (auch aus Excel), Löschen mit
+  Rückfrage. Eingaben wie in der deutschen Access-Version: „1.234,56 €“, „6.12.26“, „Ja/Nein“; ein falscher Wert bleibt im Feld stehen.
+- **Entwurfsansicht:** Feldname, Felddatentyp (Kurzer Text, Langer Text, Zahl, Großzahl, Datum/Uhrzeit, Währung, AutoWert, Ja/Nein, OLE-Objekt,
+  Link) und Beschreibung, darunter die Feldeigenschaften (Feldgröße, Format, Beschriftung, Standardwert, Gültigkeitsregel, Eingabe erforderlich,
+  Indiziert …), Primärschlüssel. Umbenannte Felder behalten ihre Daten.
+- **Abfragen** in Access-SQL: Platzhalter `*` und `?`, `#12/1/2026#`, `&`, IIf, Nz, Format, DateAdd/DateDiff und die übrigen Access-Funktionen,
+  Joins, Gruppieren, Kreuztabellen (TRANSFORM … PIVOT), Parameterabfragen („Parameterwert eingeben“) und Aktionsabfragen (Aktualisieren,
+  Anfügen, Löschen, Tabellenerstellung) – jede Aktionsabfrage ist ein Schritt für „Rückgängig“. SQLite-Dateien sprechen SQLite-SQL.
+- **Beziehungen** mit referentieller Integrität, Aktualisierungs- und Löschweitergabe – im Diagramm und als Liste; ThixData setzt sie beim
+  Bearbeiten durch und schreibt sie in die Datei.
+- **Externe Daten:** CSV importieren (Trennzeichen und Zeichensatz werden erkannt, Felddatentypen vorgeschlagen) und exportieren (wie Excel: „;“,
+  UTF-8).
+- **Speichern:** In eine Access-Datei schreibt ThixData nur die geänderten Tabellen neu – alles andere bleibt Byte für Byte erhalten. Geprüft wird
+  das gegen Microsofts eigenes Jet 4.0 (lesen, über Indizes suchen, einfügen, Beziehungen durchsetzen, komprimieren) und gegen Jackcess. Was das Ziel
+  nicht aufnehmen kann, nennt ThixData vor dem Speichern (siehe unten).
+
+Noch nicht: Abfragen werden noch nicht **in** Access-Dateien geschrieben (neue oder geänderte Abfragen nennt ThixData vor dem Speichern; die Datei
+behält ihren alten Stand), Formulare und Berichte, berechnete Felder, Anlagen bearbeiten, verschlüsselte .accdb (mit Datenbankkennwort geschützte
+.mdb öffnen geht), Access 97 (Jet 3). Einzelheiten in [docs/PLAN.md](docs/PLAN.md) (Phase 8).
+
+Tastenkürzel wie in Access: Strg+N neue Datenbank · Strg+O öffnen · Strg+S speichern · Strg+Z / Strg+Y · Strg+F / Strg+H suchen / ersetzen ·
+Strg++ neuer Datensatz · Umschalt+Eingabe Datensatz speichern · Entf löschen · F2 Feld bearbeiten · F11 Navigationsbereich (auf dem Mac ⌘ statt Strg).
+
+![ThixData hell](docs/images/thixdata-main-light.png)
+
+| | |
+| --- | --- |
+| ![Entwurfsansicht](docs/images/thixdata-main-design-light.png) | ![Beziehungen](docs/images/thixdata-main-relationships-light.png) |
+| ![SQL-Ansicht](docs/images/thixdata-main-sql-light.png) | ![Abfrage im Datenblatt](docs/images/thixdata-main-query-dark.png) |
+
 ## ThixCloud und ThixDrive
 
 ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **ThixDrive**, der Ablage Ihrer **ThixCloud** (MatCloud) – auf
@@ -458,7 +499,7 @@ Text (.txt) oder CSV fragt die App, ob ohne Kennwort gespeichert werden soll.
 
 ## Installieren
 
-- **Windows:** `ThixWriteSetup.exe`, `ThixCalcSetup.exe`, `ThixShowSetup.exe`, `ThixContactsSetup.exe` bzw. `ThixMailSetup.exe` aus dem Release-Kanal herunterladen und starten. Das Programm installiert sich selbst für
+- **Windows:** `ThixWriteSetup.exe`, `ThixCalcSetup.exe`, `ThixShowSetup.exe`, `ThixContactsSetup.exe`, `ThixMailSetup.exe` bzw. `ThixDataSetup.exe` aus dem Release-Kanal herunterladen und starten. Das Programm installiert sich selbst für
   das eigene Benutzerkonto (ohne Administratorrechte) nach `%LocalAppData%\Programs\ThixWrite`, trägt sich im Startmenü, unter
   „Installierte Apps“ und unter „Öffnen mit“ für alle Dateitypen ein, die es öffnet (ThixWrite: .docx, .odt, .txt). Das Setup
   fragt, ob eine Desktop-Verknüpfung entstehen soll, ob Updates automatisch installiert werden und welche Dateitypen die App
