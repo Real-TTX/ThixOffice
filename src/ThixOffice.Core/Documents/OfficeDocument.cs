@@ -35,6 +35,12 @@ public abstract class OfficeDocument
     /// <summary>True while there are changes that are not in the file.</summary>
     public bool IsDirty { get; private set; }
 
+    /// <summary>
+    /// The file being read while <see cref="Read"/> runs (set by the business layer before it reads a file; null for a recovery file). A model whose
+    /// format keeps more than the file itself looks next to it (ThixData: the write-ahead log of a SQLite database).
+    /// </summary>
+    public string? OpeningPath { get; internal set; }
+
     /// <summary>True for a document brought back from a recovery file after a crash (it has no file of its own until saved).</summary>
     public bool IsRecovered { get; internal set; }
 

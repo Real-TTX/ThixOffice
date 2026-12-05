@@ -24,6 +24,7 @@
     <ThixApp Condition="'$(ThixApp)' == '' and $(MSBuildProjectName.StartsWith('ThixShow'))">ThixShow</ThixApp>
     <ThixApp Condition="'$(ThixApp)' == '' and $(MSBuildProjectName.StartsWith('ThixContacts'))">ThixContacts</ThixApp>
     <ThixApp Condition="'$(ThixApp)' == '' and $(MSBuildProjectName.StartsWith('ThixMail'))">ThixMail</ThixApp>
+    <ThixApp Condition="'$(ThixApp)' == '' and $(MSBuildProjectName.StartsWith('ThixData'))">ThixData</ThixApp>
     <ThixApp Condition="'$(ThixApp)' == ''">ThixOffice</ThixApp>
     <ThixAppId>$(ThixApp.ToLowerInvariant())</ThixAppId>
     <Product>$(ThixApp)</Product>
@@ -49,6 +50,8 @@
     <ThixContactsMinor>1</ThixContactsMinor>
     <ThixMailMajor>0</ThixMailMajor>
     <ThixMailMinor>1</ThixMailMinor>
+    <ThixDataMajor>0</ThixDataMajor>
+    <ThixDataMinor>1</ThixDataMinor>
     <ThixOfficeMajor>0</ThixOfficeMajor>
     <ThixOfficeMinor>1</ThixOfficeMinor>
 
@@ -62,6 +65,8 @@
     <AppMinor Condition="'$(ThixApp)' == 'ThixContacts'">$(ThixContactsMinor)</AppMinor>
     <AppMajor Condition="'$(ThixApp)' == 'ThixMail'">$(ThixMailMajor)</AppMajor>
     <AppMinor Condition="'$(ThixApp)' == 'ThixMail'">$(ThixMailMinor)</AppMinor>
+    <AppMajor Condition="'$(ThixApp)' == 'ThixData'">$(ThixDataMajor)</AppMajor>
+    <AppMinor Condition="'$(ThixApp)' == 'ThixData'">$(ThixDataMinor)</AppMinor>
     <AppMajor Condition="'$(AppMajor)' == ''">$(ThixOfficeMajor)</AppMajor>
     <AppMinor Condition="'$(AppMinor)' == ''">$(ThixOfficeMinor)</AppMinor>
 

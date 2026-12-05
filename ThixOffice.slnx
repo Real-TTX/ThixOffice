@@ -2,6 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/ThixCalc/ThixCalc.csproj" />
     <Project Path="src/ThixContacts/ThixContacts.csproj" />
+    <Project Path="src/ThixData/ThixData.csproj" />
+    <Project Path="src/ThixData.Core/ThixData.Core.csproj" />
+    <Project Path="src/ThixData.Access/ThixData.Access.csproj" />
     <Project Path="src/ThixContacts.Core/ThixContacts.Core.csproj" />
     <Project Path="src/ThixMail/ThixMail.csproj" />
     <Project Path="src/ThixMail.Core/ThixMail.Core.csproj" />

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Microsoft Access databases without Access: the file format of Jet 3 (Access 97, read), Jet 4 (Access 2000-2003, .mdb) and ACE
+    (Access 2007 and later, .accdb) read and written in C# with the BCL only - pages, table definitions, rows, long values, indexes with
+    Access's sort order, the system tables (MSysObjects, MSysRelationships, MSysQueries) and the property blobs. No OLE DB, no ODBC, no
+    native code: it runs on Windows and macOS alike.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixData.Access</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixData.Core" />
+    <InternalsVisibleTo Include="ThixData.Core.Tests" />
+  </ItemGroup>
+
+</Project>

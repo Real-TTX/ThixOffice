@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ThixData without UI: its app definition (accent, document types) and the database's core – the schema model (Model: tables, fields with
+    Access's data types, indexes, relationships, queries), the working copy every database is edited in (Store: one SQLite file per open
+    database, rows by page, typed values), Access's SQL dialect on that copy (Sql: the translation to SQLite and Access's functions), the
+    editing session (Editing: every change one undoable step, the tables, fields and rows that changed since the last save) and the document
+    (Documents: .accdb/.mdb through ThixData.Access, SQLite files as they are). No UI framework: a web version can use the same core.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixData.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixData" />
+    <InternalsVisibleTo Include="ThixData.Tests" />
+    <InternalsVisibleTo Include="ThixData.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MIT licence; brings SQLitePCLRaw with the native e_sqlite3 of every platform (win-x64, osx-arm64, osx-x64). -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixOffice.Core\ThixOffice.Core.csproj" />
+    <ProjectReference Include="..\ThixData.Access\ThixData.Access.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,11 @@
+{
+  "desktopShortcut": { "default": false },
+  "automaticUpdates": { "default": true },
+  "fileTypes": [
+    { "extension": ".accdb", "name": "Access-Datenbank", "default": true },
+    { "extension": ".mdb", "name": "Access 2000-2003-Datenbank", "default": false },
+    { "extension": ".sqlite", "name": "SQLite-Datenbank", "default": false },
+    { "extension": ".sqlite3", "name": "SQLite-Datenbank", "default": false },
+    { "extension": ".db", "name": "Datenbankdatei (SQLite)", "default": false }
+  ]
+}

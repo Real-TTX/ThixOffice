@@ -42,6 +42,7 @@ public static class DocumentService
         {
             try
             {
+                document.OpeningPath = fullPath;
                 document.ReadContent(content, Path.GetFileName(fullPath), password);
             }
             catch (Exception exception) when (exception is IOException or FormatException or InvalidDataException or System.Text.DecoderFallbackException)
