@@ -13,14 +13,16 @@ namespace ThixOffice.Core.Business;
 /// it).</item>
 /// <item><see cref="Parse"/>: the command line of SETUP-05 – <c>--quiet</c> (install), <c>--update</c>, <c>--configure</c> (only
 /// apply), <c>--uninstall</c>, <c>--start</c> / <c>--restart</c>, and the options <c>--desktop-shortcut=yes|no</c>,
-/// <c>--autostart=yes|no</c>, <c>--automatic-updates=yes|no</c>, <c>--file-types=.docx,.odt|none|default</c>. A wrong value or an
-/// option the app does not offer fails at once (exit code 2, nothing installed).</item>
+/// <c>--autostart=yes|no</c>, <c>--automatic-updates=yes|no</c>, <c>--minimize-to-tray=yes|no</c>,
+/// <c>--file-types=.docx,.odt|none|default</c>. A wrong value or an option the app does not offer fails at once (exit code 2, nothing
+/// installed).</item>
 /// <item><see cref="Current"/> and <see cref="Apply"/>: what the installed app has, and making it so (desktop shortcut, autostart,
-/// automatic updates, file types – Windows per user in HKCU\Software\Classes through <see cref="FileAssociations"/>, macOS with
-/// Launch Services).</item>
+/// automatic updates, "Anwendung ins Tray minimieren", file types – Windows per user in HKCU\Software\Classes through
+/// <see cref="FileAssociations"/>, macOS with Launch Services).</item>
 /// </list>
-/// The Office apps offer the desktop shortcut, automatic updates and their supported document types (their own format on by
-/// default); no autostart – an editor does not start with the computer.
+/// The Office apps offer the desktop shortcut, the start at sign-in, automatic updates, "Anwendung ins Tray minimieren" and their
+/// supported document types (their own format on by default). ThixMail starts at sign-in and lives in the tray by default (new mail must
+/// arrive); the other apps are ordinary programs – both off.
 /// </summary>
 public static class InstallerOptions
 {
@@ -33,6 +35,7 @@ public static class InstallerOptions
     public const string DesktopShortcutOption = "--desktop-shortcut";
     public const string AutostartOption = "--autostart";
     public const string AutomaticUpdatesOption = "--automatic-updates";
+    public const string MinimizeToTrayOption = "--minimize-to-tray";
     public const string FileTypesOption = "--file-types";
 
     /// <summary>The name of the embedded resource in the app's assembly.</summary>
@@ -69,7 +72,8 @@ public static class InstallerOptions
         Config.DesktopShortcut?.Default ?? false,
         Config.Autostart?.Default ?? false,
         Config.AutomaticUpdates?.Default ?? false,
-        Config.FileTypes.Where(type => type.Default).Select(type => type.Extension).ToList());
+        Config.FileTypes.Where(type => type.Default).Select(type => type.Extension).ToList(),
+        Config.MinimizeToTray?.Default ?? false);
 
     /// <summary>Another configuration (tests); null = the app's installer.json again.</summary>
     internal static void UseConfigForTests(InstallerConfig? config) => _configForTests = config;
@@ -100,6 +104,7 @@ public static class InstallerOptions
                 DesktopShortcutOption => choices with { DesktopShortcut = Switch(name, value, Config.DesktopShortcut) },
                 AutostartOption => choices with { Autostart = Switch(name, value, Config.Autostart) },
                 AutomaticUpdatesOption => choices with { AutomaticUpdates = Switch(name, value, Config.AutomaticUpdates) },
+                MinimizeToTrayOption => choices with { MinimizeToTray = Switch(name, value, Config.MinimizeToTray) },
                 FileTypesOption => choices with { FileTypes = FileTypes(value) },
                 _ => throw new BusinessException($"Unbekannte Option „{name}“. Möglich: {string.Join(", ", OfferedOptions())}."),
             };
@@ -133,6 +138,11 @@ public static class InstallerOptions
             arguments.Add($"{AutomaticUpdatesOption}={YesNo(updates)}");
         }
 
+        if (choices.MinimizeToTray is { } tray)
+        {
+            arguments.Add($"{MinimizeToTrayOption}={YesNo(tray)}");
+        }
+
         if (choices.FileTypes is { } types)
         {
             arguments.Add($"{FileTypesOption}={(types.Count == 0 ? "none" : string.Join(',', types))}");
@@ -148,7 +158,8 @@ public static class InstallerOptions
         SettingsService.Get().InstallUpdatesAutomatically,
         FileAssociations.Defaults(UserRegistry.Current, AppInfo.Definition)
             .Where(extension => Offers(extension))
-            .ToList());
+            .ToList(),
+        SettingsService.MinimizeToTray);
 
     /// <summary>
     /// Makes the choices so for the program <paramref name="executable"/> (the installed one). Only offered options are touched; a
@@ -188,6 +199,19 @@ public static class InstallerOptions
             catch (BusinessException exception)
             {
                 // a configuration locked by policy keeps its value
+                log(exception.Message);
+            }
+        }
+
+        if (Config.MinimizeToTray is not null && choices.MinimizeToTray is { } tray)
+        {
+            try
+            {
+                SettingsService.Update(settings => settings with { MinimizeToTray = tray });
+                log(tray ? "Läuft nach dem Schließen im Tray weiter" : "Kein Symbol im Tray, Schließen beendet");
+            }
+            catch (BusinessException exception)
+            {
                 log(exception.Message);
             }
         }
@@ -244,6 +268,11 @@ public static class InstallerOptions
         if (Config.AutomaticUpdates is not null)
         {
             yield return AutomaticUpdatesOption;
+        }
+
+        if (Config.MinimizeToTray is not null)
+        {
+            yield return MinimizeToTrayOption;
         }
 
         if (Config.FileTypes.Count > 0)

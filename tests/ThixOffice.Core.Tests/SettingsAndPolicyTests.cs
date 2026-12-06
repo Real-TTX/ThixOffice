@@ -1,4 +1,5 @@
 using ThixOffice.Core.Business;
+using ThixOffice.Core.Infrastructure;
 using ThixOffice.Core.Models;
 
 namespace ThixOffice.Core.Tests;
@@ -21,6 +22,25 @@ public sealed class SettingsAndPolicyTests
         Assert.False(settings.IsRibbonCollapsed);
         Assert.Equal("", settings.DefaultSaveFolder);
         Assert.False(AutostartService.IsEnabled()); // the autostart is off unless the user turns it on
+        Assert.Null(settings.MinimizeToTray); // not chosen: the app's default
+        Assert.False(SettingsService.MinimizeToTray); // an ordinary program ends with its last window
+    }
+
+    [Fact]
+    public void Anwendung_ins_Tray_minimieren_is_the_apps_default_until_the_user_chooses()
+    {
+        using var data = new TestData();
+        AppInfo.Initialize(TestApp.Definition with { MinimizeToTrayDefault = true }, typeof(TestData).Assembly); // like ThixMail
+        Assert.True(SettingsService.MinimizeToTray);
+
+        SettingsService.Update(settings => settings with { MinimizeToTray = false });
+        SettingsService.ResetCache();
+        Assert.False(SettingsService.MinimizeToTray);
+        Assert.False(SettingsService.Get().MinimizeToTray);
+
+        AppInfo.Initialize(TestApp.Definition, typeof(TestData).Assembly);
+        SettingsService.Update(settings => settings with { MinimizeToTray = true });
+        Assert.True(SettingsService.MinimizeToTray); // chosen beats the default
     }
 
     [Fact]

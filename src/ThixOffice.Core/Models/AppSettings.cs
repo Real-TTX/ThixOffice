@@ -10,8 +10,8 @@ public enum ThemeChoice
 
 /// <summary>
 /// The settings of an app on this computer (settings.json in its data folder). Only <see cref="Business.SettingsService"/>
-/// writes them. The autostart is no value in here: the entry itself (Run key / LaunchAgent) is the truth, and it is off
-/// unless the user turns it on (an editor does not start with the computer by default).
+/// writes them. The autostart is no value in here: the entry itself (Run key / LaunchAgent) is the truth – made by the setup when
+/// its install option says so (installer.json: on for ThixMail, off for the other apps) or in Einstellungen › Allgemein.
 /// </summary>
 public sealed record AppSettings
 {
@@ -25,6 +25,15 @@ public sealed record AppSettings
 
     /// <summary>"Rechtschreibung während der Eingabe überprüfen" (red wavy lines under unknown words).</summary>
     public bool CheckSpellingAsYouType { get; init; } = true;
+
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock only
+    /// while a window is open), closing the window of a workspace app only hides it, a document app keeps running after its last window, and a start
+    /// in the background (at sign-in, after a quiet install with "--start") shows no window; off, no tray icon and the app ends with its last window
+    /// (macOS: an ordinary app in the Dock). Null = not chosen: the app's default, <see cref="OfficeAppDefinition.MinimizeToTrayDefault"/> – on for
+    /// ThixMail (new mail must arrive), off for the ordinary programs. Read it through <see cref="Business.SettingsService.MinimizeToTray"/>.
+    /// </summary>
+    public bool? MinimizeToTray { get; init; }
 
     // ===== Updates =====
 

@@ -12,7 +12,7 @@ namespace ThixOffice.Core.Business;
 /// %LocalAppData%\Programs\&lt;App&gt; (per user, no administrator rights), writes the document icon, creates the Start menu
 /// entry, the entry in "Installierte Apps" (<see cref="UninstallEntry"/>, what ThixLauncher reads), the document types
 /// (<see cref="FileAssociations"/>: "Öffnen mit") and – as the install options say (<see cref="InstallerOptions"/>, SETUP-08) –
-/// a desktop shortcut, automatic updates and the types the app opens by default. "--update" replaces the program silently,
+/// a desktop shortcut, the start at sign-in, automatic updates, "Anwendung ins Tray minimieren" and the types the app opens by default. "--update" replaces the program silently,
 /// "--uninstall" removes every one of them, "--quiet" asks nothing.
 /// Documents are never touched; the data folder (settings, recent list, logs) only when the user asks for it.
 /// The registry goes through <see cref="UserRegistry"/>, so the tests run the whole install in memory.
@@ -84,8 +84,8 @@ public static class InstallService
         // Also an update applies them again: the file types point at the installed file and its document icon.
         InstallerOptions.Apply(wanted, InstalledExecutable, log);
 
-        // The autostart is no install option of the Office apps (Einstellungen › Allgemein): an update keeps it as the user
-        // left it, but points it at the installed file.
+        // An app whose installer.json does not offer the autostart: an update keeps it as the user left it (Einstellungen ›
+        // Allgemein), but points it at the installed file (an offered one is applied above, also by an update).
         if (InstallerOptions.Config.Autostart is null && isUpdate && AutostartService.IsEnabled())
         {
             AutostartService.WriteEntry(InstalledExecutable);

@@ -1,6 +1,8 @@
 {
   "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".tst", "name": "Testtext", "default": true }
   ]

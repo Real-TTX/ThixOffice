@@ -26,9 +26,10 @@ namespace ThixMail;
 /// <summary>
 /// ThixMail on ThixOffice.Desktop – a workspace app (<see cref="OfficeAppKind.Workspace"/>): the definition (<see cref="ThixMailApp"/>), the one
 /// "document" (<see cref="MailDocument"/>: store, accounts, syncs), the editor (<see cref="MailEditor"/>), its commands, ribbon, backstage pages
-/// (Konten, Drucken, Als PDF speichern), settings tabs (Lesen, Verfassen, Signaturen, Benachrichtigungen), notifications for new mail, the optional
-/// life in the notification area, self test and snapshot scenes. An .eml handed over by the system opens in a message window. Start-up, single
-/// instance, setup, updates, the window, Einstellungen (Cloud too) and Info are OfficeApplication's.
+/// (Konten, Drucken, Als PDF speichern), settings tabs (Lesen, Verfassen, Signaturen, Benachrichtigungen), notifications for new mail, self test and
+/// snapshot scenes. An .eml handed over by the system opens in a message window. Start-up, single instance, setup, updates, the window, the life in
+/// the tray ("Anwendung ins Tray minimieren", on by default: ThixMail keeps fetching mail with its window closed), Einstellungen (Cloud too) and Info
+/// are OfficeApplication's.
 /// </summary>
 public partial class App : OfficeApplication
 {
@@ -57,9 +58,6 @@ public partial class App : OfficeApplication
     public const string CalendarWideScene = "main-calendar-wide";
     public const string WelcomeScene = "main-welcome";
     public const string SignOutScene = "dialog-sign-out";
-
-    private MatTray? _tray;
-    private bool _quitting;
 
     public override OfficeAppDefinition Definition => ThixMailApp.Definition;
 
@@ -121,22 +119,10 @@ public partial class App : OfficeApplication
         var mail = (MailDocument)document;
         var editor = new MailEditor(window, mail);
         mail.NewMail += (_, e) => Ui.Post(() => Notify(window, editor, e));
-        window.Closing += (_, e) =>
-        {
-            if (!_quitting && SettingsService.AppValue(MailDocument.Settings.KeepRunning) == "true" && !e.IsProgrammatic)
-            {
-                // keep fetching mail in the notification area
-                e.Cancel = true;
-                window.Hide();
-                ShowTray(window);
-            }
-        };
         editor.Reminders = new MailReminders(window, mail);
         window.Closed += async (_, _) =>
         {
             editor.Reminders?.Dispose();
-            _tray?.Dispose();
-            _tray = null;
             await mail.CloseAsync();
         };
         return editor;
@@ -226,37 +212,6 @@ public partial class App : OfficeApplication
             editor.ShowView(MailArea.Mail);
             editor.SelectFolder(header.FolderId);
             editor.Select(header.Id);
-        }
-    }
-
-    private void ShowTray(OfficeWindow window)
-    {
-        if (_tray is not null)
-        {
-            return;
-        }
-
-        try
-        {
-            var menu = new MatTrayMenu(Definition.Name, AppInfo.Version, () =>
-            {
-                _quitting = true;
-                window.Close();
-            })
-            {
-                Open = () =>
-                {
-                    window.Show();
-                    window.BringToFront();
-                },
-                OpenText = "ThixMail öffnen",
-            };
-            _tray = new MatTray(this, menu, Logo);
-        }
-        catch (Exception exception) when (exception is InvalidOperationException or PlatformNotSupportedException)
-        {
-            Log.Warning($"No notification area icon: {exception.GetType().Name}");
-            window.Show();
         }
     }
 

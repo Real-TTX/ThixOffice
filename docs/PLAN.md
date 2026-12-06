@@ -106,8 +106,10 @@ kommt aus `ThixOffice.Core` und `ThixOffice.Desktop`.
    **Unten links die Versionsnummer → About.**
 4. **Arbeitsfläche** mit dem Editor, darunter die **Statusleiste** (Seite/Wörter bzw. Summe/Anzahl, Zoom).
 
-Das letzte Dokumentfenster schließen beendet die App unter Windows (wie Word); unter macOS bleibt sie wie jede Mac-App
-im Dock und in der Menüleiste, ein Klick aufs Dock-Symbol öffnet ein neues Dokument, ⌘Q beendet sie (entschieden 2026-11-18).
+Das letzte Dokumentfenster schließen beendet die App – unter Windows (wie Word) und unter macOS, wie bei allen Thix-Apps
+(entschieden 2026-12-06, vorher blieb sie unter macOS bis ⌘Q im Dock). Mit „Anwendung ins Tray minimieren“ (Einstellungen ›
+Allgemein, Setup, ThixLauncher; voreingestellt nur bei ThixMail) läuft sie stattdessen im Infobereich bzw. in der Menüleiste
+weiter und steht auf dem Mac nur im Dock, solange ein Fenster offen ist.
 Die Kurzbefehle folgen dem System: Strg+S/Z/Y/N/O/W, F12, Strg+F1 unter Windows; ⌘S/Z, ⇧⌘Z, ⌘N/O/W, ⇧⌘S, ⌥⌘R unter macOS.
 
 Die bisherigen Thix-Apps haben eine linke Navigation statt eines Menübands. Für Dokument-Apps
