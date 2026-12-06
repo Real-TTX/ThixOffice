@@ -265,10 +265,10 @@ public sealed class DataDocument : OfficeDocument, IDisposable
     };
 
     /// <summary>
-    /// What the database loses when it is saved as <paramref name="type"/>, in German (empty: nothing). Access files: ThixData does not write
-    /// saved queries into them yet – new, changed and renamed queries are missing from the file, deleted ones stay in it; a new Access file
-    /// (another version, a SQLite database, a new database) gets no queries and none of the forms, reports, macros and modules. SQLite files:
-    /// <see cref="AccessFiles.SqliteLosses"/>.
+    /// What the database loses when it is saved as <paramref name="type"/>, in German (empty: nothing). Access files: saved queries are written
+    /// (new, changed, renamed, deleted) – only SQL Access cannot store as a query is named: in the file it came from such a query keeps its old
+    /// version, a new one stays out; a new Access file (another version, a new database) gets none of the forms, reports, macros and modules, and a
+    /// SQLite database's views (SQLite's SQL) do not become Access queries. SQLite files: <see cref="AccessFiles.SqliteLosses"/>.
     /// </summary>
     public IReadOnlyList<string> SaveLosses(DocumentType type)
     {
@@ -281,35 +281,32 @@ public sealed class DataDocument : OfficeDocument, IDisposable
         var format = string.Equals(type.Extension, ".mdb", StringComparison.OrdinalIgnoreCase) ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
         var losses = new List<string>();
         static string Names(IReadOnlyCollection<string> names) => string.Join(", ", names.Take(5).Select(n => $"„{n}“")) + (names.Count > 5 ? " …" : string.Empty);
-        if (_accessFile is null || _session.Format != format)
+        var sameFile = _accessFile is not null && _session.Format == format;
+        if (!schema.UsesAccessSql)
         {
-            var queries = schema.Queries.Select(q => q.Name).ToList();
-            if (queries.Count > 0)
+            var views = schema.Queries.Select(q => q.Name).ToList();
+            if (views.Count > 0)
             {
-                losses.Add($"{queries.Count} {(queries.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(queries)}) – ThixData schreibt Abfragen noch nicht in Access-Dateien");
+                losses.Add($"{views.Count} {(views.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(views)}) – SQLite-Sichten übernimmt ThixData nicht als Access-Abfragen");
             }
-
-            if (schema.Objects.Count > 0)
+        }
+        else
+        {
+            foreach (var query in schema.Queries)
             {
-                losses.Add($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module");
+                var source = sameFile ? query.Source as AccessQuery : null;
+                if (AccessFiles.QueryProblem(query, source) is { } problem)
+                {
+                    losses.Add(source is not null
+                        ? $"Abfrage „{query.Name}“ – die Datei behält ihren alten Stand: {problem}"
+                        : $"Abfrage „{query.Name}“ fehlt in der Datei: {problem}");
+                }
             }
-
-            return losses;
         }
 
-        var changed = schema.Queries
-            .Where(q => q.Source is not AccessQuery source || !string.Equals(source.Name, q.Name, StringComparison.Ordinal) || !string.Equals(source.Sql, q.Sql, StringComparison.Ordinal))
-            .Select(q => q.Name).ToList();
-        if (changed.Count > 0)
+        if (!sameFile && schema.Objects.Count > 0)
         {
-            losses.Add($"{changed.Count} neue oder geänderte {(changed.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(changed)}) – ThixData schreibt Abfragen noch nicht in Access-Dateien; die Datei behält den alten Stand");
-        }
-
-        var kept = schema.Queries.Select(q => q.Source).OfType<AccessQuery>().Select(q => q.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var deleted = AccessDatabase.Open(_accessFile, _accessPassword).Queries.Where(q => !q.IsHidden && !kept.Contains(q.Name)).Select(q => q.Name).ToList();
-        if (deleted.Count > 0)
-        {
-            losses.Add($"{deleted.Count} gelöschte {(deleted.Count == 1 ? "Abfrage bleibt" : "Abfragen bleiben")} in der Access-Datei ({Names(deleted)})");
+            losses.Add($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module");
         }
 
         return losses;

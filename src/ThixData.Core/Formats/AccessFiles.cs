@@ -253,8 +253,8 @@ public static partial class AccessFiles
     }
 
     /// <summary>
-    /// After a save into an Access file: the sources of the schema become the tables, columns and indexes of the file just written (the next save
-    /// rewrites only what changes after this one).
+    /// After a save into an Access file: the sources of the schema become the tables, columns, indexes and queries of the file just written (the next
+    /// save rewrites only what changes after this one).
     /// </summary>
     public static void Refresh(DataSession session, byte[] file, DatabaseFormat format, string? password = null)
     {
@@ -273,6 +273,10 @@ public static partial class AccessFiles
                 Indexes = table.Indexes.Select(i => i with { Source = written.Indexes.FirstOrDefault(x => string.Equals(x.Name, i.Name, StringComparison.OrdinalIgnoreCase)) }).ToList(),
             };
         }).ToList();
-        session.ReplaceSchema(session.Schema with { Format = format, Tables = tables });
+        var queries = session.Schema.Queries.Select(query =>
+            database.Queries.FirstOrDefault(q => !q.IsHidden && string.Equals(q.Name, query.Name, StringComparison.OrdinalIgnoreCase)) is { } written
+                ? query with { Source = written }
+                : query).ToList();
+        session.ReplaceSchema(session.Schema with { Format = format, Tables = tables, Queries = queries });
     }
 }
