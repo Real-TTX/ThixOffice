@@ -84,10 +84,14 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            Capabilities for every supported type; the extension's default only for the types chosen in the setup – Register(…,
                            defaults), null = keep), InstallerOptions (SETUP-08 of MatDesign: the app's src/<App>/installer.json – embedded in the
                            app's assembly (AppInfo.AppAssembly), and as "installer" in the update manifest – says what the setup offers: desktop
-                           shortcut, automatic updates, the supported types (own format on); no autostart; the command line --quiet [--start] /
-                           --update [--restart] / --configure [--desktop-shortcut=yes|no --automatic-updates=yes|no --file-types=.a,.b|none|default],
-                           a wrong option or value = exit code 2, nothing installed; Defaults/Current/Apply; Models/InstallerConfig;
-                           Platform/MacOS/MacFileAssociations: Launch Services for the chosen types), AutostartService (off by default), UpdateService + MacAppBundle (channel manifest, SHA-256, 6 h,
+                           shortcut, autostart, automatic updates, minimizeToTray ("Anwendung ins Tray minimieren"; autostart and tray on for
+                           ThixMail, off for the other apps), the supported types (own format on); the command line --quiet [--start] /
+                           --update [--restart] / --configure [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no
+                           --minimize-to-tray=yes|no --file-types=.a,.b|none|default], a wrong option or value = exit code 2, nothing installed;
+                           "--quiet --start" starts the app as at sign-in ("--autostart"); Defaults/Current/Apply; Models/InstallerConfig;
+                           Platform/MacOS/MacFileAssociations: Launch Services for the chosen types), AutostartService (Run key / LaunchAgent with
+                           "--autostart"; the default from installer.json), SettingsService.MinimizeToTray (AppSettings.MinimizeToTray, null =
+                           OfficeAppDefinition.MinimizeToTrayDefault), UpdateService + MacAppBundle (channel manifest, SHA-256, 6 h,
                            install on exit, no restart; "Jetzt installieren": every window closes - the last one does not end the app
                            then - and the update starts it again with "--restart" and the open documents, carried over by the marker
                            "reopen-after-update" in the update folder)
@@ -107,8 +111,13 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            CreateBackstageItems(window), SelfTestChecks, SnapshotScenes + ShowSnapshotScene/EndSnapshotScene,
                            FillSampleDocument; start-up (self test, Windows setup modes, single instance forwarding files, recovery,
                            crash reports, theme), NewDocumentWindow, ShowWindow, OpenFilesAsync/OpenFileAsync, HandleActivation,
-                           ExitApplication / OnExit (installs a downloaded update); the last window ends the app on Windows, not on
-                           macOS (LastWindowEndsApp; ⌘Q ends it, the Dock icon opens a new document); FileDialogs (swappable)
+                           ExitApplication / OnExit (installs a downloaded update); the last window ends the app – on Windows and macOS
+                           alike, like every Thix app – unless it lives in the tray (LastWindowEndsApp(minimizeToTray); ⌘Q ends it too;
+                           ExitRequested for tests); the tray (MatTray, made when "Anwendung ins Tray
+                           minimieren" is first on: "<App> öffnen" = HandleActivation, "Beenden" = QuitAsync), StartsHidden, AddWindow (the
+                           hidden main window of a workspace app started in the tray); FileDialogs (swappable)
+  TrayBehavior             "Anwendung ins Tray minimieren" for every app (section of its own): Title, Description(For), MinimizeToTray,
+                           ApplyTrayIcon, ApplyDock (macOS: Platform/MacOS/MacDock – NSApplication's activation policy)
   Rendering/               SkiaDrawOperation (the Skia lease of every editor surface; device-pixel mode for the grid), PrintablePages
                            (display lists → print bands / PDF on the app's paper colour, Grayscale), OfficeFonts (THE measurer of the
                            process: Skia + a cache for the UI thread; CalcFonts/WriteFonts are names for it)
@@ -116,13 +125,15 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            ThixDrive: DocumentService.ExportTypeOf → OfficeWindow.ExportToAsync / DriveService.ExportAsync) and the
                            command file.saveAsPdf "Als PDF speichern" write a COPY – the document keeps file, type and dirty state;
                            the message bar says "Als PDF gespeichert" with "Öffnen" (InfoBar action)
-  OfficeProgram            Main helper: Run<TApp>(args, definition); BuildAvaloniaApp<TApp>()
-  OfficeSelfTest, OfficeSnapshot, OfficeSetup (MatSetupWindow; Options/Choices from installer.json: a switch per type "type:.ext"),
+  OfficeProgram            Main helper: Run<TApp>(args, definition); BuildAvaloniaApp<TApp>() (macOS: ShowInDock = !MinimizeToTray)
+  OfficeSelfTest, OfficeSnapshot, OfficeSetup (MatSetupWindow; Options/Choices from installer.json: "shortcut", "updates", "autostart",
+                           "tray", a switch per type "type:.ext"),
                            UpdateCoordinator, UiWatchdog, Ui (helpers); OfficeApplication.ClaimInstance (a second start hands its documents
                            to the running instance – tested per app in InstallOptionsTests)
   Shell/                   OfficeWindow (MatWindow per document: title bar with logo, word mark, MatQuickAccess, document name +
                            unsaved dot, CommandSearchBox; MatRibbon; message bar; editor; status bar; backstage over it all;
-                           keyboard; unsaved prompt; recovery timer; starts where the window moved last was – MatWindow.RestorePlacement:
+                           keyboard; unsaved prompt; CloseToTrayOrExit (the user's close: a workspace window living in the tray hides, the
+                           Closing handler does the same for Alt+F4; code's Close() always closes); recovery timer; starts where the window moved last was – MatWindow.RestorePlacement:
                            off the screens connected now centred in its default size, maximised or full screen again on the screen where it
                            was –, a further one CascadeStep beside the newest open window (StartPlacement), centred in that size when the
                            step leaves the screens; every window tells PlacementChanged → SettingsService.Remember), OfficeRibbonBinding + OfficeRibbonItems (see below),
@@ -135,7 +146,8 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            save: CSV, macros)
   Pages/                   OfficePrintPage (Datei › Drucken: IPrintSource gives pages, scopes, Seite einrichten) + OfficeExportPage (PDF),
   Pages/                   NewPage, OpenPage + SaveAsPage (places: Zuletzt verwendet, ThixDrive, Dieser PC), DriveBrowser (the place
-                           ThixDrive, open and save mode), SettingsPage (Allgemein | Speichern | Cloud | Updates | Erweitert), AboutPage
+                           ThixDrive, open and save mode), SettingsPage (Allgemein – with "Mit der Anmeldung starten" and TrayRow/TraySwitch
+                           "Anwendung ins Tray minimieren" – | Speichern | Cloud | Updates | Erweitert), AboutPage
   Dialogs/                 PasswordDialogs (DocumentPasswordDialog: the password before a protected file opens / comes back from recovery, retries
                            through its attempt callback; EncryptDocumentDialog: Dokument verschlüsseln),
                            OfficeDialog (heading, body, OK · Abbrechen, AddAction, CloseConfirmed; every app's dialogs), QuestionDialog (+ SaveChangesDialog: Speichern, Abbrechen, gap, Nicht speichern), DriveDialogs (conflict,
@@ -395,6 +407,25 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   app's scenes, `backstage-settings`, `-settings-updates`, `-about`, `-settings-cloud` (`OfficeApplication.CreateWorkspaceSample` fills the sample
   through `FillSampleDocument`); the self test checks the main window, the app's backstage pages and the settings instead of the document flows.
   `IFileDialogs.PickFileAsync` (default: null) picks a file to import. Document apps behave exactly as before.
+
+## Anwendung ins Tray minimieren (every app)
+
+- The contract with ThixLauncher (`_tray/SPEC.md` of the owner): installer.json `"minimizeToTray": { "default": … }` and `"autostart"`, the command
+  line `--minimize-to-tray=yes|no` / `--autostart=yes|no` with `--quiet` (Windows) and `--configure` (macOS); the launcher adds `--start` when the app
+  starts at sign-in. Defaults: ThixMail both on (new mail must arrive), ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixData both off (ordinary
+  programs). The setting's default is `OfficeAppDefinition.MinimizeToTrayDefault` (ThixMail sets it); each app's test holds installer.json to it.
+- **On:** a `MatTray` with "<App> öffnen" (the window to the front, a document app without one opens a new document) and "Beenden" (every window
+  closes, each asking about unsaved changes – Abbrechen keeps the app –, then the app ends). The user closing a workspace window (X, Alt+F4, the close
+  button of macOS) only hides it – the workspace keeps working (ThixMail fetches, notifies, sends the outbox); a document window closes with its
+  document as always, and the app keeps running after the last one. A start with `--autostart` (sign-in, `--quiet --start`) shows no window – a workspace
+  app makes its main window hidden (`AddWindow`, never the lifetime's MainWindow: Avalonia would show it). macOS: in the Dock only while a window is
+  shown (`TrayBehavior.ApplyDock` from a class handler on every window's IsVisible; `ShowInDock = false` at the start; only in the running app – never
+  in the headless tests or snapshots, which have no classic desktop lifetime).
+- **Off:** no tray icon (the TrayIcon object stays, `TrayBehavior.ApplyTrayIcon` hides it); the last window closed ends the app – on macOS too (an
+  ordinary app in the Dock; like ThixPdf, no "stay until ⌘Q" any more); every start shows a window. Einstellungen › Allgemein changes it at once
+  (`SettingsService.Changed` → `ApplyTray`). ThixMail's old switch "Im Infobereich weiterlaufen" (AppValue `mail.keepRunning`) is gone.
+- Words: title "Anwendung ins Tray minimieren", description `TrayBehavior.DescriptionFor` (Windows / macOS), log lines of the setup "Läuft nach dem
+  Schließen im Tray weiter" / "Kein Symbol im Tray, Schließen beendet". The tray icon is the app's logo (on macOS as a template image).
 
 ## ThixContacts
 

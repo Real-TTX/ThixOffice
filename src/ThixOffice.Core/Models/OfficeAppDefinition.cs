@@ -119,6 +119,14 @@ public sealed record OfficeAppDefinition
     public string BlankDocumentLabel { get; init; } = "Leeres Dokument";
 
     /// <summary>
+    /// The default of "Anwendung ins Tray minimieren" (<see cref="AppSettings.MinimizeToTray"/> as long as the user has not chosen; the app's
+    /// installer.json offers the same default – a test of each app holds them together). Off by default: an ordinary program ends with its last
+    /// window (the editors, ThixContacts, ThixData); an app that has to keep working with its window closed turns it on (ThixMail: new mail must
+    /// arrive).
+    /// </summary>
+    public bool MinimizeToTrayDefault { get; init; }
+
+    /// <summary>
     /// What the app is: a <see cref="OfficeAppKind.Document"/> app (ThixWrite: a window per document, Neu/Öffnen/Speichern, recent list, recovery,
     /// the unsaved prompt) or a <see cref="OfficeAppKind.Workspace"/> app (ThixContacts: ONE main window over the app's own data, no document flows;
     /// <see cref="DocumentTypes"/> are then the types it IMPORTS – a file opened with it is handed to the app, never "opened").

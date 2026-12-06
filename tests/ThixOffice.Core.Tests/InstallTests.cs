@@ -152,6 +152,8 @@ public sealed class InstallTests
         Assert.True(FileAssociations.IsRegistered(data.Registry, TestApp.Definition));
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
         Assert.Equal([".tst"], InstallerOptions.Current().FileTypes); // the default of installer.json
+        Assert.False(AutostartService.IsEnabled()); // not given: the defaults of installer.json
+        Assert.False(SettingsService.Get().MinimizeToTray);
         Assert.Equal($"\"{Path.Combine(programFolder, "ThixTest.exe")}\" \"%1\"", data.Registry.GetValue(@"Software\Classes\ThixTest.Text\shell\open\command", ""));
         Assert.Contains("Installation abgeschlossen", steps);
 
@@ -168,6 +170,12 @@ public sealed class InstallTests
         Assert.Empty(InstallerOptions.Current().FileTypes!);
         Assert.True(FileAssociations.IsRegistered(data.Registry, TestApp.Definition)); // still under "Öffnen mit"
         Assert.False(SettingsService.Get().InstallUpdatesAutomatically);
+
+        // The start at sign-in points at the installed program; it and "Anwendung ins Tray minimieren" stay through an update.
+        InstallService.Install(source, new InstallChoices(Autostart: true, MinimizeToTray: true), steps.Add);
+        InstallService.Install(source, null, steps.Add);
+        Assert.Equal($"\"{Path.Combine(programFolder, "ThixTest.exe")}\" --autostart", data.Registry.GetValue(@"Software\Microsoft\Windows\CurrentVersion\Run", "ThixTest"));
+        Assert.True(SettingsService.Get().MinimizeToTray);
 
         var userFile = Path.Combine(data.DocumentsFolder, "bleibt.tst");
         File.WriteAllText(userFile, "Dokument");
@@ -281,10 +289,22 @@ public sealed class InstallTests
 
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--desktop-shortcut=vielleicht"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--file-types=.docx"]));
-        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--color=blue"]));
-        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--autostart=yes"])); // the Office apps do not offer it
+        var unknown = Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--color=blue"]));
+        Assert.Contains("--minimize-to-tray", unknown.Message); // the options there are
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--desktop-shortcut=yes"])); // options without --quiet/--update/--configure
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--uninstall", "--file-types=none"]));
+
+        // "Anwendung ins Tray minimieren" and the start at sign-in (ThixLauncher passes them to --quiet and, on macOS, to --configure)
+        var tray = InstallerOptions.Parse(["--quiet", "--autostart=yes", "--minimize-to-tray=no", "--start"]);
+        Assert.Equal(((bool?)true, (bool?)false), (tray.Choices.Autostart, tray.Choices.MinimizeToTray));
+        Assert.Equal(["--autostart=yes", "--minimize-to-tray=no"], InstallerOptions.ToArguments(tray.Choices));
+        Assert.True(InstallerOptions.Parse(["--configure", "--minimize-to-tray=yes"]).Choices.MinimizeToTray);
+        Assert.Equal(["--minimize-to-tray=yes"], InstallerOptions.ToArguments(new InstallChoices(MinimizeToTray: true)));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=vielleicht"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--uninstall", "--minimize-to-tray=no"]));
+        InstallerOptions.UseConfigForTests(InstallerOptions.Config with { MinimizeToTray = null, Autostart = null });
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=yes"])); // not offered
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--autostart=yes"]));
     }
 
     [Fact]
@@ -294,10 +314,38 @@ public sealed class InstallTests
         var config = InstallerOptions.Config;
         Assert.NotNull(config.DesktopShortcut);
         Assert.NotNull(config.AutomaticUpdates);
-        Assert.Null(config.Autostart);
+        Assert.NotNull(config.Autostart);
+        Assert.NotNull(config.MinimizeToTray);
         Assert.Equal(".tst", Assert.Single(config.FileTypes).Extension);
-        Assert.Equal(new InstallChoices(false, false, true, null), InstallerOptions.Defaults with { FileTypes = null });
+        Assert.Equal(new InstallChoices(false, false, true, null, false), InstallerOptions.Defaults with { FileTypes = null });
         Assert.Equal([".tst"], InstallerOptions.Defaults.FileTypes);
+    }
+
+    [Fact]
+    public void Applying_the_options_sets_Anwendung_ins_Tray_minimieren_and_the_autostart_unless_the_configuration_is_locked()
+    {
+        using var data = new TestData();
+        AutostartService.UseLaunchAgentFolderForTests(Path.Combine(data.Folder, "LaunchAgents"));
+        var steps = new List<string>();
+        Assert.False(InstallerOptions.Current().MinimizeToTray); // not chosen: the app's default
+
+        InstallerOptions.Apply(new InstallChoices(Autostart: true, MinimizeToTray: true), Executable, steps.Add);
+        Assert.True(SettingsService.Get().MinimizeToTray);
+        Assert.True(AutostartService.IsEnabled());
+        Assert.Equal(((bool?)true, (bool?)true), (InstallerOptions.Current().Autostart, InstallerOptions.Current().MinimizeToTray));
+        Assert.Contains("Läuft nach dem Schließen im Tray weiter", steps);
+
+        InstallerOptions.Apply(new InstallChoices(MinimizeToTray: false), Executable, steps.Add);
+        Assert.False(SettingsService.MinimizeToTray);
+        Assert.True(AutostartService.IsEnabled()); // not given: stays
+        Assert.Contains("Kein Symbol im Tray, Schließen beendet", steps);
+
+        // a configuration locked by policy keeps its value; the step says why
+        data.Policies.Add(AccessPolicy.LockConfiguration);
+        steps.Clear();
+        InstallerOptions.Apply(new InstallChoices(MinimizeToTray: true), Executable, steps.Add);
+        Assert.False(SettingsService.MinimizeToTray);
+        Assert.Contains(steps, step => step.Contains("LockConfiguration", StringComparison.Ordinal));
     }
 
     [Fact]

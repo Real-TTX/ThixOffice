@@ -1,6 +1,8 @@
 {
   "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".accdb", "name": "Access-Datenbank", "default": true },
     { "extension": ".mdb", "name": "Access 2000-2003-Datenbank", "default": false },

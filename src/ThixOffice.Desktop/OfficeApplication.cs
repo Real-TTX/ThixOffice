@@ -27,9 +27,13 @@ namespace ThixOffice.Desktop;
 ///  - one instance per user and data folder (MatSingleInstance, DESK-05): a second start – a double click on a document –
 ///    hands its files to the running one, which opens each in a window of its own (or the window that already has it);
 ///    &lt;APP&gt;_DATA_DIR makes a development run an instance of its own;
-///  - a document per window; on Windows the last window closed ends the app, on macOS the app stays until ⌘Q (the Mac
-///    convention; a click on the Dock icon opens a new document); a downloaded update is installed when the app ends
-///    (never under the user's hands, like ThixNote); after a crash the recovery files come back as unsaved documents;
+///  - a document per window; the last window closed ends the app (Windows and macOS, <see cref="LastWindowEndsApp"/>; ⌘Q ends it
+///    too); a downloaded update is installed when the app ends (never under the user's hands, like ThixNote); after a crash the
+///    recovery files come back as unsaved documents;
+///  - "Anwendung ins Tray minimieren" (<see cref="TrayBehavior"/>; on by default for ThixMail): the icon in the tray with "&lt;App&gt; öffnen"
+///    and "Beenden"; the user closing a workspace app's window only hides it, a document app keeps running after its last window,
+///    a start in the background (<see cref="AutostartService.StartupArgument"/>) shows no window, and on macOS the Dock shows the
+///    app only while a window is open;
 ///  - crashes and hangs are reported (ProblemReports, UiWatchdog) and shown at the next start.
 /// </summary>
 public abstract class OfficeApplication : Application
@@ -38,6 +42,7 @@ public abstract class OfficeApplication : Application
     private readonly List<RecoveryInfo> _protectedRecoveries = [];
     private IClassicDesktopStyleApplicationLifetime? _desktop;
     private MatSingleInstance? _instance;
+    private MatTray? _tray;
     private Bitmap? _logo;
     private WindowIcon? _icon;
     private bool _isExiting;
@@ -80,10 +85,31 @@ public abstract class OfficeApplication : Application
     internal bool KeepsRunningWithoutWindows { get; set; }
 
     /// <summary>
-    /// Whether closing the last document window ends the app: on Windows yes (like Word); on macOS no – the app stays in
-    /// the Dock and the menu bar, a click on its icon opens a new document, ⌘Q ends it (the Mac convention).
+    /// Whether closing the last window ends the app – the same on Windows and macOS, as every Thix app does it: yes (like Word), unless
+    /// "Anwendung ins Tray minimieren" (<paramref name="minimizeToTray"/>) is on – then the app keeps running in the tray (macOS: the menu bar,
+    /// out of the Dock).
     /// </summary>
-    public static bool LastWindowEndsApp(bool isMacOS) => !isMacOS;
+    public static bool LastWindowEndsApp(bool minimizeToTray) => !minimizeToTray;
+
+    /// <summary>Whether the last window closed ends this app now (not while the self test, the snapshots or "Jetzt installieren" close windows).</summary>
+    internal bool EndsWithLastWindow => !KeepsRunningWithoutWindows && !_installingUpdate && LastWindowEndsApp(TrayBehavior.MinimizeToTray);
+
+    /// <summary>
+    /// Raised when the last window closed ends the app (<see cref="ExitApplication"/> follows). Tests listen here: their app has no lifetime to end.
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>
+    /// The user closing the window of a workspace app (its X, Alt+F4, the close button of macOS) only hides it while "Anwendung ins Tray minimieren"
+    /// is on: the app keeps working in the tray (ThixMail fetches mail). A document window always closes with its document.
+    /// </summary>
+    internal bool HidesWindowOnClose => Definition.IsWorkspace && TrayBehavior.MinimizeToTray;
+
+    /// <summary>
+    /// Whether a start shows no window: in the background (at sign-in, after a quiet install with "--start": <see cref="AutostartService.StartupArgument"/>)
+    /// while the app lives in the tray. Without the tray such a start would leave nothing to see: then it shows its window like any other.
+    /// </summary>
+    internal static bool StartsHidden(IReadOnlyList<string> args, bool minimizeToTray) => minimizeToTray && args.Contains(AutostartService.StartupArgument);
 
     /// <summary>The program file; shortcuts and file types point to it.</summary>
     public string ExecutablePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, Definition.Name);
@@ -226,7 +252,7 @@ public abstract class OfficeApplication : Application
             return;
         }
 
-        Start(files);
+        Start(files, StartsHidden(args, TrayBehavior.MinimizeToTray));
     }
 
     // ===== Documents and windows =====
@@ -282,9 +308,7 @@ public abstract class OfficeApplication : Application
     /// <summary>Shows <paramref name="document"/> in a new window.</summary>
     public OfficeWindow ShowWindow(OfficeDocument document)
     {
-        var window = new OfficeWindow(this, document);
-        _windows.Add(window);
-        window.Closed += (_, _) => OnWindowClosed(window);
+        var window = AddWindow(document);
         if (_desktop is not null && _desktop.MainWindow is null)
         {
             _desktop.MainWindow = window;
@@ -292,6 +316,19 @@ public abstract class OfficeApplication : Application
 
         window.Show();
         window.Activate();
+        return window;
+    }
+
+    /// <summary>
+    /// A window of <paramref name="document"/>, not shown yet: <see cref="ShowWindow"/>, and the main window of a workspace app that starts in the tray
+    /// (its data works – ThixMail fetches mail – until "Öffnen" in the tray shows it). Such a window is never the lifetime's MainWindow: Avalonia
+    /// shows that one when its main loop starts.
+    /// </summary>
+    internal OfficeWindow AddWindow(OfficeDocument document)
+    {
+        var window = new OfficeWindow(this, document);
+        _windows.Add(window);
+        window.Closed += (_, _) => OnWindowClosed(window);
         return window;
     }
 
@@ -495,7 +532,30 @@ public abstract class OfficeApplication : Application
     }
 
     /// <summary>
-    /// The app ends – after its last window on Windows, by ⌘Q on macOS or by <see cref="ExitApplication"/>: a downloaded
+    /// "Beenden" in the tray: every window closes – a hidden one too; each asks about its unsaved changes, and "Abbrechen" at one keeps the app
+    /// running – then the app ends (also while it lives in the tray, also on macOS).
+    /// </summary>
+    public async Task QuitAsync()
+    {
+        foreach (var window in _windows.ToList())
+        {
+            window.Close();
+            while (window.IsAskingToClose)
+            {
+                await Task.Delay(50);
+            }
+
+            if (_windows.Contains(window))
+            {
+                return; // the user kept a document open (Abbrechen)
+            }
+        }
+
+        ExitApplication();
+    }
+
+    /// <summary>
+    /// The app ends – after its last window (unless it lives in the tray), by ⌘Q on macOS or by <see cref="ExitApplication"/>: a downloaded
     /// update is installed when automatic updates are on (unless "Jetzt installieren" started it already).
     /// </summary>
     private void OnExit()
@@ -522,6 +582,8 @@ public abstract class OfficeApplication : Application
             }
         }
 
+        _tray?.Dispose(); // the icon leaves the tray at once (Windows would show it until the pointer passes over it)
+        _tray = null;
         _instance?.Dispose();
         Log.Info($"{Definition.Name} ended");
     }
@@ -601,9 +663,10 @@ public abstract class OfficeApplication : Application
     /// </summary>
     private void EndProcess(int exitCode) => Dispatcher.UIThread.Post(() => _desktop?.Shutdown(exitCode));
 
-    private void Start(IReadOnlyList<string> files)
+    /// <summary>The app's start: <paramref name="hidden"/> (<see cref="StartsHidden"/>) shows no window – the app waits in the tray.</summary>
+    private void Start(IReadOnlyList<string> files, bool hidden)
     {
-        // The app decides when it ends (OnWindowClosed: Windows after the last window, macOS by ⌘Q); either way OnExit runs.
+        // The app decides when it ends (OnWindowClosed: after the last window unless it lives in the tray; ⌘Q on macOS); either way OnExit runs.
         if (_desktop is not null)
         {
             _desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -625,10 +688,24 @@ public abstract class OfficeApplication : Application
         ApplyTheme(SettingsService.Get().Theme);
         SettingsService.Changed += (_, settings) => Ui.Post(() => ApplyTheme(settings.Theme));
 
+        // "Anwendung ins Tray minimieren": the icon while it is on, on macOS the Dock while a window shows (Einstellungen › Allgemein changes it at once)
+        ApplyTray();
+        SettingsService.Changed += (_, _) => Ui.Post(ApplyTray);
+        if (OperatingSystem.IsMacOS())
+        {
+            Visual.IsVisibleProperty.Changed.AddClassHandler<Window>((_, _) => ApplyDock());
+        }
+
+        if (hidden)
+        {
+            Log.Info($"{Definition.Name} starts in the tray");
+        }
+
         if (Definition.IsWorkspace)
         {
-            // one main window over the app's own data; files the system handed over are imported into it
-            var main = NewDocumentWindow();
+            // one main window over the app's own data – made hidden by a start in the tray (its data works, "Öffnen" shows it); files the system
+            // handed over are imported into it
+            var main = hidden ? AddWindow(CreateDocument(DocumentService.NextUntitledName())) : NewDocumentWindow();
             if (files.Count > 0)
             {
                 Dispatcher.UIThread.Post(() => _ = ImportFilesAsync(main, files), DispatcherPriority.Background);
@@ -642,7 +719,7 @@ public abstract class OfficeApplication : Application
             {
                 _ = OpenFilesAtStartAsync(documents);
             }
-            else if (recovered == 0)
+            else if (recovered == 0 && !hidden)
             {
                 NewDocumentWindow();
             }
@@ -789,11 +866,61 @@ public abstract class OfficeApplication : Application
             _desktop.MainWindow = _windows.FirstOrDefault();
         }
 
-        if (_windows.Count == 0 && _desktop is not null && !KeepsRunningWithoutWindows && !_installingUpdate && LastWindowEndsApp(OperatingSystem.IsMacOS()))
+        if (_windows.Count > 0)
         {
-            ExitApplication();
+            return;
         }
+
+        if (EndsWithLastWindow)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            if (_desktop is not null)
+            {
+                ExitApplication();
+            }
+
+            return;
+        }
+
+        ApplyDock(); // macOS: out of the Dock while the app waits in the tray
     }
+
+    // ===== Tray =====
+
+    /// <summary>
+    /// "Anwendung ins Tray minimieren": the icon in the tray (macOS: the menu bar) while it is on – made the first time it is needed, then only shown or
+    /// hidden – and on macOS the Dock follows.
+    /// </summary>
+    private void ApplyTray()
+    {
+        if (_tray is null && TrayBehavior.MinimizeToTray && !_isExiting)
+        {
+            try
+            {
+                _tray = new MatTray(this, CreateTrayMenu(), Logo);
+            }
+            catch (Exception exception) when (exception is InvalidOperationException or PlatformNotSupportedException)
+            {
+                Log.Warning($"No icon in the tray: {exception.GetType().Name}");
+            }
+        }
+
+        TrayBehavior.ApplyTrayIcon();
+        ApplyDock();
+    }
+
+    /// <summary>
+    /// The menu of the tray icon (TRAY-01): "&lt;App&gt; &lt;version&gt;", the state, "&lt;App&gt; öffnen" (also a left click on Windows: the window to the
+    /// front – a document app without one opens a new document) and "Beenden" (<see cref="QuitAsync"/>).
+    /// </summary>
+    internal MatTrayMenu CreateTrayMenu() => new(Definition.Name, AppInfo.Version, () => _ = QuitAsync())
+    {
+        Open = () => HandleActivation([]),
+    };
+
+    /// <summary>macOS: in the Dock while a window of the app is shown – or always, without the tray (<see cref="TrayBehavior.ApplyDock"/>).</summary>
+    private void ApplyDock() =>
+        TrayBehavior.ApplyDock(windowShown: _desktop?.Windows.Any(window => window.IsVisible) ?? _windows.Any(window => window.IsVisible));
 
     /// <summary>
     /// The command line of SETUP-05 with the install options of SETUP-08 (InstallerOptions; a wrong option or value: the message
@@ -879,7 +1006,9 @@ public abstract class OfficeApplication : Application
 
             if (request.Start && File.Exists(InstallService.InstalledExecutable))
             {
-                InstallService.StartInstalled();
+                // "--restart" after an update: the app as it was (the documents come back). "--start" after a quiet install (ThixLauncher passes it
+                // when the app starts at sign-in): started as at sign-in – in the tray while the app lives there, else with its window.
+                InstallService.StartInstalled(request.Action == SetupAction.Install ? AutostartService.StartupArgument : "");
             }
 
             EndProcess(exitCode);

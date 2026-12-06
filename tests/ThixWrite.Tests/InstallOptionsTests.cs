@@ -23,7 +23,9 @@ public sealed class InstallOptionsTests
         Assert.NotNull(config.DesktopShortcut);
         Assert.False(config.DesktopShortcut.Default);
         Assert.True(config.AutomaticUpdates?.Default);
-        Assert.Null(config.Autostart); // an editor does not start with the computer
+        Assert.False(config.Autostart?.Default); // an editor does not start with the computer
+        Assert.False(config.MinimizeToTray?.Default); // an ordinary program: closing its last window ends it
+        Assert.Equal(ThixWriteApp.Definition.MinimizeToTrayDefault, config.MinimizeToTray?.Default);
         Assert.Equal(
             ThixWriteApp.Definition.SupportedTypes.Select(type => (type.Extension, type.Description)).Order(),
             config.FileTypes.Select(type => (type.Extension, type.Name)).Order());
@@ -38,9 +40,11 @@ public sealed class InstallOptionsTests
         // The setup assistant asks the same: a switch per type, each as its default.
         var setup = OfficeSetup.Options(ThixWriteApp.Definition).ToList();
         Assert.Contains(setup, option => option is { Key: "type:.docx", IsOn: true });
+        Assert.Contains(setup, option => option is { Key: "autostart", IsOn: false });
+        Assert.Contains(setup, option => option is { Key: "tray", Title: "Anwendung ins Tray minimieren", IsOn: false });
         Assert.Contains(setup, option => option is { Key: "type:.odt", IsOn: false });
         var answers = OfficeSetup.Choices(setup.ToDictionary(option => option.Key, option => option.IsOn));
-        Assert.Equal(((bool?)false, (bool?)null, (bool?)true), (answers.DesktopShortcut, answers.Autostart, answers.AutomaticUpdates));
+        Assert.Equal(((bool?)false, (bool?)false, (bool?)true, (bool?)false), (answers.DesktopShortcut, answers.Autostart, answers.AutomaticUpdates, answers.MinimizeToTray));
         Assert.Equal([".docx"], answers.FileTypes);
     }
 

@@ -99,13 +99,11 @@ public static class MailSettings
         var notify = new ToggleSwitch { IsChecked = SettingsService.AppValue(MailDocument.Settings.Notifications) != "false" };
         AutomationProperties.SetName(notify, "Benachrichtigung bei neuer E-Mail");
         notify.IsCheckedChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.Notifications, notify.IsChecked == true ? null : "false");
-        var keep = new ToggleSwitch { IsChecked = SettingsService.AppValue(MailDocument.Settings.KeepRunning) == "true" };
-        AutomationProperties.SetName(keep, "Im Infobereich weiterlaufen");
-        keep.IsCheckedChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.KeepRunning, keep.IsChecked == true ? "true" : null);
         var panel = Panel();
-        panel.Children.Add(Row("Benachrichtigung bei neuer E-Mail", "Zeigt Absender und Betreff neuer Nachrichten im Posteingang – nicht, solange das Fenster von ThixMail vorn ist.", notify));
-        panel.Children.Add(Row(OperatingSystem.IsMacOS() ? "Nach dem Schließen weiter abrufen" : "Im Infobereich weiterlaufen",
-            "Wenn Sie das Fenster schließen, ruft ThixMail weiter E-Mails ab und meldet neue (Symbol im Infobereich; Beenden über sein Menü).", keep));
+        // whether ThixMail keeps fetching with its window closed is "Anwendung ins Tray minimieren" in Allgemein (every app of the suite has it)
+        panel.Children.Add(Row("Benachrichtigung bei neuer E-Mail",
+            "Zeigt Absender und Betreff neuer Nachrichten im Posteingang – nicht, solange das Fenster von ThixMail vorn ist. Mit „Anwendung ins Tray minimieren“ " +
+            "(Allgemein) auch bei geschlossenem Fenster.", notify));
         return panel;
     }
 }
