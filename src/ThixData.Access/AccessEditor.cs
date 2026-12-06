@@ -6,8 +6,10 @@ namespace ThixData.Access;
 /// <summary>
 /// Writes changes into an Access file: tables are written whole (new data pages, long values, every index built from the rows, new usage maps
 /// and a new definition on the table's own definition page), new tables get a definition page, a catalog row (MSysObjects) and permissions
-/// (MSysACEs), dropped tables lose theirs. Everything else of the file – forms, reports, macros, modules, queries, other tables, properties –
-/// stays byte for byte. Pages a table no longer uses are marked free in the global usage map (Access reuses them; "Komprimieren" removes them).
+/// (MSysACEs), dropped tables lose theirs; relationships (<see cref="SetRelationships"/>) and saved queries (<see cref="SetQueries"/>) are written
+/// where they changed. Everything else of the file – forms, reports, macros, modules, unchanged queries, other tables, properties – stays byte for
+/// byte, except that writing a table drops the queries' compiled plans (Jet compiles them again). Pages a table no longer uses are marked free in the
+/// global usage map (Access reuses them; "Komprimieren" removes them).
 /// <code>
 /// var editor = new AccessEditor(bytes);
 /// editor.WriteTable(definition, rows);
@@ -27,6 +29,7 @@ public sealed class AccessEditor
     private readonly List<(AccessTableDefinition Definition, IEnumerable<object?[]> Rows)> _writes = [];
     private readonly HashSet<int> _drops = [];
     private IReadOnlyList<AccessRelationship>? _relationships;
+    private IReadOnlyList<AccessQueryDefinition>? _queries;
     private bool _committed;
 
     public AccessEditor(byte[] file, string? password = null)
@@ -75,6 +78,16 @@ public sealed class AccessEditor
     /// MSysRelationships, a catalog row and – with referential integrity – an index on both tables; missing ones are removed with all of it.
     /// </summary>
     public void SetRelationships(IReadOnlyList<AccessRelationship> relationships) => _relationships = relationships;
+
+    /// <summary>
+    /// The saved queries the file shows after the commit (hidden ones – those of forms and reports – stay as they are). A query whose SQL and name did
+    /// not change keeps its rows byte for byte; a changed one gets new rows in MSysQueries (and Jet compiles it again), a new one a catalog row, rows and
+    /// the permissions of its container; a missing one is removed with all of it. Every SQL must be one the writer takes (<see cref="QueryProblem"/>).
+    /// </summary>
+    public void SetQueries(IReadOnlyList<AccessQueryDefinition> queries) => _queries = queries;
+
+    /// <summary>What keeps <paramref name="sql"/> from being written as a saved query of an Access file (German), or null.</summary>
+    public static string? QueryProblem(string sql) => AccessQueryWriter.Problem(sql);
 
     // ------------------------------------------------------------------------------------------------------------ plans
 
@@ -1101,12 +1114,31 @@ public sealed class AccessEditor
             RewriteSystemTable(relationships.Definition, rows);
         }
 
+        // a table written anew may have other fields: the queries' compiled plans (Lv) go, Jet compiles them again from MSysQueries
+        if (plans.Count > 0 || _drops.Count > 0)
+        {
+            foreach (var row in catalog.Where(r => Int(r.GetValueOrDefault("Type")) == AccessDatabase.QueryObject && r.GetValueOrDefault("Lv") is not null))
+            {
+                row["Lv"] = null;
+                catalogChanged = true;
+            }
+        }
+
+        var newQueryIds = new List<int>();
+        var droppedQueryIds = new HashSet<int>();
+        if (_queries is not null)
+        {
+            catalogChanged |= UpdateQueries(catalog, parentId, template, now, newQueryIds, droppedQueryIds);
+        }
+
         var removedRelationshipIds = _base.CatalogRows.Where(r => Int(r.GetValueOrDefault("Type")) == 8).Select(r => Int(r.GetValueOrDefault("Id")))
             .Where(id => catalog.All(r => !(Int(r.GetValueOrDefault("Type")) == 8 && Int(r.GetValueOrDefault("Id")) == id))).ToHashSet();
-        if (_base.SystemTable("MSysACEs") is { } aces && (newIds.Count > 0 || dropped.Count > 0 || newRelationshipIds.Count > 0 || removedRelationshipIds.Count > 0))
+        if (_base.SystemTable("MSysACEs") is { } aces
+            && (newIds.Count > 0 || dropped.Count > 0 || newRelationshipIds.Count > 0 || removedRelationshipIds.Count > 0 || newQueryIds.Count > 0 || droppedQueryIds.Count > 0))
         {
             var rows = aces.Rows.Select(r => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)).ToList();
-            rows.RemoveAll(r => dropped.Any(t => t.ObjectId == Int(r.GetValueOrDefault("ObjectId"))) || removedRelationshipIds.Contains(Int(r.GetValueOrDefault("ObjectId"))));
+            rows.RemoveAll(r => dropped.Any(t => t.ObjectId == Int(r.GetValueOrDefault("ObjectId"))) || removedRelationshipIds.Contains(Int(r.GetValueOrDefault("ObjectId")))
+                                || droppedQueryIds.Contains(Int(r.GetValueOrDefault("ObjectId"))));
             var owner = catalog.FirstOrDefault(r => string.Equals(r.GetValueOrDefault("Name") as string, "MSysDb", StringComparison.OrdinalIgnoreCase))?.GetValueOrDefault("Owner");
 
             // what Jet gives a new object without a pattern: the inheritable permissions of its container, the first (the creator's) for the database's owner
@@ -1125,7 +1157,8 @@ public sealed class AccessEditor
                 pattern = Inherited(parentId);
             }
 
-            foreach (var id in newIds)
+            // a query lives in the container "Tables" like a table and gets the same permissions (Jet does that)
+            foreach (var id in newIds.Concat(newQueryIds))
             {
                 foreach (var entry in pattern)
                 {
@@ -1164,6 +1197,119 @@ public sealed class AccessEditor
         {
             RewriteSystemTable(_base.Catalog, catalog);
         }
+    }
+
+    /// <summary>
+    /// The saved queries of <see cref="SetQueries"/> in MSysObjects and MSysQueries: unchanged ones stay, renamed ones get their new name, changed ones
+    /// new rows (their compiled plan goes), new ones a catalog row with the next negative id; visible queries not asked for go. True when the catalog
+    /// changed.
+    /// </summary>
+    private bool UpdateQueries(List<Dictionary<string, object?>> catalog, int parentId, Dictionary<string, object?>? template, DateTime now,
+        List<int> newIds, HashSet<int> droppedIds)
+    {
+        var table = _base.SystemTable("MSysQueries") ?? throw new InvalidDataException("Die Access-Datei hat keine Tabelle MSysQueries.");
+        var visible = catalog.Where(r => Int(r.GetValueOrDefault("Type")) == AccessDatabase.QueryObject && (Int(r.GetValueOrDefault("Flags")) & 0x08) == 0).ToList();
+        var claimed = new HashSet<int>();
+        var rewritten = new Dictionary<int, List<QueryRow>>();
+        var changed = false;
+        var negativeIds = catalog.Select(r => Int(r.GetValueOrDefault("Id"))).Where(id => id < 0).ToList();
+        var nextId = negativeIds.Count == 0 ? int.MinValue : negativeIds.Max() + 1;
+        var stored = AccessQueries.Rows(table.Rows).GroupBy(r => r.ObjectId).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var query in _queries!)
+        {
+            var sourceName = query.SourceName ?? query.Name;
+            var row = visible.FirstOrDefault(r => string.Equals(r.GetValueOrDefault("Name") as string, sourceName, StringComparison.OrdinalIgnoreCase)
+                                                  && !claimed.Contains(Int(r.GetValueOrDefault("Id"))));
+            if (row is not null)
+            {
+                var id = Int(row.GetValueOrDefault("Id"));
+                claimed.Add(id);
+
+                // the same SQL as read, or SQL that gives the rows the file has: the query stays as it is (only a new name is written)
+                var read = _base.Queries.FirstOrDefault(q => q.ObjectId == id);
+                var sameSql = read is not null && string.Equals(read.Sql, query.Sql, StringComparison.Ordinal);
+                (AccessQueryType Type, List<QueryRow> Rows)? parsed = null;
+                if (!sameSql)
+                {
+                    parsed = AccessQueryWriter.Rows(query.Sql);
+                    sameSql = SameRows(parsed.Value.Rows, stored.GetValueOrDefault(id) ?? []);
+                }
+
+                if (sameSql && string.Equals(row.GetValueOrDefault("Name") as string, query.Name, StringComparison.Ordinal))
+                {
+                    continue; // untouched: its rows stay byte for byte
+                }
+
+                row["Name"] = query.Name;
+                row["DateUpdate"] = now;
+                if (!sameSql)
+                {
+                    rewritten[id] = parsed!.Value.Rows;
+                    row["Flags"] = (Int(row.GetValueOrDefault("Flags")) & ~0xF0) | AccessQueryWriter.ObjectFlags(parsed.Value.Type);
+                    row["Lv"] = null;
+                }
+
+                changed = true;
+                continue;
+            }
+
+            var (type, rows) = AccessQueryWriter.Rows(query.Sql);
+            var newId = nextId++;
+            catalog.Add(new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Id"] = newId,
+                ["ParentId"] = parentId,
+                ["Name"] = query.Name,
+                ["Type"] = (short)AccessDatabase.QueryObject,
+                ["DateCreate"] = now,
+                ["DateUpdate"] = now,
+                ["Flags"] = AccessQueryWriter.ObjectFlags(type),
+                ["Owner"] = template?.GetValueOrDefault("Owner"),
+            });
+            newIds.Add(newId);
+            rewritten[newId] = rows;
+            changed = true;
+        }
+
+        foreach (var row in visible.Where(r => !claimed.Contains(Int(r.GetValueOrDefault("Id")))))
+        {
+            droppedIds.Add(Int(row.GetValueOrDefault("Id")));
+            catalog.Remove(row);
+            changed = true;
+        }
+
+        if (rewritten.Count > 0 || droppedIds.Count > 0)
+        {
+            var rows = table.Rows.Select(r => new Dictionary<string, object?>(r, StringComparer.OrdinalIgnoreCase)).ToList();
+            rows.RemoveAll(r => rewritten.ContainsKey(Int(r.GetValueOrDefault("ObjectId"))) || droppedIds.Contains(Int(r.GetValueOrDefault("ObjectId"))));
+            foreach (var (id, queryRows) in rewritten)
+            {
+                rows.AddRange(queryRows.Select(r => AccessQueries.Values(r with { ObjectId = id })));
+            }
+
+            RewriteSystemTable(table.Definition, rows);
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    /// True when a query's new rows say what its stored rows say: LvExtra counts only for text parameters (Jet leaves leftovers in it elsewhere), and a
+    /// deletion's row of * is the same as none (Jet shows both as DELETE *).
+    /// </summary>
+    internal static bool SameRows(IEnumerable<QueryRow> written, IEnumerable<QueryRow> stored)
+    {
+        static string Key(QueryRow r) =>
+            string.Join('\u0001', r.Attribute, r.Expression?.Trim(), r.Flag, r.Name1, r.Name2, r.Order, r.Attribute == AccessQueries.ParameterAttribute && r.Flag == 10 ? r.Extra : null);
+
+        static List<string> Keys(IEnumerable<QueryRow> rows)
+        {
+            var list = rows.ToList();
+            var deletes = list.Any(r => r.Attribute == AccessQueries.TypeAttribute && r.Flag == (short)AccessQueryType.Delete);
+            return list.Where(r => !(deletes && r.Attribute == AccessQueries.FlagAttribute && r.Flag == 1)).Select(Key).Order(StringComparer.Ordinal).ToList();
+        }
+
+        return Keys(written).SequenceEqual(Keys(stored));
     }
 
     /// <summary>A system table written again with its own definition (columns, indexes and type unchanged) and the given rows.</summary>

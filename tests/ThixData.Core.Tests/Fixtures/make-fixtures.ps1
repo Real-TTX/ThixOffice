@@ -127,3 +127,24 @@ foreach ($procedure in $catalog.Procedures) { $sql += "PROC`t" + $procedure.Name
 $db.Close()
 [void][Runtime.InteropServices.Marshal]::ReleaseComObject($catalog)
 Write-Output "written $path"
+
+# jet4-queries.mdb: every shape of saved query in jet4-queries.sql (blocks between lines '===='; the queries are Q01, Q02 ...), made with DAO's
+# CreateQueryDef as Access makes them - Jet's own rows in MSysQueries, which AccessQueryWriter is held to
+$path = Join-Path $Folder 'jet4-queries.mdb'
+if (Test-Path $path) { Remove-Item $path }
+$engine = New-Object -ComObject DAO.DBEngine.36
+$dao = $engine.CreateDatabase($path, ';LANGID=0x0409;CP=1252;COUNTRY=0', 64)
+$dao.Execute('CREATE TABLE Kunden (KundenNr COUNTER CONSTRAINT PrimaryKey PRIMARY KEY, Firma TEXT(80), Ort TEXT(50), Umsatz CURRENCY, Seit DATETIME)')
+$dao.Execute('CREATE TABLE Bestellungen (BestellNr COUNTER PRIMARY KEY, KundenNr INTEGER, Betrag CURRENCY, Datum DATETIME)')
+$dao.Execute('CREATE TABLE Artikel (ArtikelNr COUNTER PRIMARY KEY, BestellNr INTEGER, Name TEXT(50))')
+$dao.Execute('CREATE TABLE [Meine Tabelle] (ID COUNTER PRIMARY KEY, [Mein Feld] TEXT(50))')
+$text = [IO.File]::ReadAllText((Join-Path $Folder 'jet4-queries.sql'), [Text.Encoding]::UTF8).Replace("`r`n", "`n")
+$i = 0
+foreach ($block in ($text -split "`n====`n")) {
+  $block = $block.Trim("`n").Replace("`n", "`r`n")
+  if ($block.Trim().Length -eq 0) { continue }
+  $i++
+  try { [void]$dao.CreateQueryDef(('Q{0:D2}' -f $i), $block) } catch { throw "Q$i $block : $_" }
+}
+$dao.Close()
+Write-Output "written $path ($i queries)"

@@ -7,7 +7,7 @@ import java.util.*;
 /**
  * Opens an Access file with Jackcess and checks every table: the rows read, and per index that it holds exactly the rows it should (rows without a
  * value are left out of an index that ignores nulls), in the order of Jackcess's own keys, and that a search finds every row's key.
- * Prints a line per index, the relationships, then "OK" or "PROBLEMS n".
+ * Prints a line per index, the relationships, the saved queries as Jackcess reads them (its own SQL of MSysQueries), then "OK" or "PROBLEMS n".
  */
 public class Check {
     private static Method createEntryBytes;
@@ -37,6 +37,11 @@ public class Check {
             }
             for (Relationship r : db.getRelationships()) {
                 System.out.println("rel " + r.getName() + " " + r.getFromTable().getName() + "->" + r.getToTable().getName() + " integrity " + r.hasReferentialIntegrity());
+            }
+            for (com.healthmarketscience.jackcess.query.Query q : db.getQueries()) {
+                String sql;
+                try { sql = q.toSQLString().replace("\r\n", "⏎").trim(); } catch (Exception e) { sql = "UNREADABLE " + e.getMessage(); }
+                System.out.println("query " + q.getName() + " " + q.getType() + " " + sql);
             }
             System.out.println(problems == 0 ? "OK" : "PROBLEMS " + problems);
         }

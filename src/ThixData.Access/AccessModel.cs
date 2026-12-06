@@ -186,7 +186,20 @@ public enum AccessQueryType
 }
 
 /// <summary>A saved query: its name, type and SQL as Access's SQL view shows it.</summary>
-public sealed record AccessQuery(string Name, AccessQueryType Type, string Sql, bool IsHidden);
+public sealed record AccessQuery(string Name, AccessQueryType Type, string Sql, bool IsHidden)
+{
+    /// <summary>Its id in MSysObjects (and MSysQueries).</summary>
+    public int ObjectId { get; init; }
+}
+
+/// <summary>
+/// A saved query to write into an Access file (<see cref="AccessEditor.SetQueries"/>): its name and Access SQL; <see cref="SourceName"/> is the name
+/// the file has for it (a renamed query keeps its object), null for a new one.
+/// </summary>
+public sealed record AccessQueryDefinition(string Name, string Sql)
+{
+    public string? SourceName { get; init; }
+}
 
 /// <summary>What else the file has: forms, reports, macros, modules, linked tables (listed, kept).</summary>
 public enum AccessObjectKind
