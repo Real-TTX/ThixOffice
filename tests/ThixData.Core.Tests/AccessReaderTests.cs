@@ -49,13 +49,7 @@ public sealed class AccessQuerySqlTests
         Assert.Equal(expected.Count, database.Queries.Count);
         foreach (var query in database.Queries)
         {
-            var jet = Normalize(expected[query.Name]);
-            if (query.Name == "KundenNachOrt")
-            {
-                jet = jet.Replace("Text (50)", "Text (255)", StringComparison.Ordinal); // Jet keeps the parameter's size elsewhere
-            }
-
-            Assert.Equal(jet, Normalize(query.Sql));
+            Assert.Equal(Normalize(expected[query.Name]), Normalize(query.Sql)); // a text parameter's length is LvExtra
         }
     }
 }
