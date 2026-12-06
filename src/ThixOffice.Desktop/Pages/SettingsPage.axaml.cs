@@ -46,6 +46,12 @@ public partial class SettingsPage : UserControl
         ThemeChoice.SelectionChanged += (_, _) => Change(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) });
         RibbonSwitch.IsCheckedChanged += (_, _) => OnRibbonChanged();
         AutostartSwitch.IsCheckedChanged += (_, _) => OnAutostartChanged();
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) =>
+        {
+            Change(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true });
+            AutostartRow.Description = AutostartDescription(AppInfo.ProductName, SettingsService.MinimizeToTray, OperatingSystem.IsMacOS());
+        };
         BackupSwitch.IsCheckedChanged += (_, _) => Change(settings => settings with { KeepBackupCopy = BackupSwitch.IsChecked == true });
         RecoverChoice.SelectionChanged += (_, _) => Change(settings => settings with { AutoRecoverMinutes = SettingsService.AutoRecoverChoices[Math.Max(0, RecoverChoice.SelectedIndex)] });
         RecentChoice.SelectionChanged += (_, _) => Change(settings => settings with { RecentListSize = SettingsService.RecentListSizeChoices[Math.Max(0, RecentChoice.SelectedIndex)] });
@@ -119,7 +125,9 @@ public partial class SettingsPage : UserControl
         SpellingSwitch.IsChecked = settings.CheckSpellingAsYouType;
         RibbonSwitch.IsChecked = settings.IsRibbonCollapsed;
         AutostartRow.IsVisible = AutostartService.IsSupported;
+        AutostartRow.Description = AutostartDescription(definition.Name, SettingsService.MinimizeToTray, OperatingSystem.IsMacOS());
         AutostartSwitch.IsChecked = AutostartService.IsSupported && AutostartService.IsEnabled();
+        TraySwitch.IsChecked = SettingsService.MinimizeToTray;
 
         // a workspace app saves nothing in files: no tab "Speichern"
         SaveTabItem.IsVisible = !definition.IsWorkspace;
@@ -136,7 +144,7 @@ public partial class SettingsPage : UserControl
             ? $"{definition.Name} steht unter „Öffnen mit“ für {types}. Welches Programm ein Typ standardmäßig öffnet, legen Sie in den Standard-Apps von Windows fest."
             : $"{definition.Name} ist für {types} noch nicht eingetragen (es wurde nicht installiert). „Erneut eintragen“ holt das nach.";
 
-        foreach (var control in new Control[] { ThemeChoice, UserNameBox, UserInitialsBox, SpellingSwitch, AutostartSwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
+        foreach (var control in new Control[] { ThemeChoice, UserNameBox, UserInitialsBox, SpellingSwitch, AutostartSwitch, TraySwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
         {
             control.IsEnabled = !locked;
         }
@@ -156,6 +164,13 @@ public partial class SettingsPage : UserControl
 
     private static int IndexOfNearest(IReadOnlyList<int> choices, int value) =>
         choices.Select((choice, index) => (distance: Math.Abs(choice - value), index)).MinBy(pair => pair.distance).index;
+
+    /// <summary>What a start at sign-in shows: with "Anwendung ins Tray minimieren" no window (the tray), else the app's window.</summary>
+    internal static string AutostartDescription(string appName, bool minimizeToTray, bool isMacOS) => !minimizeToTray
+        ? $"{appName} startet beim Anmelden am Computer und öffnet sein Fenster."
+        : isMacOS
+            ? $"{appName} startet beim Anmelden am Computer ohne Fenster in der Menüleiste."
+            : $"{appName} startet beim Anmelden am Computer ohne Fenster im Infobereich der Taskleiste.";
 
     internal static string ChannelName(string channel) => channel switch
     {

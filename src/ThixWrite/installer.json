@@ -1,6 +1,8 @@
 {
   "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".docx", "name": "Word-Dokument", "default": true },
     { "extension": ".odt", "name": "OpenDocument-Text", "default": false },

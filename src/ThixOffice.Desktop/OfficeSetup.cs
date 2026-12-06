@@ -11,8 +11,8 @@ namespace ThixOffice.Desktop;
 /// The Windows setup of every app in MatDesktop's setup window (SETUP-01, SETUP-02): one window for install, update and
 /// uninstall, 600 × 560, the footer with "Version x · channel" (SETUP-07). Install: Welcome (per user, no administrator
 /// rights, where to: SETUP-03) → Options (what the app's installer.json offers, SETUP-08: desktop shortcut, automatic
-/// updates, a switch per document type – the same questions ThixLauncher asks; no autostart: an editor does not start with
-/// the computer) → Progress → Finish. Update: Welcome with the installed and the new version → Progress → Finish. Uninstall:
+/// updates, the start at sign-in, "Anwendung ins Tray minimieren", a switch per document type – the same questions ThixLauncher
+/// asks, each as the app's default) → Progress → Finish. Update: Welcome with the installed and the new version → Progress → Finish. Uninstall:
 /// what goes and "Auch meine Einstellungen löschen" (off; documents are never deleted) → Progress → Finish (SETUP-04).
 /// The work (InstallService) runs on a background task and reports its steps.
 /// </summary>
@@ -130,6 +130,11 @@ public static class OfficeSetup
             yield return MatSetupOption.Autostart() with { IsOn = autostart.Default };
         }
 
+        if (config.MinimizeToTray is { } tray)
+        {
+            yield return new MatSetupOption(TrayKey, TrayBehavior.Title, TrayBehavior.DescriptionFor(definition.Name, OperatingSystem.IsMacOS()), tray.Default);
+        }
+
         foreach (var type in config.FileTypes)
         {
             yield return new MatSetupOption(FileTypeKey + type.Extension, $"{type.Extension}-Dateien mit {definition.Name} öffnen", type.Name, type.Default);
@@ -143,9 +148,13 @@ public static class OfficeSetup
         options.TryGetValue("updates", out var updates) ? updates : null,
         InstallerOptions.Config.FileTypes.Count == 0
             ? null
-            : InstallerOptions.Config.FileTypes.Where(type => options.GetValueOrDefault(FileTypeKey + type.Extension)).Select(type => type.Extension).ToList());
+            : InstallerOptions.Config.FileTypes.Where(type => options.GetValueOrDefault(FileTypeKey + type.Extension)).Select(type => type.Extension).ToList(),
+        options.TryGetValue(TrayKey, out var tray) ? tray : null);
 
     private const string FileTypeKey = "type:";
+
+    /// <summary>The key of "Anwendung ins Tray minimieren" (the same as in ThixLauncher's install dialog).</summary>
+    private const string TrayKey = "tray";
 
     /// <summary>A note under the text of a step, in the tint of information.</summary>
     private static InfoBar Note(string text)

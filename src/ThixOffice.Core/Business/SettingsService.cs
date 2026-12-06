@@ -75,6 +75,9 @@ public static class SettingsService
         return settings with { AppValues = values };
     });
 
+    /// <summary>"Anwendung ins Tray minimieren" as it applies: the user's choice, else the app's default (<see cref="OfficeAppDefinition.MinimizeToTrayDefault"/>).</summary>
+    public static bool MinimizeToTray => Get().MinimizeToTray ?? AppInfo.Definition.MinimizeToTrayDefault;
+
     /// <summary>The author of new comments: the name set in Allgemein, else the user's name from the system.</summary>
     public static string AuthorName => Get().UserName is { Length: > 0 } name ? name : UserIdentity.DisplayName;
 

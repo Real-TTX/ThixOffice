@@ -1,6 +1,8 @@
 {
   "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".pptx", "name": "PowerPoint-Präsentation", "default": true },
     { "extension": ".pptm", "name": "PowerPoint-Präsentation mit Makros", "default": false },

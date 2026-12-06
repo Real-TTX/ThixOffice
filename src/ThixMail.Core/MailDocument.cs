@@ -646,7 +646,6 @@ public sealed class MailDocument : OfficeDocument
         public const string ComposeSize = "mail.composeSize";
         public const string Notifications = "mail.notifications";
         public const string NotificationSound = "mail.notificationSound";
-        public const string KeepRunning = "mail.keepRunning";
         public const string CacheBudgetMb = "mail.cacheBudgetMb";
         public const string ConfirmDelete = "mail.confirmDelete";
     }

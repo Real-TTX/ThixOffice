@@ -387,10 +387,103 @@ public sealed class ShellTests
     }
 
     [Fact]
-    public void Closing_the_last_window_ends_the_app_on_Windows_but_not_on_macOS()
+    public void Closing_the_last_window_ends_the_app_unless_it_lives_in_the_tray()
     {
-        Assert.True(OfficeApplication.LastWindowEndsApp(isMacOS: false));
-        Assert.False(OfficeApplication.LastWindowEndsApp(isMacOS: true));
+        Assert.True(OfficeApplication.LastWindowEndsApp(minimizeToTray: false)); // on Windows and macOS alike
+        Assert.False(OfficeApplication.LastWindowEndsApp(minimizeToTray: true));
+
+        // A start in the background (at sign-in, after a quiet install with "--start") shows no window only while the app lives in the tray.
+        Assert.True(OfficeApplication.StartsHidden(["--autostart"], minimizeToTray: true));
+        Assert.False(OfficeApplication.StartsHidden(["--autostart"], minimizeToTray: false));
+        Assert.False(OfficeApplication.StartsHidden([], minimizeToTray: true));
+    }
+
+    [AvaloniaFact]
+    public async Task Anwendung_ins_Tray_minimieren_turned_on_keeps_ThixTest_in_the_tray_after_its_last_window_and_off_again_ends_it()
+    {
+        using var data = new TestData();
+        var icon = new TrayIcon();
+        TrayIcon.SetIcons(Application.Current!, [icon]);
+        var exits = 0;
+        void CountExit(object? sender, EventArgs e) => exits++;
+        TestData.App.ExitRequested += CountExit;
+        try
+        {
+            // off by default (an ordinary program): no icon, and a start at sign-in opens the window
+            Assert.False(TestOfficeApp.TestDefinition.MinimizeToTrayDefault);
+            Assert.False(SettingsService.MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            var window = TestData.App.NewDocumentWindow();
+            window.ShowSettings(SettingsPage.GeneralTab);
+            TestData.Settle();
+            var page = Assert.IsType<SettingsPage>(window.Backstage.CurrentPage);
+            Assert.False(page.TraySwitch.IsChecked);
+            Assert.Equal("Anwendung ins Tray minimieren", page.TrayRow.Title);
+            Assert.Contains("Schließen beendet ThixTest", page.TrayRow.Description);
+            Assert.Equal("ThixTest startet beim Anmelden am Computer und öffnet sein Fenster.", page.AutostartRow.Description);
+
+            // turned on in Einstellungen › Allgemein: the icon is there, a start at sign-in shows no window, the last window closes with its document
+            // and ThixTest keeps running in the tray
+            page.TraySwitch.IsChecked = true;
+            TestData.Settle();
+            Assert.True(SettingsService.Get().MinimizeToTray);
+            Assert.Contains("ohne Fenster", page.AutostartRow.Description);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.True(icon.IsVisible);
+            window.CloseToTrayOrExit();
+            TestData.Settle();
+            Assert.Empty(TestData.App.DocumentWindows);
+            Assert.Equal(0, exits);
+
+            // the tray's menu (TRAY-01): "ThixTest öffnen" opens a new document, "Beenden" is last
+            var menu = TestData.App.CreateTrayMenu().Build();
+            Assert.Equal("ThixTest öffnen", menu.Single(entry => entry.Role == MatTrayRole.Open).Text);
+            Assert.Equal("Beenden", menu[^1].Text);
+            menu.Single(entry => entry.Role == MatTrayRole.Open).Run!();
+            TestData.Settle();
+            window = Assert.Single(TestData.App.DocumentWindows);
+            Assert.True(window.IsVisible);
+
+            // "Beenden" asks about unsaved changes first: Abbrechen keeps the document and ThixTest
+            ((TestEditor)window.Editor).Box.Text = "Ungespeichert";
+            TestData.Settle();
+            var quit = TestData.App.QuitAsync();
+            await SettleUntil(() => window.OwnedWindows.OfType<QuestionDialog>().Any());
+            window.OwnedWindows.OfType<QuestionDialog>().Single().Buttons[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Abbrechen
+            await SettleUntil(() => quit.IsCompleted);
+            Assert.Same(window, Assert.Single(TestData.App.DocumentWindows));
+            Assert.Equal(0, exits);
+
+            // closed without saving: the window goes, ThixTest stays in the tray
+            window.CloseToTrayOrExit();
+            await SettleUntil(() => window.OwnedWindows.OfType<QuestionDialog>().Any());
+            window.OwnedWindows.OfType<QuestionDialog>().Single().Buttons[2].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Nicht speichern
+            await SettleUntil(() => TestData.App.DocumentWindows.Count == 0);
+            Assert.Equal(0, exits);
+
+            // off again: no icon, the last window closed ends ThixTest – on macOS too
+            window = TestData.App.NewDocumentWindow();
+            window.ShowSettings(SettingsPage.GeneralTab);
+            TestData.Settle();
+            page = Assert.IsType<SettingsPage>(window.Backstage.CurrentPage);
+            Assert.True(page.TraySwitch.IsChecked);
+            page.TraySwitch.IsChecked = false;
+            TestData.Settle();
+            Assert.False(SettingsService.MinimizeToTray);
+            TrayBehavior.ApplyTrayIcon();
+            Assert.False(icon.IsVisible);
+            window.CloseToTrayOrExit();
+            TestData.Settle();
+            Assert.Empty(TestData.App.DocumentWindows);
+            Assert.Equal(1, exits);
+        }
+        finally
+        {
+            TestData.App.ExitRequested -= CountExit;
+            TrayIcon.SetIcons(Application.Current!, []);
+            icon.Dispose();
+        }
     }
 
     [AvaloniaFact]

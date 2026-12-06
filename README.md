@@ -363,7 +363,8 @@ dem Mailserver und – zum Lesen ohne Verbindung – auf diesem Computer, **nie 
 - **Einladungen** in E-Mails: eine Leiste mit Zeit, Ort, Organisator und den Überschneidungen in Ihrem Kalender; **Zusagen**, **Mit Vorbehalt** oder
   **Absagen** trägt den Termin ein (oder nimmt ihn heraus) und schickt dem Organisator die Antwort. Absender werden mit einem Klick zu Kontakten.
 - **Benachrichtigung** bei neuer E-Mail (solange ThixMail nicht vorn ist) als Windows-Benachrichtigung im Info-Center bzw. in der Mitteilungszentrale
-  des Mac – ein Klick zeigt die Nachricht –, auf Wunsch Weiterlaufen im Infobereich; **Drucken** und **Als PDF speichern** einer Nachricht; **.eml**
+  des Mac – ein Klick zeigt die Nachricht –; ThixMail startet mit der Anmeldung und läuft nach dem Schließen im Infobereich bzw. in der Menüleiste
+  weiter („Anwendung ins Tray minimieren“, abschaltbar); **Drucken** und **Als PDF speichern** einer Nachricht; **.eml**
   öffnen (Doppelklick, „Öffnen mit“) und speichern.
 - **Regeln** wie in Outlook (Start › Regel erstellen, Einstellungen › Regeln): wenn Absender, Empfänger oder Betreff etwas enthalten oder eine Anlage
   dabei ist – verschieben, als gelesen markieren, kategorisieren, kennzeichnen oder löschen; sie laufen bei neuer Mail und auf Wunsch sofort
@@ -502,9 +503,16 @@ Text (.txt) oder CSV fragt die App, ob ohne Kennwort gespeichert werden soll.
 - **Windows:** `ThixWriteSetup.exe`, `ThixCalcSetup.exe`, `ThixShowSetup.exe`, `ThixContactsSetup.exe`, `ThixMailSetup.exe` bzw. `ThixDataSetup.exe` aus dem Release-Kanal herunterladen und starten. Das Programm installiert sich selbst für
   das eigene Benutzerkonto (ohne Administratorrechte) nach `%LocalAppData%\Programs\ThixWrite`, trägt sich im Startmenü, unter
   „Installierte Apps“ und unter „Öffnen mit“ für alle Dateitypen ein, die es öffnet (ThixWrite: .docx, .odt, .txt). Das Setup
-  fragt, ob eine Desktop-Verknüpfung entstehen soll, ob Updates automatisch installiert werden und welche Dateitypen die App
-  standardmäßig öffnet (vorausgewählt nur das eigene Format: .docx, .xlsx bzw. .pptx). Eine Wahl, die Sie selbst unter „Öffnen
-  mit“ / „Standard-Apps“ getroffen haben, bleibt. Entfernen über „Installierte Apps“.
+  fragt, ob eine Desktop-Verknüpfung entstehen soll, ob Updates automatisch installiert werden, ob die App mit der Anmeldung
+  startet, ob sie ins Tray minimiert wird und welche Dateitypen sie standardmäßig öffnet (vorausgewählt nur das eigene Format:
+  .docx, .xlsx bzw. .pptx). Eine Wahl, die Sie selbst unter „Öffnen mit“ / „Standard-Apps“ getroffen haben, bleibt. Entfernen
+  über „Installierte Apps“.
+- **Anwendung ins Tray minimieren** (Setup, ThixLauncher, Einstellungen › Allgemein): an – ein Symbol im Infobereich der
+  Taskleiste (macOS: in der Menüleiste) mit „<App> öffnen“ und „Beenden“; das Schließen des Fensters von ThixMail und
+  ThixContacts blendet es nur aus, ThixWrite, ThixCalc, ThixShow und ThixData laufen nach dem letzten Dokumentfenster weiter;
+  ein Start mit der Anmeldung zeigt kein Fenster; auf dem Mac steht die App nur im Dock, solange ein Fenster offen ist. Aus –
+  kein Symbol, die App endet mit ihrem letzten Fenster (auch auf dem Mac). Voreingestellt an (und Start mit der
+  Anmeldung an) nur bei ThixMail – neue E-Mails sollen ankommen; bei den anderen Apps beides aus.
 - **macOS:** `ThixWrite-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixWrite in „Programme“ ziehen.
 - Updates kommen automatisch aus dem eigenen Kanal (`release-channel` für main, `nightly-channel` für dev) und werden
   installiert, wenn ThixWrite geschlossen wird – nie mitten in der Arbeit. „Jetzt installieren“ (Einstellungen › Updates)
@@ -515,14 +523,15 @@ Text (.txt) oder CSV fragt die App, ob ohne Kennwort gespeichert werden soll.
 was angeboten wird, steht in `src/<App>/installer.json` und im Update-Manifest unter `installer`):
 
 ```
-ThixWriteSetup.exe --quiet --desktop-shortcut=yes --automatic-updates=yes --file-types=.docx,.odt [--start]
+ThixWriteSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes --minimize-to-tray=no --file-types=.docx,.odt [--start]
 ThixWrite.exe --configure --file-types=none     # nur anwenden (macOS: ThixWrite.app/Contents/MacOS/ThixWrite --configure …)
 ThixWrite.exe --uninstall --quiet
 ```
 
 `--file-types` nimmt Endungen (mit oder ohne Punkt), `none` oder `default`. Nicht angegebene Optionen: bei der
-Erstinstallation der Standard, bei einem Update bleibt es, wie es ist. Ein falscher Wert oder eine Option, die die App nicht
-anbietet (z. B. `--autostart=yes`), bricht mit Exit-Code 2 ab, ohne etwas zu installieren.
+Erstinstallation der Standard, bei einem Update bleibt es, wie es ist. `--start` startet die App danach wie bei der Anmeldung
+(mit „Anwendung ins Tray minimieren“ ohne Fenster). Ein falscher Wert oder eine Option, die die App nicht anbietet, bricht mit
+Exit-Code 2 ab, ohne etwas zu installieren.
 
 ![Einrichtung](docs/images/thixwrite-setup-welcome-light.png)
 
