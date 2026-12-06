@@ -40,10 +40,18 @@ public sealed class DatasheetUiTests
         Assert.Equal("Grüße aus Köln", editor.Session.ReadRows("Tabelle1", RowQuery.All, 0, 1)[0].Values[1]);
         Assert.True(window.Document.IsDirty);
 
-        // Strg+Z takes the record back, Strg+Y brings it again
+        // Strg+Z takes the record back, Strg+Y (⇧⌘Z on the Mac) brings it again
         await PressAsync(window, PhysicalKey.Z, CommandKey);
         Assert.Equal(0, editor.Session.CountRows("Tabelle1", RowQuery.All));
-        await PressAsync(window, PhysicalKey.Y, CommandKey);
+        if (OperatingSystem.IsMacOS())
+        {
+            await PressAsync(window, PhysicalKey.Z, CommandKey | Avalonia.Input.RawInputModifiers.Shift);
+        }
+        else
+        {
+            await PressAsync(window, PhysicalKey.Y, CommandKey);
+        }
+
         Assert.Equal(1, editor.Session.CountRows("Tabelle1", RowQuery.All));
         Assert.Contains(field, editor.Session.TableOf("Tabelle1").Fields.Select(f => f.Name));
     }
