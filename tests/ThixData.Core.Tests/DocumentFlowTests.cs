@@ -175,10 +175,10 @@ public sealed class RelationshipFlowTests(ITestOutputHelper output)
 [Collection("documents")]
 public sealed class SaveLossTests
 {
-    private static ThixOffice.Core.Models.DocumentType TypeOf(string extension) => ThixDataApp.Definition.SupportedTypes.First(t => t.Extension == extension);
+    internal static ThixOffice.Core.Models.DocumentType TypeOf(string extension) => ThixDataApp.Definition.SupportedTypes.First(t => t.Extension == extension);
 
     [Fact]
-    public void Queries_ThixData_cannot_write_into_Access_files_are_named_before_saving()
+    public void Only_queries_Access_cannot_store_are_named_before_saving()
     {
         using var data = new TestData();
         var path = data.File("Abfragen.mdb");
@@ -187,19 +187,95 @@ public sealed class SaveLossTests
         var session = document.Session;
         Assert.Empty(document.SaveLosses(TypeOf(".mdb")));
 
+        // new, deleted, renamed: all of it goes into the file
         session.SaveQuery(new QuerySchema("NeueAbfrage", "SELECT Firma FROM Kunden"));
-        var deleted = session.Schema.Queries.First(q => q.Name != "NeueAbfrage").Name;
-        session.DeleteQuery(deleted);
+        session.DeleteQuery("AlteLoeschen");
+        session.RenameQuery("AlleKunden", "Alle Kunden");
+        Assert.Empty(document.SaveLosses(TypeOf(".mdb")));
+
+        // SQL Access cannot store as a query: a new one stays out, a changed one keeps its old version
+        session.SaveQuery(new QuerySchema("Einseitig", "SELECT Kunden.Firma FROM Kunden INNER JOIN Bestellungen ON Bestellungen.Betrag > 5"));
+        session.SaveQuery(session.Schema.Query("OhneBestellung")! with { Sql = "SELECT Firma FROM Kunden; SELECT Ort FROM Kunden" }, "OhneBestellung");
         var losses = document.SaveLosses(TypeOf(".mdb"));
         Assert.Equal(2, losses.Count);
-        Assert.Contains("„NeueAbfrage“", losses[0]);
-        Assert.Contains($"„{deleted}“", losses[1]);
+        Assert.StartsWith("Abfrage „OhneBestellung“ – die Datei behält ihren alten Stand:", losses[0]);
+        Assert.StartsWith("Abfrage „Einseitig“ fehlt in der Datei:", losses[1]);
 
-        // another Access version starts from an empty file: every query is named
-        var all = Assert.Single(document.SaveLosses(TypeOf(".accdb")));
-        Assert.StartsWith($"{session.Schema.Queries.Count} Abfragen", all);
+        // another Access version starts from an empty file: the queries go along, the same two cannot
+        Assert.Equal(2, document.SaveLosses(TypeOf(".accdb")).Count);
 
         // SQLite keeps what it can run as views
         Assert.NotEmpty(document.SaveLosses(TypeOf(".sqlite")));
+    }
+}
+
+/// <summary>Saved queries made, changed, renamed and deleted in ThixData, saved into the Access file, opened again and run by Jet.</summary>
+[Collection("documents")]
+public sealed class QueryFlowTests(ITestOutputHelper output)
+{
+    [Theory]
+    [InlineData(".mdb")]
+    [InlineData(".accdb")]
+    public void Queries_saved_into_an_Access_file_open_again_and_run(string extension)
+    {
+        using var data = new TestData();
+        var path = data.File("Abfragen.mdb");
+        File.WriteAllBytes(path, AccessReaderTests.Fixture("jet4-types.mdb"));
+        var document = DocumentService.Open(path, name => new DataDocument(name));
+        var session = document.Session;
+        session.SaveQuery(new QuerySchema("Kölner Kunden", "SELECT Firma, Ort FROM Kunden WHERE Ort Like 'K*' ORDER BY Firma"));
+        session.SaveQuery(new QuerySchema("Umsatz je Kunde",
+            "SELECT Kunden.Firma, Sum(Bestellungen.Betrag) AS Summe\r\nFROM Kunden INNER JOIN Bestellungen ON Kunden.KundenNr = Bestellungen.KundenNr\r\nGROUP BY Kunden.Firma\r\nORDER BY Sum(Bestellungen.Betrag) DESC"));
+        session.SaveQuery(new QuerySchema("Ab Datum", "PARAMETERS [Ab wann] DateTime; SELECT Betrag FROM Bestellungen WHERE Bestelldatum >= [Ab wann] ORDER BY Betrag"));
+        session.DeleteQuery("AlteLoeschen");
+        session.RenameQuery("AlleKunden", "Alle Kunden");
+        session.SaveQuery(session.Schema.Query("OhneBestellung")! with { Sql = "SELECT Firma FROM Kunden WHERE Stammkunde = False ORDER BY Firma" }, "OhneBestellung");
+        var names = session.Schema.Queries.Select(q => q.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        if (extension == ".accdb")
+        {
+            path = Path.ChangeExtension(path, ".accdb");
+            DocumentService.SaveAs(document, path);
+        }
+        else
+        {
+            DocumentService.Save(document);
+        }
+
+        document.Dispose();
+        Assert.Equal(names, AccessDatabase.Open(File.ReadAllBytes(path)).Queries.Where(q => !q.IsHidden).Select(q => q.Name));
+
+        // opened again: the queries are there and run in ThixData; a second save leaves them as they are
+        using var reopened = DocumentService.Open(path, name => new DataDocument(name));
+        Assert.Equal(names, reopened.Session.Schema.Queries.Select(q => q.Name).Order(StringComparer.OrdinalIgnoreCase));
+        var cologne = reopened.Session.RunQuery("Kölner Kunden");
+        Assert.Equal(["Grünwerk Gartenbau|Köln"], cologne.Rows.Select(r => $"{r[0]}|{r[1]}"));
+        Assert.Equal(["Müller & Söhne KG", "Nordlicht Reisen GmbH"], reopened.Session.RunQuery("Umsatz je Kunde").Rows.Take(2).Select(r => (string)r[0]!));
+        var bytes = File.ReadAllBytes(path);
+        reopened.Session.InsertRow("Leer", new Dictionary<string, object?> { ["Name"] = "x" });
+        DocumentService.Save(reopened);
+        static string Rows(byte[] file) => string.Join("\n", AccessQueries.Rows(AccessDatabase.Open(file).SystemTable("MSysQueries")!.Value.Rows)
+            .Select(r => $"{r.ObjectId}|{r.Attribute}|{r.Expression}|{r.Flag}|{r.Name1}|{r.Name2}|{r.Order}").Order(StringComparer.Ordinal));
+        Assert.Equal(Rows(bytes), Rows(File.ReadAllBytes(path)));
+
+        if (extension != ".mdb" || !JetOracle.IsAvailable)
+        {
+            return;
+        }
+
+        // ADO runs every saved query in ANSI-92 mode (% as wildcard, also Jet's own): Like 'K*' is run through DAO, as Access runs it
+        var jet = JetOracle.Run(path, """
+            $dao = (New-Object -ComObject DAO.DBEngine.36).OpenDatabase($db.Properties.Item('Data Source').Value)
+            $rs = $dao.OpenRecordset('Kölner Kunden')
+            while (-not $rs.EOF) { $rs.Fields.Item('Firma').Value + '|' + $rs.Fields.Item('Ort').Value; $rs.MoveNext() }
+            $rs.Close()
+            $dao.Close()
+            Query 'SELECT Count(*) FROM [Alle Kunden]'
+            Query 'SELECT * FROM OhneBestellung'
+            Query 'EXECUTE [Ab Datum] #11/1/2026#'
+            """);
+        output.WriteLine(jet);
+        var lines = jet.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(["Grünwerk Gartenbau|Köln", "5", "Café Kranich", "Grünwerk Gartenbau", "75", "999.99"], lines);
+        JetOracle.Compact(path);
     }
 }
