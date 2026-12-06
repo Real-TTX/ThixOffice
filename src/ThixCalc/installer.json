@@ -1,6 +1,8 @@
 {
   "desktopShortcut": { "default": false },
+  "autostart": { "default": false },
   "automaticUpdates": { "default": true },
+  "minimizeToTray": { "default": false },
   "fileTypes": [
     { "extension": ".xlsx", "name": "Excel-Arbeitsmappe", "default": true },
     { "extension": ".xlsm", "name": "Excel-Arbeitsmappe mit Makros", "default": false },

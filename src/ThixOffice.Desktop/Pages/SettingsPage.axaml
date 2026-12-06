@@ -37,9 +37,13 @@
             <mat:MatSettingRow Title="Menüband reduziert anzeigen" Description="Nur die Registerkarten; ein Klick auf eine Karte klappt sie auf (Strg+F1).">
               <ToggleSwitch x:Name="RibbonSwitch" OnContent="" OffContent="" AutomationProperties.Name="Menüband reduziert anzeigen" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow x:Name="AutostartRow" Title="Mit der Anmeldung starten" BorderThickness="0"
-                               Description="Startet beim Anmelden am Computer. Für einen Editor meist nicht nötig – deshalb ist es ausgeschaltet.">
+            <!-- the description says what a start at sign-in shows, with or without the tray (SettingsPage.AutostartDescription) -->
+            <mat:MatSettingRow x:Name="AutostartRow" Title="Mit der Anmeldung starten">
               <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Mit der Anmeldung starten" />
+            </mat:MatSettingRow>
+            <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+            <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren" BorderThickness="0">
+              <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
             </mat:MatSettingRow>
           </StackPanel>
         </ScrollViewer>

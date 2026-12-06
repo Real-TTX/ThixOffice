@@ -42,6 +42,15 @@ internal static partial class ObjectiveC
     [return: MarshalAs(UnmanagedType.I1)]
     public static partial bool SendBool(IntPtr receiver, IntPtr selector, IntPtr argument);
 
+    /// <summary>A method that takes an NSInteger and returns a BOOL (-setActivationPolicy:).</summary>
+    [LibraryImport(Runtime, EntryPoint = "objc_msgSend")]
+    [return: MarshalAs(UnmanagedType.I1)]
+    public static partial bool SendBoolForInteger(IntPtr receiver, IntPtr selector, nint value);
+
+    /// <summary>A method that takes a BOOL and returns nothing (-activateIgnoringOtherApps:).</summary>
+    [LibraryImport(Runtime, EntryPoint = "objc_msgSend")]
+    public static partial void SendVoid(IntPtr receiver, IntPtr selector, [MarshalAs(UnmanagedType.I1)] bool value);
+
     [LibraryImport(Runtime, EntryPoint = "objc_msgSend")]
     public static partial IntPtr SendIndex(IntPtr receiver, IntPtr selector, nint index);
 

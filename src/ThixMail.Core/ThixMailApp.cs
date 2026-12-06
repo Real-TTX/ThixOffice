@@ -31,6 +31,10 @@ public static class ThixMailApp
     {
         Kind = OfficeAppKind.Workspace,
         ShowsNotifications = true,
+
+        // "Anwendung ins Tray minimieren" on by default (and the start at sign-in, installer.json): new mail must arrive – closing the window leaves
+        // ThixMail fetching in the tray, it reports new mail and sends what waits in the outbox
+        MinimizeToTrayDefault = true,
         UntitledBaseName = "E-Mail",
         CloudAppId = MatCloud.Contract.CloudApps.Mail,
         CloudPurpose = "Ihren Kalender, Ihre Kontakte und Ihre E-Mail-Einstellungen auf allen Geräten abzugleichen – mit ThixCalendar und ThixContacts",

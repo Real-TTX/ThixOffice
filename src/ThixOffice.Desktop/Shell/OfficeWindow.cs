@@ -129,6 +129,11 @@ public sealed class OfficeWindow : MatWindow
             BrandWidth = 196,
             Center = BuildTitleCenter(),
         };
+        TitleBar.CloseRequested += (_, e) =>
+        {
+            e.Handled = true;
+            CloseToTrayOrExit();
+        };
 
         _unsavedMarker.Use(Shape.FillProperty, "Mat.Accent");
         ToolTip.SetTip(_unsavedMarker, "Ungespeicherte Änderungen");
@@ -622,12 +627,33 @@ public sealed class OfficeWindow : MatWindow
         FocusDocument();
     }
 
-    /// <summary>Closes the window; unsaved changes are asked about first (the Closing handler).</summary>
+    /// <summary>"Schließen" (Strg+W / ⌘W, Datei › Schließen of a document app): closes the window, unsaved changes are asked about first (the Closing handler).</summary>
     public Task CloseDocumentAsync()
     {
-        Close();
+        CloseToTrayOrExit();
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// The user closes the window (its X, Strg+W / ⌘W; Alt+F4 and the close button of macOS through the Closing handler). A workspace app with
+    /// "Anwendung ins Tray minimieren" only hides it: it keeps working in the tray (ThixMail fetches mail), "Öffnen" there shows it again, on macOS it
+    /// leaves the Dock. Otherwise the window closes with its document – the app ends with its last window unless it lives in the tray
+    /// (<see cref="OfficeApplication.LastWindowEndsApp"/>). Code that closes a window (Beenden, an update, the tests) calls <see cref="Window.Close()"/>
+    /// and always closes it.
+    /// </summary>
+    public void CloseToTrayOrExit()
+    {
+        if (_app.HidesWindowOnClose)
+        {
+            Hide();
+            return;
+        }
+
+        Close();
+    }
+
+    /// <summary>True while closing waits for the user (the question about unsaved changes, a ThixDrive upload).</summary>
+    internal bool IsAskingToClose => _isAsking;
 
     /// <summary>
     /// Ends the window without asking (the setup asks the app to end): unsaved changes are kept in the recovery file, the
@@ -1027,6 +1053,15 @@ public sealed class OfficeWindow : MatWindow
 
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
+        // The user closes the window through the system (Alt+F4, the close button of macOS) while a workspace app lives in the tray: it only hides.
+        // ⌘Q, the end of the session and code (Beenden, an update) close it for real.
+        if (!_closeConfirmed && !e.IsProgrammatic && e.CloseReason == WindowCloseReason.WindowClosing && _app.HidesWindowOnClose)
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
         if (_closeConfirmed || (!Document.IsDirty && !HasUploadToFinish))
         {
             Finish();

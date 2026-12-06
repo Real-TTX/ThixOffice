@@ -17,7 +17,9 @@ public sealed class InstallOptionsTests
         Assert.NotNull(config.DesktopShortcut);
         Assert.False(config.DesktopShortcut.Default);
         Assert.True(config.AutomaticUpdates?.Default);
-        Assert.Null(config.Autostart);
+        Assert.False(config.Autostart?.Default); // an editor does not start with the computer
+        Assert.False(config.MinimizeToTray?.Default); // an ordinary program: closing its last window ends it
+        Assert.Equal(ThixDataApp.Definition.MinimizeToTrayDefault, config.MinimizeToTray?.Default);
         Assert.Equal(
             ThixDataApp.Definition.SupportedTypes.Select(type => (type.Extension, type.Description)).Order(),
             config.FileTypes.Select(type => (type.Extension, type.Name)).Order());
@@ -31,6 +33,8 @@ public sealed class InstallOptionsTests
 
         var setup = OfficeSetup.Options(ThixDataApp.Definition).ToList();
         Assert.Contains(setup, option => option is { Key: "type:.accdb", IsOn: true });
+        Assert.Contains(setup, option => option is { Key: "autostart", IsOn: false });
+        Assert.Contains(setup, option => option is { Key: "tray", Title: "Anwendung ins Tray minimieren", IsOn: false });
         Assert.Contains(setup, option => option is { Key: "type:.sqlite", IsOn: false });
     }
 }

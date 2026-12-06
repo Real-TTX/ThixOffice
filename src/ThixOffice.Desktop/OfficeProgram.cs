@@ -11,7 +11,8 @@ namespace ThixOffice.Desktop;
 /// The Main of every app of the suite, in one line: <c>OfficeProgram.Run&lt;App&gt;(args, ThixWriteApp.Definition)</c>.
 /// First of all it names the app (AppInfo) and installs the crash reports; the self test and the snapshots work in a fresh
 /// temporary data folder (&lt;APP&gt;_DATA_DIR, before anything reads the data folder); the snapshots draw headless; everything
-/// else starts Avalonia with the classic desktop lifetime – the app ends itself when its last window closes.
+/// else starts Avalonia with the classic desktop lifetime – the app ends itself when its last window closes, unless it lives in the tray
+/// ("Anwendung ins Tray minimieren", <see cref="TrayBehavior"/>).
 /// </summary>
 public static class OfficeProgram
 {
@@ -45,7 +46,14 @@ public static class OfficeProgram
         where TApp : Application, new() =>
         AppBuilder.Configure<TApp>()
             .UsePlatformDetect()
-            .UseMatAppMenu()
+            // "Anwendung ins Tray minimieren" on: the app starts in the menu bar only, the Dock shows it while a window is open (TrayBehavior);
+            // off: an ordinary app in the Dock. These options also leave out Avalonia's standard menu items (instead of UseMatAppMenu, whose own
+            // MacOSPlatformOptions would undo ShowInDock: the last With of a type wins)
+            .With(new MacOSPlatformOptions
+            {
+                ShowInDock = !(AppInfo.IsInitialized && TrayBehavior.MinimizeToTray),
+                DisableDefaultApplicationMenuItems = true,
+            })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 

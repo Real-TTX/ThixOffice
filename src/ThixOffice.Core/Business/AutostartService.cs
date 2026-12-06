@@ -4,8 +4,9 @@ using ThixOffice.Core.Infrastructure;
 namespace ThixOffice.Core.Business;
 
 /// <summary>
-/// Start at sign-in for the current user – off unless the user turns it on (an editor does not start with the computer by
-/// default; the setup does not offer it). The entry itself is the truth; the settings page shows what it finds.
+/// Start at sign-in for the current user, with <see cref="StartupArgument"/>: an install option (installer.json – on for ThixMail,
+/// off for the editors, which do not start with the computer) and a switch in Einstellungen › Allgemein. With "Anwendung ins Tray
+/// minimieren" such a start shows no window. The entry itself is the truth; the settings page shows what it finds.
 ///   Windows: a value named after the app in HKCU\...\Run (uninstalling removes it).
 ///   macOS:   a LaunchAgent ~/Library/LaunchAgents/&lt;bundle id&gt;.plist (RunAtLoad).
 /// </summary>
