@@ -995,7 +995,7 @@ Dokument-App wie ThixWrite (ein Fenster je Datenbank, Akzent `#A4373A`, Id `thix
   vollständig, sortiert und durchsuchbar. ACE selbst ist hier nicht installiert.
 - **Was verloren ginge, wird vorher genannt** (`DataDocument.SaveLosses` → Frage „Trotzdem speichern“).
 
-**Stand (erste Version, Branch `feature/data`):** Navigationsbereich, Datenblatt (Neu-Zeile, Navigation, Sortieren, Filtern, Suchen/Ersetzen,
+**Stand (erste Version, live seit 2026-12-06: Release 0.1.4, im ThixLauncher ab 0.1.180, Seite thixapps.de/apps/data):** Navigationsbereich, Datenblatt (Neu-Zeile, Navigation, Sortieren, Filtern, Suchen/Ersetzen,
 Zwischenablage), Entwurfsansicht mit Feldeigenschaften, SQL-Ansicht und Abfrage-Datenblatt, Beziehungen (Diagramm + Liste, Bearbeiten), CSV
 Import/Export, Access-Menüband (Start, Erstellen, Externe Daten, Datenbanktools, kontextabhängige Registerkarten), Beispieldatenbank
 „Kundenverwaltung“, Snapshots, Selbsttest (auch .accdb/.mdb), CI `thixdata.yml`, Logos.
@@ -1012,7 +1012,8 @@ weicht ab); Akzent-Codes zählen Sortierzeichen (Æ = AE); „Nullwerte ignorier
 2. Formulare und Berichte (gelistet und behalten, nicht geöffnet), berechnete Felder (Tabelle wird abgelehnt), Anlagen bearbeiten, mehrwertige Felder.
 3. Verschlüsselte .accdb (Office-Verschlüsselung der Datenbank), Access 97 (Jet 3, nur lesen?).
 4. Abfrageentwurf als Raster (QBE) neben der SQL-Ansicht; Nachschlagefelder; Indizes-Dialog.
-5. ThixCloud: App-Id im MatCloud-Vertrag, ThixLauncher-Katalogeintrag (`branding/launcher/thixdata.png`).
+5. ThixCloud: App-Id im MatCloud-Vertrag (ThixData nutzt die Cloud noch nicht; im Launcher-Katalog ohne `CloudApp` wie ThixTunnel).
+6. thixapps.de: eigene Worte in `matcms-websites/_plugins/thix-store/apps.csx` (Gruppe ThixOffice, Akzent, Funktionskacheln) – bis dahin die Standardseite aus dem Katalog.
 
 ## 6. Launcher
 
