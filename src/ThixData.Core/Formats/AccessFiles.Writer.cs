@@ -56,6 +56,11 @@ public static partial class AccessFiles
             }
         }
 
+        if (session.Schema.UsesAccessSql)
+        {
+            editor.SetQueries(QueriesOf(session.Schema, sameFamily));
+        }
+
         try
         {
             return editor.Commit();
@@ -64,6 +69,45 @@ public static partial class AccessFiles
         {
             throw new BusinessException("Die Access-Datei konnte nicht geschrieben werden: " + exception.Message);
         }
+    }
+
+    /// <summary>
+    /// The saved queries for the file: each with the name the file has for it (a rename keeps the object); one that cannot be written keeps what the
+    /// file had for it (or stays out of a new file) – <see cref="QueryProblem"/> says why, <see cref="Documents.DataDocument.SaveLosses"/> names it before.
+    /// </summary>
+    private static List<AccessQueryDefinition> QueriesOf(DatabaseSchema schema, bool sameFile)
+    {
+        var queries = new List<AccessQueryDefinition>();
+        foreach (var query in schema.Queries)
+        {
+            var source = sameFile ? query.Source as AccessQuery : null;
+            if (QueryProblem(query, source) is null)
+            {
+                queries.Add(new AccessQueryDefinition(query.Name, query.Sql) { SourceName = source?.Name });
+            }
+            else if (source is not null && queries.All(q => !string.Equals(q.Name, source.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                queries.Add(new AccessQueryDefinition(source.Name, source.Sql) { SourceName = source.Name });
+            }
+        }
+
+        return queries;
+    }
+
+    /// <summary>
+    /// What keeps a saved query from being written into an Access file (German), or null. <paramref name="source"/> is the query as the file being
+    /// written has it: unchanged, it stays as it is (whatever it is).
+    /// </summary>
+    internal static string? QueryProblem(QuerySchema query, AccessQuery? source)
+    {
+        if (source is not null && string.Equals(source.Sql, query.Sql, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return query.Kind == QueryKind.PassThrough
+            ? "Pass-Through-Abfragen (an einen anderen Datenbankserver) schreibt ThixData nicht."
+            : AccessEditor.QueryProblem(query.Sql);
     }
 
     private static AccessTableDefinition DefinitionOf(TableSchema table, AccessTable? source, DataSession session)

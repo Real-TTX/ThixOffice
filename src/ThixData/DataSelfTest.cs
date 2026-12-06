@@ -47,12 +47,15 @@ internal static class DataSelfTest
                 using var sample = new DataDocument("Datenbank1");
                 SampleDatabase.Fill(sample);
                 var relationships = sample.Session.Schema.Relationships.Count;
+                var queries = sample.Session.Schema.Queries.Count;
+                Check(sample.SaveLosses(ThixDataApp.Definition.SupportedTypes.First(t => t.Extension == Path.GetExtension(name))).Count == 0, $"the {name} file loses nothing");
                 var path = Path.Combine(folder, name);
                 DocumentService.SaveAs(sample, path);
                 using (var access = DocumentService.Open(path, n => new DataDocument(n)))
                 {
                     Check(access.Session.CountRows(SampleDatabase.Customers, RowQuery.All) == 7, $"the {name} file has every customer");
                     Check(access.Session.Schema.Relationships.Count == relationships, $"the {name} file keeps the relationships");
+                    Check(access.Session.Schema.Queries.Count == queries && access.Session.RunQuery("Umsatz je Kunde").Rows.Count > 0, $"the {name} file keeps the queries and they run");
                     access.Session.InsertRow(SampleDatabase.Customers, new Dictionary<string, object?> { ["Firma"] = "Selbsttest GmbH" });
                     DocumentService.Save(access);
                 }
@@ -61,7 +64,7 @@ internal static class DataSelfTest
                 Check(again.Session.CountRows(SampleDatabase.Customers, RowQuery.All) == 8, $"a row saved into the {name} file is there");
             }
 
-            return Task.FromResult("sample, datasheet, undo, Access SQL, SQLite round trip, .accdb and .mdb written, changed and read again");
+            return Task.FromResult("sample, datasheet, undo, Access SQL, SQLite round trip, .accdb and .mdb written with their queries, changed and read again");
         }
         finally
         {
