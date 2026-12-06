@@ -216,13 +216,14 @@ internal sealed class AccessFile
 
     /// <summary>
     /// The bytes of a row by its data pointer, following an overflow (the row moved to another page and left its pointer). Null for a deleted row.
+    /// Where a row moved to, Jet marks it deleted (so that a walk over the pages does not meet it twice): behind a pointer that flag does not count.
     /// </summary>
     public ReadOnlySpan<byte> Row(int page, int row)
     {
         for (var hops = 0; hops < 16; hops++)
         {
             var (start, end, flags) = RowBounds(page, row);
-            if ((flags & DeletedRowFlag) != 0)
+            if ((flags & DeletedRowFlag) != 0 && hops == 0)
             {
                 return default;
             }
