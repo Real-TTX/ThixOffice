@@ -408,13 +408,14 @@ ThixData ist die Datenbank der Suite – Access' Platz. Es öffnet **Access-Date
   Bearbeiten durch und schreibt sie in die Datei.
 - **Externe Daten:** CSV importieren (Trennzeichen und Zeichensatz werden erkannt, Felddatentypen vorgeschlagen) und exportieren (wie Excel: „;“,
   UTF-8).
-- **Speichern:** In eine Access-Datei schreibt ThixData nur die geänderten Tabellen neu – alles andere bleibt Byte für Byte erhalten. Geprüft wird
-  das gegen Microsofts eigenes Jet 4.0 (lesen, über Indizes suchen, einfügen, Beziehungen durchsetzen, komprimieren) und gegen Jackcess. Was das Ziel
-  nicht aufnehmen kann, nennt ThixData vor dem Speichern (siehe unten).
+- **Speichern:** In eine Access-Datei schreibt ThixData nur die geänderten Tabellen und Abfragen neu – alles andere bleibt Byte für Byte erhalten.
+  Gespeicherte Abfragen (neu, geändert, umbenannt, gelöscht) legt ThixData so ab, wie Access sie ablegt; Access zeigt sie in seiner SQL-Ansicht
+  wieder genau so. Geprüft wird das gegen Microsofts eigenes Jet 4.0 (lesen, über Indizes suchen, einfügen, Beziehungen durchsetzen, Abfragen
+  ausführen, komprimieren) und gegen Jackcess. Was das Ziel nicht aufnehmen kann – etwa SQL, das Access nicht als Abfrage speichern kann –, nennt
+  ThixData vor dem Speichern.
 
-Noch nicht: Abfragen werden noch nicht **in** Access-Dateien geschrieben (neue oder geänderte Abfragen nennt ThixData vor dem Speichern; die Datei
-behält ihren alten Stand), Formulare und Berichte, berechnete Felder, Anlagen bearbeiten, verschlüsselte .accdb (mit Datenbankkennwort geschützte
-.mdb öffnen geht), Access 97 (Jet 3). Einzelheiten in [docs/PLAN.md](docs/PLAN.md) (Phase 8).
+Noch nicht: Formulare und Berichte, berechnete Felder, Anlagen bearbeiten, verschlüsselte .accdb (mit Datenbankkennwort geschützte .mdb öffnen
+geht), Access 97 (Jet 3), der Abfrageentwurf als Raster. Einzelheiten in [docs/PLAN.md](docs/PLAN.md) (Phase 8).
 
 Tastenkürzel wie in Access: Strg+N neue Datenbank · Strg+O öffnen · Strg+S speichern · Strg+Z / Strg+Y · Strg+F / Strg+H suchen / ersetzen ·
 Strg++ neuer Datensatz · Umschalt+Eingabe Datensatz speichern · Entf löschen · F2 Feld bearbeiten · F11 Navigationsbereich (auf dem Mac ⌘ statt Strg).

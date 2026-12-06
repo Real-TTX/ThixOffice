@@ -1005,10 +1005,19 @@ Einfügen); auf Knoten direkt über den Blättern ist das letzte Kind nur der �
 einem Vielfachen von 8 (Jet verschiebt sie byteweise); absteigende Dezimal-Schlüssel = der aufsteigende Schlüssel invertiert (Jackcess' Regel
 weicht ab); Akzent-Codes zählen Sortierzeichen (Æ = AE); „Nullwerte ignorieren“ lässt solche Zeilen aus dem Index; freie Seiten werden geleert.
 
+**Abfragen in Access-Dateien (2026-12-06, „mach doch weiter“):** `AccessQueryWriter` zerlegt Access-SQL in die Zeilen von MSysQueries genau so, wie
+Jet 4.0 sie ablegt – Vorbild sind 97 Abfrageformen, die DAO in `Fixtures/jet4-queries.mdb` gespeichert hat (Auswahl, Joins aller Arten und
+Schachtelungen, Unterabfragen, Parameter jedes Typs, Kreuztabellen, Union, Aktions- und Datendefinitionsabfragen, OWNERACCESS, IN). Für alle 97 sind
+die Zeilen gleich, Jets eigener SQL-Text (ADOX) aus ThixDatas Zeilen ist derselbe wie aus seinen eigenen, Jackcess liest eine .accdb damit wie Jets
+.mdb, und das SQL, das ThixData aus Jets Zeilen liest, ergibt wieder dieselben Zeilen. `AccessEditor.SetQueries` schreibt nur Neues und Geändertes
+(Umbenennen behält das Objekt, Löschen nimmt Katalogzeile und Rechte mit); das Speichern fragt nur noch bei SQL, das Access nicht als Abfrage
+speichern kann. Dabei gefunden und behoben: Zeilen, die Access auf eine andere Seite verschoben hat, gingen beim Lesen verloren (das Ziel trägt das
+Gelöscht-Kennzeichen); der Leser zeigte TOP, Unterabfragen in FROM, mehrteilige ON-Bedingungen, OWNERACCESS, IN 'Datenbank', Anfügen von * und die
+Länge von Text-Parametern nicht oder falsch.
+
 **Lücken / nächste Schritte**
 
-1. **Abfragen in Access-Dateien schreiben** (MSysQueries-Zeilen aus dem SQL zerlegen; Prüfung: Jet liest sie über ADOX zurück wie
-   `Fixtures/jet4-types.queries.txt`). Bis dahin fragt das Speichern.
+1. ~~Abfragen in Access-Dateien schreiben~~ (erledigt, siehe oben). Pass-Through-Abfragen schreibt ThixData nicht (unverändert bleiben sie).
 2. Formulare und Berichte (gelistet und behalten, nicht geöffnet), berechnete Felder (Tabelle wird abgelehnt), Anlagen bearbeiten, mehrwertige Felder.
 3. Verschlüsselte .accdb (Office-Verschlüsselung der Datenbank), Access 97 (Jet 3, nur lesen?).
 4. Abfrageentwurf als Raster (QBE) neben der SQL-Ansicht; Nachschlagefelder; Indizes-Dialog.

@@ -227,9 +227,10 @@ src/ThixMail               App (workspace), Editor/ (MailEditor: navigation rail
 src/ThixData.Access        (BCL only) Access files without Access: AccessFile (pages, Jet3/Jet4/ACE versions, RC4 header, database password,
                            RowBounds/Row, AppendPages), UsageMap, TableDefinition (+ RealIndex/LogicalIndex), RowCodec, AccessText (compressed
                            Unicode ≤ 1024 chars), AccessProperties (LvProp "MR2"), AccessDatabase (Open, Tables, Relationships, Queries from
-                           MSysQueries, Objects, SystemTable), AccessQueries; writing: AccessDefinitions, AccessWriter (DataPageWriter,
+                           MSysQueries, Objects, SystemTable), AccessQueries (rows → SQL); writing: AccessDefinitions, AccessWriter (DataPageWriter,
                            LongValueWriter, RowEncoder, UsageMapWriter, IndexBuilder), IndexKeys + IndexCodes (Jackcess's code tables, Resources/),
-                           AccessEditor (CreateEmpty from Jackcess's empty databases, WriteTable, DropTable, SetRelationships, Commit)
+                           AccessQueryWriter (SQL → MSysQueries rows as Jet stores them, AccessQueryException), AccessEditor (CreateEmpty from
+                           Jackcess's empty databases, WriteTable, DropTable, SetRelationships, SetQueries + QueryProblem, Commit)
 src/ThixData.Core          (no UI) ThixDataApp.Definition (.accdb default, .mdb, .sqlite/.sqlite3/.db; accent #A4373A), Model/ (FieldType with
                            Access's types, Schema: FieldSchema/IndexSchema/TableSchema/RelationshipSchema/QuerySchema, DatabaseFormat), Store/
                            (DataStore = the SQLite working copy, SqliteSchema, FieldValues: storage, German input/format), Sql/ (AccessSql: Access
@@ -328,8 +329,9 @@ tests/ThixMail.Core.Tests       EmbeddingTests (7c against SampleCloud + SampleM
 tests/ThixMail.Tests            EmbeddingUiTests (Strg+1/2/3, the sign-in, appointments, contacts, the invitation bar), the real ThixMail headless: add an account (test, certificate), read (pictures blocked/loaded), reply + Strg+Eingabe,
                                 send checks, delete + undo, drag onto a folder, search, conversations, offline/online, notifications, .eml, settings tabs,
                                 200,000 rows, the fixture mails as pictures (<folder>/mails), snapshots, no literal colours
-tests/ThixData.Core.Tests       Access files read/written and judged by Jet 4.0 (and Jackcess when configured), index keys against Jet's, the session, Access
-                                SQL, CSV, SQLite files of other programs, what a save would lose
+tests/ThixData.Core.Tests       Access files read/written and judged by Jet 4.0 (and Jackcess when configured), index keys against Jet's, saved queries
+                                against Jet's own rows and text (AccessQueryTests, QueryFlowTests), the session, Access SQL, CSV, SQLite files of other
+                                programs, what a save would lose
 tests/ThixData.Tests            the real ThixData headless: datasheet input and undo, refused values, SQL view, Strg+S into .accdb/.mdb/.sqlite,
                                 install options, the self test's checks, snapshots, no literal colours
 tests/ThixShow.Core.Tests       colours against documented Office values, preset formulas against known paths, inheritance, rendering
@@ -542,14 +544,28 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - **Access files:** `AccessFiles.Read` maps `ThixData.Access` onto the schema (the Access objects stay as `Source`), `AccessFiles.Write` hands the
   session to `AccessEditor`: into the file it came from only changed tables are rewritten (`ChangedTables`, renamed, dropped), relationships only when
   they changed; another format or a new database starts from an empty Access file of the right version. After a save `Refresh` re-attaches the
-  sources. Saved queries are NOT written into Access files yet: `DataDocument.SaveLosses` names that (and what SQLite cannot hold), the editor asks.
+  sources (tables and queries). Saved queries go into the file (`AccessEditor.SetQueries`): unchanged ones stay byte for byte (same SQL as read, or
+  SQL giving the stored rows), renamed ones keep their object, changed ones get new rows, deleted ones go with their catalog row and permissions;
+  SQL Access cannot store (`AccessFiles.QueryProblem` → `AccessEditor.QueryProblem`) keeps the file's old version or stays out of a new file –
+  `DataDocument.SaveLosses` names exactly that (and forms etc. for a new file, what SQLite cannot hold), the editor asks.
+- **Queries as Jet stores them (`AccessQueryWriter`, held to Fixtures/jet4-queries.mdb – 97 shapes DAO saved, make-fixtures.ps1 from
+  jet4-queries.sql):** rows 0 and 255 first (row 0's flag 1 = ADO's ANSI-92 mode; ThixData writes 0 like Access/DAO), no type row for a selection;
+  expressions are the text as written (trimmed), names without brackets, the flag row holds */DISTINCT/OWNERACCESS/DISTINCTROW/TOP/PERCENT (TOP's
+  number in Name1); ON = a row per AND part naming the left and right side's table (parentheses around all of it: one row), a part not naming both
+  sides is refused like Jet does; a union is its LAST UNION (left text, right text); a text parameter's length is LvExtra (elsewhere Jet leaves
+  junk there); "Order" numbers per attribute; object ids negative like relationships; a changed or table-rewritten database drops the queries'
+  compiled plans (Lv) so Jet compiles them again. Jet shows DELETE FROM as DELETE *. ADO runs every saved query in ANSI-92 mode – check LIKE through DAO.
+- **Rows that moved:** when Access moves a row to another page it leaves a 4-byte pointer (flag 0x4000) and marks the moved row DELETED (0x8000);
+  `AccessFile.Row` ignores that flag behind a pointer (before, such rows – e.g. a catalog row – were lost on reading).
 - **Writer rules learned from Jet 4.0 (keep them):** index pages without a common prefix; a node right above the leaves names its last child only as
   the child tail (offset 20); inline usage maps start at a multiple of 8; descending Dezimal keys = the ascending key flipped; extra codes count sort
   characters (Æ = AE); indexes that ignore nulls leave such rows out; every free page is emptied; logical indexes of relationships point to the other
   table's index by NUMBER; new relationship catalog rows take negative ids and the container's inheritable permissions.
 - **Checks:** tests/ThixData.Core.Tests – Jet 4.0 (`JetOracle`: 32-bit PowerShell + ADO/JRO, skipped where missing) reads, searches, inserts, enforces
   and compacts what ThixData writes; `IndexKeyTests` compare every key type with Jet's own pages; `JackcessOracle` (env `THIXDATA_JAVA` +
-  `THIXDATA_JACKCESS_CLASSPATH`) checks .accdb and .mdb with Jackcess/Check.java. Fixtures/make-fixtures.ps1 made jet4-types.mdb with Jet.
+  `THIXDATA_JACKCESS_CLASSPATH`) checks .accdb and .mdb with Jackcess/Check.java (also the queries as Jackcess reads them). Fixtures/make-fixtures.ps1
+  made jet4-types.mdb (ADO) and jet4-queries.mdb (DAO) with Jet; `AccessQueryTests` compare ThixData's rows, the SQL read back, Jet's own text of
+  every query (ADOX) and Jackcess's with those of Jet's rows.
 - **UI:** `DataEditor` = navigation pane | tabs of open objects (`IObjectView`: datasheet, design, query, relationships, info), contextual tabs
   (Tabellenfelder, Entwurf, Abfrageentwurf, Beziehungsentwurf); `DatasheetGrid` draws itself and hosts one TextBox editor; leaving a typed new row
   (Enter on its last field, ↓, another row, Umschalt+Eingabe) saves it. Snapshot scenes `main-design`, `main-query`, `main-sql`,
