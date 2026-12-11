@@ -183,6 +183,8 @@ public abstract class OfficeApplication : Application
         // The apps speak German, the texts of MatDesktop (title bar, setup) too.
         MatText.Language = "de";
         MatTheme.Install(this, new MatThemeOptions(Definition.Accent) { Icon = AppIcon });
+        // the menu under the app's name in the menu bar of macOS: Info and Einstellungen of the backstage, never Avalonia's "About Avalonia"
+        MatAppMenu.Install(this, Definition.Name, about: () => ShowBackstagePage(OfficeWindow.AboutPageId), settings: () => ShowBackstagePage(OfficeWindow.SettingsPageId));
         Styles.Add(RibbonLabelRoom());
     }
 
@@ -244,6 +246,14 @@ public abstract class OfficeApplication : Application
         }
 
         return ShowWindow(CreateDocument(DocumentService.NextUntitledName()));
+    }
+
+    /// <summary>A page of the backstage (Info, Einstellungen) in the active window, else the last one, else a new one (the menu of macOS works without a window).</summary>
+    private void ShowBackstagePage(string pageId)
+    {
+        var window = _windows.FirstOrDefault(w => w.IsActive) ?? _windows.LastOrDefault() ?? NewDocumentWindow();
+        window.BringToFront();
+        window.ShowBackstage(pageId);
     }
 
     /// <summary>The one window of a workspace app (null while it is not shown), or the first document window.</summary>

@@ -32,7 +32,7 @@ gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of con
 launcher entry and ThixWrite 1d (gaps in docs/PLAN.md). Do not build ribbon controls of
 your own (a picture gallery is a `RibbonFlyoutButton` through `CreateRibbonContent`).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.4.0** (a copy), xunit +
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.5.0** (a copy; on macOS its `MatAppMenu` is the menu under the app's name: Info and Einstellungen open the backstage, `OfficeApplication.ShowBackstagePage`), xunit +
 Avalonia.Headless. Reference apps (sibling folders): ThixCalendar (structure, setup, OTA), ThixNote (document app: file types,
 update on exit), ThixClip (`--snapshot`), ThixFred (CI that publishes Windows even when macOS fails). Never use, reference or
 copy anything from MatOffice.
@@ -102,7 +102,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            (libcups: destinations; the pages as PDF to cupsPrintFile with the media option)
   MatCloud/                COPY of the MatCloud contract 1.5.0 (never edited here): CloudContract, MatCloudClient(.Drive), CloudHandoff
 src/ThixOffice.Desktop     shared Avalonia UI
-  MatDesktop/              COPY of MatDesign's desktop toolkit 0.4.0 (never edited here)
+  MatDesktop/              COPY of MatDesign's desktop toolkit 0.5.0 (never edited here)
   OfficeApplication        base Application of every app: Definition, CreateDocument, CreateEditor, AddCommands, CreateRibbon(window),
                            CreateBackstageItems(window), SelfTestChecks, SnapshotScenes + ShowSnapshotScene/EndSnapshotScene,
                            FillSampleDocument; start-up (self test, Windows setup modes, single instance forwarding files, recovery,
@@ -1186,7 +1186,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   the app's `SelfTestChecks`: ThixWrite types into a real editor, formats, saves docx, reopens and compares, keeps a table, draws a
   page with Skia, exports a PDF, prints through GDI into "Microsoft Print to PDF" when the machine has it); CI runs it.
 - Icons: `cd tools && npm install && node render-icons.js` (`--preview <png>` draws every app at 16–256 px on light and dark – look).
-- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.4.0 from branch `dev`,
+- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.5.0 from branch `dev`,
   `src/MatDesktop`, version in `matdesktop.version`): never edit it here; copy again with `node tools/matdesktop-copy.js
   <path>/ThixOffice/src/ThixOffice.Desktop` in MatDesign. `RulesTests.The_copy_of_MatDesktop_is_unchanged` holds it. Icons the
   sprite lacks go into MatDesign's sprite first.
