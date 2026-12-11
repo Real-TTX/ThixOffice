@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- ThixOffice: drei Blätter im Fächer: Folie, Tabelle und vorn das beschriebene Dokument – die Suite aus eigenen Apps. Icon system (Matthix.Apps proposals/icon-system): main colour #185ABD. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#398AE3"/>
+      <stop offset="1" stop-color="#0448A6"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E8F1FF"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#01153A" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" fill="url(#tile)"/>
+  <g transform="rotate(-10 94 126)">
+  <rect x="54" y="70" width="80" height="112" rx="14" fill="#FFFFFF" fill-opacity="0.72"/>
+  <path d="M66 94H88M66 116H88M66 138H88M66 160H88" stroke="#003E93" stroke-opacity="0.22" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(10 162 126)">
+  <rect x="122" y="70" width="80" height="112" rx="14" fill="#FFFFFF" fill-opacity="0.4"/>
+  <circle cx="184" cy="96" r="9" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
+  <rect x="84" y="70" width="88" height="138" rx="16" fill="url(#paper)" filter="url(#lift)"/>
+  <rect x="100" y="92" width="56" height="11" rx="5.5" fill="#003E93"/>
+  <rect x="100" y="118" width="56" height="11" rx="5.5" fill="#003E93" fill-opacity="0.4"/>
+  <rect x="100" y="142" width="44" height="11" rx="5.5" fill="#003E93" fill-opacity="0.22"/>
+  <rect x="100" y="166" width="52" height="11" rx="5.5" fill="#003E93" fill-opacity="0.22"/>
+</svg>
