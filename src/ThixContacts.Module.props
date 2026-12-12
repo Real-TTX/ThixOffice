@@ -8,7 +8,7 @@
     MatCloud takes them by its property ThixContactsModuleVersion. The adapter's tests import this file for MatCloudModulesVersion only.
   -->
   <PropertyGroup>
-    <ThixContactsModuleVersion>1.0.2</ThixContactsModuleVersion>
+    <ThixContactsModuleVersion>1.0.3</ThixContactsModuleVersion>
 
     <!-- the version of MatCloud's module SDK the adapter is built against (MatCloud refuses an adapter of another major at its start) -->
     <MatCloudModulesVersion>1.1.0</MatCloudModulesVersion>

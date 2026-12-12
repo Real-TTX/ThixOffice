@@ -65,6 +65,15 @@ public sealed partial class RulesTests
     }
 
     [Fact]
+    public void Nothing_of_the_product_sits_where_a_hosts_libraries_have_theirs()
+    {
+        // /Pages/_ViewStart.cshtml of several libraries: only one runs, for every page of every library; _ViewImports only compiles
+        var root = Directory.GetFiles(Path.Combine(ProductFolder(), "Pages"), "*.cshtml").Select(Path.GetFileName).ToList();
+        Assert.Equal(["_ViewImports.cshtml"], root);
+        Assert.True(File.Exists(Path.Combine(ProductFolder(), "Pages", "Contacts", "_ViewStart.cshtml")));
+    }
+
+    [Fact]
     public void The_stylesheet_of_the_pages_uses_only_MatUis_tokens()
     {
         var css = File.ReadAllText(Path.Combine(ProductFolder(), "wwwroot", "css", "contacts.css"));

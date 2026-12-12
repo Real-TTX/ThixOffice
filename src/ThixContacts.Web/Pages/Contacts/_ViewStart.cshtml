@@ -1,5 +1,6 @@
 @inject IContactsHost Host
 @{
+    // In /Pages/Contacts, not /Pages: a host's own libraries have their /Pages/_ViewStart.cshtml, and of several at one path only one runs for every page.
     // the host's layout (MatCloud: _Layout, which draws the menu partial, the messages of TempData["Flash"] / ["FlashError"], the title and crumbs)
     Layout = Host.Layout;
 }
