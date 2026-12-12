@@ -4,12 +4,9 @@
     ThixContacts.CloudModule: the adapter that puts ThixContacts' web side (ThixContacts.Web) into MatCloud as its module Contacts (MatDesign
     docs/PRODUCT-MODULES.md, layer 4). It implements MatCloud's module contract (ICloudModule of the package MatCloud.Modules) and ThixContacts.Web's
     seam IContactsHost on top of the contract's host services – and references NOTHING else of MatCloud (rule 3; tests/ThixContacts.CloudModule.Tests
-    reads its references). MatCloud supplies the contract's assembly (PrivateAssets="all") and takes this package and ThixContacts.Web by its property
-    ThixContactsModuleVersion.
-
-    MatCloudModulesVersion: the version of MatCloud.Modules this adapter is built for. While it is empty (the package is not published yet) the adapter
-    compiles against ContractStandIn/ – the public surface of MatCloud.Modules 1.0 (MatCloud dev 4f9cb66) – so the repository builds and the adapter is tested; such a
-    build can never be packed (target RefusePackWithStandIn).
+    reads its references, and MatCloud's start refuses an adapter that references MatCloud.Core or MatCloud.Contract). MatCloud supplies the
+    contract's assembly (PrivateAssets="all") and takes this package and ThixContacts.Web by its property ThixContactsModuleVersion.
+    The contract's version: MatCloudModulesVersion in ../ThixContacts.Module.props (GitHub Packages; nuget.config maps it to the feed).
   -->
   <Import Project="..\ThixContacts.Module.props" />
 
@@ -19,7 +16,6 @@
     <PackageId>ThixContacts.CloudModule</PackageId>
     <Description>MatCloud's module Contacts: the adapter of ThixContacts.Web on MatCloud's module contract MatCloud.Modules.</Description>
     <PackageProjectUrl>https://github.com/Real-TTX/ThixOffice/tree/main/src/ThixContacts.CloudModule</PackageProjectUrl>
-    <MatCloudModulesVersion Condition="'$(MatCloudModulesVersion)' == ''"></MatCloudModulesVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,19 +24,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ThixContacts.Web\ThixContacts.Web.csproj" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(MatCloudModulesVersion)' != ''">
     <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
-    <Compile Remove="ContractStandIn\**" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ThixContacts.CloudModule.Tests" />
   </ItemGroup>
-
-  <Target Name="RefusePackWithStandIn" BeforeTargets="GenerateNuspec;Pack" Condition="'$(MatCloudModulesVersion)' == ''">
-    <Error Text="ThixContacts.CloudModule is built against the stand-in of MatCloud.Modules: set MatCloudModulesVersion to the published contract before packing." />
-  </Target>
 
 </Project>

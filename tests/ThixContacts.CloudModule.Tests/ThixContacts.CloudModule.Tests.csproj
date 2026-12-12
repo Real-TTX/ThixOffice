@@ -5,6 +5,8 @@
     and back) against fakes of the contract's host services, and rule 3 of the layers (the adapter references nothing of MatCloud but the contract).
     What the contacts do is ThixContacts.Web's and tested there.
   -->
+  <Import Project="..\..\src\ThixContacts.Module.props" />
+
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
@@ -24,6 +26,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ThixContacts.CloudModule\ThixContacts.CloudModule.csproj" />
+    <!-- the adapter takes the contract PrivateAssets="all" (the host supplies it); its tests need it themselves -->
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" />
   </ItemGroup>
 
 </Project>

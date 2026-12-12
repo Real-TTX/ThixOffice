@@ -3,8 +3,8 @@ name: contacts-module
 # ThixContacts' web side as MatCloud's module Contacts (MatDesign docs/PRODUCT-MODULES.md): the product library ThixContacts.Web and the adapter
 # ThixContacts.CloudModule, ONE version (src/ThixContacts.Module.props). Every run builds and tests both on Linux (the desktop workflows are not touched:
 # they build their own projects). A push to dev or main publishes a version that is not published yet to GitHub Packages (nuget.pkg.github.com/Real-TTX)
-# and tags its commit ThixContacts.Module/v<version> – only once the adapter is built against the published contract MatCloud.Modules
-# (MatCloudModulesVersion in ThixContacts.CloudModule.csproj); while it compiles against its stand-in nothing is packed.
+# and tags its commit ThixContacts.Module/v<version>. The adapter compiles against MatCloud's module SDK MatCloud.Modules from the same feed
+# (MatCloudModulesVersion in src/ThixContacts.Module.props; nuget.config maps only that package to it, NUGET_AUTH_TOKEN = GITHUB_TOKEN).
 # A change of either project without a new version in ThixContacts.Module.props fails the run: a published version never changes.
 
 on:
@@ -74,12 +74,13 @@ jobs:
         run: |
           v=$(dotnet msbuild src/ThixContacts.Web/ThixContacts.Web.csproj -getProperty:Version | tr -d '[:space:]')
           contract=$(dotnet msbuild src/ThixContacts.CloudModule/ThixContacts.CloudModule.csproj -getProperty:MatCloudModulesVersion | tr -d '[:space:]')
+          if [ -z "$contract" ]; then echo "::error::MatCloudModulesVersion is empty."; exit 1; fi
           tag="ThixContacts.Module/v$v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "contract=$contract" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-            if git diff --quiet "$tag" HEAD -- src/ThixContacts.Web src/ThixContacts.CloudModule src/ThixContacts.Module.props src/ThixContacts.Domain src/ThixOffice.Core/MatCloud/CloudContract.cs src/ThixOffice.Core/MatCloud/Contacts/ContactsContract.cs; then
+            if git diff --quiet "$tag" HEAD -- src/ThixContacts.Web src/ThixContacts.CloudModule src/ThixContacts.Module.props nuget.config src/ThixContacts.Domain src/ThixOffice.Core/MatCloud/CloudContract.cs src/ThixOffice.Core/MatCloud/Contacts/ContactsContract.cs; then
               echo "published=yes" >> "$GITHUB_OUTPUT"
               echo "ThixContacts.Module $v is published and unchanged."
             else
@@ -89,7 +90,7 @@ jobs:
           else
             echo "published=no" >> "$GITHUB_OUTPUT"
           fi
-          printf '### ThixContacts.Module\n\n- version: `%s`\n- MatCloud.Modules: `%s`\n' "$v" "${contract:-stand-in (not packed)}" >> "$GITHUB_STEP_SUMMARY"
+          printf '### ThixContacts.Module\n\n- version: `%s`\n- MatCloud.Modules: `%s`\n' "$v" "$contract" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Pack
         if: steps.ver.outputs.contract != ''

@@ -198,8 +198,8 @@ src/ThixContacts.Web       (ASP.NET Core, no Avalonia) ThixContacts in the brows
                            Hosting/ (IContactsHost = THE seam, ContactsActor, ContactsItem/ContactsChange, ContactsWeb: facts, AddContactsWeb, routes), Business/
                            (ContactBook, ContactPhotos + housekeeping, ContactPhotoStore, ContactImports, Outcome), Api/ (picture routes, /live/contacts),
                            Pages/Contacts + Pages/Shared/_Contacts*, PageKit/ (MatUi markup: mc-field, mc-buttons, mc-table, list models), wwwroot/js
-src/ThixContacts.CloudModule the adapter on MatCloud's contract MatCloud.Modules (ContactsModule : ICloudModule, MatCloudContactsHost : IContactsHost);
-                           ContractStandIn/ until MatCloud.Modules is published (never packed)
+src/ThixContacts.CloudModule the adapter on MatCloud's module SDK MatCloud.Modules (ContactsModule : ICloudModule, MatCloudContactsHost : IContactsHost
+                           on ICloudAccounts, IDeviceRoutes, ICloudAppSwitch, IGeneralSync, IModuleShell); the package from GitHub Packages (nuget.config)
 src/ThixMail.Core          (no UI) ThixMailApp.Definition (Kind Workspace, .eml, cloud id mail); Model/MailModel (MailAccount without passwords,
                            ServerSettings, MailFolder + FolderRole, MessageHeader, MessageFlags, MailSignature, MailCategory); Accounts/ (AccountStore:
                            accounts/signatures/categories as items of a PimStore – collections ready for the general sync, protected passwords only in its
@@ -440,9 +440,10 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - **The rules are compiled in internal** (`ThixContacts.Domain/*.cs` + the contract copy's `CloudContract.cs`/`ContactsContract.cs`, made internal at
   build time by the target `InternalizeSharedSources`): MatCloud has its own public `MatCloud.Contract`, a second public copy would collide.
 - **PageKit/** is MatUi's markup taken over from MatCloud.Core with the module (open decision: MatUi ships these Razor helpers as a package).
-- **Version:** `src/ThixContacts.Module.props` (one for both packages); `.github/workflows/contacts-module.yml` tests on Linux and publishes a new
-  version with the tag `ThixContacts.Module/v<version>` – only while `MatCloudModulesVersion` (ThixContacts.CloudModule.csproj) names the published
-  contract; with the stand-in nothing is packed. A change of the domain counts too: raise the module version. The desktop workflows are not involved.
+- **Version:** `src/ThixContacts.Module.props` (one for both packages, plus `MatCloudModulesVersion`, the SDK the adapter is built against);
+  `.github/workflows/contacts-module.yml` tests on Linux and publishes a new version with the tag `ThixContacts.Module/v<version>`, then raise
+  `ThixContactsModuleVersion` in MatCloud's Directory.Build.props. A change of the domain counts too: raise the module version. The desktop workflows
+  are not involved. `nuget.config` maps only `MatCloud.Modules` to GitHub Packages (NUGET_AUTH_TOKEN with read:packages); the rest is nuget.org.
 - `dotnet test tests/ThixContacts.Web.Tests`, `dotnet test tests/ThixContacts.CloudModule.Tests` (no database, no Docker).
 
 ## ThixMail

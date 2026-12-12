@@ -36,5 +36,5 @@ Core; the pages never call the store themselves; the shared partials start with 
 ## Version
 
 One version for both packages: `ThixContactsModuleVersion` in `src/ThixContacts.Module.props`. `.github/workflows/contacts-module.yml` tests, and
-publishes a new version to GitHub Packages with the tag `ThixContacts.Module/v<version>` once the adapter is built against the published
-`MatCloud.Modules`. MatCloud takes it by `ThixContactsModuleVersion`.
+publishes a new version to GitHub Packages with the tag `ThixContacts.Module/v<version>`; the adapter is built against `MatCloud.Modules`
+(`MatCloudModulesVersion`). MatCloud takes both by `ThixContactsModuleVersion`.
