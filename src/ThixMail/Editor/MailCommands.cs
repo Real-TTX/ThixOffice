@@ -316,7 +316,7 @@ public static class MailCommands
         commands.Add(new OfficeCommand(MailCommandIds.AddSenderToContacts, "Zu Kontakten hinzufügen", () => AddSenderAsync(window, Editor()))
         {
             Icon = "user",
-            Description = "Legt den Absender der ausgewählten Nachricht als Kontakt an (Personen in der ThixCloud).",
+            Description = "Legt den Absender der ausgewählten Nachricht als Kontakt an (Personen in der MatCloud).",
             Keywords = ["kontakt", "absender", "adressbuch", "person", "speichern"],
             CanExecute = () => HasOne() && Editor().Document.Pim.IsAvailable,
         });

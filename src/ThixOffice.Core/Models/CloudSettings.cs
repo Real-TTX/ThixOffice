@@ -1,7 +1,7 @@
 namespace ThixOffice.Core.Models;
 
 /// <summary>
-/// The connection of this app on this computer to ThixCloud (MatCloud): the address, the account and the device as the cloud
+/// The connection of this app on this computer to MatCloud: the address, the account and the device as the cloud
 /// named them, and the device token protected for this user (Windows DPAPI; on macOS it lives in the Keychain and this holds a
 /// marker). Only <see cref="Business.CloudService"/> writes it; a password is never stored.
 /// </summary>

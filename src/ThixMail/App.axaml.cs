@@ -64,7 +64,7 @@ public partial class App : OfficeApplication
     public override OfficeAppDefinition Definition => ThixMailApp.Definition;
 
     /// <summary>
-    /// The scenes in their order: the mail; Kalender and Personen of this computer first (empty, then with the sample – the offer of ThixCloud above them),
+    /// The scenes in their order: the mail; Kalender and Personen of this computer first (empty, then with the sample – the offer of MatCloud above them),
     /// then signed in at the sample cloud (the local data went into the account), the window narrow and wide, and last the first start without an account.
     /// </summary>
     public override IReadOnlyList<string> SnapshotScenes =>
@@ -75,7 +75,7 @@ public partial class App : OfficeApplication
     ];
 
     /// <summary>
-    /// "Abmelden" leaves the account's calendar and contacts (the mail stays – it is never in ThixCloud): asks whether a copy of them stays on this computer
+    /// "Abmelden" leaves the account's calendar and contacts (the mail stays – it is never in MatCloud): asks whether a copy of them stays on this computer
     /// (what only this computer had goes into the account first), like ThixContacts.
     /// </summary>
     public override async Task<bool> SignOutAsync(Window owner)
@@ -99,7 +99,7 @@ public partial class App : OfficeApplication
         return true;
     }
 
-    private static Task<int> AskSignOutAsync(Window owner) => QuestionDialog.AskAsync(owner, "Von der ThixCloud abmelden?",
+    private static Task<int> AskSignOutAsync(Window owner) => QuestionDialog.AskAsync(owner, "Von der MatCloud abmelden?",
         $"ThixMail zeigt danach den Kalender und die Kontakte dieses Computers statt der des Kontos {CloudService.Settings.AccountText}; Ihre E-Mails bleiben, " +
         "wie sie sind. Möchten Sie eine Kopie von Kalender und Kontakten des Kontos auf diesem Computer behalten?",
         new DialogChoice("Kopie behalten", "save", "MatButton.Primary", IsDefault: true),
@@ -351,11 +351,11 @@ public partial class App : OfficeApplication
                 Settle();
                 return window;
             case PeopleEmptyScene:
-                editor.ShowView(MailArea.People); // this computer's contacts, none yet: the empty state and the offer of ThixCloud
+                editor.ShowView(MailArea.People); // this computer's contacts, none yet: the empty state and the offer of MatCloud
                 Settle();
                 return window;
             case CalendarLocalScene or PeopleLocalScene:
-                SampleMailbox.FillPim(editor.Document); // into the calendar and the contacts of this computer (no ThixCloud)
+                SampleMailbox.FillPim(editor.Document); // into the calendar and the contacts of this computer (no MatCloud)
                 editor.ShowView(name == PeopleLocalScene ? MailArea.People : MailArea.Calendar);
                 Settle();
                 if (name == CalendarLocalScene)
@@ -458,7 +458,7 @@ public partial class App : OfficeApplication
         return window;
     }
 
-    /// <summary>The sample's account of ThixCloud (the cloud in memory of the snapshots): the views Kalender and Personen with the sample's data.</summary>
+    /// <summary>The sample's account of MatCloud (the cloud in memory of the snapshots): the views Kalender and Personen with the sample's data.</summary>
     private static void SignInForSample(MailEditor editor)
     {
         MailReminders.CalendarRunsForTests ??= () => true; // the sample's appointments remind only in the scene that shows it

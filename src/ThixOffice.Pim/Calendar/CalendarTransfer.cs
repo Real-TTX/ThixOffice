@@ -7,7 +7,7 @@ using ThixOffice.Pim.Store;
 namespace ThixOffice.Pim.Calendar;
 
 /// <summary>
-/// The calendar of this computer and the calendar of a ThixCloud account (ThixMail's "Kalender" works without ThixCloud): the own calendars move between
+/// The calendar of this computer and the calendar of a MatCloud account (ThixMail's "Kalender" works without MatCloud): the own calendars move between
 /// the two stores without doubling anything. Into an account (<see cref="MergeInto"/>, after the account's first sync, so its own calendars are known):
 /// a local calendar goes into the account's "Eigene Kalender" – into the calendar of the same name when there is one, else as a new calendar there (the
 /// local "Eigene Kalender" becomes the account's when it has none) –, its appointments follow with their keys and times; what the account already has

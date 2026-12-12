@@ -9,7 +9,7 @@ using ThixOffice.Core.Platform;
 
 namespace ThixOffice.Core.Tests;
 
-/// <summary>The sign-in at ThixCloud against a cloud in memory: password, browser, launcher hand-over, sign-out, 401/403, the policy.</summary>
+/// <summary>The sign-in at MatCloud against a cloud in memory: password, browser, launcher hand-over, sign-out, 401/403, the policy.</summary>
 public sealed class CloudTests
 {
     [Fact]

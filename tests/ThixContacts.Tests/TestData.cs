@@ -52,7 +52,7 @@ public sealed class FakeFileDialogs : IFileDialogs
 }
 
 /// <summary>
-/// Every test: its own data folder (so its own store of contacts), no policies, an in-memory registry, secrets in memory, a ThixCloud in memory, the
+/// Every test: its own data folder (so its own store of contacts), no policies, an in-memory registry, secrets in memory, a MatCloud in memory, the
 /// fake file dialogs; afterwards the window closes. Nothing real is touched.
 /// </summary>
 public sealed class TestData : IDisposable

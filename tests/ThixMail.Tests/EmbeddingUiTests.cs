@@ -22,7 +22,7 @@ namespace ThixMail.Tests;
 
 /// <summary>
 /// 7c in the real ThixMail through keys and the mouse: Mail | Kalender | Personen with their own ribbons, the calendar and contacts of this computer without
-/// ThixCloud (and the offer to sign in), the keys of "Neue Elemente", appointments, contacts, invitations.
+/// MatCloud (and the offer to sign in), the keys of "Neue Elemente", appointments, contacts, invitations.
 /// </summary>
 public sealed class EmbeddingUiTests
 {
@@ -39,7 +39,7 @@ public sealed class EmbeddingUiTests
     private sealed record OfficeWindowLike(MailEditor Editor);
 
     [AvaloniaFact]
-    public async Task Without_ThixCloud_Kalender_and_Personen_work_on_this_computer_with_their_own_ribbon_and_offer_the_sign_in_once()
+    public async Task Without_MatCloud_Kalender_and_Personen_work_on_this_computer_with_their_own_ribbon_and_offer_the_sign_in_once()
     {
         using var data = new TestData();
         var window = await data.WindowAsync();
@@ -60,7 +60,7 @@ public sealed class EmbeddingUiTests
         await UntilAsync(() => window.DocumentNameText == "Kalender", "the title bar to name the calendar");
         Assert.Equal("Kalender – ThixMail", window.Title);
 
-        // an appointment without ThixCloud: "Kalender" is made on first use
+        // an appointment without MatCloud: "Kalender" is made on first use
         await PressAsync(window, PhysicalKey.N, CommandKey);
         var dialog = await OwnedAsync<AppointmentDialog>(window);
         dialog.TitleBox.Focus();
@@ -181,7 +181,7 @@ public sealed class EmbeddingUiTests
         Assert.Equal("Rathaus", saved.Location);
         Assert.Same(saved.Key, view.Selected?.Key ?? saved.Key);
 
-        await UntilAsync(() => cloud.SyncItem(CloudApps.Calendar, CalendarContract.Events, saved.Key) is { IsDeleted: false }, "the appointment in ThixCloud");
+        await UntilAsync(() => cloud.SyncItem(CloudApps.Calendar, CalendarContract.Events, saved.Key) is { IsDeleted: false }, "the appointment in MatCloud");
 
         view.Select(saved);
         view.Focus();
@@ -189,7 +189,7 @@ public sealed class EmbeddingUiTests
         var question = await OwnedAsync<QuestionDialog>(window);
         question.Buttons[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); // Löschen
         await UntilAsync(() => view.Shown.All(a => a.Title != "Lesung im Rathaus"), "the appointment gone");
-        await UntilAsync(() => cloud.SyncItem(CloudApps.Calendar, CalendarContract.Events, saved.Key) is { IsDeleted: true }, "the tombstone in ThixCloud");
+        await UntilAsync(() => cloud.SyncItem(CloudApps.Calendar, CalendarContract.Events, saved.Key) is { IsDeleted: true }, "the tombstone in MatCloud");
     }
 
     [AvaloniaFact]
@@ -228,7 +228,7 @@ public sealed class EmbeddingUiTests
     }
 
     [AvaloniaFact]
-    public async Task A_contact_made_in_Personen_reaches_ThixContacts_data_in_ThixCloud_and_suggests_its_address_in_the_composer()
+    public async Task A_contact_made_in_Personen_reaches_ThixContacts_data_in_MatCloud_and_suggests_its_address_in_the_composer()
     {
         using var data = new TestData();
         var window = await data.WindowAsync();
@@ -245,7 +245,7 @@ public sealed class EmbeddingUiTests
         await ClickAsync(dialog, dialog.OkButton);
         await UntilAsync(() => editor.PeopleView!.Shown.Any(p => p.Name == "Ida Sommer"), "the contact in the list");
         Assert.Equal("1 Kontakt", window.StatusBar.TextOf(MailEditor.CountItem));
-        await UntilAsync(() => cloud.SyncItems(CloudApps.Contacts, ContactsContract.Contacts).Count == 1, "the contact in ThixCloud");
+        await UntilAsync(() => cloud.SyncItems(CloudApps.Contacts, ContactsContract.Contacts).Count == 1, "the contact in MatCloud");
 
         await PressAsync(window, PhysicalKey.Digit1, CommandKey);
         await PressAsync(window, PhysicalKey.N, CommandKey);
@@ -294,7 +294,7 @@ public sealed class EmbeddingUiTests
         var command = window.Commands[MailCommandIds.AddSenderToContacts];
         editor.Select(Header(editor, "Präsentation für Donnerstag").Id);
         await SettleAsync();
-        Assert.True(command.IsEnabled); // without ThixCloud too: the contacts of this computer
+        Assert.True(command.IsEnabled); // without MatCloud too: the contacts of this computer
         var running = ThixOffice.Desktop.Shell.OfficeWindow.RunCommandAsync(window, command);
         var dialog = await OwnedAsync<ContactDialog>(window);
         Assert.Equal(("Maria", "Schulz", "maria.schulz@kunde.example"), (dialog.GivenName.Text, dialog.FamilyName.Text, dialog.Emails.Rows[0].Box.Text));
@@ -316,7 +316,7 @@ public sealed class EmbeddingUiTests
         var cloud = await SignInAsync(new OfficeWindowLike(editor));
         await UntilAsync(() => editor.Document.Pim.IsAccountData && !editor.CloudOffer.IsVisible, "the account's contacts and no offer any more");
         await UntilAsync(() => editor.PeopleView!.Shown.Any(p => p.Name == "Nur Hier"), "the local contact in the account's list");
-        await UntilAsync(() => cloud.SyncItems(CloudApps.Contacts, ContactsContract.Contacts).Count == 1, "the local contact in ThixCloud");
+        await UntilAsync(() => cloud.SyncItems(CloudApps.Contacts, ContactsContract.Contacts).Count == 1, "the local contact in MatCloud");
         editor.Document.Pim.People!.Save(null, new ContactData { GivenName = "Aus", FamilyName = "Konto" });
 
         var signingOut = TestData.App.SignOutAsync(window);

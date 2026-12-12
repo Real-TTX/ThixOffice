@@ -11,7 +11,7 @@ namespace ThixMail.Core;
 
 /// <summary>
 /// The calendar and the people inside ThixMail (Outlook's "Kalender" and "Personen") – local first, like Outlook: they always work, with or without
-/// ThixCloud.
+/// MatCloud.
 /// <list type="bullet">
 /// <item><b>Personen</b> are ThixContacts' contacts on this computer: the SAME store file in ThixContacts' data folder (<c>contacts-local.db</c>, or
 /// <c>contacts-&lt;account&gt;.db</c> while signed in) – one address book for both apps. The file is watched for the other app's changes; while signed in,
@@ -50,7 +50,7 @@ public sealed class MailPim : IAsyncDisposable
     /// <summary>True when both stores are open (they are, unless the disk refused them).</summary>
     public bool IsAvailable => People is not null && Calendar is not null;
 
-    /// <summary>True while the data is the ThixCloud account's (signed in, or signed out by the cloud – the data stays until "Abmelden").</summary>
+    /// <summary>True while the data is the MatCloud account's (signed in, or signed out by the cloud – the data stays until "Abmelden").</summary>
     public bool IsAccountData { get; private set; }
 
     /// <summary>True while the syncs run (a sync the cloud stopped – 401 – does not count: <see cref="ReconnectAsync"/> starts it again).</summary>
@@ -75,7 +75,7 @@ public sealed class MailPim : IAsyncDisposable
     {
         if (_peopleSync is null && _calendarSync is null)
         {
-            throw new BusinessException("ThixMail ist nicht bei der ThixCloud angemeldet: Kalender und Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
+            throw new BusinessException("ThixMail ist nicht bei der MatCloud angemeldet: Kalender und Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
         }
 
         string? switchedOff = null;

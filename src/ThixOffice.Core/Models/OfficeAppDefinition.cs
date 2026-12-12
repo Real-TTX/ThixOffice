@@ -142,16 +142,16 @@ public sealed record OfficeAppDefinition
     public string UrlScheme => Id;
 
     /// <summary>
-    /// The app's id at ThixCloud (MatCloud's <c>CloudApps</c>: <c>write</c>, <c>calc</c>, <c>show</c>): its devices sign in as this app and
+    /// The app's id at MatCloud (its <c>CloudApps</c>: <c>write</c>, <c>calc</c>, <c>show</c>): its devices sign in as this app and
     /// reach the Drive of their account (ThixDrive). Null: the app has no cloud (sign-in, the ThixDrive places and the Cloud tab are hidden).
     /// </summary>
     public string? CloudAppId { get; init; }
 
-    /// <summary>True when the app can connect to ThixCloud (it has a <see cref="CloudAppId"/>).</summary>
+    /// <summary>True when the app can connect to MatCloud (it has a <see cref="CloudAppId"/>).</summary>
     public bool HasCloud => CloudAppId is not null;
 
     /// <summary>
-    /// What the sign-in at ThixCloud is for, the end of "Melden Sie sich an, um …" in the sign-in panel. A document app opens and saves in ThixDrive (the
+    /// What the sign-in at MatCloud is for, the end of "Melden Sie sich an, um …" in the sign-in panel. A document app opens and saves in ThixDrive (the
     /// default); a workspace app talks about its data ("Ihre Kontakte auf allen Geräten abzugleichen").
     /// </summary>
     public string CloudPurpose { get; init; } = "Ihre Dokumente in ThixDrive zu öffnen und zu speichern – auf jedem Computer und im Browser";

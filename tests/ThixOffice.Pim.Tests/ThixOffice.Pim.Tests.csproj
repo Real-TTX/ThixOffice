@@ -3,7 +3,7 @@
   <!--
     Tests of ThixOffice.Pim: the rules of contacts against the shared fixtures (Fixtures/Contacts – the same files as MatCloud's
     tests/MatCloud.Tests/Fixtures/Contacts, so both read and write vCard and CSV alike), the local store (SQLite, migrations), the sync client
-    against the ThixCloud in memory (SampleCloud: two computers, conflicts, tombstones, offline, pictures).
+    against the MatCloud in memory (SampleCloud: two computers, conflicts, tombstones, offline, pictures).
   -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>

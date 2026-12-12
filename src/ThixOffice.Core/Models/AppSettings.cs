@@ -47,9 +47,9 @@ public sealed record AppSettings
     /// <summary>How often unsaved changes are written to a recovery file (minutes, 0 = never).</summary>
     public int AutoRecoverMinutes { get; init; } = 5;
 
-    // ===== ThixCloud =====
+    // ===== MatCloud =====
 
-    /// <summary>The sign-in at ThixCloud (only CloudService changes it).</summary>
+    /// <summary>The sign-in at MatCloud (only CloudService changes it).</summary>
     public CloudSettings Cloud { get; init; } = new();
 
     // ===== Remembered by the app =====

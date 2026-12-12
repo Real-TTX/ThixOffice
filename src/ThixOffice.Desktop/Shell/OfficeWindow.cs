@@ -222,7 +222,7 @@ public sealed class OfficeWindow : MatWindow
     /// <summary>The message under the ribbon (a recovered document, a problem), for tests.</summary>
     public InfoBar MessageBar => _messageBar;
 
-    /// <summary>The state of ThixCloud and of a ThixDrive document at the right of the title bar.</summary>
+    /// <summary>The state of MatCloud and of a ThixDrive document at the right of the title bar.</summary>
     public CloudIndicator CloudIndicator => _cloudIndicator;
 
     /// <summary>The upload that runs or ran last (tests, closing waits for it).</summary>
@@ -906,7 +906,7 @@ public sealed class OfficeWindow : MatWindow
         }
         else if (document.DriveState == DriveSyncState.NotUploaded)
         {
-            ShowDriveMessage("Dieses Dokument hat Änderungen, die noch nicht in ThixDrive sind. Sie werden hochgeladen, sobald die ThixCloud erreichbar ist.", InfoSeverity.Warning);
+            ShowDriveMessage("Dieses Dokument hat Änderungen, die noch nicht in ThixDrive sind. Sie werden hochgeladen, sobald die MatCloud erreichbar ist.", InfoSeverity.Warning);
             Dispatcher.UIThread.Post(() => _ = RetryUploadQuietlyAsync(), DispatcherPriority.Background);
         }
         else

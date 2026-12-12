@@ -10,7 +10,7 @@ using ThixOffice.Core.Models;
 namespace ThixOffice.Desktop.Controls;
 
 /// <summary>
-/// The sign-in at ThixCloud (one code base for Einstellungen › Cloud and the place ThixDrive): the address (and in the settings the
+/// The sign-in at MatCloud (one code base for Einstellungen › Cloud and the place ThixDrive): the address (and in the settings the
 /// device name), then "Im Browser anmelden" first or "Mit Benutzername und Passwort" second. Everything goes through
 /// <see cref="CloudService"/> (policy, validation, the token); a refusal shows at its field. <see cref="SignedIn"/> tells the page.
 /// </summary>
@@ -24,8 +24,8 @@ public partial class CloudSignInPanel : UserControl
         InitializeComponent();
         var app = AppInfo.IsInitialized ? AppInfo.ProductName : "Die App";
         HeadingText.Text = $"Melden Sie sich an, um {(AppInfo.IsInitialized ? AppInfo.Definition.CloudPurpose : "Ihre Dokumente in ThixDrive zu öffnen und zu speichern – auf jedem Computer und im Browser")}.";
-        BrowserText.Text = $"Die Anmeldung öffnet sich im Browser: Melden Sie sich dort an – mit Ihrem Konto der ThixCloud oder über MatIdentity – und bestätigen Sie den Code, den {app} Ihnen zeigt.";
-        BrowserCodeHint.Text = $"Melden Sie sich auf der Seite der ThixCloud an und prüfen Sie, dass dort derselbe Code steht. {app} verbindet sich, sobald Sie bestätigt haben.";
+        BrowserText.Text = $"Die Anmeldung öffnet sich im Browser: Melden Sie sich dort an – mit Ihrem Konto der MatCloud oder über MatIdentity – und bestätigen Sie den Code, den {app} Ihnen zeigt.";
+        BrowserCodeHint.Text = $"Melden Sie sich auf der Seite der MatCloud an und prüfen Sie, dass dort derselbe Code steht. {app} verbindet sich, sobald Sie bestätigt haben.";
         Load();
     }
 

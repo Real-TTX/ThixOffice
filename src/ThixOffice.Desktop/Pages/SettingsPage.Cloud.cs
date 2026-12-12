@@ -43,7 +43,7 @@ public partial class SettingsPage
         }
 
         CloudIntro.Text = definition.CloudIntro ??
-                          $"Mit ThixCloud öffnen und speichern Sie Ihre Dokumente in ThixDrive – auf jedem Computer, in {definition.Name} und im Browser. " +
+                          $"Mit MatCloud öffnen und speichern Sie Ihre Dokumente in ThixDrive – auf jedem Computer, in {definition.Name} und im Browser. " +
                           "Was Sie dort speichern, liegt zusätzlich als Arbeitskopie auf diesem Computer: Ohne Verbindung geht nichts verloren, es wird später hochgeladen.";
         var connected = CloudService.IsConnected;
         CloudSignIn.IsVisible = !connected;
@@ -53,7 +53,7 @@ public partial class SettingsPage
                                   "damit Ihre Änderungen synchronisiert werden – oder melden Sie sich ab, um das Konto auf diesem Computer zu verlassen.";
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von Ihrer Organisation festgelegt: die Verbindung zur ThixCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show("Von Ihrer Organisation festgelegt: die Verbindung zur MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
             CloudConnected.IsEnabled = false;
             return;
         }

@@ -17,7 +17,7 @@ namespace ThixOffice.Core.Business;
 /// Policies:
 ///   LockConfiguration       the settings are read-only (documents stay usable)
 ///   DisableUpdates          no update check, no update installation
-///   DisableCloud            no connection to ThixCloud (later phase)
+///   DisableCloud            no connection to MatCloud (later phase)
 ///   DisableFileAssociations the app does not register its document types with the system
 ///   DisablePrinting         the app does not print (PDF export stays)
 /// </summary>
@@ -71,7 +71,7 @@ public static class AccessPolicy
     {
         if (IsCloudDisabled)
         {
-            throw new BusinessException("Die Verbindung zur ThixCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).");
+            throw new BusinessException("Die Verbindung zur MatCloud wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).");
         }
     }
 

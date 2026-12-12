@@ -10,7 +10,7 @@ public sealed record IcsImport(IReadOnlyList<CalendarAppointment> Appointments, 
 
 /// <summary>
 /// Appointments as an iCalendar file (.ics) and back – how data moves between ThixMail's calendar and other calendars (ThixCalendar, Outlook, Google)
-/// without ThixCloud. Export: one VEVENT per appointment (UID from its key, times in UTC or as dates, place, notes, the meeting address as URL, the reminder
+/// without MatCloud. Export: one VEVENT per appointment (UID from its key, times in UTC or as dates, place, notes, the meeting address as URL, the reminder
 /// as VALARM). Import: every VEVENT with a start; the key comes from the UID, so importing the same file twice gives the same appointments, not doubles; a
 /// series brings its first appointment (ThixMail's own calendars have no series); cancelled events are left out.
 /// </summary>

@@ -20,7 +20,7 @@ public sealed record InvitationView(
 
 /// <summary>
 /// Invitations by mail in ThixMail's business layer: what a message with a text/calendar part shows (the meeting, conflicts with the calendar of the
-/// ThixCloud account), the answer (Zusagen | Mit Vorbehalt | Absagen: the appointment written into an own calendar – or removed – and the iTIP REPLY to the
+/// MatCloud account), the answer (Zusagen | Mit Vorbehalt | Absagen: the appointment written into an own calendar – or removed – and the iTIP REPLY to the
 /// organizer through the outbox), a cancelled meeting taken out of the calendar, and meetings made in the calendar view (REQUEST to the participants,
 /// CANCEL when deleted). The calendar's events carry no participants (ThixCalendar's contract): the meetings this computer sent are remembered locally.
 /// </summary>
@@ -48,7 +48,7 @@ public static class MailInvitations
 
     /// <summary>
     /// Answers an invitation: Zusagen / Mit Vorbehalt write the appointment into the first own calendar (made when there is none), Absagen removes it; the
-    /// REPLY goes to the organizer (through the outbox, also offline). With or without ThixCloud: the calendar is this computer's or the account's.
+    /// REPLY goes to the organizer (through the outbox, also offline). With or without MatCloud: the calendar is this computer's or the account's.
     /// </summary>
     public static CalendarAppointment? Answer(MailDocument document, InvitationView view, InvitationAnswer answer)
     {

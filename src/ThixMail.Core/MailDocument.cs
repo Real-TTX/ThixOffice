@@ -15,7 +15,7 @@ namespace ThixMail.Core;
 /// <summary>
 /// The "document" of ThixMail's one window – the workspace: the message store and the settings store of this computer, the session of actions, one
 /// <see cref="MailSync"/> per account (started at once unless the person works offline), the address suggestions (recent recipients, and the contacts
-/// of the ThixCloud account read through the grant <c>mail</c> → <c>contacts</c> while signed in). Never dirty, no file. Undo and redo are the session's.
+/// of the MatCloud account read through the grant <c>mail</c> → <c>contacts</c> while signed in). Never dirty, no file. Undo and redo are the session's.
 /// </summary>
 public sealed class MailDocument : OfficeDocument
 {
@@ -45,13 +45,13 @@ public sealed class MailDocument : OfficeDocument
     private PimSync? _settingsSync;
     private bool _savingAccount;
 
-    /// <summary>The state of the settings' sync through ThixCloud (accounts without passwords, signatures, categories, rules, templates).</summary>
+    /// <summary>The state of the settings' sync through MatCloud (accounts without passwords, signatures, categories, rules, templates).</summary>
     public SyncStatus SettingsSyncStatus => _settingsSync?.Status ?? SyncStatus.Off;
 
-    /// <summary>The sign-in of ThixCloud changed: the settings' sync follows (started, stopped, or – another ThixCloud account – started afresh).</summary>
+    /// <summary>The sign-in of MatCloud changed: the settings' sync follows (started, stopped, or – another MatCloud account – started afresh).</summary>
     public async Task ReconnectSettingsAsync()
     {
-        // signed out, another account – or a loop that ended (ThixCloud ended the sign-in: 401) and must run again after the new sign-in
+        // signed out, another account – or a loop that ended (MatCloud ended the sign-in: 401) and must run again after the new sign-in
         if (_settingsSync is { } running && (!CloudService.IsConnected || Accounts.Store.GetMeta(CloudAccountMeta) != CloudIdentity() || !running.IsRunning))
         {
             await running.DisposeAsync();
@@ -70,9 +70,9 @@ public sealed class MailDocument : OfficeDocument
     }
 
     /// <summary>
-    /// ThixCloud's general sync of the settings store as the app <c>mail</c> (contract 1.5.0 takes any collection of the app's own: mail-accounts,
+    /// MatCloud's general sync of the settings store as the app <c>mail</c> (contract 1.5.0 takes any collection of the app's own: mail-accounts,
     /// mail-signatures, mail-categories, mail-rules, mail-templates). Passwords and OAuth tokens are meta values of the store and never items: they stay on
-    /// this computer. Another ThixCloud account than last time starts the pull from the beginning.
+    /// this computer. Another MatCloud account than last time starts the pull from the beginning.
     /// </summary>
     private void StartSettingsSync()
     {
@@ -85,7 +85,7 @@ public sealed class MailDocument : OfficeDocument
         if (Accounts.Store.GetMeta(CloudAccountMeta) != identity)
         {
             // the settings are this computer's and follow the sign-in: everything here goes up into the (other) account, its settings come down and join
-            // them (like ThixContacts' local store taken into a new account) – nothing of this computer is lost by switching ThixCloud accounts
+            // them (like ThixContacts' local store taken into a new account) – nothing of this computer is lost by switching MatCloud accounts
             Accounts.Store.MarkAllDirty();
             Accounts.Store.SetMeta(CloudAccountMeta, identity);
         }
@@ -94,7 +94,7 @@ public sealed class MailDocument : OfficeDocument
         _settingsSync.Start();
     }
 
-    /// <summary>The settings changed – here (they go up) or from another computer through ThixCloud (accounts that came start, accounts that went stop).</summary>
+    /// <summary>The settings changed – here (they go up) or from another computer through MatCloud (accounts that came start, accounts that went stop).</summary>
     private void OnAccountsChanged(object? sender, EventArgs e)
     {
         if (IsClosed)
@@ -176,7 +176,7 @@ public sealed class MailDocument : OfficeDocument
 
     public MailSession Session { get; }
 
-    /// <summary>The calendar and the people of the ThixCloud account (null inside while not signed in).</summary>
+    /// <summary>The calendar and the people of the MatCloud account (null inside while not signed in).</summary>
     public MailPim Pim { get; }
 
     /// <summary>The name of the view the window shows – "E-Mail", "Kalender", "Personen" (set by the editor); the title bar names it, as Outlook does.</summary>
@@ -511,7 +511,7 @@ public sealed class MailDocument : OfficeDocument
 
         if (before.IsReadOnly || book.Calendar(before.CalendarKey) is { IsReadOnly: true })
         {
-            throw new BusinessException("Dieser Kalender wird über die ThixCloud abgeglichen – ändern Sie den Termin in ThixCalendar.");
+            throw new BusinessException("Dieser Kalender wird über die MatCloud abgeglichen – ändern Sie den Termin in ThixCalendar.");
         }
 
         if (book.MeetingOf(before.Key) is { Attendees.Count: > 0 })
@@ -557,7 +557,7 @@ public sealed class MailDocument : OfficeDocument
 
     // ===== address suggestions =====
 
-    /// <summary>Suggestions for an address field: recent recipients first, then contacts of the ThixCloud account (when signed in).</summary>
+    /// <summary>Suggestions for an address field: recent recipients first, then contacts of the MatCloud account (when signed in).</summary>
     public IReadOnlyList<MailAddress> SuggestAddresses(string text, int limit = 8)
     {
         if (IsClosed)

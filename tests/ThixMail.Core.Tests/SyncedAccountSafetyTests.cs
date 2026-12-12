@@ -11,7 +11,7 @@ using ThixOffice.Pim.Sync;
 namespace ThixMail.Core.Tests;
 
 /// <summary>
-/// 7d: an account that comes through ThixCloud's sync never inherits what another computer decided – the certificates accepted there stay there, and
+/// 7d: an account that comes through MatCloud's sync never inherits what another computer decided – the certificates accepted there stay there, and
 /// nothing connects (no password of this computer goes anywhere) until the connection test passed on this computer.
 /// </summary>
 public sealed class SyncedAccountSafetyTests
@@ -27,7 +27,7 @@ public sealed class SyncedAccountSafetyTests
             var trusted = TestData.Account with { TrustedCertificates = [$"imap.example.de|{Transport.SampleMailServer.CertificateThumbprint}"] };
             document.AddAccount(trusted, TestData.Password, null);
             await TestData.UntilAsync(() => document.StatusOf(trusted.Id).Phase == SyncPhase.Idle, "the account with its accepted certificate");
-            await TestData.UntilAsync(() => cloud.SyncItems(CloudApps.Mail, AccountStore.AccountsCollection).Count == 1 && document.Accounts.PendingCloudChanges == 0, "the account in ThixCloud");
+            await TestData.UntilAsync(() => cloud.SyncItems(CloudApps.Mail, AccountStore.AccountsCollection).Count == 1 && document.Accounts.PendingCloudChanges == 0, "the account in MatCloud");
 
             var item = cloud.SyncItems(CloudApps.Mail, AccountStore.AccountsCollection).Single();
             Assert.DoesNotContain(Transport.SampleMailServer.CertificateThumbprint, item.Data!, StringComparison.Ordinal);
@@ -84,7 +84,7 @@ public sealed class SyncedAccountSafetyTests
         try
         {
             document.AddAccount(TestData.Account, TestData.Password, null);
-            await TestData.UntilAsync(() => document.StatusOf(TestData.Account.Id).Phase == SyncPhase.Idle && document.Accounts.PendingCloudChanges == 0, "the account syncing and in ThixCloud");
+            await TestData.UntilAsync(() => document.StatusOf(TestData.Account.Id).Phase == SyncPhase.Idle && document.Accounts.PendingCloudChanges == 0, "the account syncing and in MatCloud");
             var mailHere = document.Store.Folders(TestData.Account.Id).Count;
 
             // only the name changes elsewhere: the running account takes it at once

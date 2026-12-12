@@ -146,7 +146,7 @@ public static class CalendarCommands
         {
             Icon = "refresh",
             Shortcut = "F9",
-            Description = "Gleicht den Kalender und die Personen jetzt mit der ThixCloud ab.",
+            Description = "Gleicht den Kalender und die Personen jetzt mit der MatCloud ab.",
             Keywords = ["synchronisieren", "sync", "cloud", "abgleichen", "aktualisieren"],
             CanExecute = () => InCalendar() && Editor()!.Document.Pim.IsSyncing,
         });

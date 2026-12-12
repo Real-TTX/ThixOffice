@@ -6,7 +6,7 @@ namespace ThixMail.Core;
 
 /// <summary>
 /// A rule of this computer, like Outlook's simple rules: the conditions (all that are set must hold) and the actions. Kept as an item of the settings
-/// store (collection <c>mail-rules</c>), ready for ThixCloud's general sync like the signatures. The folder of "Verschieben" is named by its path in
+/// store (collection <c>mail-rules</c>), ready for MatCloud's general sync like the signatures. The folder of "Verschieben" is named by its path in
 /// the rule's account (a rule that moves belongs to one account).
 /// </summary>
 public sealed record MailRule

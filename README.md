@@ -11,8 +11,8 @@ und die aussieht wie die übrigen Thix-Apps.
 | **ThixWrite** | Word | docx, odt, txt | Meilenstein 1c; Dokumente in ThixDrive (Phase 2) |
 | **ThixCalc** | Excel | xlsx, xlsm, ods, csv | erstes Release (Phase 3), Arbeitsmappen in ThixDrive |
 | **ThixShow** | PowerPoint | pptx, pptm, odp | erste Version (Phase 4), Präsentationen in ThixDrive |
-| **ThixContacts** | Outlook › Personen | vCard (Import/Export), CSV | erste Version (Phase 7a), Kontakte über die ThixCloud abgeglichen |
-| **ThixMail** | Outlook › E-Mail, Kalender, Personen | IMAP/SMTP, eml, iCalendar-Einladungen | erste Version (Phase 7b/7c), Kalender und Personen über die ThixCloud |
+| **ThixContacts** | Outlook › Personen | vCard (Import/Export), CSV | erste Version (Phase 7a), Kontakte über die MatCloud abgeglichen |
+| **ThixMail** | Outlook › E-Mail, Kalender, Personen | IMAP/SMTP, eml, iCalendar-Einladungen | erste Version (Phase 7b/7c), Kalender und Personen über die MatCloud |
 | **ThixData** | Access | accdb, mdb, SQLite, CSV | erste Version (Phase 8) |
 
 Der Plan steht in [docs/PLAN.md](docs/PLAN.md).
@@ -293,8 +293,8 @@ Wie im deutschen PowerPoint (unter macOS ⌘ statt Strg):
 
 ThixContacts ist das Adressbuch der Suite – Outlooks „Personen“ als eigenes Programm. Anders als Word, Excel und PowerPoint hat es keine
 Dokumente: **ein Hauptfenster** über Ihren Kontakten (ein zweiter Start holt es nach vorn), gespeichert sofort und ohne Nachfrage in einem lokalen
-Bestand (SQLite). Es arbeitet **ohne ThixCloud** nur auf diesem Computer; nach der Anmeldung unter *Datei › Einstellungen › Cloud* gleicht es die
-Kontakte mit der ThixCloud ab – auf allen Geräten gleich, auch im Browser (MatCloud `/Contacts`) und später in ThixMail.
+Bestand (SQLite). Es arbeitet **ohne MatCloud** nur auf diesem Computer; nach der Anmeldung unter *Datei › Einstellungen › Cloud* gleicht es die
+Kontakte mit der MatCloud ab – auf allen Geräten gleich, auch im Browser (MatCloud `/Contacts`) und später in ThixMail.
 
 - **Liste** wie in Outlook: links der Ordnerbereich (Alle Kontakte, Favoriten, Kontaktgruppen, Kategorien mit Farben), in der Mitte die Liste mit
   Suche (Name, E-Mail, Telefon – auch nur die Ziffern –, Firma, Kategorie), Sortierung nach Vorname, Nachname oder Firma und dem Alphabet zum
@@ -320,13 +320,13 @@ Strg+A alle · F9 jetzt synchronisieren · Strg+P drucken · Strg+Z / Strg+Y rü
 | ![Kontakt bearbeiten](docs/images/thixcontacts-dialog-edit-light.png) | ![Kontaktgruppe](docs/images/thixcontacts-main-groups-dark.png) |
 | ![Zusammenführen](docs/images/thixcontacts-dialog-merge-light.png) | ![CSV-Spalten zuordnen](docs/images/thixcontacts-dialog-import-mapping-light.png) |
 
-Beendet die ThixCloud die Anmeldung, bleiben die Kontakte des Kontos sichtbar und bearbeitbar – auch nach einem Neustart; Änderungen warten bis
+Beendet die MatCloud die Anmeldung, bleiben die Kontakte des Kontos sichtbar und bearbeitbar – auch nach einem Neustart; Änderungen warten bis
 zur nächsten Anmeldung. Erst „Abmelden“ unter *Datei › Einstellungen › Cloud* verlässt das Konto (auf Wunsch mit einer Kopie auf diesem Computer).
 
 ## ThixMail – E-Mail, Kalender, Personen (Phase 7b/7c)
 
 ThixMail ist das E-Mail-Programm der Suite – Outlooks Platz. Wie ThixContacts hat es **ein Hauptfenster** über Ihren Konten; Nachrichten liegen auf
-dem Mailserver und – zum Lesen ohne Verbindung – auf diesem Computer, **nie in der ThixCloud**.
+dem Mailserver und – zum Lesen ohne Verbindung – auf diesem Computer, **nie in der MatCloud**.
 
 - **Konten** über IMAP und SMTP: Name, Adresse und Kennwort genügen meist – ThixMail kennt die gängigen Anbieter (GMX, WEB.DE, Telekom, Posteo,
   mailbox.org, Gmail, iCloud, Yahoo …) und fragt sonst die Autokonfiguration des Anbieters, Mozillas ISPDB, den MX- und die SRV-Einträge. Vor dem
@@ -353,11 +353,11 @@ dem Mailserver und – zum Lesen ohne Verbindung – auf diesem Computer, **nie 
   Textfassung; ohne Verbindung wartet die Nachricht im **Postausgang**.
 - **Offline:** alles Gelesene bleibt lesbar; Löschen, Verschieben, Kennzeichnen und Senden warten in einer Warteschlange und werden in derselben
   Reihenfolge nachgeholt. *Senden/Empfangen › Offline arbeiten* trennt bewusst.
-- **Kalender und Personen** in demselben Fenster (Navigationsleiste links, Strg+1/2/3): der Kalender Ihres ThixCloud-Kontos – dieselben Termine wie
+- **Kalender und Personen** in demselben Fenster (Navigationsleiste links, Strg+1/2/3): der Kalender Ihres MatCloud-Kontos – dieselben Termine wie
   ThixCalendar – als Tag, Arbeitswoche, Woche oder Monat, Termine anlegen, ändern und löschen, **Besprechungen** mit Einladungen per E-Mail; die
   Kontakte Ihres Kontos mit derselben Ansicht wie ThixContacts (Ordner, Liste mit Suche und Alphabet, Karte, Gruppen, Kategorien, Dubletten,
   Import/Export). **Ohne Anmeldung arbeiten beide lokal wie in Outlook:** die Personen sind dasselbe Adressbuch wie in ThixContacts auf diesem
-  Computer, der Kalender liegt in ThixMail (Import und Export als .ics); eine schmale Leiste bietet die ThixCloud an. Nach der Anmeldung wandert
+  Computer, der Kalender liegt in ThixMail (Import und Export als .ics); eine schmale Leiste bietet die MatCloud an. Nach der Anmeldung wandert
   das Lokale ohne Doppeltes ins Konto. Jedes Modul hat sein eigenes Menüband (E-Mail, Kalender, Personen); Strg+Umschalt+M/A/Q/C legt aus jedem
   Modul eine neue E-Mail, einen Termin, eine Besprechung oder einen Kontakt an.
 - **Einladungen** in E-Mails: eine Leiste mit Zeit, Ort, Organisator und den Überschneidungen in Ihrem Kalender; **Zusagen**, **Mit Vorbehalt** oder
@@ -426,18 +426,18 @@ Strg++ neuer Datensatz · Umschalt+Eingabe Datensatz speichern · Entf löschen 
 | ![Entwurfsansicht](docs/images/thixdata-main-design-light.png) | ![Beziehungen](docs/images/thixdata-main-relationships-light.png) |
 | ![SQL-Ansicht](docs/images/thixdata-main-sql-light.png) | ![Abfrage im Datenblatt](docs/images/thixdata-main-query-dark.png) |
 
-## ThixCloud und ThixDrive
+## MatCloud und ThixDrive
 
-ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **ThixDrive**, der Ablage Ihrer **ThixCloud** (MatCloud) – auf
+ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **ThixDrive**, der Ablage Ihrer **MatCloud** – auf
 jedem Computer und im Browser.
 
 **Verbinden:**
 
-1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › ThixDrive*): die Adresse Ihrer ThixCloud eintragen
+1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › ThixDrive*): die Adresse Ihrer MatCloud eintragen
    (z. B. `https://cloud.example.com`).
 2. **Im Browser anmelden** (empfohlen, für jedes Konto, auch über MatIdentity): ThixWrite zeigt einen Code und öffnet die
    Anmeldeseite; dort anmelden und prüfen, dass derselbe Code steht – ThixWrite verbindet sich, sobald Sie bestätigen.
-   Oder **Mit Benutzername und Passwort** eines Kontos der ThixCloud. Das Passwort wird nur für die Anmeldung verwendet und nie
+   Oder **Mit Benutzername und Passwort** eines Kontos der MatCloud. Das Passwort wird nur für die Anmeldung verwendet und nie
    gespeichert; das Geräte-Token liegt geschützt (Windows: DPAPI, macOS: Schlüsselbund).
 3. Hat **ThixLauncher** ThixWrite installiert, ist es beim ersten Start schon angemeldet.
 
@@ -530,7 +530,7 @@ anbietet (z. B. `--autostart=yes`), bricht mit Exit-Code 2 ab, ohne etwas zu ins
 
 Richtlinien je App (Wert 1 = an): Windows `HKLM\SOFTWARE\Policies\ThixWrite` (DWORD), macOS ein Konfigurationsprofil für
 `info.schmoldt.thixwrite` – `LockConfiguration` (Einstellungen gesperrt), `DisableUpdates`, `DisableCloud` (keine Anmeldung
-an der ThixCloud, kein ThixDrive), `DisableFileAssociations`, `DisablePrinting`. In der ThixCloud selbst lässt sich ThixDrive (oder
+an der MatCloud, kein ThixDrive), `DisableFileAssociations`, `DisablePrinting`. In der MatCloud selbst lässt sich ThixDrive (oder
 die App) für alle abschalten; ThixWrite zeigt dann „von der Verwaltung abgeschaltet“.
 ThixMail liest außerdem Textwerte (REG_SZ bzw. Zeichenkette im Profil) für eine eigene OAuth-Registrierung der Organisation:
 `OAuthGoogleClientId`, `OAuthGoogleClientSecret`, `OAuthMicrosoftClientId`.

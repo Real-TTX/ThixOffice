@@ -55,7 +55,7 @@ public static class PeopleRibbon
                 Button(ContactsCommandIds.Search, MatRibbonSize.Large)));
         if (!hosted)
         {
-            home.Add(new MatRibbonGroup("sync", "ThixCloud") { Icon = "refresh", ShrinkOrder = 5 }.Add(Button(ContactsCommandIds.Sync, MatRibbonSize.Large)));
+            home.Add(new MatRibbonGroup("sync", "MatCloud") { Icon = "refresh", ShrinkOrder = 5 }.Add(Button(ContactsCommandIds.Sync, MatRibbonSize.Large)));
         }
 
         var folder = new MatRibbonTab(Id("folder"), "Ordner").Add(

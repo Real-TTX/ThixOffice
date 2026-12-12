@@ -214,7 +214,7 @@ public static class OfficeSelfTest
 
         if (definition.HasCloud && !definition.IsWorkspace)
         {
-            await Check("ThixCloud and ThixDrive (a cloud in memory)", () => CheckCloudAsync(app, folder));
+            await Check("MatCloud and ThixDrive (a cloud in memory)", () => CheckCloudAsync(app, folder));
         }
 
         foreach (var (name, check) in app.SelfTestChecks())
@@ -241,7 +241,7 @@ public static class OfficeSelfTest
     }
 
     /// <summary>
-    /// Signs in at a ThixCloud in memory (the JSON of the contract, the token protected for real), saves the app's sample document into
+    /// Signs in at a MatCloud in memory (the JSON of the contract, the token protected for real), saves the app's sample document into
     /// ThixDrive, opens it again in a window, saves a new version with If-Match, meets a version saved in between and overwrites it,
     /// saves while offline (kept in the working copy) and uploads it afterwards, signs out.
     /// </summary>

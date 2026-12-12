@@ -264,13 +264,13 @@ public sealed class ContactsUiTests
 
         Assert.True(editor.Document.IsSyncing);
         await window.Commands.ExecuteAsync(ContactsCommandIds.Sync);
-        for (var round = 0; round < 50 && window.StatusBar.TextOf(ContactsEditor.SyncItem) != "Mit der ThixCloud synchronisiert"; round++)
+        for (var round = 0; round < 50 && window.StatusBar.TextOf(ContactsEditor.SyncItem) != "Mit der MatCloud synchronisiert"; round++)
         {
             await SettleAsync();
         }
 
         Assert.Equal(12, data.Cloud.SyncItems(CloudApps.Contacts, ContactsContract.Contacts).Count);
-        Assert.Equal("Mit der ThixCloud synchronisiert", window.StatusBar.TextOf(ContactsEditor.SyncItem));
+        Assert.Equal("Mit der MatCloud synchronisiert", window.StatusBar.TextOf(ContactsEditor.SyncItem));
 
         data.Cloud.RemoveDevices();
         await Assert.ThrowsAsync<ThixOffice.Core.Models.BusinessException>(() => editor.Document.SyncNowAsync());

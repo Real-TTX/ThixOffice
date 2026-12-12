@@ -65,7 +65,7 @@ internal sealed class PimTestData : IDisposable
     }
 }
 
-/// <summary>The local store (SQLite, migrations, dirty items, pictures) and the sync client against the ThixCloud in memory.</summary>
+/// <summary>The local store (SQLite, migrations, dirty items, pictures) and the sync client against the MatCloud in memory.</summary>
 public sealed class StoreAndSyncTests
 {
     private static Person Anna(string id = "a1", string given = "Anna") => new(id, new ContactData { GivenName = given, FamilyName = "Müller", Emails = [new ContactValue("work", "anna@x.de")] }, DateTimeOffset.UtcNow);

@@ -15,7 +15,7 @@ public sealed record ConnectionTestResult(bool Succeeded, string Message, MailEr
 /// <summary>
 /// The business rules of accounts (static, like every service of the suite): validation of an account's fields (errors at their field), the passwords
 /// – ONLY in the TokenStore (DPAPI on Windows, the Keychain on macOS; the store keeps the protected value locally, never in the settings that may go to
-/// ThixCloud) –, the connection test that must pass before an account is saved (IMAP: sign in, list the folders; SMTP: sign in), with clear German
+/// MatCloud) –, the connection test that must pass before an account is saved (IMAP: sign in, list the folders; SMTP: sign in), with clear German
 /// errors (wrong password, an app password needed, a certificate problem – shown, never accepted silently), and accepting a shown certificate.
 /// </summary>
 public static class AccountService

@@ -322,6 +322,6 @@ public sealed class DriveTests
 
         var refused = await Assert.ThrowsAsync<BusinessException>(() => DriveService.ListAsync(null));
 
-        Assert.Contains("nicht bei ThixCloud angemeldet", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("nicht bei MatCloud angemeldet", refused.Message, StringComparison.Ordinal);
     }
 }

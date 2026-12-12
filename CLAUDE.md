@@ -19,13 +19,13 @@ MatRibbon, MatBackstage, MatStatusBar and MatQuickAccess in the window.
 **Milestone 1a (done): ThixWrite's native editor** on `WordDocument` (docx default, txt), the filled ribbon, find/replace,
 page setup, zoom, PDF export. **Milestone 1b (done):** printing, tables, pictures, headers/footers/page numbers, links, ruler and
 tab stops, the dialogs Schriftart/Absatz, format painter, symbols, HTML paste (see the sections below; gaps in docs/PLAN.md).
-**Phase 2, ThixOffice side (done):** ThixCloud sign-in and documents in ThixDrive for every app (section "ThixCloud and ThixDrive").
+**Phase 2, ThixOffice side (done):** MatCloud sign-in and documents in ThixDrive for every app (section "MatCloud and ThixDrive").
 **Phase 3, first release of ThixCalc (done):** the grid, cell and formula editing, sheet tabs, the German Excel ribbon and dialogs,
 find/replace, clipboard, page setup, printing and PDF, CSV/xlsx/xlsm flows (section "ThixCalc's editor"; gaps in docs/PLAN.md).
 **ThixCalc charts (done):** the shared `ThixOffice.Charts` (section "Charts"). **Phase 7a, ThixContacts (done, first version):** the
 workspace mode of the shell, `ThixOffice.Pim` (+ `.Desktop`), ThixContacts on MatCloud's general sync (contract 1.5.0; section "ThixContacts"). **Phase 7b, ThixMail foundation (done, first version):**
 IMAP/SMTP accounts with auto-configuration, offline store and sync, reading pane, composer, Outlook's ribbon and keys (section "ThixMail"). **Phase 7c,
-ThixMail's Mail | Kalender | Personen (done, first version):** the calendar and the people of the ThixCloud account inside ThixMail, invitations (section
+ThixMail's Mail | Kalender | Personen (done, first version):** the calendar and the people of the MatCloud account inside ThixMail, invitations (section
 "ThixMail", "Calendar and people in ThixMail"). **Phase 4, first version of ThixShow (done):** the
 slide editor, thumbnails, sorter, show and presenter view, the German PowerPoint ribbon, printing/PDF (section "ThixShow's editor";
 gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of contents, comments, spelling (shared seam), Referenzen/Überprüfen, odt. **ODF for ThixCalc (done):** .ods read and write (section "OpenDocument Spreadsheet"). **Password-protected documents (done):** Office's "Mit Kennwort verschlüsseln" and LibreOffice's ODF encryption in every document app (section "Password-protected documents"). **Phase 8, ThixData (first version):** Access databases (.accdb/.mdb, read and written without Access, judged by Jet 4.0) and SQLite files in a SQLite working copy, Access SQL, datasheet, design, relationships (section "ThixData"; gaps in docs/PLAN.md Phase 8). Next the
@@ -80,7 +80,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            DocumentService (Open, Save, SaveAs, TargetPath, recovery), AccessPolicy (LockConfiguration, DisableUpdates,
                            DisableCloud, DisableFileAssociations, DisablePrinting), PrintService (printers, PagesOf "1-3, 5",
                            Print = policy + validation, then the IPrinterSystem), InstallService (Windows self-installing exe), UninstallEntry (what
-                           ThixLauncher reads), CloudService + DriveService (ThixCloud / ThixDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
+                           ThixLauncher reads), CloudService + DriveService (MatCloud / ThixDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
                            Capabilities for every supported type; the extension's default only for the types chosen in the setup – Register(…,
                            defaults), null = keep), InstallerOptions (SETUP-08 of MatDesign: the app's src/<App>/installer.json – embedded in the
                            app's assembly (AppInfo.AppAssembly), and as "installer" in the update manifest – says what the setup offers: desktop
@@ -95,7 +95,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            snapshots), AppPaths, JsonFileStore, UserRegistry (IUserRegistry: WindowsUserRegistry | MemoryUserRegistry),
                            TokenStore (DPAPI / Keychain), Log, ProblemReports, FileSystemProbe (snapshots show C:\Users\Anna\…),
                            AppPaths.DriveDirectory (the working copies of ThixDrive documents)
-  Platform/                IPrinterSystem (+ SamplePrinterSystem for snapshots/tests); SampleCloud (a ThixCloud in memory: sign-in,
+  Platform/                IPrinterSystem (+ SamplePrinterSystem for snapshots/tests); SampleCloud (a MatCloud in memory: sign-in,
                            Drive, faults, a long poll of at most 2 s – snapshots, self test, tests); Windows/ ShellLink (.lnk through generated
                            COM), GdiPrinterSystem (winspool/gdi32 LibraryImport: pages as Skia pixel bands ≤ 600 dpi via
                            StretchDIBits, paper/orientation per page in the DEVMODE, copies collated here); MacOS/ CupsPrinterSystem
@@ -418,7 +418,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 ## ThixMail
 
 - **Accounts:** `MailAccount` items in `AccountStore` (`mailsettings-local.db`, collections `mail-accounts`/`mail-signatures`/`mail-categories`/
-  `mail-rules`/`mail-templates`, synced through ThixCloud – see below); passwords ONLY through `AccountService.SetPassword` → `TokenStore` (key
+  `mail-rules`/`mail-templates`, synced through MatCloud – see below); passwords ONLY through `AccountService.SetPassword` → `TokenStore` (key
   `mail-<id>-imap|smtp`, the protected value in the store's local meta). Adding/editing always runs `AccountService.TestAsync` first; a certificate
   the system does not trust becomes `MailErrorKind.Certificate` with `CertificateInfo` and is accepted only by `TrustCertificate` (host|SHA-256).
   What only this computer decided never travels: accepted certificates are the store's meta `trust:<id>` (`AccountStore.Save` writes the item without
@@ -433,10 +433,10 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   Client ids ONLY from `OAuthClients` (built in empty; policy texts `OAuth<Provider>ClientId/ClientSecret` via `AccessPolicy.Text`, env
   `THIXMAIL_OAUTH_<PROVIDER>_CLIENT_ID/_SECRET`); never another product's ids. Without one the account form says so. Tests: `FakeOAuthServer`
   (tests/ThixMail.Core.Tests, linked into ThixMail.Tests), `AccountForm.BrowserForTests`. The registrations to make: docs/PLAN.md Phase 7.
-- **Settings through ThixCloud:** `MailDocument` runs a `PimSync` (own app `mail`) on `AccountStore.Store` while signed in (`ReconnectSettingsAsync`
+- **Settings through MatCloud:** `MailDocument` runs a `PimSync` (own app `mail`) on `AccountStore.Store` while signed in (`ReconnectSettingsAsync`
   follows the sign-in); collections mail-accounts/-signatures/-categories/-rules/-templates; secrets are meta values and never travel. Remote changes
   raise `AccountStore.Changed` (`PimStore.RemoteChanged`) → `OnAccountsChanged` starts/stops account syncs (`SaveQuietly` around local account writes).
-  Another ThixCloud account than the store's meta `cloudAccount`: `MarkAllDirty` – this computer's settings go up into it and its settings join them
+  Another MatCloud account than the store's meta `cloudAccount`: `MarkAllDirty` – this computer's settings go up into it and its settings join them
   (nothing is lost by switching). A loop ended by a 401 is started again by the next `ReconnectSettingsAsync`. Real MatCloud: `MatCloudSettingsIntegrationTests`
   (env-gated like the embedding tests). `MailDocument.Closing` (stores still open; compose windows keep their draft and close), then `IsClosed`: posted
   callbacks of every view must check it (`Gone`).
@@ -496,8 +496,8 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 
 - **Views:** `MailEditor.ShowView(MailArea)` (the navigation bar, Strg+1/2/3, Ansicht › Navigation). Kalender = `CalendarView`, Personen = `PeopleView`
   (the same as ThixContacts'), both on `MailDocument.Pim` (`MailPim`: stores `mailcontacts` and `mailcalendar` of the account, `PimSync` with
-  `?app=contacts` / `?app=calendar` – the grants of contract 1.5.0). **Local first** (2026-11-23, PLAN.md "Kalender und Personen ohne ThixCloud"):
-  the views always work; without a ThixCloud account a slim bar offers the sign-in (closable for good). Personen opens ThixContacts' own file
+  `?app=contacts` / `?app=calendar` – the grants of contract 1.5.0). **Local first** (2026-11-23, PLAN.md "Kalender und Personen ohne MatCloud"):
+  the views always work; without a MatCloud account a slim bar offers the sign-in (closable for good). Personen opens ThixContacts' own file
   (`MailPim.ContactsDirectory` = `AppPaths.DataDirectoryOf(ThixContactsApp.Definition)`: `contacts-local.db` / `contacts-<account>.db`; two processes on
   one SQLite file – WAL, busy_timeout, `BEGIN IMMEDIATE`, `PimStore.CheckForOtherChanges` via `PRAGMA data_version`; only the holder of `<file>.sync`
   talks to the cloud). PimStore migrations stay additive and ThixMail + ThixContacts ship together. The calendar is ThixMail's own
@@ -506,7 +506,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   tabs (`OfficeRibbonBinding.ShowTabs`, `OfficeEditor.RibbonBound`; `MailNewItems` = "Neue Elemente"). Sign-in changes reach `MailPim.ReconnectAsync` through the editor (`CloudService.StatusChanged`); 401 stops BOTH syncs (the second meets
   "not signed in": `PimSync` stops on SignedOut/Off), data stays, changes wait; `ReconnectAsync` after a new sign-in starts new syncs on the same stores
   (`IsSyncing` = a loop runs). A 403 for one granted app (ThixCalendar or ThixContacts switched off in MatCloud) is that sync's own state ("ThixCalendar
-  ist in der ThixCloud abgeschaltet", `PimSync` with `app`: no app-wide Forbidden; `CloudService.RefreshAccountAsync` decides whether ThixMail itself
+  ist in der MatCloud abgeschaltet", `PimSync` with `app`: no app-wide Forbidden; `CloudService.RefreshAccountAsync` decides whether ThixMail itself
   is off); the other sync goes on. `MailPim.SyncStatusChanged` keeps the views' status bar current. The title bar names the view
   (`MailDocument.ViewName` → `Title`; `OfficeDocument.Title` is virtual for that).
 - **Commands and keys:** every mail command acts only in the view E-Mail (`MailCommands` wraps them), the calendar's only in Kalender, the people
@@ -555,7 +555,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   (Enter on its last field, ↓, another row, Umschalt+Eingabe) saves it. Snapshot scenes `main-design`, `main-query`, `main-sql`,
   `main-relationships`, `main-filter` on `SampleDatabase` ("Kundenverwaltung"); `THIXDATA_SCREENSHOTS=<folder> dotnet test tests/ThixData.Tests`.
 
-## ThixCloud and ThixDrive (shared by every app)
+## MatCloud and ThixDrive (shared by every app)
 
 - **Opt in:** `OfficeAppDefinition.CloudAppId` (ThixWrite `write`, ThixCalc `calc`, ThixShow `show` – MatCloud's `CloudApps`; the Drive grants
   its routes to these ids). Nothing else per app: the places, the browser, the Cloud tab, the title bar state, the save flow, the self test

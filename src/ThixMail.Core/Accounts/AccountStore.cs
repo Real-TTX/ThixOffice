@@ -6,7 +6,7 @@ using ThixOffice.Pim.Store;
 namespace ThixMail.Core.Accounts;
 
 /// <summary>
-/// The settings of ThixMail that may one day travel through ThixCloud's general sync – the accounts WITHOUT passwords, the signatures and the categories –
+/// The settings of ThixMail that may one day travel through MatCloud's general sync – the accounts WITHOUT passwords, the signatures and the categories –
 /// kept as items of collections (<see cref="AccountsCollection"/>, <see cref="SignaturesCollection"/>, <see cref="CategoriesCollection"/>) in a
 /// <see cref="PimStore"/> of this computer (dirty items, ready to go up when the mail module of the cloud takes them; mail content never goes there).
 /// The protected passwords are NOT items: they are the TokenStore's values, kept in the store's local meta values only.
@@ -29,10 +29,10 @@ public sealed class AccountStore : IDisposable
     {
         _store = store;
         MoveTrustToThisComputer();
-        _store.RemoteChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty); // what ThixCloud brought (another computer's settings)
+        _store.RemoteChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty); // what MatCloud brought (another computer's settings)
     }
 
-    /// <summary>The store under it – the one ThixCloud's general sync keeps in step (app <c>mail</c>; never the protected secrets, they are meta values).</summary>
+    /// <summary>The store under it – the one MatCloud's general sync keeps in step (app <c>mail</c>; never the protected secrets, they are meta values).</summary>
     internal PimStore Store => _store;
 
     /// <summary>Raised after an account, a signature or a category changed.</summary>
@@ -194,7 +194,7 @@ public sealed class AccountStore : IDisposable
         return template;
     }
 
-    /// <summary>The attachments a template was saved with on THIS computer (none on another computer, which gets the template through ThixCloud).</summary>
+    /// <summary>The attachments a template was saved with on THIS computer (none on another computer, which gets the template through MatCloud).</summary>
     public IReadOnlyList<Mime.DraftAttachment> TemplateAttachments(string id)
     {
         if (_store.GetMeta(TemplateAttachmentsKey(id)) is not { Length: > 0 } json)
@@ -237,7 +237,7 @@ public sealed class AccountStore : IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>How many settings wait to go to ThixCloud (prepared: nothing sends them yet).</summary>
+    /// <summary>How many settings wait to go to MatCloud (prepared: nothing sends them yet).</summary>
     public int PendingCloudChanges => _store.DirtyCount;
 
     // ---- protected passwords (local only) ----

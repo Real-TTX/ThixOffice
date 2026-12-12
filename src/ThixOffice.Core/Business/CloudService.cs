@@ -6,7 +6,7 @@ using ThixOffice.Core.Models;
 
 namespace ThixOffice.Core.Business;
 
-/// <summary>What the connection to ThixCloud is right now.</summary>
+/// <summary>What the connection to MatCloud is right now.</summary>
 public enum CloudState
 {
     /// <summary>Not signed in.</summary>
@@ -35,7 +35,7 @@ public enum CloudState
 public sealed record CloudStatus(CloudState State, string Message);
 
 /// <summary>
-/// The connection of an office app to ThixCloud (MatCloud), the same for every app of the suite: the app signs in as its
+/// The connection of an office app to MatCloud, the same for every app of the suite: the app signs in as its
 /// <see cref="OfficeAppDefinition.CloudAppId"/> (ThixWrite = <c>write</c>) and reaches the Drive of its account through
 /// <see cref="DriveService"/>. Signing in – in the browser with a code (first), with user name and password (second), or with the
 /// sign-in ThixLauncher left when it installed the app (redeemed silently at the start) – and out, the account, the state.
@@ -58,7 +58,7 @@ public static class CloudService
     /// <summary>The app has a cloud and no policy switches it off: the places, the Cloud tab and the sign-in are offered.</summary>
     public static bool IsAvailable => AppInfo.Definition.HasCloud && !AccessPolicy.IsCloudDisabled;
 
-    /// <summary>True when this app is signed in at ThixCloud.</summary>
+    /// <summary>True when this app is signed in at MatCloud.</summary>
     public static bool IsConnected => AppInfo.Definition.HasCloud && Settings.IsConnected;
 
     /// <summary>
@@ -274,7 +274,7 @@ public static class CloudService
     {
         if (string.IsNullOrWhiteSpace(serverUrl))
         {
-            throw new BusinessException("Bitte geben Sie die Adresse der ThixCloud an.", nameof(CloudSettings.ServerUrl));
+            throw new BusinessException("Bitte geben Sie die Adresse der MatCloud an.", nameof(CloudSettings.ServerUrl));
         }
 
         try
@@ -296,7 +296,7 @@ public static class CloudService
         var cloud = Settings;
         if (!cloud.IsConnected || ReadToken(cloud) is not { } token)
         {
-            throw new BusinessException($"{AppInfo.ProductName} ist nicht bei ThixCloud angemeldet. Bitte melden Sie sich an (Datei › Einstellungen › Cloud).");
+            throw new BusinessException($"{AppInfo.ProductName} ist nicht bei MatCloud angemeldet. Bitte melden Sie sich an (Datei › Einstellungen › Cloud).");
         }
 
         return CreateClient(cloud.ServerUrl, token);
@@ -323,11 +323,11 @@ public static class CloudService
                 return business;
             case CloudException { IsUnauthorized: true }:
                 SignedOutByCloud();
-                return new BusinessException("Die ThixCloud hat die Anmeldung beendet (das Gerät wurde dort entfernt). Bitte melden Sie sich erneut an.");
+                return new BusinessException("Die MatCloud hat die Anmeldung beendet (das Gerät wurde dort entfernt). Bitte melden Sie sich erneut an.");
             case CloudException { IsForbidden: true }:
                 var forbidden = AppInfo.Definition.IsWorkspace
-                    ? $"{AppInfo.ProductName} ist von der Verwaltung der ThixCloud abgeschaltet."
-                    : $"ThixDrive ist für {AppInfo.ProductName} von der Verwaltung der ThixCloud abgeschaltet.";
+                    ? $"{AppInfo.ProductName} ist von der Verwaltung der MatCloud abgeschaltet."
+                    : $"ThixDrive ist für {AppInfo.ProductName} von der Verwaltung der MatCloud abgeschaltet.";
                 SetStatus(new CloudStatus(CloudState.Forbidden, forbidden));
                 return new BusinessException(forbidden);
             case CloudException { StatusCode: HttpStatusCode.NotFound }:
@@ -346,12 +346,12 @@ public static class CloudService
                 return new BusinessException(cloud.Message);
             case CloudException { StatusCode: >= HttpStatusCode.InternalServerError }:
                 SetOffline();
-                return new BusinessException("Die ThixCloud hat einen Fehler gemeldet. Bitte versuchen Sie es später noch einmal.");
+                return new BusinessException("Die MatCloud hat einen Fehler gemeldet. Bitte versuchen Sie es später noch einmal.");
             case CloudException cloud:
                 return new BusinessException(cloud.Message, cloud.Field);
             default:
                 SetOffline();
-                return new BusinessException("Die ThixCloud ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es noch einmal.");
+                return new BusinessException("Die MatCloud ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es noch einmal.");
         }
     }
 
@@ -379,7 +379,7 @@ public static class CloudService
 
     private static string EnsureAllowed()
     {
-        var app = AppInfo.Definition.CloudAppId ?? throw new BusinessException($"{AppInfo.ProductName} verbindet sich nicht mit der ThixCloud.");
+        var app = AppInfo.Definition.CloudAppId ?? throw new BusinessException($"{AppInfo.ProductName} verbindet sich nicht mit der MatCloud.");
         AccessPolicy.EnsureCloudAllowed();
         return app;
     }
@@ -405,7 +405,7 @@ public static class CloudService
     {
         if (IsConnected)
         {
-            SetStatus(new CloudStatus(CloudState.Offline, "Offline – die ThixCloud ist nicht erreichbar"));
+            SetStatus(new CloudStatus(CloudState.Offline, "Offline – die MatCloud ist nicht erreichbar"));
         }
     }
 
@@ -421,7 +421,7 @@ public static class CloudService
         };
         var protectedToken = TokenStore.Save(AccountKey(cloud), login.Token);
         SettingsService.UpdateCloud(_ => cloud with { ProtectedToken = protectedToken });
-        Log.Info($"Connected to ThixCloud as device {login.DeviceId}");
+        Log.Info($"Connected to MatCloud as device {login.DeviceId}");
         SetStatus(new CloudStatus(CloudState.Online, OnlineText()));
     }
 
@@ -433,12 +433,12 @@ public static class CloudService
             return;
         }
 
-        Log.Warning("ThixCloud ended the sign-in (401)");
+        Log.Warning("MatCloud ended the sign-in (401)");
         Forget(cloud, signedOutByCloud: true);
         SetStatus(SignedOutStatus);
     }
 
-    private static CloudStatus SignedOutStatus => new(CloudState.SignedOut, "Abgemeldet – die ThixCloud hat die Anmeldung beendet. Bitte melden Sie sich erneut an.");
+    private static CloudStatus SignedOutStatus => new(CloudState.SignedOut, "Abgemeldet – die MatCloud hat die Anmeldung beendet. Bitte melden Sie sich erneut an.");
 
     private static async Task DisconnectIfConnectedAsync()
     {
@@ -464,7 +464,7 @@ public static class CloudService
     {
         if (exception is not CloudException cloud)
         {
-            return new BusinessException($"Die ThixCloud ist unter {url} nicht erreichbar.", nameof(CloudSettings.ServerUrl));
+            return new BusinessException($"Die MatCloud ist unter {url} nicht erreichbar.", nameof(CloudSettings.ServerUrl));
         }
 
         var field = cloud.Field?.ToLowerInvariant() switch

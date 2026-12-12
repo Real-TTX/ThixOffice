@@ -9,7 +9,7 @@ namespace ThixOffice.Pim.Store;
 /// <summary>
 /// Where the stores of a PIM app live: one SQLite file per app and account in a data folder (the app's own, or the folder of the app that owns the data –
 /// ThixMail keeps its contacts in ThixContacts' folder, so both apps show the same address book) – <c>&lt;stem&gt;-local.db</c> while the app is not signed
-/// in (it works only on this computer), <c>&lt;stem&gt;-&lt;hash of server and user&gt;.db</c> for an account of ThixCloud.
+/// in (it works only on this computer), <c>&lt;stem&gt;-&lt;hash of server and user&gt;.db</c> for an account of MatCloud.
 /// <para>
 /// Local → account: whenever an account's store is opened, what this computer kept locally and the account does not have yet goes into it as changes of
 /// this computer (<see cref="MergeLocalInto"/>: an item the account has no record of, or a newer local version; each item keeps its time). Account → local:

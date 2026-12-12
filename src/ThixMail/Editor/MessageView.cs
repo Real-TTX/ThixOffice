@@ -164,7 +164,7 @@ public sealed class MessageView : UserControl
     public string InvitationText => string.Join("\n", _invitationContent.Children.OfType<TextBlock>().Select(text => text.Text));
 
     /// <summary>
-    /// The bar of an invitation (<see cref="MailInvitations.View"/>): the meeting, when and where, who invites, the overlaps with the calendar of the ThixCloud
+    /// The bar of an invitation (<see cref="MailInvitations.View"/>): the meeting, when and where, who invites, the overlaps with the calendar of the MatCloud
     /// account, what the calendar says already, and the answers – or, for a cancellation, "Aus Kalender entfernen"; null hides it.
     /// </summary>
     public void ShowInvitation(InvitationView? view)
