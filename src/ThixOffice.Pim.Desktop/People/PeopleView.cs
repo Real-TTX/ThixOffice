@@ -13,7 +13,7 @@ using ThixOffice.Desktop;
 using ThixOffice.Desktop.Controls;
 using ThixOffice.Desktop.Shell;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixOffice.Pim.Desktop.People;
 
@@ -152,7 +152,7 @@ public sealed class PeopleView : Border
         _root.Children.Add(_cardPane);
         Child = _root;
 
-        Sort = Enum.TryParse<PersonSort>(SettingsService.AppValue(_settings + ".sort"), out var sort) ? sort : PersonSort.GivenName;
+        Sort = Enum.TryParse<ContactSort>(SettingsService.AppValue(_settings + ".sort"), out var sort) ? sort : ContactSort.GivenName;
         ShowsCard = SettingsService.AppValue(_settings + ".card") != "false";
         ShowsIndex = SettingsService.AppValue(_settings + ".index") != "false";
         ShowsFolders = SettingsService.AppValue(_settings + ".folders") != "false";
@@ -176,7 +176,7 @@ public sealed class PeopleView : Border
     /// <summary>The filter of the folder pane.</summary>
     public ContactFilter Filter { get; private set; } = ContactFilter.All;
 
-    public PersonSort Sort { get; private set; }
+    public ContactSort Sort { get; private set; }
 
     public bool ShowsCard { get; private set; }
 
@@ -208,7 +208,7 @@ public sealed class PeopleView : Border
         Refresh();
     }
 
-    public void SetSort(PersonSort sort)
+    public void SetSort(ContactSort sort)
     {
         Sort = sort;
         SettingsService.RememberAppValue(_settings + ".sort", sort.ToString());
@@ -589,7 +589,7 @@ public sealed class PeopleView : Border
         private void Show(Person? person)
         {
             _avatar.Show(person);
-            _name.Text = person is null ? "" : PersonRules.ListName(person.Data, _editor.Sort);
+            _name.Text = person is null ? "" : ContactRules.ListName(person.Data, _editor.Sort);
             _detail.Text = person is null ? "" : person.Email.Length > 0 ? person.Email : person.Data.Company.Length > 0 ? person.Data.Company : person.Phone;
             _star.IsVisible = person?.Data.IsFavorite == true;
             AutomationProperties.SetName(this, _name.Text);

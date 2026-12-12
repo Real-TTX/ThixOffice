@@ -10,7 +10,7 @@ using ThixOffice.Desktop;
 using ThixOffice.Desktop.Controls;
 using ThixOffice.Desktop.Dialogs;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixOffice.Pim.Desktop.People;
 
@@ -356,7 +356,7 @@ public sealed class ContactDialog : OfficeDialog
             return "";
         }
 
-        var parsed = PersonCsv.Date(value);
+        var parsed = ContactCsv.Date(value);
         return parsed.Length > 0 ? parsed : null;
     }
 

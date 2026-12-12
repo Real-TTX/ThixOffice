@@ -7,7 +7,7 @@ using ThixOffice.Desktop.Shell;
 using ThixOffice.Pim.Desktop;
 using ThixOffice.Pim.Desktop.People;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 using ThixOffice.Pim.Sync;
 
 namespace ThixContacts.Editor;
@@ -61,7 +61,7 @@ public sealed class ContactsEditor : OfficeEditor
 
     public ContactFilter Filter => People.Filter;
 
-    public PersonSort Sort => People.Sort;
+    public ContactSort Sort => People.Sort;
 
     public bool ShowsCard => People.ShowsCard;
 

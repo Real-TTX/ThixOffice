@@ -9,6 +9,7 @@ on:
       - 'src/ThixContacts/**'
       - 'src/ThixContacts.Core/**'
       - 'src/ThixOffice.Pim/**'
+      - 'src/ThixContacts.Domain/**'
       - 'src/ThixOffice.Pim.Desktop/**'
       - 'src/ThixOffice.Core/**'
       - 'src/ThixOffice.Desktop/**'
@@ -17,6 +18,7 @@ on:
       - 'tests/ThixOffice.Core.Tests/**'
       - 'tests/ThixOffice.Desktop.Tests/**'
       - 'tests/ThixOffice.Pim.Tests/**'
+      - 'tests/ThixContacts.Domain.Tests/**'
       - 'tests/ThixContacts.Core.Tests/**'
       - 'tests/ThixContacts.Tests/**'
       - 'branding/thixcontacts/**'
@@ -32,6 +34,7 @@ on:
       - 'src/ThixContacts/**'
       - 'src/ThixContacts.Core/**'
       - 'src/ThixOffice.Pim/**'
+      - 'src/ThixContacts.Domain/**'
       - 'src/ThixOffice.Pim.Desktop/**'
       - 'src/ThixOffice.Core/**'
       - 'src/ThixOffice.Desktop/**'
@@ -40,6 +43,7 @@ on:
       - 'tests/ThixOffice.Core.Tests/**'
       - 'tests/ThixOffice.Desktop.Tests/**'
       - 'tests/ThixOffice.Pim.Tests/**'
+      - 'tests/ThixContacts.Domain.Tests/**'
       - 'tests/ThixContacts.Core.Tests/**'
       - 'tests/ThixContacts.Tests/**'
       - 'branding/thixcontacts/**'
@@ -66,5 +70,5 @@ jobs:
       app-name: ThixContacts
       app-id: thixcontacts
       project: src/ThixContacts/ThixContacts.csproj
-      tests: tests/ThixOffice.Core.Tests/ThixOffice.Core.Tests.csproj tests/ThixOffice.Desktop.Tests/ThixOffice.Desktop.Tests.csproj tests/ThixOffice.Pim.Tests/ThixOffice.Pim.Tests.csproj tests/ThixContacts.Core.Tests/ThixContacts.Core.Tests.csproj tests/ThixContacts.Tests/ThixContacts.Tests.csproj
+      tests: tests/ThixOffice.Core.Tests/ThixOffice.Core.Tests.csproj tests/ThixOffice.Desktop.Tests/ThixOffice.Desktop.Tests.csproj tests/ThixOffice.Pim.Tests/ThixOffice.Pim.Tests.csproj tests/ThixContacts.Domain.Tests/ThixContacts.Domain.Tests.csproj tests/ThixContacts.Core.Tests/ThixContacts.Core.Tests.csproj tests/ThixContacts.Tests/ThixContacts.Tests.csproj
       build-number: ${{ github.run_number }}

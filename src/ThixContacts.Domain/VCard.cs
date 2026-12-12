@@ -3,20 +3,20 @@ using System.Security.Cryptography;
 using System.Text;
 using MatCloud.Contract.Contacts;
 
-namespace ThixOffice.Pim.Rules;
+namespace ThixContacts.Domain;
 
 /// <summary>
 /// A contact read from a file: the data (its <see cref="ContactData.PhotoId"/> is the SHA-256 of <see cref="Photo"/>, still to be kept), the bytes of an
 /// embedded picture and the UID the file gave it.
 /// </summary>
-public sealed record ImportedPerson(ContactData Data, byte[]? Photo = null, string? PhotoType = null, string? Uid = null);
+public sealed record ImportedContact(ContactData Data, byte[]? Photo = null, string? PhotoType = null, string? Uid = null);
 
 /// <summary>A contact to write into a file: its key (the UID), its data and the bytes of its picture (or null).</summary>
-public sealed record ExportedPerson(string Key, ContactData Data, byte[]? Photo = null);
+public sealed record ExportedContact(string Key, ContactData Data, byte[]? Photo = null);
 
 /// <summary>
-/// vCard 2.1, 3.0 and 4.0 (RFC 2426, RFC 6350) read, 3.0 and 4.0 written – own code, no library. The same rules as MatCloud's module Contacts (<c>VCard</c> there)
-/// (the fixtures in tests/ThixOffice.Pim.Tests/Fixtures/Contacts – the same files as MatCloud's – hold both to the same results):
+/// vCard 2.1, 3.0 and 4.0 (RFC 2426, RFC 6350) read, 3.0 and 4.0 written – own code, no library. The same code in ThixContacts and MatCloud's module
+/// Contacts (ThixContacts.Domain; tests/ThixContacts.Domain.Tests/Fixtures/Contacts hold it to its results):
 /// - read: folded lines, groups ("item1.EMAIL"), parameters with and without "TYPE=", quoted-printable and the charsets of 2.1, escapes, N/ADR/ORG parts,
 ///   pictures inline (base64 of 2.1/3.0, a data: address of 4.0; a picture behind a web address is not fetched), BDAY/ANNIVERSARY with or without year
 ///   (also X-ANNIVERSARY, X-MS-ANNIVERSARY), CATEGORIES, X-THIX-FAVORITE; unknown properties are left out.
@@ -27,9 +27,9 @@ public sealed record ExportedPerson(string Key, ContactData Data, byte[]? Photo 
 public static class VCard
 {
     /// <summary>The contacts of a file (any number of BEGIN:VCARD … END:VCARD); a card without a name, a company or an e-mail is left out.</summary>
-    public static IReadOnlyList<ImportedPerson> Read(string text)
+    public static IReadOnlyList<ImportedContact> Read(string text)
     {
-        var result = new List<ImportedPerson>();
+        var result = new List<ImportedContact>();
         List<Property>? card = null;
         foreach (var property in Properties(text))
         {
@@ -57,7 +57,7 @@ public static class VCard
     }
 
     /// <summary>Reads the bytes of a file: UTF-8 (with or without BOM), UTF-16 with BOM, else Latin-1.</summary>
-    public static IReadOnlyList<ImportedPerson> Read(byte[] bytes) => Read(TextOf(bytes));
+    public static IReadOnlyList<ImportedContact> Read(byte[] bytes) => Read(TextOf(bytes));
 
     /// <summary>The text of a file's bytes: UTF-8 when it is valid UTF-8, UTF-16 with its BOM, else Latin-1.</summary>
     public static string TextOf(byte[] bytes)
@@ -84,7 +84,7 @@ public static class VCard
     }
 
     /// <summary>The cards of <paramref name="contacts"/> in one text (version 3.0 or 4.0).</summary>
-    public static string Write(IEnumerable<ExportedPerson> contacts, int version = 3)
+    public static string Write(IEnumerable<ExportedContact> contacts, int version = 3)
     {
         var sb = new StringBuilder();
         foreach (var contact in contacts)
@@ -204,7 +204,7 @@ public static class VCard
         return new Property(group, name.ToUpperInvariant(), parameters, value);
     }
 
-    private static ImportedPerson? ToContact(List<Property> card)
+    private static ImportedContact? ToContact(List<Property> card)
     {
         var contact = new ContactData();
         string? fn = null;
@@ -304,7 +304,7 @@ public static class VCard
             }
         }
 
-        contact = PersonRules.Normalize(contact with
+        contact = ContactRules.Normalize(contact with
         {
             JobTitle = contact.JobTitle.Length > 0 ? contact.JobTitle : role ?? string.Empty,
             Emails = emails,
@@ -322,7 +322,7 @@ public static class VCard
             contact = contact with { DisplayName = fn };
         }
 
-        return contact.HasName ? new ImportedPerson(contact, photo, photoType, uid) : null;
+        return contact.HasName ? new ImportedContact(contact, photo, photoType, uid) : null;
     }
 
     private static string LabelOf(Property p, Dictionary<string, string> groupLabels, bool phone)
@@ -554,7 +554,7 @@ public static class VCard
 
     // ---- writing ----
 
-    private static void WriteCard(StringBuilder sb, ExportedPerson exported, int version)
+    private static void WriteCard(StringBuilder sb, ExportedContact exported, int version)
     {
         var c = exported.Data;
         Line(sb, "BEGIN:VCARD");

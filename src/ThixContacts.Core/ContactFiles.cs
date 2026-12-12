@@ -1,7 +1,7 @@
 using System.Text;
 using ThixOffice.Core.Infrastructure;
 using ThixOffice.Core.Models;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixContacts.Core;
 
@@ -14,7 +14,7 @@ public enum ContactExportFormat
 }
 
 /// <summary>A file chosen for an import: vCard (its contacts) or CSV (its table, whose columns the person matches first).</summary>
-public sealed record ContactImportFile(string Path, IReadOnlyList<ImportedPerson>? Contacts, CsvTable? Table)
+public sealed record ContactImportFile(string Path, IReadOnlyList<ImportedContact>? Contacts, CsvTable? Table)
 {
     public bool IsCsv => Table is not null;
 }
@@ -60,7 +60,7 @@ public static class ContactFiles
                 : new ContactImportFile(path, contacts, null);
         }
 
-        var table = PersonCsv.Read(bytes);
+        var table = ContactCsv.Read(bytes);
         return table.Columns.Count == 0 || table.Rows.Count == 0
             ? throw new BusinessException("Diese Datei ist weder eine vCard noch eine CSV-Datei mit einer Kopfzeile und Zeilen darunter.")
             : new ContactImportFile(path, null, table);
@@ -83,7 +83,7 @@ public static class ContactFiles
     public static string ExtensionOf(ContactExportFormat format) => format == ContactExportFormat.Csv ? ".csv" : ".vcf";
 
     /// <summary>Writes persons into <paramref name="path"/> (the extension added when missing), atomically; answers the path written.</summary>
-    public static string Write(string path, IReadOnlyList<ExportedPerson> people, ContactExportFormat format)
+    public static string Write(string path, IReadOnlyList<ExportedContact> people, ContactExportFormat format)
     {
         if (people.Count == 0)
         {
@@ -98,7 +98,7 @@ public static class ContactFiles
 
         var bytes = format switch
         {
-            ContactExportFormat.Csv => PersonCsv.Write(people.Select(p => p.Data)),
+            ContactExportFormat.Csv => ContactCsv.Write(people.Select(p => p.Data)),
             ContactExportFormat.VCard4 => Encoding.UTF8.GetBytes(VCard.Write(people, 4)),
             _ => Encoding.UTF8.GetBytes(VCard.Write(people, 3)),
         };

@@ -1,12 +1,12 @@
 using MatCloud.Contract.Contacts;
 
-namespace ThixOffice.Pim.Rules;
+namespace ThixContacts.Domain;
 
 /// <summary>A field of a merge the person decides (whose value the merged contact takes): its id and its German name.</summary>
 public sealed record MergeField(string Id, string Label);
 
 /// <summary>
-/// Duplicates and merging – the same rules as MatCloud's module Contacts (<c>ContactDuplicates</c> there):
+/// Duplicates and merging (ThixContacts.Domain: the same code in ThixContacts and MatCloud's module Contacts):
 /// - Two contacts are duplicates when their names are the same (folded: case, accents and spaces do not count; a name of at least 3 letters), or they share
 ///   an e-mail address (case does not count), or a phone number (the same digits, at least 7; +49 and 0049 are the same). Duplicates of duplicates form
 ///   one set.
@@ -14,7 +14,7 @@ public sealed record MergeField(string Id, string Label);
 ///   default the first that has one. E-mail addresses, phone numbers, addresses, web addresses and categories are joined (each once), a favourite stays a
 ///   favourite, notes that differ are joined with an empty line.
 /// </summary>
-public static class PersonDuplicates
+public static class ContactDuplicates
 {
     public static readonly IReadOnlyList<MergeField> Fields =
     [
@@ -81,10 +81,10 @@ public static class PersonDuplicates
     /// <summary>What makes a contact the same as another: "n:" its folded name, "e:" each e-mail address, "p:" the last 9 digits of each phone number.</summary>
     public static IEnumerable<string> Keys(ContactData contact)
     {
-        var name = PersonRules.Fold(string.Join(' ', new[] { contact.GivenName, contact.MiddleName, contact.FamilyName }.Where(p => p.Trim().Length > 0)));
+        var name = ContactRules.Fold(string.Join(' ', new[] { contact.GivenName, contact.MiddleName, contact.FamilyName }.Where(p => p.Trim().Length > 0)));
         if (name.Length == 0)
         {
-            name = PersonRules.Fold(contact.DisplayName);
+            name = ContactRules.Fold(contact.DisplayName);
         }
 
         if (name.Count(char.IsLetter) >= 3)
@@ -97,7 +97,7 @@ public static class PersonDuplicates
             yield return "e:" + email;
         }
 
-        foreach (var digits in contact.Phones.Select(p => PersonRules.PhoneDigits(p.Value)).Where(d => d.Length >= 7).Distinct())
+        foreach (var digits in contact.Phones.Select(p => ContactRules.PhoneDigits(p.Value)).Where(d => d.Length >= 7).Distinct())
         {
             // the national and the international form of one number end alike: 089 1234567 and +49 89 1234567
             yield return "p:" + (digits.Length > 9 ? digits[^9..] : digits);
@@ -160,13 +160,13 @@ public static class PersonDuplicates
             PhotoId = photo.PhotoId,
             Notes = string.Join("\n\n", notes),
             Emails = Distinct(contacts.SelectMany(c => c.Emails), v => v.Value.Trim().ToLowerInvariant()),
-            Phones = Distinct(contacts.SelectMany(c => c.Phones), v => PersonRules.PhoneDigits(v.Value)),
+            Phones = Distinct(contacts.SelectMany(c => c.Phones), v => ContactRules.PhoneDigits(v.Value)),
             Urls = Distinct(contacts.SelectMany(c => c.Urls), v => v.Value.Trim().TrimEnd('/').ToLowerInvariant()),
-            Addresses = Distinct(contacts.SelectMany(c => c.Addresses), a => PersonRules.Fold(a.Street + "|" + a.PostalCode + "|" + a.City + "|" + a.Country)),
+            Addresses = Distinct(contacts.SelectMany(c => c.Addresses), a => ContactRules.Fold(a.Street + "|" + a.PostalCode + "|" + a.City + "|" + a.Country)),
             Categories = Distinct(contacts.SelectMany(c => c.Categories), c => c.ToLowerInvariant()),
             IsFavorite = contacts.Any(c => c.IsFavorite),
         };
-        return PersonRules.Normalize(merged);
+        return ContactRules.Normalize(merged);
     }
 
     /// <summary>What a field of <see cref="Fields"/> shows of a contact in the merge dialog (empty: nothing).</summary>

@@ -1,6 +1,6 @@
 using MatCloud.Contract.Contacts;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixOffice.Pim.Store;
 
@@ -13,7 +13,7 @@ public static class PersonItems
 {
     public static IReadOnlyList<Person> People(PimStore store)
         => store.Items(ContactsContract.Contacts)
-            .Select(item => ContactsContract.ReadContact(item.Data) is { } data ? new Person(item.Key, PersonRules.Normalize(data), item.UpdatedAt) : null)
+            .Select(item => ContactsContract.ReadContact(item.Data) is { } data ? new Person(item.Key, ContactRules.Normalize(data), item.UpdatedAt) : null)
             .OfType<Person>()
             .ToList();
 
@@ -46,7 +46,7 @@ public static class PersonItems
     /// </summary>
     public static IReadOnlyList<(Person Person, string Email)> Suggest(PimStore store, string text, int max = 8)
     {
-        var folded = PersonRules.Fold(text);
+        var folded = ContactRules.Fold(text);
         if (folded.Length == 0)
         {
             return [];
@@ -54,9 +54,9 @@ public static class PersonItems
 
         return People(store)
             .SelectMany(p => p.Data.Emails.Select(e => (Person: p, Email: e.Value)))
-            .Where(pair => Starts(PersonRules.Fold(pair.Person.Name), folded) || pair.Email.StartsWith(text.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Where(pair => Starts(ContactRules.Fold(pair.Person.Name), folded) || pair.Email.StartsWith(text.Trim(), StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(pair => pair.Person.Data.IsFavorite)
-            .ThenBy(pair => PersonRules.Fold(pair.Person.Name), StringComparer.Ordinal)
+            .ThenBy(pair => ContactRules.Fold(pair.Person.Name), StringComparer.Ordinal)
             .DistinctBy(pair => pair.Email.ToLowerInvariant())
             .Take(max)
             .ToList();

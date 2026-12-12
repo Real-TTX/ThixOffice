@@ -6,6 +6,7 @@
     <Project Path="src/ThixData.Core/ThixData.Core.csproj" />
     <Project Path="src/ThixData.Access/ThixData.Access.csproj" />
     <Project Path="src/ThixContacts.Core/ThixContacts.Core.csproj" />
+    <Project Path="src/ThixContacts.Domain/ThixContacts.Domain.csproj" />
     <Project Path="src/ThixMail/ThixMail.csproj" />
     <Project Path="src/ThixMail.Core/ThixMail.Core.csproj" />
     <Project Path="src/ThixOffice.Pim/ThixOffice.Pim.csproj" />
@@ -26,6 +27,7 @@
     <Project Path="tests/ThixCalc.Core.Tests/ThixCalc.Core.Tests.csproj" />
     <Project Path="tests/ThixCalc.Tests/ThixCalc.Tests.csproj" />
     <Project Path="tests/ThixContacts.Core.Tests/ThixContacts.Core.Tests.csproj" />
+    <Project Path="tests/ThixContacts.Domain.Tests/ThixContacts.Domain.Tests.csproj" />
     <Project Path="tests/ThixContacts.Tests/ThixContacts.Tests.csproj" />
     <Project Path="tests/ThixData.Core.Tests/ThixData.Core.Tests.csproj" />
     <Project Path="tests/ThixData.Tests/ThixData.Tests.csproj" />

@@ -400,7 +400,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
                 continue;
             }
 
-            var answer = await cloud.UploadContactPhotoAsync(bytes, Rules.VCard.ImageTypeOf(bytes) ?? "application/octet-stream", ct);
+            var answer = await cloud.UploadContactPhotoAsync(bytes, ThixContacts.Domain.VCard.ImageTypeOf(bytes) ?? "application/octet-stream", ct);
             if (answer.Id == id)
             {
                 store.MarkPhotoUploaded(id);

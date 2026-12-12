@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ThixContacts.Domain: the rules of contacts, once for ThixContacts (ThixOffice.Pim) and MatCloud's module Contacts – normalize, validate, fold and
+    sort, duplicates and merge, vCard 2.1/3.0/4.0 and CSV (MatDesign docs/DOMAIN-PACKAGES.md).
+
+    A SOURCE package: the rules work on the contact of MatCloud's contract (MatCloud.Contract.Contacts.ContactData), and every app has its own copy of
+    the contract (tools/contract-copy.js of MatCloud). So the package carries the .cs files of the rules (contentFiles, compiled into the project that
+    takes it, against that project's ContactData), not an assembly with a second ContactData. ThixOffice.Pim compiles the same files (a link);
+    MatCloud takes the NuGet package ThixContacts.Domain from GitHub Packages (PrivateAssets="all").
+
+    This project exists to check and pack them: it compiles the rules with this repository's copy of the two contract files they need (linked, never
+    packed) under the trim and AOT analyzers. The rules use no reflection (a test reads their source); the warnings IL2026/IL3050 come only from the
+    contract's JSON helpers and are left out here.
+
+    The version is set here by hand (SemVer): CI (.github/workflows/domain.yml) publishes a version that is not published yet and tags it
+    ThixContacts.Domain/v<version>; a change of this folder without a new version fails the run.
+  -->
+  <PropertyGroup>
+    <RootNamespace>ThixContacts.Domain</RootNamespace>
+    <AssemblyName>ThixContacts.Domain</AssemblyName>
+
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixContacts.Domain</PackageId>
+    <Description>The rules of contacts of ThixContacts as source (normalize, validate, duplicates and merge, vCard, CSV), compiled against the app's copy of MatCloud's contract.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixOffice</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Real-TTX/ThixOffice/tree/main/src/ThixContacts.Domain</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>contentFiles</ContentTargetFolders>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5128;IL2026;IL3050</NoWarn>
+
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- the two files of this repository's contract copy the rules need: compiled for the check, never packed -->
+    <Compile Include="..\ThixOffice.Core\MatCloud\CloudContract.cs" Link="Contract\CloudContract.cs" />
+    <Compile Include="..\ThixOffice.Core\MatCloud\Contacts\ContactsContract.cs" Link="Contract\ContactsContract.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="*.cs" Pack="true" PackagePath="contentFiles/cs/any/ThixContacts.Domain/" BuildAction="Compile" PackageCopyToOutput="false" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

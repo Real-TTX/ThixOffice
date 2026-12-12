@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using MatCloud.Contract.Contacts;
 
-namespace ThixOffice.Pim.Rules;
+namespace ThixContacts.Domain;
 
 /// <summary>A field of a contact a column of a CSV file can fill: its id (the same in ThixContacts), its German name (the header written) and the other names it is known by.</summary>
 public sealed record CsvField(string Id, string Header, params string[] Aliases);
@@ -13,11 +13,11 @@ public sealed record CsvTable(IReadOnlyList<string> Columns, IReadOnlyList<IRead
 /// <summary>
 /// Contacts as CSV (own code): reading any CSV (separator ; , or tab found in the first line, quotes with "" inside, line breaks in quotes, UTF-8 with or
 /// without BOM, else Latin-1), the columns matched to fields by their names (German and English Outlook, Google; <see cref="AutoMap"/>) and changed by the
-/// person (the mapping), and writing in Outlook's German columns, one column per field (<see cref="Fields"/>). The same rules as MatCloud's
-/// module Contacts (<c>ContactCsv</c> there); the shared fixtures hold both to the same results. CSV has one column per kind of value: a second work e-mail address goes into
+/// person (the mapping), and writing in Outlook's German columns, one column per field (<see cref="Fields"/>). The same code in ThixContacts
+/// and MatCloud's module Contacts (ThixContacts.Domain), held to its results by the fixtures. CSV has one column per kind of value: a second work e-mail address goes into
 /// "E-Mail 2", a third into "E-Mail 3", more are not written.
 /// </summary>
-public static class PersonCsv
+public static class ContactCsv
 {
     /// <summary>The field id that leaves a column out.</summary>
     public const string Ignore = "";
@@ -120,9 +120,9 @@ public static class PersonCsv
     }
 
     /// <summary>The contacts of the rows, each column into the field <paramref name="mapping"/> names for it; rows without a name, company or e-mail are left out.</summary>
-    public static IReadOnlyList<ImportedPerson> Import(CsvTable table, IReadOnlyList<string> mapping)
+    public static IReadOnlyList<ImportedContact> Import(CsvTable table, IReadOnlyList<string> mapping)
     {
-        var result = new List<ImportedPerson>();
+        var result = new List<ImportedContact>();
         foreach (var row in table.Rows)
         {
             var values = new Dictionary<string, string>();
@@ -138,10 +138,10 @@ public static class PersonCsv
                 values[id] = values.TryGetValue(id, out var before) ? before + "\n" + cell : cell;
             }
 
-            var contact = PersonRules.Normalize(ToContact(values));
+            var contact = ContactRules.Normalize(ToContact(values));
             if (contact.HasName)
             {
-                result.Add(new ImportedPerson(contact));
+                result.Add(new ImportedContact(contact));
             }
         }
 
@@ -311,7 +311,7 @@ public static class PersonCsv
         }
     }
 
-    private static string HeaderKey(string header) => string.Concat(PersonRules.Fold(header).Where(c => char.IsLetterOrDigit(c)));
+    private static string HeaderKey(string header) => string.Concat(ContactRules.Fold(header).Where(c => char.IsLetterOrDigit(c)));
 
     // ---- writing ----
 

@@ -6,7 +6,7 @@ using ThixOffice.Desktop;
 using ThixOffice.Desktop.Controls;
 using ThixOffice.Desktop.Dialogs;
 using ThixOffice.Desktop.Shell;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixOffice.Pim.Desktop.People;
 
@@ -150,9 +150,9 @@ public static class PeopleCommands
         });
         foreach (var (id, label, sort) in new[]
                  {
-                     (ContactsCommandIds.SortGiven, "Vorname", PersonSort.GivenName),
-                     (ContactsCommandIds.SortFamily, "Nachname", PersonSort.FamilyName),
-                     (ContactsCommandIds.SortCompany, "Firma", PersonSort.Company),
+                     (ContactsCommandIds.SortGiven, "Vorname", ContactSort.GivenName),
+                     (ContactsCommandIds.SortFamily, "Nachname", ContactSort.FamilyName),
+                     (ContactsCommandIds.SortCompany, "Firma", ContactSort.Company),
                  })
         {
             commands.Add(new OfficeCommand(id, label, () => Editor().SetSort(sort))
@@ -527,7 +527,7 @@ public static class PeopleCommands
                 return;
             }
 
-            result = editor.Session.Import(PersonCsv.Import(table, dialog.Mapping), dialog.SkipDuplicates.IsChecked == true);
+            result = editor.Session.Import(ContactCsv.Import(table, dialog.Mapping), dialog.SkipDuplicates.IsChecked == true);
         }
         else
         {

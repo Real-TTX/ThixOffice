@@ -2,8 +2,8 @@
 
   <!--
     ThixOffice.Pim: what ThixContacts and (later) ThixMail share, without UI: the person (a contact with its key, its data – the contract's
-    ContactData – and its time), the rules of contacts (Rules: normalize, validate, fold, sort, duplicates and merge, vCard 2.1/3.0/4.0, CSV –
-    the same rules as MatCloud's module Contacts, held together by the shared fixtures in tests/ThixOffice.Pim.Tests/Fixtures/Contacts), the
+    ContactData – and its time), the rules of contacts (normalize, validate, fold, sort, duplicates and merge, vCard 2.1/3.0/4.0, CSV: the source package
+    ThixContacts.Domain of src/ThixContacts.Domain, compiled in here as a link – MatCloud's module Contacts takes the same files from GitHub Packages), the
     local store (Store: one SQLite file per app and account, schema migrations by version, the items of the general sync, the pictures, a
     cursor) and the sync client of MatCloud's general sync (Sync: push the changes of this computer, pull the others' with the cursor, the
     last writer wins, tombstones, an offline queue, retry, a background loop with long polls).
@@ -32,6 +32,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ThixOffice.Core\ThixOffice.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the rules of contacts: the source package ThixContacts.Domain, compiled against ThixOffice.Core's contract copy -->
+    <Compile Include="..\ThixContacts.Domain\*.cs" Link="Domain\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

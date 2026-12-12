@@ -2,17 +2,17 @@ using System.Globalization;
 using System.Text;
 using MatCloud.Contract.Contacts;
 
-namespace ThixOffice.Pim.Rules;
+namespace ThixContacts.Domain;
 
 /// <summary>One problem of a contact: the German message and the field it belongs to (<c>GivenName</c>, <c>Emails[1]</c>).</summary>
-public sealed record PersonProblem(string Message, string Field);
+public sealed record ContactProblem(string Message, string Field);
 
 /// <summary>
-/// The rules of a contact – the same here and in MatCloud's module Contacts (<c>ContactRules</c> there), held together by the shared fixtures:
+/// The rules of a contact (ThixContacts.Domain: the same code in ThixContacts and MatCloud's module Contacts, its tests against the fixtures):
 /// what is cleaned before it is kept (<see cref="Normalize"/>), what is refused (<see cref="Validate"/>), how contacts are compared and sorted
 /// (<see cref="SortKey"/>, <see cref="Fold"/>, <see cref="PhoneDigits"/>).
 /// </summary>
-public static class PersonRules
+public static class ContactRules
 {
     public const int MaxCategoryLength = 100;
 
@@ -70,9 +70,9 @@ public static class PersonRules
     }
 
     /// <summary>What is wrong with a (normalized) contact; empty when nothing.</summary>
-    public static IReadOnlyList<PersonProblem> Validate(ContactData contact)
+    public static IReadOnlyList<ContactProblem> Validate(ContactData contact)
     {
-        var problems = new List<PersonProblem>();
+        var problems = new List<ContactProblem>();
         if (!contact.HasName)
         {
             problems.Add(new("Bitte einen Namen, eine Firma oder eine E-Mail-Adresse eingeben.", nameof(ContactData.GivenName)));
@@ -292,24 +292,24 @@ public static class PersonRules
     private const string Plain = "aaaaaaaaacccccddeeeeeeeeegggghhiiiiiiiiijklllllnnnnoooooooooorrrssssttttuuuuuuuuuuwyyyzzz";
 
     /// <summary>The key a list sorts by: "Nachname, Vorname" or "Vorname Nachname" (the name to show when the parts are empty), then the company, folded.</summary>
-    public static string SortKey(ContactData contact, PersonSort sort) => sort switch
+    public static string SortKey(ContactData contact, ContactSort sort) => sort switch
     {
-        PersonSort.FamilyName => Fold(First(contact.FamilyName, contact.GivenName, contact.NameToShow()) + " " + contact.GivenName + " " + contact.MiddleName),
-        PersonSort.Company => Fold(First(contact.Company, contact.NameToShow()) + " " + contact.NameToShow()),
+        ContactSort.FamilyName => Fold(First(contact.FamilyName, contact.GivenName, contact.NameToShow()) + " " + contact.GivenName + " " + contact.MiddleName),
+        ContactSort.Company => Fold(First(contact.Company, contact.NameToShow()) + " " + contact.NameToShow()),
         _ => Fold(First(contact.GivenName, contact.NameToShow()) + " " + contact.MiddleName + " " + contact.FamilyName),
     };
 
     /// <summary>The letter of the alphabetical index a contact stands under ("#" for a digit or anything else).</summary>
-    public static string IndexLetter(ContactData contact, PersonSort sort)
+    public static string IndexLetter(ContactData contact, ContactSort sort)
     {
         var key = SortKey(contact, sort);
         return key.Length > 0 && key[0] is >= 'a' and <= 'z' ? char.ToUpperInvariant(key[0]).ToString() : "#";
     }
 
     /// <summary>"Familie, Vorname" when the list is sorted by the family name, else the name to show.</summary>
-    public static string ListName(ContactData contact, PersonSort sort)
+    public static string ListName(ContactData contact, ContactSort sort)
     {
-        if (sort == PersonSort.FamilyName && contact.FamilyName.Length > 0 && contact.DisplayName.Length == 0)
+        if (sort == ContactSort.FamilyName && contact.FamilyName.Length > 0 && contact.DisplayName.Length == 0)
         {
             var given = string.Join(' ', new[] { contact.GivenName, contact.MiddleName }.Where(p => p.Length > 0));
             return given.Length == 0 ? contact.FamilyName : contact.FamilyName + ", " + given;
@@ -343,7 +343,7 @@ public static class PersonRules
     private static IEnumerable<string> Lines(string? text)
         => (text ?? string.Empty).Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
 
-    private static void CheckCount(int count, string field, string what, List<PersonProblem> problems)
+    private static void CheckCount(int count, string field, string what, List<ContactProblem> problems)
     {
         if (count > ContactsContract.MaxValues)
         {
@@ -355,7 +355,7 @@ public static class PersonRules
 }
 
 /// <summary>How a list of contacts is sorted (Outlook: "Vorname", "Nachname", "Firma").</summary>
-public enum PersonSort
+public enum ContactSort
 {
     GivenName,
     FamilyName,

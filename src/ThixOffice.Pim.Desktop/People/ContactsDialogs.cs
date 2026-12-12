@@ -11,7 +11,7 @@ using ThixOffice.Desktop;
 using ThixOffice.Desktop.Controls;
 using ThixOffice.Desktop.Dialogs;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixOffice.Pim.Desktop.People;
 
@@ -49,7 +49,7 @@ public sealed class CategoryDialog : OfficeDialog
 
     protected override bool Apply()
     {
-        if (PersonRules.CategoryProblem(Category) is { } problem)
+        if (ContactRules.CategoryProblem(Category) is { } problem)
         {
             FormErrors.ShowError(this, "Category", problem);
             return false;
@@ -79,7 +79,7 @@ public sealed class MembersDialog : OfficeDialog
             ItemsSource = _candidates,
         };
         AutomationProperties.SetName(List, "Kontakte");
-        Search.TextChanged += (_, _) => List.ItemsSource = _candidates.Where(p => PersonRules.Matches(p.Data, Search.Text)).ToList();
+        Search.TextChanged += (_, _) => List.ItemsSource = _candidates.Where(p => ContactRules.Matches(p.Data, Search.Text)).ToList();
         OkButton.Content = new IconLabel { Icon = "plus", Text = "Hinzufügen" };
         SetBody(new StackPanel { Spacing = 8, Children = { Search, List } });
         Opened += (_, _) => Search.Focus();
@@ -177,9 +177,9 @@ public sealed class MergeDialog : OfficeDialog
             _keep.Add(radio);
             return (Control?)radio;
         }).ToList());
-        foreach (var field in PersonDuplicates.Fields)
+        foreach (var field in ContactDuplicates.Fields)
         {
-            var values = people.Select(p => PersonDuplicates.ValueOf(p.Data, field.Id)).ToList();
+            var values = people.Select(p => ContactDuplicates.ValueOf(p.Data, field.Id)).ToList();
             if (values.All(v => v.Length == 0))
             {
                 continue;
@@ -241,7 +241,7 @@ public sealed class MergeDialog : OfficeDialog
 /// </summary>
 public sealed class CsvMappingDialog : OfficeDialog
 {
-    private static readonly IReadOnlyList<(string Id, string Label)> Choices = [(PersonCsv.Ignore, "– nicht übernehmen –"), .. PersonCsv.Fields.Select(f => (f.Id, f.Header))];
+    private static readonly IReadOnlyList<(string Id, string Label)> Choices = [(ContactCsv.Ignore, "– nicht übernehmen –"), .. ContactCsv.Fields.Select(f => (f.Id, f.Header))];
 
     private readonly List<ComboBox> _boxes = [];
 
@@ -249,7 +249,7 @@ public sealed class CsvMappingDialog : OfficeDialog
         : base("Spalten zuordnen", 640)
     {
         Table = table;
-        var mapping = PersonCsv.AutoMap(table.Columns);
+        var mapping = ContactCsv.AutoMap(table.Columns);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*,12,220") };
         for (var i = 0; i < table.Columns.Count; i++)
         {

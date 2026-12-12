@@ -6,7 +6,7 @@ using ThixOffice.Core.Business;
 using ThixOffice.Core.Infrastructure;
 using ThixOffice.Core.Models;
 using ThixOffice.Core.Platform;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 using ThixOffice.Pim.Store;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -105,7 +105,7 @@ public sealed class SessionTests
         Assert.Equal([anna, bert], session.Query(new ContactQuery(Filter: new ContactFilter(ContactFilterKind.Group, team))).Select(p => p.Id));
         Assert.Equal([anna, clara], session.Query(new ContactQuery(Filter: new ContactFilter(ContactFilterKind.Category, "kunde"))).Select(p => p.Id));
         Assert.Equal([bert], session.Query(new ContactQuery(Filter: ContactFilter.Favorites)).Select(p => p.Id));
-        Assert.Equal([clara, bert, anna], session.Query(new ContactQuery(Sort: PersonSort.FamilyName)).Select(p => p.Id)); // no family name: the given name sorts
+        Assert.Equal([clara, bert, anna], session.Query(new ContactQuery(Sort: ContactSort.FamilyName)).Select(p => p.Id)); // no family name: the given name sorts
         Assert.Equal(["anna@x.de"], session.GroupAddresses(team));
 
         session.RenameGroup(team, "Projektteam");
@@ -147,7 +147,7 @@ public sealed class SessionTests
         using var session = data.Session();
         session.Save(null, Anna);
         byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 7, 7];
-        var imported = new List<ImportedPerson>
+        var imported = new List<ImportedContact>
         {
             new(Anna),
             new(new ContactData { GivenName = "Bert", Emails = [new ContactValue("work", "kaputt"), new ContactValue("work", "bert@y.de")] }, png, "image/png"),
@@ -169,7 +169,7 @@ public sealed class SessionTests
 
         var csv = ContactFiles.Write(Path.Combine(data.Folder, "Kontakte.csv"), session.Export(), ContactExportFormat.Csv);
         var table = ContactFiles.Read(csv).Table!;
-        Assert.Equal(["Anna", "Bert"], PersonCsv.Import(table, PersonCsv.AutoMap(table.Columns)).Select(c => c.Data.GivenName).Order());
+        Assert.Equal(["Anna", "Bert"], ContactCsv.Import(table, ContactCsv.AutoMap(table.Columns)).Select(c => c.Data.GivenName).Order());
         Assert.Throws<BusinessException>(() => ContactFiles.Read(Path.Combine(data.Folder, "fehlt.vcf")));
         Assert.Throws<BusinessException>(() => session.AddPhoto("kein Bild"u8.ToArray()));
     }
@@ -191,7 +191,7 @@ public sealed class SessionTests
         var load = watch.ElapsedMilliseconds;
         Assert.Equal(50_000, session.Count);
         watch.Restart();
-        var all = session.Query(new ContactQuery(Sort: PersonSort.FamilyName));
+        var all = session.Query(new ContactQuery(Sort: ContactSort.FamilyName));
         var sorted = watch.ElapsedMilliseconds;
         watch.Restart();
         var found = session.Query(new ContactQuery("nachname4999"));

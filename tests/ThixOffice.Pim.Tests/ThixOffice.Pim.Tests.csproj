@@ -23,10 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\src\ThixOffice.Core\ThixOffice.Core.csproj" />
     <ProjectReference Include="..\..\src\ThixOffice.Pim\ThixOffice.Pim.csproj" />
   </ItemGroup>

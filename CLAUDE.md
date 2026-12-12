@@ -168,9 +168,8 @@ src/ThixOffice.Text.Skia   SkiaTextMeasurer (SkiaSharp typefaces + HarfBuzz shap
                            of every display item incl. the vector layer (any SKCanvas: editor surfaces, bitmaps via RenderPng, PDF,
                            print bands; .Vectors.cs: paths, paints, strokes, shadows), PdfExport (SKDocument.CreatePdf);
                            SkiaSharp 2.88.9 / HarfBuzzSharp 8.3.1.1 = Avalonia's
-src/ThixOffice.Pim         (no UI) what ThixContacts and ThixMail share: Model/Person (+ PersonGroup: key, the contract's ContactData, time), Rules/
-                           (PersonRules, PersonDuplicates, VCard 2.1/3.0/4.0, PersonCsv – a port of MatCloud's module Contacts, held to it by the shared
-                           fixtures tests/ThixOffice.Pim.Tests/Fixtures/Contacts = MatCloud's tests/MatCloud.Tests/Fixtures/Contacts), Store/ (PimStore:
+src/ThixOffice.Pim         (no UI) what ThixContacts and ThixMail share: Model/Person (+ PersonGroup: key, the contract's ContactData, time), Domain/
+                           (a link to src/ThixContacts.Domain), Store/ (PimStore:
                            SQLite via Microsoft.Data.Sqlite, migrations by PRAGMA user_version, items of the general sync with IsDirty/Revision, pictures,
                            cursor; PimStores: one file per app and account, the local one copied into a new account's; PersonItems: persons/groups <-> items,
                            Suggest for address fields), Sync/PimSync (push dirty, pull above the cursor, last writer wins, tombstones, pictures up/down,
@@ -401,7 +400,11 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - **Data:** the contacts are items of MatCloud's general sync (app `contacts`, collections `contacts` / `contact-groups`, data = the contract's
   `ContactData` / `ContactGroupData`; unknown fields kept in `Extra`), kept locally in `PimStore` (`contacts-local.db` or `contacts-<account>.db`
   in the data folder) and synced by `PimSync` while signed in. Pictures: by SHA-256 id, `POST/GET /api/v1/contacts/photos`. The rules are
-  `ThixOffice.Pim.Rules` (identical results to MatCloud's module: the shared fixtures; change both and both fixture copies together).
+  the source package `ThixContacts.Domain` (src/ThixContacts.Domain: ContactRules, ContactDuplicates, VCard 2.1/3.0/4.0, ContactCsv; namespace
+  `ThixContacts.Domain`). ThixOffice.Pim compiles its files as a link, MatCloud's module Contacts takes the same files from GitHub Packages (they compile
+  against each app's copy of the contract's ContactData; MatDesign docs/DOMAIN-PACKAGES.md). Tests and fixtures: tests/ThixContacts.Domain.Tests
+  (`SourceTests`: no reflection). A change there needs a new `<Version>` in ThixContacts.Domain.csproj: `.github/workflows/domain.yml` publishes it and
+  tags `ThixContacts.Domain/v<version>`; then raise `ThixContactsDomainVersion` in MatCloud.
 - **Grants (contract 1.5.0):** ThixMail (`mail`) reads and writes the contacts and the calendar of its account (`?app=contacts` / `?app=calendar` on the
   general sync; `MatCloudClient.GetChangesAsync(app, …)`), ThixCalendar reads the contacts. ThixMail uses `new PimSync(store, client, app: CloudApps.Contacts)`.
 - **UI:** `ContactsEditor` hosts ThixOffice.Pim.Desktop's `PeopleView` (folder pane | list + letters | card – ThixMail's view "Personen" is the same),

@@ -5,7 +5,7 @@ using ThixContacts.Core;
 using ThixContacts.Editor;
 using ThixOffice.Core.Business;
 using ThixOffice.Core.Platform;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 using ThixOffice.Pim.Store;
 
 namespace ThixContacts;
@@ -50,7 +50,7 @@ public static class ContactsSelfTest
         var vcard = VCard.Write(session.Export([id]), 3);
         var read = VCard.Read(vcard).Single();
         Ensure(read.Data.Company == "Prüfstand GmbH" && read.Photo?.SequenceEqual(png) == true, "the vCard round trip lost the company or the picture");
-        var csv = System.Text.Encoding.UTF8.GetString(PersonCsv.Write([read.Data]));
+        var csv = System.Text.Encoding.UTF8.GetString(ContactCsv.Write([read.Data]));
         Ensure(csv.Contains("Prüfstand GmbH", StringComparison.Ordinal), "the CSV export lost the company");
 
         // the store on disk

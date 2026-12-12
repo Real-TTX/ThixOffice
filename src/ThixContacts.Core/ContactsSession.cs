@@ -1,7 +1,7 @@
 using MatCloud.Contract.Contacts;
 using ThixOffice.Core.Models;
 using ThixOffice.Pim.Model;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 using ThixOffice.Pim.Store;
 
 namespace ThixContacts.Core;
@@ -24,7 +24,7 @@ public sealed record ContactFilter(ContactFilterKind Kind, string? Value = null)
 }
 
 /// <summary>The query of the list: search, filter, order.</summary>
-public sealed record ContactQuery(string? Search = null, ContactFilter? Filter = null, PersonSort Sort = PersonSort.GivenName);
+public sealed record ContactQuery(string? Search = null, ContactFilter? Filter = null, ContactSort Sort = ContactSort.GivenName);
 
 /// <summary>What an import did.</summary>
 public sealed record ContactImportResult(int Imported, int Skipped);
@@ -39,7 +39,7 @@ public sealed class ContactsSession : IDisposable
 {
     private readonly Dictionary<string, Person> _people = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PersonGroup> _groups = new(StringComparer.Ordinal);
-    private readonly Dictionary<(string, PersonSort), string> _sortKeys = [];
+    private readonly Dictionary<(string, ContactSort), string> _sortKeys = [];
     private readonly Stack<Change> _undo = new();
     private readonly Stack<Change> _redo = new();
     private readonly object _gate = new();
@@ -80,7 +80,7 @@ public sealed class ContactsSession : IDisposable
             {
                 return _groups.Values
                     .Select(g => g with { Data = g.Data with { Members = g.Data.Members.Where(_people.ContainsKey).Distinct().ToList() } })
-                    .OrderBy(g => PersonRules.Fold(g.Name), StringComparer.Ordinal)
+                    .OrderBy(g => ContactRules.Fold(g.Name), StringComparer.Ordinal)
                     .ToList();
             }
         }
@@ -94,7 +94,7 @@ public sealed class ContactsSession : IDisposable
             lock (_gate)
             {
                 return _people.Values.SelectMany(p => p.Data.Categories).GroupBy(c => c.ToLowerInvariant()).Select(g => g.First())
-                    .OrderBy(PersonRules.Fold, StringComparer.Ordinal).ToList();
+                    .OrderBy(ContactRules.Fold, StringComparer.Ordinal).ToList();
             }
         }
     }
@@ -143,7 +143,7 @@ public sealed class ContactsSession : IDisposable
 
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
-                people = people.Where(p => PersonRules.Matches(p.Data, query.Search));
+                people = people.Where(p => ContactRules.Matches(p.Data, query.Search));
             }
 
             return people.OrderBy(p => SortKey(p, query.Sort), StringComparer.Ordinal).ThenBy(p => p.Id, StringComparer.Ordinal).ToList();
@@ -151,15 +151,15 @@ public sealed class ContactsSession : IDisposable
     }
 
     /// <summary>The letter of the index a person stands under in an order.</summary>
-    public static string LetterOf(Person person, PersonSort sort) => PersonRules.IndexLetter(person.Data, sort);
+    public static string LetterOf(Person person, ContactSort sort) => ContactRules.IndexLetter(person.Data, sort);
 
     // ---- changes ----
 
     /// <summary>A new contact (<paramref name="id"/> null) or a change; answers its id. Checked by the rules; the picture must be in the store.</summary>
     public string Save(string? id, ContactData data)
     {
-        var contact = PersonRules.Normalize(data);
-        if (PersonRules.Validate(contact).FirstOrDefault() is { } problem)
+        var contact = ContactRules.Normalize(data);
+        if (ContactRules.Validate(contact).FirstOrDefault() is { } problem)
         {
             throw new BusinessException(problem.Message, problem.Field);
         }
@@ -209,7 +209,7 @@ public sealed class ContactsSession : IDisposable
     public void Categorize(IEnumerable<string> ids, string category, bool add)
     {
         var name = category.Trim();
-        if (PersonRules.CategoryProblem(name) is { } problem)
+        if (ContactRules.CategoryProblem(name) is { } problem)
         {
             throw new BusinessException(problem, "Category");
         }
@@ -310,7 +310,7 @@ public sealed class ContactsSession : IDisposable
     private string CheckGroupName(string name, string? except)
     {
         var clean = (name ?? "").Trim();
-        if (PersonRules.CategoryProblem(clean) is { } problem)
+        if (ContactRules.CategoryProblem(clean) is { } problem)
         {
             throw new BusinessException(problem, "Name");
         }
@@ -330,7 +330,7 @@ public sealed class ContactsSession : IDisposable
     {
         var people = Query(new ContactQuery());
         var byId = people.ToDictionary(p => p.Id);
-        return PersonDuplicates.Find(people.Select(p => (p.Id, p.Data)).ToList())
+        return ContactDuplicates.Find(people.Select(p => (p.Id, p.Data)).ToList())
             .Select(set => (IReadOnlyList<Person>)set.Select(id => byId[id]).ToList()).ToList();
     }
 
@@ -347,7 +347,7 @@ public sealed class ContactsSession : IDisposable
         }
 
         var byIndex = choices?.Where(c => people.Any(p => p.Id == c.Value)).ToDictionary(c => c.Key, c => people.FindIndex(p => p.Id == c.Value));
-        var merged = PersonDuplicates.Merge(people.Select(p => p.Data).ToList(), byIndex);
+        var merged = ContactDuplicates.Merge(people.Select(p => p.Data).ToList(), byIndex);
         var kept = people[0];
         var others = people.Skip(1).Select(p => p.Id).ToHashSet();
         var personChanges = new List<(Person?, Person?)> { (kept, kept with { Data = merged with { Extra = kept.Data.Extra }, UpdatedAt = DateTimeOffset.UtcNow }) };
@@ -367,21 +367,21 @@ public sealed class ContactsSession : IDisposable
     /// Contacts read from a file (vCard, CSV) with their pictures; <paramref name="skipDuplicates"/> leaves out one that would be a duplicate of a person
     /// here (or of one imported before it). A value the rules refuse goes, the contact stays. One undoable step.
     /// </summary>
-    public ContactImportResult Import(IReadOnlyList<ImportedPerson> contacts, bool skipDuplicates)
+    public ContactImportResult Import(IReadOnlyList<ImportedContact> contacts, bool skipDuplicates)
     {
-        var known = skipDuplicates ? People.SelectMany(p => PersonDuplicates.Keys(p.Data)).ToHashSet(StringComparer.Ordinal) : [];
+        var known = skipDuplicates ? People.SelectMany(p => ContactDuplicates.Keys(p.Data)).ToHashSet(StringComparer.Ordinal) : [];
         var added = new List<(Person?, Person?)>();
         var skipped = 0;
         foreach (var imported in contacts)
         {
-            var contact = Repair(PersonRules.Normalize(imported.Data));
-            if (PersonRules.Validate(contact).Count > 0)
+            var contact = Repair(ContactRules.Normalize(imported.Data));
+            if (ContactRules.Validate(contact).Count > 0)
             {
                 skipped++;
                 continue;
             }
 
-            var keys = PersonDuplicates.Keys(contact).ToList();
+            var keys = ContactDuplicates.Keys(contact).ToList();
             if (skipDuplicates && keys.Any(known.Contains))
             {
                 skipped++;
@@ -413,11 +413,11 @@ public sealed class ContactsSession : IDisposable
         static string Cut(string text) => text.Length > ContactsContract.MaxNameLength ? text[..ContactsContract.MaxNameLength] : text;
         return contact with
         {
-            Emails = contact.Emails.Where(e => PersonRules.IsEmail(e.Value) && e.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
-            Phones = contact.Phones.Where(p => PersonRules.IsPhone(p.Value) && p.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
-            Urls = contact.Urls.Where(u => PersonRules.IsUrl(u.Value) && u.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
+            Emails = contact.Emails.Where(e => ContactRules.IsEmail(e.Value) && e.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
+            Phones = contact.Phones.Where(p => ContactRules.IsPhone(p.Value) && p.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
+            Urls = contact.Urls.Where(u => ContactRules.IsUrl(u.Value) && u.Value.Length <= ContactsContract.MaxValueLength).Take(ContactsContract.MaxValues).ToList(),
             Addresses = contact.Addresses.Take(ContactsContract.MaxValues).ToList(),
-            Categories = contact.Categories.Where(c => PersonRules.CategoryProblem(c) is null).Take(ContactsContract.MaxValues).ToList(),
+            Categories = contact.Categories.Where(c => ContactRules.CategoryProblem(c) is null).Take(ContactsContract.MaxValues).ToList(),
             Birthday = ContactsContract.IsValidDate(contact.Birthday) ? contact.Birthday : string.Empty,
             Anniversary = ContactsContract.IsValidDate(contact.Anniversary) ? contact.Anniversary : string.Empty,
             Notes = contact.Notes.Length > ContactsContract.MaxNotesLength ? contact.Notes[..ContactsContract.MaxNotesLength] : contact.Notes,
@@ -435,10 +435,10 @@ public sealed class ContactsSession : IDisposable
     }
 
     /// <summary>The persons to write into a file (the ids given, or all), by family name, with their pictures.</summary>
-    public IReadOnlyList<ExportedPerson> Export(IReadOnlyCollection<string>? ids = null)
+    public IReadOnlyList<ExportedContact> Export(IReadOnlyCollection<string>? ids = null)
         => People.Where(p => ids is null || ids.Count == 0 || ids.Contains(p.Id))
-            .OrderBy(p => PersonRules.SortKey(p.Data, PersonSort.FamilyName), StringComparer.Ordinal)
-            .Select(p => new ExportedPerson(p.Id, p.Data, Photo(p.Data.PhotoId)))
+            .OrderBy(p => ContactRules.SortKey(p.Data, ContactSort.FamilyName), StringComparer.Ordinal)
+            .Select(p => new ExportedContact(p.Id, p.Data, Photo(p.Data.PhotoId)))
             .ToList();
 
     // ---- undo ----
@@ -563,11 +563,11 @@ public sealed class ContactsSession : IDisposable
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private string SortKey(Person person, PersonSort sort)
+    private string SortKey(Person person, ContactSort sort)
     {
         if (!_sortKeys.TryGetValue((person.Id, sort), out var key))
         {
-            key = PersonRules.SortKey(person.Data, sort);
+            key = ContactRules.SortKey(person.Data, sort);
             _sortKeys[(person.Id, sort)] = key;
         }
 
@@ -576,7 +576,7 @@ public sealed class ContactsSession : IDisposable
 
     private void ForgetSortKeys(string id)
     {
-        foreach (var sort in Enum.GetValues<PersonSort>())
+        foreach (var sort in Enum.GetValues<ContactSort>())
         {
             _sortKeys.Remove((id, sort));
         }

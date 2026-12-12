@@ -13,7 +13,7 @@ using ThixOffice.Desktop;
 using ThixOffice.Desktop.Controls;
 using ThixOffice.Desktop.Dialogs;
 using ThixOffice.Desktop.Shell;
-using ThixOffice.Pim.Rules;
+using ThixContacts.Domain;
 
 namespace ThixContacts;
 
@@ -142,7 +142,7 @@ public partial class App : OfficeApplication
                 _ = merge.ShowAsync(window);
                 return merge;
             case MappingScene:
-                var table = PersonCsv.Read("Vorname;Nachname;Firma;E-Mail-Adresse;Mobiltelefon;Geburtstag;Lieblingsfarbe\nKlaus;Wagner;Wagner & Söhne;klaus@wagner.example;0172 1112223;24.12.1965;Blau\nLena;Koch;;lena.koch@example.de;;;Grün\n");
+                var table = ContactCsv.Read("Vorname;Nachname;Firma;E-Mail-Adresse;Mobiltelefon;Geburtstag;Lieblingsfarbe\nKlaus;Wagner;Wagner & Söhne;klaus@wagner.example;0172 1112223;24.12.1965;Blau\nLena;Koch;;lena.koch@example.de;;;Grün\n");
                 var mapping = new CsvMappingDialog(table);
                 _ = mapping.ShowAsync(window);
                 return mapping;
