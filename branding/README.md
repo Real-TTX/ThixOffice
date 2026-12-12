@@ -27,7 +27,7 @@ cd tools && npm install && node render-icons.js
 node render-icons.js --preview <datei.png>   # alle Apps in allen kleinen Größen hell/dunkel – ANSEHEN
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) nach
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) nach
 
 - `branding/<id>/png/` – App-Icon 16–1024 px, macOS-Varianten `-mac-*` (mit Apples Rand; `scripts/package-macos.sh` baut
   daraus das `.icns`), Dateisymbol `-document-*` und `-document-mac-*`, das Logo mit Wortmarke `-full.png`;

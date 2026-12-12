@@ -354,7 +354,7 @@ tests/ThixWrite.Tests           the real ThixWrite headless, driven by real key 
                                 zoom, find bar, page setup / zoom dialogs, unsupported-content warning, docx / txt through the
                                 window flow, PDF export, recent list, prompts, recovery, snapshots, no literal colours
 branding/<id>/             logo-icon, logo-small, logo-document(-small), logo-full SVGs + png/ + .ico; branding/launcher/<id>.png
-tools/render-icons.js      renders every app's logos (installed Edge, playwright-core)
+tools/render-icons.js      renders every app's logos (Playwright's headless shell, playwright-core)
 scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoString "<Name> <version>", document types from
                            scripts/macos-document-types/<id>.plist, icns, ad-hoc signature), zip + dmg
 .github/workflows/         _desktop.yml (reusable: version → windows → macos → publish), thixwrite.yml, thixcalc.yml and thixshow.yml
