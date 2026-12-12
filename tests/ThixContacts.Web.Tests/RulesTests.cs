@@ -64,6 +64,13 @@ public sealed partial class RulesTests
         Assert.All(partials, name => Assert.StartsWith("_Contacts", name));
     }
 
+    [Fact]
+    public void The_stylesheet_of_the_pages_uses_only_MatUis_tokens()
+    {
+        var css = File.ReadAllText(Path.Combine(ProductFolder(), "wwwroot", "css", "contacts.css"));
+        Assert.DoesNotMatch(@"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css);
+    }
+
     [GeneratedRegex(@"\bHost\.(ItemsAsync|ItemAsync|PushAsync|LatestAsync|WaitAsync)\b")]
     private static partial Regex StoreCall();
 

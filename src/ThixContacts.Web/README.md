@@ -22,6 +22,9 @@ export as vCard 3.0/4.0 and CSV), their business layer and the device routes of 
 - **The record format is internal.** The rules (`ThixContacts.Domain/*.cs`) and the two contract files they need (`ThixOffice.Core/MatCloud/CloudContract.cs`,
   `Contacts/ContactsContract.cs`) are compiled in with every top-level type made internal (`ThixContacts.Web.csproj`, target `InternalizeSharedSources`),
   so a host that has `MatCloud.Contract` itself never sees a second `CloudApps` or `ContactData`.
+- **The pages' own styles** are `wwwroot/css/contacts.css` (MatUi tokens only), linked by `_ContactsTopActions` (every page draws it in its
+  top actions; the host's layout has no head section). Generic `mc-*` classes of MatCloud's kit (`mc-star`, `mc-live-region`, `mc-section-title`,
+  `mc-btn-row`) still come from the host's stylesheet, like PageKit's markup.
 - **PageKit/** is MatUi's markup as MatCloud's pages draw it (`mc-field`, `mc-buttons`, `mc-table`, the toolbar, pager, empty state and form summary as
   `_Contacts*` partials, `Ui.Icon`, `Dates`), taken over with the module so the pages need nothing of MatCloud. Open decision: these helpers belong in
   MatUi as a package of their own; then this folder goes. The partials carry the product's name, so they are never taken for a host's.

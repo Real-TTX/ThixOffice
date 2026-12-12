@@ -25,6 +25,7 @@ public sealed class PagesTests
         Assert.Contains("Noch keine Kontakte", empty);
         Assert.Contains("data-test-layout", empty);
         Assert.Contains("Alle Kontakte", empty); // the menu partial
+        Assert.Contains("/_content/ThixContacts.Web/css/contacts.css", empty); // the pages' own stylesheet comes with the top actions
 
         // a new contact through the form
         var created = await browser.PostAsync("/Contacts/Contact", Form(
