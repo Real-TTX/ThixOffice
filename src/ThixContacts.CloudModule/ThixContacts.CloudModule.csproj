@@ -8,7 +8,7 @@
     ThixContactsModuleVersion.
 
     MatCloudModulesVersion: the version of MatCloud.Modules this adapter is built for. While it is empty (the package is not published yet) the adapter
-    compiles against ContractStandIn/ – the contract as PRODUCT-MODULES.md describes it – so the repository builds and the adapter is tested; such a
+    compiles against ContractStandIn/ – the public surface of MatCloud.Modules 1.0 (MatCloud dev 4f9cb66) – so the repository builds and the adapter is tested; such a
     build can never be packed (target RefusePackWithStandIn).
   -->
   <Import Project="..\ThixContacts.Module.props" />

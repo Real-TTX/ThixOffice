@@ -1,39 +1,153 @@
-// A STAND-IN for MatCloud's module contract MatCloud.Modules 1.0, written from MatDesign docs/PRODUCT-MODULES.md (sections 1 and 1a) while the
-// package is not published. It is compiled only while MatCloudModulesVersion is empty and never packed. When the package is published, this folder
-// goes, the adapter takes the package and follows its real names; nothing here is MatCloud's code.
+// A STAND-IN for MatCloud's module SDK MatCloud.Modules 1.0 while its package is not published: the same public surface as MatCloud dev 4f9cb66
+// (src/MatCloud.Modules: Actor.cs, GeneralSync.cs, HostServices.cs, ICloudModule.cs), declarations only. It is compiled only while
+// MatCloudModulesVersion is empty and never packed (ThixContacts.CloudModule.csproj refuses it). When the package is published this folder goes and the
+// adapter takes the package; the adapter's code does not change.
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MatCloud.Modules;
 
-/// <summary>The major of the contract a module was built for; MatCloud refuses to start with a module of another major.</summary>
-public static class ModuleContract
-{
-    public const int Major = 1;
-}
-
-/// <summary>What an app keeps in MatCloud for one account: how many items, how much, when it changed last.</summary>
-public sealed record AppUsage(long Items, long Bytes, DateTime? LastChange)
-{
-    public static readonly AppUsage None = new(0, 0, null);
-}
-
-/// <summary>Who acts: a person in the browser, or a device of an app (then <see cref="DeviceId"/> and <see cref="App"/> are set).</summary>
 public sealed record Actor(long UserId, bool IsAdmin, long? DeviceId = null, string? DeviceName = null, string? App = null)
 {
+    public string Source => DeviceName ?? WebSource;
+
     public const string WebSource = "Web";
 
-    /// <summary>The name what this actor writes is marked with: the device, or "Web".</summary>
-    public string Source => DeviceName ?? WebSource;
+    public IReadOnlyCollection<string> GuestOf { get; init; } = [];
+
+    public IReadOnlyCollection<string> ReadingGuestOf { get; init; } = [];
+
+    public bool MayUse(string app) => DeviceId is null || App == app || GuestOf.Contains(app, StringComparer.Ordinal);
+
+    public bool IsOwnApp(string app) => DeviceId is null || App == app;
+
+    public bool MayRead(string app) => MayUse(app) || ReadingGuestOf.Contains(app, StringComparer.Ordinal);
 }
 
-/// <summary>An app module of MatCloud.</summary>
+public sealed record Outcome<T>(T? Value, string? Error, string? Field = null, bool NotFound = false)
+{
+    public bool Ok => Error is null && !NotFound;
+
+    public static Outcome<T> Success(T value) => new(value, null);
+
+    public static Outcome<T> Fail(string error, string? field = null) => new(default, error, field);
+
+    public static Outcome<T> Missing() => new(default, null, null, true);
+}
+
+public sealed record Outcome(string? Error, string? Field = null, bool NotFound = false)
+{
+    public bool Ok => Error is null && !NotFound;
+
+    public static Outcome Success() => new((string?)null);
+
+    public static Outcome Fail(string error, string? field = null) => new(error, field);
+
+    public static Outcome Missing() => new(null, null, true);
+}
+
+public sealed class NotAllowedException(string message) : Exception(message);
+
+public sealed record SyncEntry(string Collection, string Key, string? Data, string? ContentHash, DateTimeOffset UpdatedAt, bool IsDeleted = false,
+    string? Source = null, long Revision = 0);
+
+public sealed record SyncWrite(string Collection, string Key, long Revision, bool Applied, SyncEntry? Current = null);
+
+public interface IGeneralSync
+{
+    Task<IReadOnlyList<SyncEntry>> ItemsAsync(Actor actor, string appId, string collection, CancellationToken ct = default);
+
+    Task<long> LatestAsync(long userId, string appId, CancellationToken ct = default);
+
+    Task<long> WaitAsync(Actor actor, string appId, long since, TimeSpan timeout, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SyncWrite>> PushAsync(Actor actor, string appId, IReadOnlyList<SyncEntry> items, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SyncWrite>> ChangeAsync(Actor actor, string appId, Func<Task<IReadOnlyList<SyncEntry>>> change, CancellationToken ct = default);
+
+    Task<AppUsage> UsageAsync(long userId, string appId, CancellationToken ct = default);
+
+    Task<AppUsage> TotalUsageAsync(string appId, CancellationToken ct = default);
+
+    Task DeleteAsync(long userId, string appId, CancellationToken ct = default);
+}
+
+public sealed record CloudAccount(long Id, string SignInName, string DisplayName, bool IsAdmin, bool IsActive);
+
+public interface ICloudAccounts
+{
+    Actor? Current { get; }
+
+    Task<CloudAccount?> FindAsync(long id, CancellationToken ct = default);
+
+    Task<IReadOnlyDictionary<long, CloudAccount>> FindManyAsync(IEnumerable<long> ids, CancellationToken ct = default);
+
+    Task<CloudAccount?> FindBySignInNameAsync(string signInName, CancellationToken ct = default);
+
+    Task<CloudAccount?> FindToShareWithAsync(string typed, CancellationToken ct = default);
+}
+
+public interface ICloudAppSwitch
+{
+    Task<bool> IsEnabledAsync(string appId, CancellationToken ct = default);
+
+    string SwitchedOffText(string appId);
+}
+
+public interface IDeviceRoutes
+{
+    RouteGroupBuilder ForApp(IEndpointRouteBuilder routes, string appId, bool guests = false);
+
+    Actor ActorOf(HttpContext http);
+}
+
+public interface IRevisionSignals
+{
+    string Stream(string appId, long userId);
+
+    Task Next(string stream);
+
+    void Notify(string stream);
+
+    Task<long> WaitAsync(string stream, long since, Func<Task<long>> latest, TimeSpan timeout, CancellationToken ct);
+}
+
+public interface IModuleShell
+{
+    string Layout { get; }
+
+    string Language { get; }
+
+    TimeZoneInfo TimeZone { get; }
+
+    Task<string?> PublicUrlAsync(HttpContext? http, CancellationToken ct = default);
+}
+
+public static class AppPage
+{
+    public const string Title = "Title";
+
+    public const string Sub = "PageSub";
+
+    public const string Crumbs = "Crumbs";
+
+    public const string Width = "Width";
+
+    public const string Class = "PageClass";
+
+    public const string OwnHead = "OwnHead";
+}
+
+public interface IModuleDatabase
+{
+    string ConnectionString { get; }
+}
+
 public interface ICloudModule
 {
-    /// <summary>The major of <see cref="ModuleContract"/> the module was built for.</summary>
-    int ContractMajor => ModuleContract.Major;
-
     string AppId { get; }
 
     string Home { get; }
@@ -44,22 +158,30 @@ public interface ICloudModule
 
     string MenuPartial { get; }
 
-    long? MaxRequestBodyBytes { get; }
+    long? MaxRequestBodyBytes => null;
 
     bool UsesGeneralSync => false;
+
+    IReadOnlyList<string> SyncCollections => [];
 
     IReadOnlyList<string> GuestApps => [];
 
     IReadOnlyList<string> ReadingGuestApps => [];
 
+    SyncEntry? ReviewSyncChange(SyncEntry current, SyncEntry incoming) => incoming;
+
+    IReadOnlyList<Type> DbContexts => [];
+
     void AddServices(IServiceCollection services);
+
+    void ConfigurePages(PageConventionCollection conventions)
+    {
+    }
 
     void MapEndpoints(IEndpointRouteBuilder routes);
 
-    /// <summary>The hourly housekeeping: how many things it removed. <paramref name="services"/>: a scope of the host.</summary>
     Task<int> MaintainAsync(IServiceProvider services, CancellationToken ct);
 
-    /// <summary>Removes everything the account keeps in this app, for good.</summary>
     Task DeleteDataAsync(IServiceProvider services, long userId, CancellationToken ct);
 
     Task<AppUsage> UsageAsync(IServiceProvider services, long userId, CancellationToken ct);
@@ -67,58 +189,14 @@ public interface ICloudModule
     Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct);
 }
 
-/// <summary>The host's answers a module may ask for (scoped).</summary>
-public interface ICloudHost
+public sealed record AppUsage(long Items, long Bytes, DateTime? LastChange)
 {
-    /// <summary>The person signed in in the browser of the request.</summary>
-    Actor BrowserActor(HttpContext http);
-
-    /// <summary>The device of a request on a group made by <see cref="ForApp"/>.</summary>
-    Actor DeviceActor(HttpContext http);
-
-    /// <summary>Whether the actor may use the app's data: the browser, a device of the app, or a device of an app the module grants it to.</summary>
-    bool MayUse(Actor actor, string app);
-
-    /// <summary>Whether the actor may read it (also the devices of a reading grant).</summary>
-    bool MayRead(Actor actor, string app);
-
-    Task<bool> IsEnabledAsync(string app, CancellationToken ct);
-
-    /// <summary>What a device is told while the app is switched off (German).</summary>
-    string SwitchedOffText(string app);
-
-    /// <summary>The group for the device routes of a module, guarded: a device of the app (and of its grants when <paramref name="guests"/>), the app on.</summary>
-    RouteGroupBuilder ForApp(IEndpointRouteBuilder routes, string app, bool guests = false);
-
-    /// <summary>The layout of the app pages.</summary>
-    string PageLayout { get; }
+    public static readonly AppUsage None = new(0, 0, null);
 }
 
-/// <summary>An item of the general sync.</summary>
-public sealed record SyncEntry(string Collection, string Key, string? Data, long Revision, DateTime UpdatedDate, string? Source);
-
-/// <summary>A change of an item of the general sync (a delete leaves a tombstone).</summary>
-public sealed record SyncChange(string Collection, string Key, string? Data, string? ContentHash, bool IsDeleted, DateTimeOffset UpdatedAt);
-
-/// <summary>The general sync for the modules that are web clients of it (scoped).</summary>
-public interface IGeneralSync
+public static class ModuleSdk
 {
-    /// <summary>The live items (no tombstones) of a collection of the app's data of the account.</summary>
-    Task<IReadOnlyList<SyncEntry>> ItemsAsync(long userId, string app, string collection, CancellationToken ct);
+    public const int Major = 1;
 
-    Task<SyncEntry?> ItemAsync(long userId, string app, string collection, string key, CancellationToken ct);
-
-    /// <summary>Stores changes like a push of the actor (the last writer wins, the module reviews).</summary>
-    Task PushAsync(Actor actor, string app, IReadOnlyList<SyncChange> changes, CancellationToken ct);
-
-    Task<long> LatestAsync(long userId, string app, CancellationToken ct);
-
-    Task<long> WaitAsync(Actor actor, string app, long since, TimeSpan timeout, CancellationToken ct);
-
-    /// <summary>Every item of the app of the account goes, and its devices are told.</summary>
-    Task DeleteAsync(long userId, string app, CancellationToken ct);
-
-    Task<AppUsage> UsageAsync(long userId, string app, CancellationToken ct);
-
-    Task<AppUsage> TotalUsageAsync(string app, CancellationToken ct);
+    public const string AssemblyName = "MatCloud.Modules";
 }

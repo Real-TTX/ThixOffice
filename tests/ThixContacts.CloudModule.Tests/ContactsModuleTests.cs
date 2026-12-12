@@ -17,7 +17,7 @@ public sealed class ContactsModuleTests
 {
     private static readonly Actor Anna = new(1, IsAdmin: false);
 
-    private static readonly Actor Calendar = new(1, IsAdmin: false, DeviceId: 7, DeviceName: "ANNA-MAC", App: "calendar");
+    private static readonly Actor Calendar = new(1, IsAdmin: false, DeviceId: 7, DeviceName: "ANNA-MAC", App: "calendar") { ReadingGuestOf = ["contacts"] };
 
     [Fact]
     public void The_module_says_ThixContacts_facts()
@@ -28,7 +28,8 @@ public sealed class ContactsModuleTests
         Assert.True(module.UsesGeneralSync);
         Assert.Equal(["mail"], module.GuestApps);
         Assert.Equal(["calendar"], module.ReadingGuestApps);
-        Assert.Equal(ModuleContract.Major, module.ContractMajor);
+        Assert.Empty(module.SyncCollections);
+        Assert.Empty(module.DbContexts);
     }
 
     [Fact]
@@ -36,7 +37,7 @@ public sealed class ContactsModuleTests
     {
         var cloud = new FakeCloud { Enabled = true };
         var sync = new FakeSync();
-        var host = new MatCloudContactsHost(cloud, sync);
+        var host = new MatCloudContactsHost(cloud, cloud, cloud, sync, cloud);
 
         var browser = host.BrowserActor(new DefaultHttpContext());
         Assert.Equal((1L, true, true, (string?)null, (object?)Anna), (browser.AccountId, browser.MayRead, browser.MayWrite, browser.Device, browser.Host));
@@ -44,18 +45,21 @@ public sealed class ContactsModuleTests
         var device = host.DeviceActor(new DefaultHttpContext());
         Assert.Equal((true, false, "ANNA-MAC"), (device.MayRead, device.MayWrite, device.Device));
 
-        sync.Items = [new SyncEntry("contacts", "a", "{}", 3, DateTime.UnixEpoch, "Web"), new SyncEntry("contacts", "b", "{}", 4, DateTime.UnixEpoch, "ANNA-PC"),
-            new SyncEntry("contacts", "c", "{}", 5, DateTime.UnixEpoch, null)];
+        var at = new DateTimeOffset(2026, 12, 12, 10, 0, 0, TimeSpan.FromHours(1));
+        sync.Items = [new SyncEntry("contacts", "a", "{}", null, at, Source: "Web", Revision: 3), new SyncEntry("contacts", "b", "{}", null, at, Source: "ANNA-PC", Revision: 4),
+            new SyncEntry("contacts", "c", "{}", null, at, Revision: 5), new SyncEntry("contacts", "gone", null, null, at, IsDeleted: true, Revision: 6)];
         var items = await host.ItemsAsync(1, "contacts", default);
         Assert.Equal([(true, null), (false, "ANNA-PC"), (false, (string?)null)], items.Select(i => (i.InBrowser, i.Device)));
-        Assert.Equal(("contacts", 1L, "contacts"), sync.LastRead);
+        Assert.Equal((3L, new DateTime(2026, 12, 12, 9, 0, 0, DateTimeKind.Utc)), (items[0].Revision, items[0].UpdatedDate));
+        Assert.Equal(("contacts", new Actor(1, false), "contacts"), sync.LastRead);
+        Assert.Null(await host.ItemAsync(1, "contacts", "gone", default));
         Assert.Equal("b", (await host.ItemAsync(1, "contacts", "b", default))!.Key);
 
         var change = new ContactsChange("contact-groups", "g", "{}", null, false, DateTimeOffset.UnixEpoch);
         await host.PushAsync(browser, [change], default);
         Assert.Same(Anna, sync.Pushed!.Value.Actor);
         Assert.Equal("contacts", sync.Pushed.Value.App);
-        Assert.Equal(new SyncChange("contact-groups", "g", "{}", null, false, DateTimeOffset.UnixEpoch), sync.Pushed.Value.Changes.Single());
+        Assert.Equal(new SyncEntry("contact-groups", "g", "{}", null, DateTimeOffset.UnixEpoch), sync.Pushed.Value.Changes.Single());
         await Assert.ThrowsAsync<InvalidOperationException>(() => host.PushAsync(new ContactsActor(1, true, true), [change], default));
 
         Assert.Equal(42, await host.LatestAsync(1, default));
@@ -88,7 +92,10 @@ public sealed class ContactsModuleTests
         var builder = WebApplication.CreateBuilder();
         builder.Configuration["DataDirectory"] = data;
         var cloud = new FakeCloud();
-        builder.Services.AddSingleton<ICloudHost>(cloud);
+        builder.Services.AddSingleton<ICloudAccounts>(cloud);
+        builder.Services.AddSingleton<IDeviceRoutes>(cloud);
+        builder.Services.AddSingleton<ICloudAppSwitch>(cloud);
+        builder.Services.AddSingleton<IModuleShell>(cloud);
         builder.Services.AddSingleton<IGeneralSync>(new FakeSync());
         new ContactsModule().AddServices(builder.Services);
         builder.Services.AddAuthorization();
@@ -120,7 +127,8 @@ public sealed class ContactsModuleTests
         Assert.DoesNotContain(references, n => n.StartsWith("ThixOffice", StringComparison.OrdinalIgnoreCase));
     }
 
-    private sealed class FakeCloud : ICloudHost
+    /// <summary>MatCloud's host services as the adapter asks them.</summary>
+    private sealed class FakeCloud : ICloudAccounts, IDeviceRoutes, ICloudAppSwitch, IModuleShell
     {
         public bool Enabled { get; set; } = true;
 
@@ -128,64 +136,74 @@ public sealed class ContactsModuleTests
 
         public (string App, bool Guests)? Guarded { get; private set; }
 
-        public string PageLayout => "_Layout";
+        public Actor? Current => Anna;
 
-        public Actor BrowserActor(HttpContext http) => Anna;
+        public string Layout => "_Layout";
 
-        public Actor DeviceActor(HttpContext http) => Device;
+        public string Language => "de";
 
-        public bool MayUse(Actor actor, string app) => actor.DeviceId is null || actor.App == app || actor.App == "mail";
+        public TimeZoneInfo TimeZone => TimeZoneInfo.Utc;
 
-        public bool MayRead(Actor actor, string app) => MayUse(actor, app) || actor.App == "calendar";
+        public Actor ActorOf(HttpContext http) => Device;
 
-        public Task<bool> IsEnabledAsync(string app, CancellationToken ct) => Task.FromResult(Enabled);
-
-        public string SwitchedOffText(string app) => $"{app} ist abgeschaltet.";
-
-        public RouteGroupBuilder ForApp(IEndpointRouteBuilder routes, string app, bool guests = false)
+        public RouteGroupBuilder ForApp(IEndpointRouteBuilder routes, string appId, bool guests = false)
         {
-            Guarded = (app, guests);
+            Guarded = (appId, guests);
             return routes.MapGroup(string.Empty);
         }
+
+        public Task<bool> IsEnabledAsync(string appId, CancellationToken ct = default) => Task.FromResult(Enabled);
+
+        public string SwitchedOffText(string appId) => $"{appId} ist abgeschaltet.";
+
+        public Task<string?> PublicUrlAsync(HttpContext? http, CancellationToken ct = default) => Task.FromResult<string?>(null);
+
+        public Task<CloudAccount?> FindAsync(long id, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<IReadOnlyDictionary<long, CloudAccount>> FindManyAsync(IEnumerable<long> ids, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<CloudAccount?> FindBySignInNameAsync(string signInName, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<CloudAccount?> FindToShareWithAsync(string typed, CancellationToken ct = default) => throw new NotSupportedException();
     }
 
     private sealed class FakeSync : IGeneralSync
     {
         public IReadOnlyList<SyncEntry> Items { get; set; } = [];
 
-        public (string App, long User, string Collection)? LastRead { get; private set; }
+        public (string App, Actor Actor, string Collection)? LastRead { get; private set; }
 
-        public (Actor Actor, string App, IReadOnlyList<SyncChange> Changes)? Pushed { get; private set; }
+        public (Actor Actor, string App, IReadOnlyList<SyncEntry> Changes)? Pushed { get; private set; }
 
         public (long User, string App)? Deleted { get; private set; }
 
-        public Task<IReadOnlyList<SyncEntry>> ItemsAsync(long userId, string app, string collection, CancellationToken ct)
+        public Task<IReadOnlyList<SyncEntry>> ItemsAsync(Actor actor, string appId, string collection, CancellationToken ct = default)
         {
-            LastRead = (app, userId, collection);
+            LastRead = (appId, actor, collection);
             return Task.FromResult(Items);
         }
 
-        public Task<SyncEntry?> ItemAsync(long userId, string app, string collection, string key, CancellationToken ct)
-            => Task.FromResult(Items.FirstOrDefault(i => i.Key == key));
+        public Task<long> LatestAsync(long userId, string appId, CancellationToken ct = default) => Task.FromResult(42L);
 
-        public Task PushAsync(Actor actor, string app, IReadOnlyList<SyncChange> changes, CancellationToken ct)
+        public Task<long> WaitAsync(Actor actor, string appId, long since, TimeSpan timeout, CancellationToken ct = default) => Task.FromResult(since + 1);
+
+        public Task<IReadOnlyList<SyncWrite>> PushAsync(Actor actor, string appId, IReadOnlyList<SyncEntry> items, CancellationToken ct = default)
         {
-            Pushed = (actor, app, changes);
-            return Task.CompletedTask;
+            Pushed = (actor, appId, items);
+            return Task.FromResult<IReadOnlyList<SyncWrite>>(items.Select(i => new SyncWrite(i.Collection, i.Key, 1, true)).ToList());
         }
 
-        public Task<long> LatestAsync(long userId, string app, CancellationToken ct) => Task.FromResult(42L);
+        public Task<IReadOnlyList<SyncWrite>> ChangeAsync(Actor actor, string appId, Func<Task<IReadOnlyList<SyncEntry>>> change, CancellationToken ct = default)
+            => throw new NotSupportedException();
 
-        public Task<long> WaitAsync(Actor actor, string app, long since, TimeSpan timeout, CancellationToken ct) => Task.FromResult(since + 1);
+        public Task<AppUsage> UsageAsync(long userId, string appId, CancellationToken ct = default) => Task.FromResult(new AppUsage(2, 20, null));
 
-        public Task DeleteAsync(long userId, string app, CancellationToken ct)
+        public Task<AppUsage> TotalUsageAsync(string appId, CancellationToken ct = default) => Task.FromResult(new AppUsage(5, 50, null));
+
+        public Task DeleteAsync(long userId, string appId, CancellationToken ct = default)
         {
-            Deleted = (userId, app);
+            Deleted = (userId, appId);
             return Task.CompletedTask;
         }
-
-        public Task<AppUsage> UsageAsync(long userId, string app, CancellationToken ct) => Task.FromResult(new AppUsage(2, 20, null));
-
-        public Task<AppUsage> TotalUsageAsync(string app, CancellationToken ct) => Task.FromResult(new AppUsage(5, 50, null));
     }
 }

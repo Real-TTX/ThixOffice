@@ -41,9 +41,8 @@ public sealed class ContactsModule : ICloudModule
 
     public void MapEndpoints(IEndpointRouteBuilder routes)
     {
-        using var scope = routes.ServiceProvider.CreateScope();
-        var cloud = scope.ServiceProvider.GetRequiredService<ICloudHost>();
-        ContactsWeb.MapDeviceRoutes(cloud.ForApp(routes, AppId, guests: true));
+        var devices = routes.ServiceProvider.GetRequiredService<IDeviceRoutes>();
+        ContactsWeb.MapDeviceRoutes(devices.ForApp(routes, AppId, guests: true));
         ContactsWeb.MapPageRoutes(routes);
     }
 
