@@ -90,13 +90,13 @@ public sealed class ContactsModuleTests
     {
         var data = Directory.CreateTempSubdirectory("thixcontacts-module-").FullName;
         var builder = WebApplication.CreateBuilder();
-        builder.Configuration["DataDirectory"] = data;
         var cloud = new FakeCloud();
         builder.Services.AddSingleton<ICloudAccounts>(cloud);
         builder.Services.AddSingleton<IDeviceRoutes>(cloud);
         builder.Services.AddSingleton<ICloudAppSwitch>(cloud);
         builder.Services.AddSingleton<IModuleShell>(cloud);
         builder.Services.AddSingleton<IGeneralSync>(new FakeSync());
+        builder.Services.AddSingleton<IModuleFiles>(new FakeFiles(data));
         new ContactsModule().AddServices(builder.Services);
         builder.Services.AddAuthorization();
         var app = builder.Build();
@@ -165,6 +165,11 @@ public sealed class ContactsModuleTests
         public Task<CloudAccount?> FindBySignInNameAsync(string signInName, CancellationToken ct = default) => throw new NotSupportedException();
 
         public Task<CloudAccount?> FindToShareWithAsync(string typed, CancellationToken ct = default) => throw new NotSupportedException();
+    }
+
+    private sealed class FakeFiles(string data) : IModuleFiles
+    {
+        public string DirectoryOf(string appId) => Path.Combine(data, appId);
     }
 
     private sealed class FakeSync : IGeneralSync

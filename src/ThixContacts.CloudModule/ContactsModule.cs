@@ -1,6 +1,5 @@
 using MatCloud.Modules;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ThixContacts.Web.Hosting;
 
@@ -9,7 +8,8 @@ namespace ThixContacts.CloudModule;
 /// <summary>
 /// ThixContacts in MatCloud: the contacts and groups of an account in the browser (<c>/Contacts</c>). No tables of its own: ThixContacts keeps them in
 /// the general sync (<see cref="UsesGeneralSync"/>, collections <c>contacts</c> and <c>contact-groups</c>), the module is a web client of the same items.
-/// The pictures of contacts are kept in MatCloud's data folder, where they always were (<c>{DataDirectory}/contacts/photos</c>, routes
+/// The pictures of contacts are kept in the app's folder of MatCloud's data volume (<see cref="IModuleFiles"/>: <c>&lt;data&gt;/contacts/photos</c>, where
+/// they always were; routes
 /// <c>/api/v1/contacts/photos</c>). The grants: ThixMail reads and writes the contacts of its account, ThixCalendar reads them.
 /// Everything the module does is ThixContacts.Web's; this class only says it to MatCloud.
 /// </summary>
@@ -59,7 +59,6 @@ public sealed class ContactsModule : ICloudModule
     public Task<AppUsage> TotalUsageAsync(IServiceProvider services, CancellationToken ct)
         => services.GetRequiredService<IGeneralSync>().TotalUsageAsync(AppId, ct);
 
-    /// <summary>MatCloud's data folder (<c>DataDirectory</c>, <c>/data</c> in the image) + <c>contacts</c>: where the pictures always were.</summary>
-    internal static string DataDirectoryOf(IServiceProvider services)
-        => Path.Combine(Path.GetFullPath(services.GetRequiredService<IConfiguration>()["DataDirectory"] ?? "/data"), "contacts");
+    /// <summary>The app's folder in MatCloud's data volume (<c>&lt;data&gt;/contacts</c>, MatCloud.Modules 1.1): where the pictures always were.</summary>
+    internal static string DataDirectoryOf(IServiceProvider services) => services.GetRequiredService<IModuleFiles>().DirectoryOf(ContactsWeb.AppId);
 }
