@@ -106,7 +106,7 @@ public sealed class AccountsPage : UserControl
         };
         var intro = new TextBlock
         {
-            Text = accounts.Count == 0 ? "Noch kein Konto eingerichtet." : "ThixMail ruft diese Konten über IMAP ab und sendet über SMTP. Die Nachrichten bleiben auf dem Mailserver und auf diesem Computer – nie in der ThixCloud.",
+            Text = accounts.Count == 0 ? "Noch kein Konto eingerichtet." : "ThixMail ruft diese Konten über IMAP ab und sendet über SMTP. Die Nachrichten bleiben auf dem Mailserver und auf diesem Computer – nie in der MatCloud.",
             TextWrapping = TextWrapping.Wrap,
         };
         intro.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");

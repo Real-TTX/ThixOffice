@@ -13,7 +13,7 @@ using ThixOffice.Pim.Store;
 
 namespace ThixContacts.Core.Tests;
 
-/// <summary>A data folder of its own, an in-memory registry, no policies, secrets in memory, a ThixCloud in memory.</summary>
+/// <summary>A data folder of its own, an in-memory registry, no policies, secrets in memory, a MatCloud in memory.</summary>
 internal sealed class TestData : IDisposable
 {
     public TestData()

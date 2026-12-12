@@ -14,7 +14,7 @@ using static ThixMail.Core.Tests.TestData;
 namespace ThixMail.Core.Tests;
 
 /// <summary>
-/// Kalender and Personen work without ThixCloud, like Outlook: the contacts are ThixContacts' on this computer (one file, both apps), the calendar is
+/// Kalender and Personen work without MatCloud, like Outlook: the contacts are ThixContacts' on this computer (one file, both apps), the calendar is
 /// ThixMail's own; signing in takes both into the account without doubling, signing out keeps a copy (or not), and .ics moves appointments.
 /// </summary>
 public sealed class LocalFirstTests
@@ -30,7 +30,7 @@ public sealed class LocalFirstTests
     }
 
     [Fact]
-    public async Task Without_ThixCloud_the_calendar_and_the_people_of_this_computer_work_and_the_contacts_are_ThixContacts_own()
+    public async Task Without_MatCloud_the_calendar_and_the_people_of_this_computer_work_and_the_contacts_are_ThixContacts_own()
     {
         using var data = new TestData();
         var document = new MailDocument("E-Mail");
@@ -66,7 +66,7 @@ public sealed class LocalFirstTests
     }
 
     [Fact]
-    public async Task Without_ThixCloud_an_invitation_is_answered_into_the_calendar_of_this_computer_with_its_conflicts()
+    public async Task Without_MatCloud_an_invitation_is_answered_into_the_calendar_of_this_computer_with_its_conflicts()
     {
         using var data = new TestData();
         var document = new MailDocument("E-Mail");
@@ -109,7 +109,7 @@ public sealed class LocalFirstTests
 
         await CloudService.DisconnectAsync();
 
-        // this computer, without ThixCloud: a contact and an appointment in its own "Kalender"
+        // this computer, without MatCloud: a contact and an appointment in its own "Kalender"
         string contact;
         string appointment;
         await using (var local = new MailPim())

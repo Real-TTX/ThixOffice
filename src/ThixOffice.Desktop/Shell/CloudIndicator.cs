@@ -36,7 +36,7 @@ public enum CloudIndicatorKind
 }
 
 /// <summary>
-/// The state of ThixCloud and of the window's document at the right of the title bar (Mat tokens only): "In ThixDrive", "Wird
+/// The state of MatCloud and of the window's document at the right of the title bar (Mat tokens only): "In ThixDrive", "Wird
 /// hochgeladen …", "Nicht hochgeladen" (warning; a click uploads again), "Konflikt" (a click asks), "Offline", "Abgemeldet".
 /// What does not apply is hidden: an app without the cloud, or not signed in with a local document, shows nothing.
 /// </summary>
@@ -98,7 +98,7 @@ public sealed class CloudIndicator : Button
 
             if (status.State == CloudState.Offline)
             {
-                return (CloudIndicatorKind.Offline, "alert", "Offline", $"ThixDrive: {drive.DisplayPath} – die ThixCloud ist gerade nicht erreichbar.", "Mat.TextMuted");
+                return (CloudIndicatorKind.Offline, "alert", "Offline", $"ThixDrive: {drive.DisplayPath} – die MatCloud ist gerade nicht erreichbar.", "Mat.TextMuted");
             }
 
             if (status.State is CloudState.SignedOut or CloudState.Forbidden or CloudState.Off)
@@ -111,7 +111,7 @@ public sealed class CloudIndicator : Button
 
         return status.State switch
         {
-            CloudState.Online or CloudState.Connecting => (CloudIndicatorKind.SignedIn, "cloud", "", $"ThixCloud: {status.Message}", "Mat.TextMuted"),
+            CloudState.Online or CloudState.Connecting => (CloudIndicatorKind.SignedIn, "cloud", "", $"MatCloud: {status.Message}", "Mat.TextMuted"),
             CloudState.Offline => (CloudIndicatorKind.Offline, "alert", "Offline", status.Message, "Mat.TextMuted"),
             CloudState.SignedOut or CloudState.Forbidden => (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "ThixDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning"),
             _ => (CloudIndicatorKind.Hidden, "cloud", "", "", "Mat.TextMuted"),

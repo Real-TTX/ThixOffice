@@ -23,7 +23,7 @@ public sealed class ContactsEditor : OfficeEditor
     public const string SyncItem = "contacts.sync";
 
     /// <summary>The words of the message bar while the cloud has ended the sign-in (the account's contacts stay, changes wait).</summary>
-    public const string SignedOutMessage = "Bei ThixCloud abgemeldet – Änderungen werden nach der Anmeldung synchronisiert";
+    public const string SignedOutMessage = "Bei MatCloud abgemeldet – Änderungen werden nach der Anmeldung synchronisiert";
 
     private readonly OfficeWindow _window;
     private bool _showsSignedOut;
@@ -103,10 +103,10 @@ public sealed class ContactsEditor : OfficeEditor
         SyncState.Off => "Nur auf diesem Computer",
         SyncState.Syncing => "Wird synchronisiert …",
         SyncState.Idle when status.Pending > 0 => $"{status.Pending} Änderungen warten",
-        SyncState.Idle => "Mit der ThixCloud synchronisiert",
+        SyncState.Idle => "Mit der MatCloud synchronisiert",
         SyncState.Offline => status.Pending > 0 ? $"Offline – {status.Pending} Änderungen warten" : "Offline",
         SyncState.SignedOut => "Abgemeldet",
-        SyncState.Forbidden => "In der ThixCloud abgeschaltet",
+        SyncState.Forbidden => "In der MatCloud abgeschaltet",
         _ => status.Message,
     };
 

@@ -55,7 +55,7 @@ public sealed record ServerSettings(string Host, int Port, ConnectionSecurity Se
 /// <summary>
 /// A mail account of this computer: its name in the folder pane, the sender (name and address), the IMAP and SMTP servers with their user names, the
 /// default signatures and the certificates the person accepted explicitly (SHA-256 per host). NO password: those live only in the TokenStore
-/// (<see cref="Accounts.AccountService"/>). Kept as an item of the settings store, ready to travel through ThixCloud's general sync.
+/// (<see cref="Accounts.AccountService"/>). Kept as an item of the settings store, ready to travel through MatCloud's general sync.
 /// </summary>
 public sealed record MailAccount
 {

@@ -9,7 +9,7 @@ using ThixOffice.Pim.Sync;
 
 namespace ThixMail.Core.Tests;
 
-/// <summary>7d: ThixMail's settings through ThixCloud's general sync as the app mail – never passwords, tokens or mail.</summary>
+/// <summary>7d: ThixMail's settings through MatCloud's general sync as the app mail – never passwords, tokens or mail.</summary>
 public sealed class SettingsSyncTests
 {
     [Fact]
@@ -29,7 +29,7 @@ public sealed class SettingsSyncTests
             await TestData.UntilAsync(() => cloud.SyncItems(CloudApps.Mail, AccountStore.AccountsCollection).Count == 1
                                             && cloud.SyncItems(CloudApps.Mail, AccountStore.SignaturesCollection).Count == 1
                                             && cloud.SyncItems(CloudApps.Mail, AccountStore.RulesCollection).Count == 1
-                                            && cloud.SyncItems(CloudApps.Mail, AccountStore.TemplatesCollection).Count == 1, "the settings in ThixCloud");
+                                            && cloud.SyncItems(CloudApps.Mail, AccountStore.TemplatesCollection).Count == 1, "the settings in MatCloud");
             var everything = string.Join("\n", new[] { AccountStore.AccountsCollection, AccountStore.SignaturesCollection, AccountStore.RulesCollection, AccountStore.TemplatesCollection }
                 .SelectMany(c => cloud.SyncItems(CloudApps.Mail, c)).Select(i => i.Data));
             Assert.Contains(TestData.Address, everything, StringComparison.Ordinal);
@@ -66,7 +66,7 @@ public sealed class SettingsSyncTests
     }
 
     [Fact]
-    public async Task Switching_the_ThixCloud_account_takes_this_computers_settings_into_the_other_account_and_joins_its_own()
+    public async Task Switching_the_MatCloud_account_takes_this_computers_settings_into_the_other_account_and_joins_its_own()
     {
         using var data = new TestData();
         var first = new SampleCloud { App = CloudApps.Mail };
@@ -80,7 +80,7 @@ public sealed class SettingsSyncTests
             await TestData.UntilAsync(() => first.SyncItems(CloudApps.Mail, AccountStore.AccountsCollection).Count == 1
                                             && first.SyncItems(CloudApps.Mail, AccountStore.SignaturesCollection).Count == 1, "the settings in the first account");
 
-            // another ThixCloud account (another server) that has a signature of its own
+            // another MatCloud account (another server) that has a signature of its own
             var second = new SampleCloud { App = CloudApps.Mail };
             second.PushElsewhere(CloudApps.Mail, AccountStore.SignaturesCollection, "s9", """{"id":"s9","name":"Verein","html":"<p>Sportliche Grüße</p>","text":"Sportliche Grüße"}""", DateTimeOffset.UtcNow);
             await CloudService.DisconnectAsync();

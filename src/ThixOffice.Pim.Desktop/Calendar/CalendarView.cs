@@ -346,7 +346,7 @@ public sealed class CalendarView : Border
             {
                 var icon = new MatIcon { Icon = "lock", Size = 12, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 icon.Use(MatIcon.ForegroundProperty, "Mat.TextMuted");
-                ToolTip.SetTip(icon, "Wird über die ThixCloud abgeglichen – ändern in ThixCalendar");
+                ToolTip.SetTip(icon, "Wird über die MatCloud abgeglichen – ändern in ThixCalendar");
                 label.Children.Add(icon);
             }
 
@@ -617,7 +617,7 @@ public sealed class CalendarView : Border
         var when = appointment.IsAllDay ? "ganztägig" : $"{appointment.StartLocal:HH:mm}–{appointment.EndLocal:HH:mm}";
         AutomationProperties.SetName(block, $"{appointment.Title}, {when}");
         ToolTip.SetTip(block, $"{appointment.Title}\n{when}" + (appointment.Location.Length > 0 ? $"\n{appointment.Location}" : "")
-            + (appointment.IsReadOnly ? "\nWird über die ThixCloud abgeglichen – ändern in ThixCalendar" : ""));
+            + (appointment.IsReadOnly ? "\nWird über die MatCloud abgeglichen – ändern in ThixCalendar" : ""));
         block.PointerPressed += (_, e) =>
         {
             e.Handled = true;

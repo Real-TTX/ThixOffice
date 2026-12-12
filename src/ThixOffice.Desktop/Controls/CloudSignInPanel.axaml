@@ -4,7 +4,7 @@
              xmlns:controls="using:ThixOffice.Desktop.Controls"
              x:Class="ThixOffice.Desktop.Controls.CloudSignInPanel">
   <!--
-    The sign-in at ThixCloud, the same in Einstellungen › Cloud and in the place ThixDrive of Öffnen / Speichern unter (compact: a heading,
+    The sign-in at MatCloud, the same in Einstellungen › Cloud and in the place ThixDrive of Öffnen / Speichern unter (compact: a heading,
     no device name). The first way is the browser (every account, also MatIdentity): the code big in a card, "Bestätigen Sie den Code
     im Browser", Seite erneut öffnen, Abbrechen. The second way is user name and password of a local account. The address first.
   -->
@@ -12,16 +12,16 @@
     <StackPanel x:Name="Heading" Spacing="4" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal" Spacing="10">
         <mat:MatIcon Icon="cloud" Size="22" Foreground="{DynamicResource Mat.Accent}" VerticalAlignment="Center" />
-        <TextBlock Text="Bei ThixCloud anmelden" Theme="{StaticResource MatText.SectionTitle}" VerticalAlignment="Center" />
+        <TextBlock Text="Bei MatCloud anmelden" Theme="{StaticResource MatText.SectionTitle}" VerticalAlignment="Center" />
       </StackPanel>
       <TextBlock x:Name="HeadingText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
     </StackPanel>
     <controls:InfoBar x:Name="Message" />
 
-    <mat:MatFormField Label="Adresse der ThixCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – ThixLauncher meldet die App beim Installieren schon an.">
-      <TextBox x:Name="ServerUrlBox" Watermark="https://" AutomationProperties.Name="Adresse der ThixCloud" />
+    <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – ThixLauncher meldet die App beim Installieren schon an.">
+      <TextBox x:Name="ServerUrlBox" Watermark="https://" AutomationProperties.Name="Adresse der MatCloud" />
     </mat:MatFormField>
-    <mat:MatFormField x:Name="DeviceNameField" Label="Name dieses Geräts" controls:FormErrors.Field="DeviceName" Hint="So erscheint dieser Computer in der ThixCloud unter „Geräte“.">
+    <mat:MatFormField x:Name="DeviceNameField" Label="Name dieses Geräts" controls:FormErrors.Field="DeviceName" Hint="So erscheint dieser Computer in der MatCloud unter „Geräte“.">
       <TextBox x:Name="DeviceNameBox" AutomationProperties.Name="Name dieses Geräts" />
     </mat:MatFormField>
 

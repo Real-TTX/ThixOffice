@@ -7,7 +7,7 @@ using ThixOffice.Pim.Store;
 namespace ThixOffice.Pim.Calendar;
 
 /// <summary>
-/// The calendar of a ThixCloud account in a PIM app's store (ThixMail's view "Kalender"): the calendars and appointments read from ThixCalendar's
+/// The calendar of a MatCloud account in a PIM app's store (ThixMail's view "Kalender"): the calendars and appointments read from ThixCalendar's
 /// items, cached until the store changes, and the changes ThixMail may make – appointments of own calendars (new, changed, deleted: items of
 /// collection events, synced by <c>PimSync</c> with <c>?app=calendar</c>), an own calendar made when the account has none (an account of kind Local
 /// "Eigene Kalender" with a calendar "Kalender", as ThixCalendar makes them), the answers to invitations. Validation is ThixCalendar's (title, times).
@@ -82,7 +82,7 @@ public sealed class CalendarBook : IDisposable
 
         if (AwaitsFirstSync?.Invoke() == true)
         {
-            throw new BusinessException("Der Kalender Ihres ThixCloud-Kontos wird noch zum ersten Mal abgeglichen. Bitte versuchen Sie es gleich noch einmal.");
+            throw new BusinessException("Der Kalender Ihres MatCloud-Kontos wird noch zum ersten Mal abgeglichen. Bitte versuchen Sie es gleich noch einmal.");
         }
 
         var accounts = CalendarItems.Accounts(Store);
@@ -192,7 +192,7 @@ public sealed class CalendarBook : IDisposable
 
         if (appointment.IsReadOnly)
         {
-            throw new BusinessException("Dieser Termin kann hier nicht gelöscht werden – er gehört zu einem Kalender, den ThixCalendar über die ThixCloud abgleicht.");
+            throw new BusinessException("Dieser Termin kann hier nicht gelöscht werden – er gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht.");
         }
 
         Store.Write([(CalendarContract.Events, key, null)]);

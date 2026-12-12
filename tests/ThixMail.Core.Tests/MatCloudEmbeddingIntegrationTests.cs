@@ -304,7 +304,7 @@ public sealed class MatCloudEmbeddingIntegrationTests
                 var appointment = pim.Calendar.Save(new CalendarAppointment { CalendarKey = calendarKey, Title = $"Wartet aus ThixMail {run}", Start = DateTimeOffset.UtcNow.AddDays(3), End = DateTimeOffset.UtcNow.AddDays(3).AddHours(1) });
                 var contact = pim.People!.Save(null, new ContactData { GivenName = "Trotzdem", FamilyName = run });
                 var refused = await Assert.ThrowsAsync<ThixOffice.Core.Models.BusinessException>(pim.SyncNowAsync);
-                Assert.Equal("ThixCalendar ist in der ThixCloud abgeschaltet.", refused.Message);
+                Assert.Equal("ThixCalendar ist in der MatCloud abgeschaltet.", refused.Message);
                 Assert.Equal(SyncState.Forbidden, pim.CalendarSyncStatus.State);
                 Assert.NotEqual(SyncState.Forbidden, pim.PeopleSyncStatus.State); // (the loop may be in a round of its own)
                 Assert.Equal(0, pim.People.Store.DirtyCount); // the contacts went up

@@ -10,7 +10,7 @@ using MatCloud.Contract.Drive;
 namespace ThixOffice.Core.Platform;
 
 /// <summary>
-/// A ThixCloud in memory: the routes of the contract an office app uses (sign-in by password, browser link and launcher hand-over,
+/// A MatCloud in memory: the routes of the contract an office app uses (sign-in by password, browser link and launcher hand-over,
 /// logout, account, and the Drive: folders, items, search, recent, quota, new folders, rename, trash, download, upload with If-Match,
 /// new files with a name conflict). The snapshots draw it (no real account shows), the self test of the published program opens and
 /// saves through it, and the tests drive it – also into failures: <see cref="IsOffline"/> (no network), <see cref="FailWith"/> (a status

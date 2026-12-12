@@ -32,7 +32,7 @@ public sealed record DriveSaveResult(DriveSaveOutcome Outcome, string Message, D
 }
 
 /// <summary>
-/// The documents of an office app in ThixDrive (the Drive of the account in ThixCloud, <see cref="DriveContract"/>), the same for
+/// The documents of an office app in ThixDrive (the Drive of the account in MatCloud, <see cref="DriveContract"/>), the same for
 /// every app of the suite:
 ///  - browsing: folders with paging and sort, search, recent, new folder, rename, into the trash, the quota;
 ///  - open: the file is downloaded into a LOCAL WORKING COPY below the app's data folder (<see cref="AppPaths.DriveDirectory"/>), next to
@@ -287,7 +287,7 @@ public static class DriveService
         {
             throw new BusinessException(CloudService.IsConnected
                 ? $"„{entry.FileName}“ kann gerade nicht aus ThixDrive geladen werden, und es gibt keine Kopie auf diesem Computer."
-                : $"„{entry.FileName}“ liegt in ThixDrive. Bitte melden Sie sich bei ThixCloud an, um es zu öffnen.");
+                : $"„{entry.FileName}“ liegt in ThixDrive. Bitte melden Sie sich bei MatCloud an, um es zu öffnen.");
         }
 
         Log.Info("A ThixDrive document was opened from its working copy (the cloud could not be reached)");

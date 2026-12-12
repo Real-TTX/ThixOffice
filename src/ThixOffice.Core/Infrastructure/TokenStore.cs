@@ -6,7 +6,7 @@ using System.Text;
 namespace ThixOffice.Core.Infrastructure;
 
 /// <summary>
-/// Keeps secrets (later: the device token of ThixCloud) where only this user can read them: Windows DPAPI (the protected
+/// Keeps secrets (later: the device token of MatCloud) where only this user can read them: Windows DPAPI (the protected
 /// value is kept by the caller), macOS Keychain (generic password, service = the app's bundle id, one item per account).
 /// Tokens never go into a log. Cloud sign-in comes in a later phase; the store is here so that it is the same for every app.
 /// </summary>

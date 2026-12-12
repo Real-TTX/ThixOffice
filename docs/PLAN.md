@@ -22,7 +22,7 @@ Eine Office-Suite aus einzelnen Anwendungen, die Windows-Nutzer sofort bedienen 
 
 1. **Editoren nativ in C#/Avalonia.** Kein WebView, keine JS-Editoren im Desktop.
 2. **Office-Formate sind Standard**, ODF kommt je App nach dem ersten Release als Import/Export dazu.
-3. **Drive wird ein Modul in MatCloud** (= ThixCloud): Web-App plus Datei-API mit Geräte-Token.
+3. **Drive wird ein Modul in MatCloud** (= MatCloud): Web-App plus Datei-API mit Geräte-Token.
    Die Dateidienste werden aus MatDrive portiert.
 4. **MatOffice wird in der Cloud nicht verwendet.** Die Web-Apps werden neu gedacht und lehnen
    sich an die ThixOffice-Desktop-Apps an (gleiche Bedienung, gleiches Menüband, gemeinsamer Core).
@@ -57,7 +57,7 @@ dann veröffentlicht, wenn macOS scheitert).
 - OTA über Channel-Manifest `<app>-update.json` in `release-channel` / `nightly-channel`,
   SHA-256-Prüfung; „Updates automatisch installieren“ installiert **beim Beenden** (wie ThixNote).
 - Autostart als Einstellung (Windows Run-Key, macOS LaunchAgent), bei Editoren standardmäßig aus.
-- ThixCloud: kopierter MatCloud-Vertrag, Anmeldung per Browser-Link, Passwort oder Launcher-Übergabe (umgesetzt, Phase 2).
+- MatCloud: kopierter MatCloud-Vertrag, Anmeldung per Browser-Link, Passwort oder Launcher-Übergabe (umgesetzt, Phase 2).
 - Oberfläche deutsch, Code/Kommentare englisch. Commits nur unter Matthias Schmoldt, ohne Trailer.
 
 ## 4. Architektur
@@ -101,7 +101,7 @@ kommt aus `ThixOffice.Core` und `ThixOffice.Desktop`.
    Gruppen mit Beschriftung, große/kleine Schaltflächen, Kombinationsfelder, Farbwähler, Galerien;
    einklappbar (Strg+F1), Tastaturtipps (Alt), verkleinert Gruppen bei schmalem Fenster.
    Deklarativ beschrieben, damit die Web-Apps dieselbe Definition verwenden können.
-3. **Datei = Backstage** über das ganze Fenster: Neu, Öffnen (Dieser PC / ThixCloud Drive / Zuletzt),
+3. **Datei = Backstage** über das ganze Fenster: Neu, Öffnen (Dieser PC / MatCloud Drive / Zuletzt),
    Speichern, Speichern unter, Drucken, Exportieren (PDF), Konto/Cloud, Einstellungen.
    **Unten links die Versionsnummer → About.**
 4. **Arbeitsfläche** mit dem Editor, darunter die **Statusleiste** (Seite/Wörter bzw. Summe/Anzahl, Zoom).
@@ -393,7 +393,7 @@ Strg+Umschalt+Eingabe Spaltenumbruch, Strg+Leertaste Formatierung löschen, F12 
 Strg+Umschalt+T hängender Einzug, Strg+Q Absatzformat zurücksetzen (Mac ⌥⌘Q), Strg+Umschalt+E Änderungen nachverfolgen.
 **Fehlt noch:** Alt+Umschalt+T/P Uhrzeit/Seitenzahl.
 
-### Phase 2 – Drive in ThixCloud
+### Phase 2 – Drive in MatCloud
 - MatCloud: App-IDs `write`, `calc`, `show`, `drive`; Modul `MatCloud.Apps.Drive` (Dateibaum, Versionen,
   Papierkorb, Freigaben, Blob-Speicher, Chunk-Upload) mit Web-App und Geräte-API `/api/v1/drive/…`.
 - ThixOffice: `DriveService` + Drive-Dateidialog; Öffnen/Speichern direkt im Drive, Konflikt über Versionen.
@@ -683,7 +683,7 @@ Präsentations- und Referentenansicht, pptx, danach odp.
 ### Phase 5 – ODF-Nachzug und Feinschliff
 Rundreise-Tests gegen LibreOffice-Dateien, Druckqualität, Barrierefreiheit, Englisch als zweite Sprache.
 
-### Phase 6 – Web-Apps in ThixCloud
+### Phase 6 – Web-Apps in MatCloud
 Write/Calc/Show im Browser, an die Desktop-Apps angelehnt, auf demselben Core, Dateien im Drive.
 Technikentscheidung zu Beginn der Phase (siehe 2).
 
@@ -691,13 +691,13 @@ Technikentscheidung zu Beginn der Phase (siehe 2).
 
 Entscheidungen (Matthias, 2026-11-20): drei Apps mit gemeinsamer Datenbasis – **ThixMail**, **ThixContacts** und das
 bestehende **ThixCalendar** (eigenes Repo, bleibt eigenständig). **ThixMail bettet Kalender und Kontakte als Ansichten ein,
-gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMTP**. ThixMail hat nichts mit MatMail zu tun
+gespeist über den Sync von MatCloud.** Mail-Konten zuerst über **IMAP und SMTP**. ThixMail hat nichts mit MatMail zu tun
 (nichts daraus verwenden, nicht hineinsehen); wie überall nichts aus MatOffice.
 
 **Architektur**
 
 - Beide Apps leben in diesem Repo auf der gemeinsamen Hülle (`OfficeApplication`, Menüband, Backstage, Suche, Setup, Update,
-  ThixCloud-Anmeldung, Rechtschreibprüfung). Sie sind keine Dokument-Apps: ein Hauptfenster je App, kein „Datei › Öffnen“.
+  MatCloud-Anmeldung, Rechtschreibprüfung). Sie sind keine Dokument-Apps: ein Hauptfenster je App, kein „Datei › Öffnen“.
   Dafür bekommt die Hülle eine zweite Betriebsart (`OfficeAppDefinition.Kind = Workspace`): ein Fenster, Backstage nur mit
   Konten/Einstellungen/Info, Einzelinstanz holt das Fenster nach vorn, optional im Infobereich weiterlaufen.
 - UI-freie Kerne wie bisher: `ThixContacts.Core`, `ThixMail.Core` (Modell, Dienste als statische Business-Klassen, Speicher,
@@ -705,7 +705,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   `ThixOffice.Pim` (UI-frei), die gemeinsamen Ansichten (Personenkarte, Kalenderraster) in `ThixOffice.Pim.Desktop`.
 - **Sync = der allgemeine Sync von MatCloud** (Sammlungen von Elementen, letzter Schreiber gewinnt nach `UpdatedAt`,
   Löschungen als Grabsteine) – derselbe, den ThixCalendar benutzt. Lokal eine SQLite-Datei je App und Konto
-  (`Microsoft.Data.Sqlite`, MIT) als Offline-Bestand; ohne ThixCloud arbeiten die Apps rein lokal.
+  (`Microsoft.Data.Sqlite`, MIT) als Offline-Bestand; ohne MatCloud arbeiten die Apps rein lokal.
 - **MatCloud (Vertrag 1.5.0):** App-Ids `contacts` und `mail`; neues Modul `MatCloud.Apps.Contacts` (Web-App `/Contacts`,
   Sammlungen `contacts`, `contact-groups`; vCard-Import/-Export; CardDAV später). Gast-Freigaben wie beim Drive: `mail` darf
   die Kontakte und den Kalender seines Kontos lesen und schreiben, `calendar` darf Kontakte lesen (Teilnehmer). Mail-Inhalte
@@ -716,7 +716,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   keine Skripte, externe Bilder erst nach Klick „Bilder laden“. Verfassen mit ThixWrites Editor (HTML + Textalternative).
 - **Kalender in ThixMail:** Ansichten Tag | Arbeitswoche | Woche | Monat auf den Sammlungen des Kalender-Moduls
   (eigene Kalender über den allgemeinen Sync, Konten im Modus „Über MatCloud“ über `/api/v1/calendar/…`). Ohne
-  ThixCloud-Anmeldung arbeiten Kalender und Personen lokal wie in Outlook (geändert 2026-11-23, siehe dort; vorher stand hier: „zeigt der Bereich
+  MatCloud-Anmeldung arbeiten Kalender und Personen lokal wie in Outlook (geändert 2026-11-23, siehe dort; vorher stand hier: „zeigt der Bereich
   die Anmeldung“). Einladungen (text/calendar) in Mails:
   Zusagen / Vorläufig / Absagen schreibt den Termin und antwortet per iMIP.
 - Akzente: ThixMail `#0F6CBD`, ThixContacts `#8764B8`. Logos in denselben Detailstufen wie die anderen Apps.
@@ -749,8 +749,8 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   Kontakte, keine Kontaktordner neben „Meine Kontakte“ (nur Gruppen und Kategorien), Kategoriefarben aus dem Namen statt frei wählbar, Bilder werden
   weder zugeschnitten noch verkleinert, CSV kennt je Art eine Spalte (eine zweite Privatadresse geht verloren), kein Seriendruck/keine Etiketten, kein
   CardDAV/Exchange; „E-Mail an Gruppe“ nutzt bis ThixMail `mailto:`.
-  **Nachtrag (2026-11-22):** Beendet die ThixCloud die Anmeldung (401), bleibt auch nach einem Neustart der Bestand des Kontos sichtbar und
-  bearbeitbar (Änderungen warten), mit „Abgemeldet“ in der Titelleiste und der Meldung „Bei ThixCloud abgemeldet – Änderungen werden nach der
+  **Nachtrag (2026-11-22):** Beendet die MatCloud die Anmeldung (401), bleibt auch nach einem Neustart der Bestand des Kontos sichtbar und
+  bearbeitbar (Änderungen warten), mit „Abgemeldet“ in der Titelleiste und der Meldung „Bei MatCloud abgemeldet – Änderungen werden nach der
   Anmeldung synchronisiert“ (Anmelden). Erst „Abmelden“ in Einstellungen › Cloud verlässt das Konto und fragt, ob eine lokale Kopie bleibt.
 
 - **Stand (2026-11-22): 7b – erste Version von ThixMail (dev).** `ThixMail.Core` (UI-frei): Konten ohne Kennwort in den Einstellungen (Sammlungen
@@ -775,7 +775,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   markieren oder kopieren, Links darin funktionieren), Selektoren nur einfach (Tag, Klasse, Id, Nachfahren – keine Pseudoklassen, Attribute, `>`),
   Antworten in Unterhaltungen über Konten hinweg
   werden nicht zusammengefasst, Benachrichtigung unter Windows als Thix-Fenster statt System-Toast (kein AUMID), unter macOS über osascript (ohne
-  Klick zur Nachricht); Einstellungen und Signaturen noch nicht über die ThixCloud synchronisiert; Einladungen werden erkannt, aber erst mit 7c
+  Klick zur Nachricht); Einstellungen und Signaturen noch nicht über die MatCloud synchronisiert; Einladungen werden erkannt, aber erst mit 7c
   beantwortet; Ordnerbereich ohne Ziehen von Ordnern, ohne Favoriten-Auswahl.
   **Nachtrag (2026-11-22, Reparaturen):** HTML-Mails wie gestaltet: `<style>`-Blöcke (einfache Selektoren; `@media` bleibt draußen, nichts wird
   geladen), mehrspaltige Tabellen in Zellen bleiben nebeneinander (nur lesend, als Tabelle im Absatz; ihre Links findet die Fläche), Spaltenbreiten aus
@@ -785,7 +785,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   (Reihenfolge wie ThixWrite: eigene Formatierung, HTML, Text, Bild). Abgeschnittene Unterlängen im Menüband durch einen Stil von außen behoben.
 
 - **Stand (2026-11-22): 7c – erste Version (dev).** Navigationsleiste E-Mail | Kalender | Personen (Strg+1/2/3, Ansicht › Navigation). Beide Ansichten
-  arbeiten auf den Daten des ThixCloud-Kontos über den allgemeinen Sync mit den Freigaben von Vertrag 1.5.0 (`?app=contacts`, `?app=calendar`; je ein
+  arbeiten auf den Daten des MatCloud-Kontos über den allgemeinen Sync mit den Freigaben von Vertrag 1.5.0 (`?app=contacts`, `?app=calendar`; je ein
   eigener Bestand in ThixMail, `MailPim`); ohne Anmeldung erklären sie das und zeigen die Anmeldung, E-Mail geht ohne. **Personen** ist dieselbe Ansicht
   wie ThixContacts (Ansicht, Befehle, Menüband, Dialoge nach `ThixOffice.Pim.Desktop/People` verschoben – eine Codebasis), „E-Mail senden“ öffnet das
   Nachrichtenfenster; neu „Zu Kontakten hinzufügen“ für den Absender. **Kalender:** ThixCalendars Elemente byte-genau gelesen und geschrieben
@@ -801,7 +801,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   nur lesend (ändern über `/api/v1/calendar/events` ist nicht angebunden), Konten, die jeder Computer selbst abgleicht, erscheinen gar nicht (ihre Termine
   liegen nicht in der Cloud), keine Erinnerungen in ThixMail (die zeigt ThixCalendar), kein Ziehen von Terminen mit der Maus, keine Frei/Gebucht-Abfrage
   der Teilnehmer, keine Antworten der Teilnehmer gesammelt (ein REPLY wird als Leiste gezeigt, nicht verbucht), keine Kalenderfarben wählbar, kein
-  Drucken des Kalenders, keine Zeitzonen-Auswahl im Dialog, kein Kalender ohne ThixCloud (bewusst: Entscheidung „über den Sync“). Personen: kein Drucken
+  Drucken des Kalenders, keine Zeitzonen-Auswahl im Dialog, kein Kalender ohne MatCloud (bewusst: Entscheidung „über den Sync“). Personen: kein Drucken
   in ThixMail (ThixContacts druckt).
 
 - **Stand (2026-11-22): 7c gegen eine echte MatCloud geprüft.** Wegwerf-Instanz (MatCloud main 703dfaa, Vertrag 1.5.0) und die Tests
@@ -813,7 +813,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   und nach einem Speichern durch ThixCalendars Regeln schreibt er nichts zurück; seine Termine erscheinen in ThixMail. Dabei behoben: der
   Besprechungslink wird wie in ThixCalendar aus Ort/Notizen übernommen und geprüft (sonst schrieb ThixCalendar den Termin zurück); eigene Kalender ohne
   Standard-Erinnerung (wie ThixCalendars); vor dem ersten Abgleich legt ThixMail keinen eigenen Kalender an (sonst ein zweites „Eigene Kalender“);
-  ein 403 nur für den Kalender (ThixCalendar ausgeschaltet) meldet „ThixCalendar ist in der ThixCloud abgeschaltet“ statt ThixMail abzuschalten, die
+  ein 403 nur für den Kalender (ThixCalendar ausgeschaltet) meldet „ThixCalendar ist in der MatCloud abgeschaltet“ statt ThixMail abzuschalten, die
   Kontakte laufen weiter; nach einem 401 hält auch der zweite Abgleich an, eine neue Anmeldung startet beide wieder; die Titelleiste nennt die Ansicht.
 
 - **Stand (2026-11-22): 7d – OAuth 2.0 für IMAP/SMTP (dev).** Anmeldung im Browser für Gmail/Google Workspace und Outlook.com/Microsoft 365
@@ -903,10 +903,10 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   nach Rückfrage, nicht rückgängig); HTML: ein Zitat im Zitat mit zwei Balken (Doppellinie; tiefere Ebenen bleiben bei zwei), Abstand zwischen zwei
   aufeinanderfolgenden Tabellen, `line-height` (Zahl/Prozent als Vielfaches, Längen als „mindestens“ – nie kleiner als die Schrift).
   **Nachtrag:** Vorlagen behalten An/Cc (reisen mit der Vorlage) und die Anlagen (bleiben auf dem Computer, der die Vorlage gespeichert hat – Meta-Werte
-  des Einstellungsbestands, nie in der ThixCloud); eine später gesendete Nachricht bekommt ihren Date-Kopf beim Senden. **Nicht gebaut:** Kennzeichnung
+  des Einstellungsbestands, nie in der MatCloud); eine später gesendete Nachricht bekommt ihren Date-Kopf beim Senden. **Nicht gebaut:** Kennzeichnung
   mit Fälligkeitsdatum (IMAP kennt keins; „Zur Nachverfolgung“ zeigt die gekennzeichneten ohne Datum).
 
-- **Stand (2026-11-22): 7d – Einstellungen über ThixCloud (dev).** Vertrag 1.5.0 reicht: der allgemeine Sync nimmt jede gültige Sammlung der eigenen
+- **Stand (2026-11-22): 7d – Einstellungen über MatCloud (dev).** Vertrag 1.5.0 reicht: der allgemeine Sync nimmt jede gültige Sammlung der eigenen
   App an, ThixMail (App `mail`) synchronisiert seinen Einstellungsbestand mit `mail-accounts` (ohne Kennwort), `mail-signatures`, `mail-categories`,
   `mail-rules`, `mail-templates` – keine MatCloud-Änderung nötig. Kennwörter und OAuth-Tokens sind Meta-Werte des Bestands (TokenStore) und reisen nie,
   Mail-Inhalte ebenso wenig. Ein Konto vom anderen Computer erscheint und fragt nach seinem Kennwort bzw. der Anmeldung im Browser; ein dort entferntes
@@ -915,7 +915,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   sein Kennwort, Signaturen/Regeln/Vorlagen/Kategorien beide Richtungen, Entfernen), was MatCloud hält enthält nie ein Kennwort, 401 (Einstellungen
   bleiben, Änderungen warten, nach neuer Anmeldung gehen sie hoch – dabei behoben: der Abgleich lief nach einem 401 und neuer Anmeldung nicht wieder an),
   403 (ThixMail in der Verwaltung abgeschaltet: Änderungen warten, danach gehen sie hoch); die Einbettungs- und Kontakttests liefen gegen dieselbe
-  neuere MatCloud unverändert grün (ThixMail nutzt nur den allgemeinen Sync und die Kontaktbilder). **Wechsel des ThixCloud-Kontos:** die Einstellungen
+  neuere MatCloud unverändert grün (ThixMail nutzt nur den allgemeinen Sync und die Kontaktbilder). **Wechsel des MatCloud-Kontos:** die Einstellungen
   gehören diesem Computer und folgen der Anmeldung – alles hier geht in das andere Konto hoch, dessen Einstellungen kommen dazu (wie ThixContacts' lokaler
   Bestand, der in ein neues Konto übernommen wird); nichts geht durch den Wechsel verloren. **Sicherheit:** was nur ein Computer entschieden hat, reist
   nicht – akzeptierte Zertifikate bleiben auf dem Computer, der sie akzeptiert hat (auch ein Element, das welche nennt, wird nicht geglaubt), und ein
@@ -931,9 +931,9 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
   Drucken/PDF in der Ansicht Kalender: Tages-, Wochen- (Arbeitswoche wie gezeigt) und Monatsformat auf A4 quer (Strg+P, Datei › Drucken/Als PDF
   speichern). **Lücken:** ganztägige Termine lassen sich in der Wochenansicht nicht ziehen (im Monat schon), kein Ziehen in einen anderen Kalender,
   keine Erinnerung als System-Toast (nur das Fenster), Erinnerungen nur für die nächsten 30 Tage und nur ohne laufendes ThixCalendar (dessen eigene
-  Kalender ohne ThixCloud-Abgleich kennt ThixMail ohnehin nicht), Druck ohne Notizen/Aufgaben-Spalte und ohne eigene Stundenspanne.
+  Kalender ohne MatCloud-Abgleich kennt ThixMail ohnehin nicht), Druck ohne Notizen/Aufgaben-Spalte und ohne eigene Stundenspanne.
 
-- **Stand (2026-11-23): Kalender und Personen ohne ThixCloud, Menüband je Modul (dev).** Rückmeldung von Matthias: „ThixMail sollte Kontakte und
+- **Stand (2026-11-23): Kalender und Personen ohne MatCloud, Menüband je Modul (dev).** Rückmeldung von Matthias: „ThixMail sollte Kontakte und
   Kalender INTEGRIERT haben so wie Outlook.“ Die Anmeldeseite statt der Ansichten ist ersetzt: **lokal zuerst**.
   - **Personen = ein Adressbuch mit ThixContacts:** ThixMail öffnet dieselbe Datei wie ThixContacts (`contacts-local.db`, angemeldet
     `contacts-<Konto>.db`, im Datenordner von ThixContacts – `AppPaths.DataDirectoryOf`; ein Entwicklungs-/Testlauf mit eigenem Ordner bleibt bei sich).
@@ -959,7 +959,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
     Kontos nimmt die lokalen auf). Abmelden fragt wie ThixContacts „Kopie behalten“ / „Ohne Kopie abmelden“: mit Kopie gibt der lokale Bestand zuerst
     ab, was nur er hatte, und wird dann – in derselben Datei, auch wenn ThixContacts sie offen hat – eine Kopie des Kontos (eigene Kalender, Kontakte).
     ThixContacts folgt denselben Regeln (auch dort ging bisher ein lokaler Kontakt verloren, der zwischen zwei Anmeldungen am selben Konto entstand).
-  - **Anmeldung als Angebot:** über Kalender und Personen eine schmale Leiste „Mit ThixCloud auf allen Geräten synchronisieren – … nur auf diesem
+  - **Anmeldung als Angebot:** über Kalender und Personen eine schmale Leiste „Mit MatCloud auf allen Geräten synchronisieren – … nur auf diesem
     Computer“ mit „Anmelden“ und „Nicht mehr anzeigen“; die Texte der Anmeldung kommen von der App (`OfficeAppDefinition.CloudPurpose/CloudIntro/
     CloudSignedInText`: ThixMail spricht von Kalender, Kontakten und Einstellungen, nicht von ThixDrive). Einladungen, Besprechungen, Erinnerungen,
     Adressvorschläge und „Zu Kontakten hinzufügen“ arbeiten lokal.
@@ -970,7 +970,7 @@ gespeist über den Sync von ThixCloud.** Mail-Konten zuerst über **IMAP und SMT
     nie zu Symbolen), Suchen. Strg+Umschalt+M/A/Q/C (neue E-Mail/Termin/Besprechung/Kontakt) aus jedem Modul. Navigationsleiste mit Namen unter den
     Symbolen, das aktive Modul in der Akzentfarbe.
 
-Offen: Umfang von 7d und ob ThixContacts später auch ohne ThixCloud per CardDAV synchronisiert.
+Offen: Umfang von 7d und ob ThixContacts später auch ohne MatCloud per CardDAV synchronisiert.
 
 ### Phase 8 – ThixData (Access' Platz)
 
@@ -1012,7 +1012,7 @@ weicht ab); Akzent-Codes zählen Sortierzeichen (Æ = AE); „Nullwerte ignorier
 2. Formulare und Berichte (gelistet und behalten, nicht geöffnet), berechnete Felder (Tabelle wird abgelehnt), Anlagen bearbeiten, mehrwertige Felder.
 3. Verschlüsselte .accdb (Office-Verschlüsselung der Datenbank), Access 97 (Jet 3, nur lesen?).
 4. Abfrageentwurf als Raster (QBE) neben der SQL-Ansicht; Nachschlagefelder; Indizes-Dialog.
-5. ThixCloud: App-Id im MatCloud-Vertrag (ThixData nutzt die Cloud noch nicht; im Launcher-Katalog ohne `CloudApp` wie ThixTunnel).
+5. MatCloud: App-Id im MatCloud-Vertrag (ThixData nutzt die Cloud noch nicht; im Launcher-Katalog ohne `CloudApp` wie ThixTunnel).
 6. thixapps.de: eigene Worte in `matcms-websites/_plugins/thix-store/apps.csx` (Gruppe ThixOffice, Akzent, Funktionskacheln) – bis dahin die Standardseite aus dem Katalog.
 
 ## 6. Launcher
@@ -1053,4 +1053,4 @@ einen Branch; nach `main` wird dort nur nach Rückfrage gepusht.
 - **Formattreue** docx/xlsx/pptx: Unbekannte Inhalte dürfen beim Speichern nicht still verloren
   gehen – beim Öffnen wird gewarnt, wenn ein Dokument nicht unterstützte Teile enthält.
 - **Keine Code-Signatur** (wie bei allen Thix-Apps): SmartScreen/Gatekeeper-Hinweise bleiben.
-- **Produktiv-URL der ThixCloud** ist in keinem Repo hinterlegt; der Nutzer trägt sie ein oder der Launcher übergibt sie.
+- **Produktiv-URL der MatCloud** ist in keinem Repo hinterlegt; der Nutzer trägt sie ein oder der Launcher übergibt sie.

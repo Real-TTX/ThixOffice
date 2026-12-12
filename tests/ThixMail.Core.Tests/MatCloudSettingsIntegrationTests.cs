@@ -122,7 +122,7 @@ public sealed class MatCloudSettingsIntegrationTests
             Assert.Equal(1, document.Accounts.PendingCloudChanges); // waits
             Assert.Equal(2, document.Accounts.Signatures.Count(s => s.Id.EndsWith(run, StringComparison.Ordinal))); // nothing lost
 
-            // signed in again (the same ThixCloud account, a new device): the waiting change goes up
+            // signed in again (the same MatCloud account, a new device): the waiting change goes up
             await SignInAsMailAsync("IT-MAILSET-401B");
             await document.ReconnectSettingsAsync();
             await TestData.UntilAsync(() => document.Accounts.PendingCloudChanges == 0, "the waiting change after the new sign-in");

@@ -80,7 +80,7 @@ public partial class App : OfficeApplication
     /// </summary>
     public override async Task<bool> SignOutAsync(Window owner)
     {
-        var choice = await QuestionDialog.AskAsync(owner, "Von der ThixCloud abmelden?",
+        var choice = await QuestionDialog.AskAsync(owner, "Von der MatCloud abmelden?",
             $"ThixContacts zeigt danach die Kontakte dieses Computers statt der Kontakte des Kontos {CloudService.Settings.AccountText}. " +
             "Möchten Sie eine Kopie der Kontakte des Kontos auf diesem Computer behalten?",
             new DialogChoice("Kopie behalten", "save", "MatButton.Primary", IsDefault: true),
@@ -147,7 +147,7 @@ public partial class App : OfficeApplication
                 _ = mapping.ShowAsync(window);
                 return mapping;
             case SignedOutScene:
-                window.ShowMessage("Die ThixCloud hat die Anmeldung beendet. Ihre Kontakte bleiben auf diesem Computer; melden Sie sich erneut an, um sie wieder abzugleichen.",
+                window.ShowMessage("Die MatCloud hat die Anmeldung beendet. Ihre Kontakte bleiben auf diesem Computer; melden Sie sich erneut an, um sie wieder abzugleichen.",
                     InfoSeverity.Warning, isClosable: true, "Anmelden", () => { });
                 window.StatusBar.SetItem(ContactsEditor.SyncItem, "Abgemeldet", StatusBarSide.Right);
                 return window;

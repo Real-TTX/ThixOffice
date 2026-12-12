@@ -12,7 +12,7 @@ namespace ThixContacts;
 
 /// <summary>
 /// ThixContacts' part of "--self-test" (the published, trimmed program): the main window with the contacts of the store (SQLite with its native library),
-/// create, edit, search, undo, a vCard round trip with a picture, a CSV export, the store on disk read again, and the sync against a ThixCloud in memory
+/// create, edit, search, undo, a vCard round trip with a picture, a CSV export, the store on disk read again, and the sync against a MatCloud in memory
 /// (two stores of one account, both ways).
 /// </summary>
 public static class ContactsSelfTest
@@ -60,7 +60,7 @@ public static class ContactsSelfTest
             Ensure(PersonItems.People(again).Any(p => p.Id == id && p.Data.PhotoId == photo), "the store on disk does not have the contact");
         }
 
-        // the sync with a ThixCloud in memory
+        // the sync with a MatCloud in memory
         var cloud = new SampleCloud { App = CloudApps.Contacts };
         CloudService.HandlerForTests = () => cloud;
         var note = "";

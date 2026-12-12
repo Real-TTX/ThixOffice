@@ -15,7 +15,7 @@ using static ThixMail.Core.Tests.TestData;
 namespace ThixMail.Core.Tests;
 
 /// <summary>
-/// 7c: ThixMail's calendar and people through ThixCloud's general sync (grants mail → contacts / calendar) against SampleCloud and SampleMailServer –
+/// 7c: ThixMail's calendar and people through MatCloud's general sync (grants mail → contacts / calendar) against SampleCloud and SampleMailServer –
 /// two computers, a contact made in ThixMail in ThixContacts' model, an invitation answered (calendar + REPLY), a meeting sent and called off.
 /// </summary>
 public sealed class EmbeddingTests
@@ -194,7 +194,7 @@ public sealed class EmbeddingTests
             cloud.SyncFailsWith = System.Net.HttpStatusCode.Forbidden;
             await using var calendarSync = new PimSync(pim.Calendar!.Store, CloudService.CreateClient, app: CloudApps.Calendar);
             await Assert.ThrowsAsync<CloudException>(() => calendarSync.SyncOnceAsync());
-            Assert.Equal((SyncState.Forbidden, "ThixCalendar ist in der ThixCloud abgeschaltet"), (calendarSync.Status.State, calendarSync.Status.Message));
+            Assert.Equal((SyncState.Forbidden, "ThixCalendar ist in der MatCloud abgeschaltet"), (calendarSync.Status.State, calendarSync.Status.Message));
             Assert.NotEqual(CloudState.Forbidden, CloudService.Status.State); // not "ThixMail ist von der Verwaltung abgeschaltet"
         }
         finally

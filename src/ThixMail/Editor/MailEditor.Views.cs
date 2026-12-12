@@ -26,15 +26,15 @@ public enum MailArea
 
 /// <summary>
 /// The modules of ThixMail's window like Outlook's: the navigation bar switches between E-Mail, Kalender and Personen; the two others show
-/// ThixOffice.Pim.Desktop's <see cref="CalendarView"/> and <see cref="PeopleView"/> on the data of this computer or of the ThixCloud account
-/// (<see cref="ThixMail.Core.MailPim"/>) – they always work; without ThixCloud a slim bar offers the sign-in (it can be closed for good). The ribbon shows
+/// ThixOffice.Pim.Desktop's <see cref="CalendarView"/> and <see cref="PeopleView"/> on the data of this computer or of the MatCloud account
+/// (<see cref="ThixMail.Core.MailPim"/>) – they always work; without MatCloud a slim bar offers the sign-in (it can be closed for good). The ribbon shows
 /// the tabs of the active module (<see cref="MailRibbon.ModuleOf"/>); the status bar speaks of it.
 /// </summary>
 public sealed partial class MailEditor
 {
     public const string ViewCountItem = "mail.view.count";
 
-    /// <summary>The app value that remembers that the person closed the offer to sign in to ThixCloud.</summary>
+    /// <summary>The app value that remembers that the person closed the offer to sign in to MatCloud.</summary>
     public const string CloudOfferDismissed = "mail.cloudOffer.dismissed";
 
     private static readonly CultureInfo GermanCulture = CultureInfo.GetCultureInfo("de-DE");
@@ -58,7 +58,7 @@ public sealed partial class MailEditor
     /// <summary>The people view (made when Personen is shown the first time), or null.</summary>
     public PeopleView? PeopleView => _people;
 
-    /// <summary>The bar that offers ThixCloud above Kalender and Personen (visible while ThixMail has no account and the person did not close it).</summary>
+    /// <summary>The bar that offers MatCloud above Kalender and Personen (visible while ThixMail has no account and the person did not close it).</summary>
     public Border CloudOffer => _cloudOffer ??= BuildCloudOffer();
 
     /// <summary>"Anmelden" of the offer (tests).</summary>
@@ -206,14 +206,14 @@ public sealed partial class MailEditor
     }
 
     /// <summary>
-    /// The offer above Kalender and Personen while ThixMail has no ThixCloud account: one slim line – what it brings, "Anmelden" (Einstellungen › Cloud)
+    /// The offer above Kalender and Personen while ThixMail has no MatCloud account: one slim line – what it brings, "Anmelden" (Einstellungen › Cloud)
     /// and a close button that hides it for good (an app value; Einstellungen › Cloud stays).
     /// </summary>
     private Border BuildCloudOffer()
     {
         var text = new TextBlock
         {
-            Text = "Mit ThixCloud auf allen Geräten synchronisieren – Kalender und Kontakte sind jetzt nur auf diesem Computer.",
+            Text = "Mit MatCloud auf allen Geräten synchronisieren – Kalender und Kontakte sind jetzt nur auf diesem Computer.",
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -241,7 +241,7 @@ public sealed partial class MailEditor
         var bar = new Border { Child = row, Padding = new Thickness(14, 6, 8, 6), BorderThickness = new Thickness(0, 0, 0, 1), IsVisible = false };
         bar.Use(Border.BackgroundProperty, "Mat.AccentSoft");
         bar.Use(Border.BorderBrushProperty, "Mat.Border");
-        AutomationProperties.SetName(bar, "Mit ThixCloud synchronisieren");
+        AutomationProperties.SetName(bar, "Mit MatCloud synchronisieren");
         return bar;
     }
 
@@ -332,10 +332,10 @@ public sealed partial class MailEditor
         SyncState.Off => CloudService.Status.State == CloudState.SignedOut ? "Abgemeldet – Änderungen warten" : "Nur auf diesem Computer",
         SyncState.Syncing => "Wird synchronisiert …",
         SyncState.Idle when status.Pending > 0 => $"{status.Pending} Änderungen warten",
-        SyncState.Idle => "Mit der ThixCloud synchronisiert",
+        SyncState.Idle => "Mit der MatCloud synchronisiert",
         SyncState.Offline => status.Pending > 0 ? $"Offline – {status.Pending} Änderungen warten" : "Offline",
         SyncState.SignedOut => "Abgemeldet",
-        SyncState.Forbidden => status.Message.Length > 0 ? status.Message : "In der ThixCloud abgeschaltet",
+        SyncState.Forbidden => status.Message.Length > 0 ? status.Message : "In der MatCloud abgeschaltet",
         _ => status.Message,
     };
 

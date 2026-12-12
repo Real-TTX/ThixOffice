@@ -277,8 +277,8 @@ public abstract class OfficeApplication : Application
     /// </summary>
     public virtual async Task<bool> SignOutAsync(Window owner)
     {
-        if (!await QuestionDialog.ConfirmAsync(owner, "Von der ThixCloud abmelden?",
-                "Dieser Computer wird aus Ihrem Konto der ThixCloud entfernt. Dokumente in ThixDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
+        if (!await QuestionDialog.ConfirmAsync(owner, "Von der MatCloud abmelden?",
+                "Dieser Computer wird aus Ihrem Konto der MatCloud entfernt. Dokumente in ThixDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
                 "die Arbeitskopien auf diesem Computer bleiben erhalten.",
                 "Abmelden", isDestructive: true))
         {
@@ -688,7 +688,7 @@ public abstract class OfficeApplication : Application
     }
 
     /// <summary>
-    /// ThixCloud at the start, in the background and silent: the sign-in ThixLauncher left is redeemed (when the app is not signed in),
+    /// MatCloud at the start, in the background and silent: the sign-in ThixLauncher left is redeemed (when the app is not signed in),
     /// then the account is asked once (the state: online, offline, signed out by the cloud, switched off).
     /// </summary>
     private static async Task ConnectCloudAtStartAsync()
@@ -705,7 +705,7 @@ public abstract class OfficeApplication : Application
         }
         catch (BusinessException exception)
         {
-            Log.Warning($"ThixCloud at the start: {exception.Message}");
+            Log.Warning($"MatCloud at the start: {exception.Message}");
         }
     }
 

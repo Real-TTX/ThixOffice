@@ -113,7 +113,7 @@ public sealed class AppointmentDialog : OfficeDialog
         if (IsReadOnly)
         {
             var note = new InfoBar { Margin = new Thickness(0, 4, 0, 0) };
-            note.Show("Dieser Termin gehört zu einem Kalender, den ThixCalendar über die ThixCloud abgleicht – ändern Sie ihn dort.", InfoSeverity.Info);
+            note.Show("Dieser Termin gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht – ändern Sie ihn dort.", InfoSeverity.Info);
             body.Children.Insert(0, note);
             OkButton.IsVisible = false;
             CancelButton.Content = new IconLabel { Icon = "x", Text = "Schließen" };

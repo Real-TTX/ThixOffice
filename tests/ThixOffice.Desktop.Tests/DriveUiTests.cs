@@ -13,7 +13,7 @@ using ThixOffice.Desktop.Shell;
 namespace ThixOffice.Desktop.Tests;
 
 /// <summary>
-/// ThixCloud and ThixDrive in the window, against a cloud in memory: the places of Öffnen and Speichern unter, the sign-in, the
+/// MatCloud and ThixDrive in the window, against a cloud in memory: the places of Öffnen and Speichern unter, the sign-in, the
 /// browser in both modes, the title bar's state, the conflict question, a waiting upload when closing, the Cloud tab, the policy.
 /// </summary>
 public sealed class DriveUiTests

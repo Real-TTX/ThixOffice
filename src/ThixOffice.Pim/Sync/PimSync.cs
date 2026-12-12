@@ -441,7 +441,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
             // A 403 for another app's data (a grant): THAT app is switched off (ThixMail stays on – MatCloud answers ThixMail's own routes); whether the
             // device's own app is off too, its account route says (it moves the state of the connection only then).
             _ = Task.Run(() => CloudService.RefreshAccountAsync());
-            return new SyncStatus(SyncState.Forbidden, $"{CloudApps.NameOf(app)} ist in der ThixCloud abgeschaltet", store.LastSync, pending);
+            return new SyncStatus(SyncState.Forbidden, $"{CloudApps.NameOf(app)} ist in der MatCloud abgeschaltet", store.LastSync, pending);
         }
 
         if (exception is Core.Models.BusinessException && !CloudService.IsConnected)
@@ -456,7 +456,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
         return exception switch
         {
             CloudException { StatusCode: HttpStatusCode.Unauthorized } => new SyncStatus(SyncState.SignedOut, "Abgemeldet – bitte erneut anmelden", store.LastSync, pending),
-            CloudException { StatusCode: HttpStatusCode.Forbidden } => new SyncStatus(SyncState.Forbidden, "Von der Verwaltung der ThixCloud abgeschaltet", store.LastSync, pending),
+            CloudException { StatusCode: HttpStatusCode.Forbidden } => new SyncStatus(SyncState.Forbidden, "Von der Verwaltung der MatCloud abgeschaltet", store.LastSync, pending),
             Core.Models.BusinessException business => new SyncStatus(SyncState.Offline, business.Message, store.LastSync, pending),
             _ => new SyncStatus(SyncState.Offline, pending > 0 ? $"Offline – {pending} Änderungen warten" : "Offline", store.LastSync, pending),
         };

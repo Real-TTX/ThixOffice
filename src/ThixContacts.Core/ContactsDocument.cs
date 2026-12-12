@@ -9,7 +9,7 @@ namespace ThixContacts.Core;
 
 /// <summary>
 /// The "document" of ThixContacts' one window – the workspace: the contacts of the store of the account the app is signed in to (or of this computer
-/// only), their <see cref="ContactsSession"/>, and while signed in the sync with ThixCloud (<see cref="PimSync"/>, started at once, taken up after every
+/// only), their <see cref="ContactsSession"/>, and while signed in the sync with MatCloud (<see cref="PimSync"/>, started at once, taken up after every
 /// change of this computer). It never has a file and never unsaved changes: every change is in the store at once. Undo and redo are the session's.
 /// When the sign-in changes, <see cref="ReconnectAsync"/> opens the store of the new account.
 /// </summary>
@@ -36,7 +36,7 @@ public sealed class ContactsDocument : OfficeDocument
 
     public SyncStatus SyncStatus => _sync?.Status ?? SyncStatus.Off;
 
-    /// <summary>True while the contacts sync with ThixCloud.</summary>
+    /// <summary>True while the contacts sync with MatCloud.</summary>
     public bool IsSyncing => _sync is not null;
 
     public override bool CanUndo => Session.CanUndo;
@@ -55,7 +55,7 @@ public sealed class ContactsDocument : OfficeDocument
     {
         if (_sync is null)
         {
-            throw new BusinessException("ThixContacts ist nicht bei der ThixCloud angemeldet. Die Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
+            throw new BusinessException("ThixContacts ist nicht bei der MatCloud angemeldet. Die Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
         }
 
         try

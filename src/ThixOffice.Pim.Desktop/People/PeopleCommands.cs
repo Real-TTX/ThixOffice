@@ -281,7 +281,7 @@ public static class PeopleCommands
             {
                 Icon = "refresh",
                 Shortcut = "F9",
-                Description = "Gleicht die Kontakte jetzt mit der ThixCloud ab.",
+                Description = "Gleicht die Kontakte jetzt mit der MatCloud ab.",
                 Keywords = ["synchronisieren", "sync", "cloud", "abgleichen", "aktualisieren"],
                 CanExecute = () => Active() && (options.CanSync?.Invoke() ?? true),
             });
