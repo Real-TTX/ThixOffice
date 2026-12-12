@@ -194,6 +194,12 @@ src/ThixContacts           App (workspace: CreateDocument = the store, ImportFil
                            PeopleView + status bar, sign-in changes, the signed-out message; ContactsCommands = PeopleCommands with Drucken and Sync;
                            SampleContacts), Pages/ (ContactsPrintPage: Liste | Karten through OfficePrintPage, ContactsTransferPage, ContactsPdfPage;
                            PrintPalette = the one file with literal colours), ContactsSelfTest
+src/ThixContacts.Web       (ASP.NET Core, no Avalonia) ThixContacts in the browser = MatCloud's module Contacts (section "ThixContacts in the browser"):
+                           Hosting/ (IContactsHost = THE seam, ContactsActor, ContactsItem/ContactsChange, ContactsWeb: facts, AddContactsWeb, routes), Business/
+                           (ContactBook, ContactPhotos + housekeeping, ContactPhotoStore, ContactImports, Outcome), Api/ (picture routes, /live/contacts),
+                           Pages/Contacts + Pages/Shared/_Contacts*, PageKit/ (MatUi markup: mc-field, mc-buttons, mc-table, list models), wwwroot/js
+src/ThixContacts.CloudModule the adapter on MatCloud's contract MatCloud.Modules (ContactsModule : ICloudModule, MatCloudContactsHost : IContactsHost);
+                           ContractStandIn/ until MatCloud.Modules is published (never packed)
 src/ThixMail.Core          (no UI) ThixMailApp.Definition (Kind Workspace, .eml, cloud id mail); Model/MailModel (MailAccount without passwords,
                            ServerSettings, MailFolder + FolderRole, MessageHeader, MessageFlags, MailSignature, MailCategory); Accounts/ (AccountStore:
                            accounts/signatures/categories as items of a PimStore – collections ready for the general sync, protected passwords only in its
@@ -318,6 +324,10 @@ tests/ThixCalc.Tests            the real ThixCalc headless through keys/text/poi
 tests/ThixOffice.Pim.Tests      the shared vCard/CSV fixtures, the store (migrations), the sync against SampleCloud (two computers, conflicts,
                                 tombstones, offline, 401/403, pictures, the loop, local to account), suggestions
 tests/ThixContacts.Core.Tests   the session on a real store (rules, undo, groups, merge, import/export, 50,000 contacts), the document's sync
+tests/ThixContacts.Web.Tests    the web side without a host: ContactBook on FakeContactsHost (the general sync in memory), the pages and routes in a test
+                                server with a test layout, RulesTests (no MatCloud reference, no public record type, business layer without web, pages
+                                never touch the store, partials named _Contacts*)
+tests/ThixContacts.CloudModule.Tests the adapter's translation against fakes of the contract, and that it references nothing of MatCloud but the contract
 tests/ThixContacts.Tests        the real ThixContacts headless: workspace shell, Strg+N/F2/Entf/Strg+E, folders, letters, groups, import (vcf, CSV mapping),
                                 export, print, sync and sign-out, merge, snapshots, no literal colours
 tests/ThixMail.Core.Tests       EmbeddingTests (7c against SampleCloud + SampleMailServer: two computers, a contact in ThixContacts' model,
@@ -417,6 +427,23 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   restarts the sync on the same store; another account opens its store. Only "Abmelden" in Einstellungen › Cloud (`OfficeApplication.SignOutAsync`,
   also offered in the signed-out state) leaves the account: ThixContacts asks "Kopie behalten" (`PimStores.ReplaceLocalWith`: the local store becomes
   a copy) or "Ohne Kopie abmelden" (the local store shows as before; the account's file stays for its next sign-in).
+
+## ThixContacts in the browser (MatCloud's module Contacts)
+
+- **The core product delivers its MatCloud module** (MatDesign docs/PRODUCT-MODULES.md, the owner's rule of 2026-12-12): the pages, business layer and
+  device routes of MatCloud's `/Contacts` live here, never in MatCloud. `ThixContacts.Web` (the product, layer 3) knows nothing of MatCloud – not even
+  its module contract; `ThixContacts.CloudModule` (the adapter, layer 4) knows the product and `MatCloud.Modules` only. MatCloud takes both packages
+  by its property `ThixContactsModuleVersion`. A fault or a feature of `/Contacts` is fixed HERE and reaches MatCloud with the next version.
+- **Seam:** everything the product needs from a host goes through `IContactsHost` (actor, the items of the account's contacts, the switch, the layout);
+  the business layer takes `(IContactsHost, ContactsActor, …)` and never `HttpContext`. The data stays in MatCloud's general sync (app `contacts`,
+  the same items ThixContacts, ThixMail and ThixCalendar sync): no tables, no migration. Pictures: `{DataDirectory}/contacts/photos` as before.
+- **The rules are compiled in internal** (`ThixContacts.Domain/*.cs` + the contract copy's `CloudContract.cs`/`ContactsContract.cs`, made internal at
+  build time by the target `InternalizeSharedSources`): MatCloud has its own public `MatCloud.Contract`, a second public copy would collide.
+- **PageKit/** is MatUi's markup taken over from MatCloud.Core with the module (open decision: MatUi ships these Razor helpers as a package).
+- **Version:** `src/ThixContacts.Module.props` (one for both packages); `.github/workflows/contacts-module.yml` tests on Linux and publishes a new
+  version with the tag `ThixContacts.Module/v<version>` – only while `MatCloudModulesVersion` (ThixContacts.CloudModule.csproj) names the published
+  contract; with the stand-in nothing is packed. A change of the domain counts too: raise the module version. The desktop workflows are not involved.
+- `dotnet test tests/ThixContacts.Web.Tests`, `dotnet test tests/ThixContacts.CloudModule.Tests` (no database, no Docker).
 
 ## ThixMail
 

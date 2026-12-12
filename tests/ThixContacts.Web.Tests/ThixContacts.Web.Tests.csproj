@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The tests of ThixContacts' web side without any host of its own: the business layer against FakeContactsHost (a store of items in memory that keeps
+    the general sync's rules: revisions, the last writer wins, tombstones), the pages and routes in a small test server with a test layout, and the rules
+    of the layers (RulesTests: the product references nothing of MatCloud and shows no public type of the record format).
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="ThixContacts.Domain" />
+    <Using Include="MatCloud.Contract" />
+    <Using Include="MatCloud.Contract.Contacts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the vCard of the domain's fixtures (one file in the repository, read here too) -->
+    <None Include="..\ThixContacts.Domain.Tests\Fixtures\Contacts\outlook-3.0.vcf" Link="Fixtures\outlook-3.0.vcf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixContacts.Web\ThixContacts.Web.csproj" />
+  </ItemGroup>
+
+</Project>

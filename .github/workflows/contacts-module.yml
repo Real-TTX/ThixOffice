@@ -1,0 +1,117 @@
+name: contacts-module
+
+# ThixContacts' web side as MatCloud's module Contacts (MatDesign docs/PRODUCT-MODULES.md): the product library ThixContacts.Web and the adapter
+# ThixContacts.CloudModule, ONE version (src/ThixContacts.Module.props). Every run builds and tests both on Linux (the desktop workflows are not touched:
+# they build their own projects). A push to dev or main publishes a version that is not published yet to GitHub Packages (nuget.pkg.github.com/Real-TTX)
+# and tags its commit ThixContacts.Module/v<version> – only once the adapter is built against the published contract MatCloud.Modules
+# (MatCloudModulesVersion in ThixContacts.CloudModule.csproj); while it compiles against its stand-in nothing is packed.
+# A change of either project without a new version in ThixContacts.Module.props fails the run: a published version never changes.
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixContacts.Web/**'
+      - 'src/ThixContacts.CloudModule/**'
+      - 'src/ThixContacts.Module.props'
+      - 'src/ThixContacts.Domain/**'
+      - 'src/ThixOffice.Core/MatCloud/CloudContract.cs'
+      - 'src/ThixOffice.Core/MatCloud/Contacts/ContactsContract.cs'
+      - 'tests/ThixContacts.Web.Tests/**'
+      - 'tests/ThixContacts.CloudModule.Tests/**'
+      - 'tests/ThixContacts.Domain.Tests/Fixtures/Contacts/outlook-3.0.vcf'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/contacts-module.yml'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixContacts.Web/**'
+      - 'src/ThixContacts.CloudModule/**'
+      - 'src/ThixContacts.Module.props'
+      - 'src/ThixContacts.Domain/**'
+      - 'src/ThixOffice.Core/MatCloud/CloudContract.cs'
+      - 'src/ThixOffice.Core/MatCloud/Contacts/ContactsContract.cs'
+      - 'tests/ThixContacts.Web.Tests/**'
+      - 'tests/ThixContacts.CloudModule.Tests/**'
+      - 'tests/ThixContacts.Domain.Tests/Fixtures/Contacts/outlook-3.0.vcf'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/contacts-module.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages (and reading MatCloud.Modules from it)
+
+concurrency:
+  group: contacts-module-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test the product
+        run: dotnet test tests/ThixContacts.Web.Tests -c Release --logger GitHubActions
+
+      - name: Test the adapter
+        run: dotnet test tests/ThixContacts.CloudModule.Tests -c Release --logger GitHubActions
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/ThixContacts.Web/ThixContacts.Web.csproj -getProperty:Version | tr -d '[:space:]')
+          contract=$(dotnet msbuild src/ThixContacts.CloudModule/ThixContacts.CloudModule.csproj -getProperty:MatCloudModulesVersion | tr -d '[:space:]')
+          tag="ThixContacts.Module/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "contract=$contract" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/ThixContacts.Web src/ThixContacts.CloudModule src/ThixContacts.Module.props src/ThixContacts.Domain src/ThixOffice.Core/MatCloud/CloudContract.cs src/ThixOffice.Core/MatCloud/Contacts/ContactsContract.cs; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              echo "ThixContacts.Module $v is published and unchanged."
+            else
+              echo "::error::The module changed since $tag: raise ThixContactsModuleVersion in src/ThixContacts.Module.props (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### ThixContacts.Module\n\n- version: `%s`\n- MatCloud.Modules: `%s`\n' "$v" "${contract:-stand-in (not packed)}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack
+        if: steps.ver.outputs.contract != ''
+        run: |
+          dotnet pack src/ThixContacts.Web/ThixContacts.Web.csproj -c Release -o out
+          dotnet pack src/ThixContacts.CloudModule/ThixContacts.CloudModule.csproj -c Release -o out
+
+      - name: Publish to GitHub Packages and tag
+        if: github.event_name != 'pull_request' && steps.ver.outputs.contract != '' && steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          for id in ThixContacts.Web ThixContacts.CloudModule; do
+            dotnet nuget push "out/$id.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.ver.outputs.contract != ''
+        with:
+          name: ThixContacts.Module
+          path: out/*.nupkg

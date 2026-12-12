@@ -1,0 +1,24 @@
+<Project>
+
+  <!--
+    ThixContacts' web side as MatCloud's module Contacts (MatDesign docs/PRODUCT-MODULES.md, section 7): two packages with ONE version,
+    ThixContacts.Web (the product: pages, business layer, device routes) and ThixContacts.CloudModule (the adapter on MatCloud's contract
+    MatCloud.Modules). Imported by both projects. CI (.github/workflows/contacts-module.yml) publishes a version that is not published yet and tags
+    its commit ThixContacts.Module/v<version>; a change of either project without a new version here fails the run (a published version never changes).
+    MatCloud takes them by its property ThixContactsModuleVersion.
+  -->
+  <PropertyGroup>
+    <ThixContactsModuleVersion>1.0.0</ThixContactsModuleVersion>
+
+    <Version>$(ThixContactsModuleVersion)</Version>
+    <AssemblyVersion>$(ThixContactsModuleVersion).0</AssemblyVersion>
+    <FileVersion>$(ThixContactsModuleVersion).0</FileVersion>
+    <InformationalVersion>$(ThixContactsModuleVersion)</InformationalVersion>
+
+    <IsPackable>true</IsPackable>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixOffice</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

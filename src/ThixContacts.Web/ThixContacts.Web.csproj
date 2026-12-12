@@ -1,0 +1,96 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    ThixContacts.Web: ThixContacts in the browser – the product's web side (MatDesign docs/PRODUCT-MODULES.md, layer 3). Its pages (/Contacts: list,
+    contact, groups, duplicates and merge, import and export), its business layer (ContactBook, ContactPhotos, ContactImports) and its device routes
+    (the pictures of contacts). It knows NOTHING of a host: no MatCloud assembly, not even its module contract. What it needs from the host it asks
+    through its own seam IContactsHost (who acts, the store of the contacts, the switch of the app, the layout); MatCloud's adapter
+    ThixContacts.CloudModule implements it. Tests: tests/ThixContacts.Web.Tests.
+
+    The contacts are ThixContacts' records: the items of the general sync of app "contacts" (MatCloud.Contract.Contacts.ContactData as JSON, exactly what
+    the desktop app writes). The rules are ThixContacts.Domain of this repository, compiled in as source (rule 5: the product's own code of the same
+    commit, no copy), against this repository's copy of the two contract files they need. Both are compiled INTERNAL (target
+    InternalizeSharedSources below): a host that has MatCloud.Contract itself must never see a second public MatCloud.Contract.CloudApps or
+    ContactData, so the record format stays the product's inside.
+  -->
+  <Import Project="..\ThixContacts.Module.props" />
+
+  <PropertyGroup>
+    <RootNamespace>ThixContacts.Web</RootNamespace>
+    <AssemblyName>ThixContacts.Web</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <PackageId>ThixContacts.Web</PackageId>
+    <Description>ThixContacts in the browser: pages, business layer and device routes of the contacts, hosted through IContactsHost (MatCloud's module Contacts).</Description>
+    <PackageProjectUrl>https://github.com/Real-TTX/ThixOffice/tree/main/src/ThixContacts.Web</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixContacts.Web.Tests" />
+  </ItemGroup>
+
+  <!-- the product's own code compiled in: the rules (ThixContacts.Domain) and the record format they work on (this repository's contract copy) -->
+  <ItemGroup>
+    <SharedSource Include="..\ThixContacts.Domain\*.cs" />
+    <SharedSource Include="..\ThixOffice.Core\MatCloud\CloudContract.cs" />
+    <SharedSource Include="..\ThixOffice.Core\MatCloud\Contacts\ContactsContract.cs" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="ThixContacts.Domain" />
+    <Using Include="MatCloud.Contract" />
+    <Using Include="MatCloud.Contract.Contacts" />
+  </ItemGroup>
+
+  <!--
+    Writes the shared sources into obj/ with every top-level type made internal ("public sealed record ContactData" -> "internal sealed record
+    ContactData"; members stay as they are) and compiles those. Nothing is checked in: the files are derived at every build from the sources above.
+  -->
+  <UsingTask TaskName="InternalizeSources" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutputDirectory Required="true" />
+      <Outputs ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(OutputDirectory);
+        var written = new List<ITaskItem>();
+        var pattern = new Regex(@"^public (?=(?:(?:static|sealed|abstract|partial|readonly)\s+)*(?:class|record|struct|enum|interface)\b)", RegexOptions.Multiline);
+        foreach (var source in Sources)
+        {
+            var text = File.ReadAllText(source.GetMetadata("FullPath"));
+            var changed = "// derived at build time from " + source.ItemSpec + " (all top-level types internal) - do not edit\r\n" + pattern.Replace(text, "internal ");
+            var path = Path.Combine(OutputDirectory, Path.GetFileName(source.ItemSpec));
+            if (!File.Exists(path) || File.ReadAllText(path) != changed)
+            {
+                File.WriteAllText(path, changed);
+            }
+
+            written.Add(new TaskItem(path));
+        }
+
+        Outputs = written.ToArray();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="InternalizeSharedSources" BeforeTargets="BeforeCompile;CoreCompile" Condition="'@(SharedSource)' != ''">
+    <InternalizeSources Sources="@(SharedSource)" OutputDirectory="$(IntermediateOutputPath)Shared">
+      <Output TaskParameter="Outputs" ItemName="_InternalizedSource" />
+    </InternalizeSources>
+    <ItemGroup>
+      <Compile Remove="@(_InternalizedSource)" />
+      <Compile Include="@(_InternalizedSource)" />
+      <FileWrites Include="@(_InternalizedSource)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

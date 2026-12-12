@@ -1,0 +1,16 @@
+@*
+    The layout of the test server: what a host's layout gives the pages of the contacts – the title, the menu partial (model: shown), the top actions,
+    the messages of TempData, the body and the scripts.
+*@
+<!DOCTYPE html>
+<html lang="de">
+<head><title>@ViewData["Title"]</title></head>
+<body data-test-layout>
+    <nav>@await Html.PartialAsync("_ContactsMenu", true)</nav>
+    <div class="top-actions">@await RenderSectionAsync("TopActions", required: false)</div>
+    <p class="flash">@TempData["Flash"]</p>
+    <p class="flash-error">@TempData["FlashError"]</p>
+    <main>@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
