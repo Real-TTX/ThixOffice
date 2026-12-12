@@ -1,6 +1,6 @@
 using ThixContacts.Web.Business;
 using Microsoft.AspNetCore.Mvc;
-using ThixContacts.Web.PageKit;
+using MatUi.Razor;
 
 namespace ThixContacts.Web.Pages.Contacts;
 

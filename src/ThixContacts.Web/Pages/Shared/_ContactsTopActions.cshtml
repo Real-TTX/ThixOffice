@@ -1,6 +1,8 @@
 @*
     The main action of the contacts in the top bar (every page of the module): a new contact. Every page draws this partial in its TopActions, so it also
-    brings the stylesheet of the pages (the host's layout has no section in the head; a link in the top bar comes before the page's content).
+    brings the stylesheets of the pages (the host's layout has no section in the head; a link in the top bar comes before the page's content): MatUi's
+    Razor helpers' own few styles (from the package MatUi) and the contacts' own.
 *@
+<link rel="stylesheet" href="~/_content/MatUi/css/matui-razor.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/_content/ThixContacts.Web/css/contacts.css" asp-append-version="true" />
-<a class="mat-btn mat-btn--primary mat-btn--icon" href="/Contacts/Contact" aria-label="Neuer Kontakt" data-tip="Neuer Kontakt">@Ui.Icon("plus")</a>
+<a class="mat-btn mat-btn--primary mat-btn--icon" href="/Contacts/Contact" aria-label="Neuer Kontakt" data-tip="Neuer Kontakt">@UiHtml.Icon("plus")</a>

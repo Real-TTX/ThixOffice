@@ -17,7 +17,7 @@
         <input type="hidden" name="keys" value="@c.Key" />
     }
 
-    <mc-table caption="Felder der Kontakte">
+    <mat-table caption="Felder der Kontakte">
         <thead>
             <tr>
                 <th scope="col">Feld</th>
@@ -66,7 +66,7 @@
                 <td colspan="@Model.Contacts.Count" data-label="Zusammengelegt">E-Mail-Adressen, Telefonnummern, Adressen, Webadressen, Kategorien und Notizen aller Kontakte (jeder Wert einmal).</td>
             </tr>
         </tbody>
-    </mc-table>
+    </mat-table>
 
-    <mc-buttons save="Zusammenführen" save-icon="layers" back="/Contacts/Duplicates" />
+    <mat-buttons save="Zusammenführen" save-icon="layers" back="/Contacts/Duplicates" />
 </form>

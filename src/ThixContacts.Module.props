@@ -8,10 +8,13 @@
     MatCloud takes them by its property ThixContactsModuleVersion. The adapter's tests import this file for MatCloudModulesVersion only.
   -->
   <PropertyGroup>
-    <ThixContactsModuleVersion>1.0.3</ThixContactsModuleVersion>
+    <ThixContactsModuleVersion>1.0.4</ThixContactsModuleVersion>
 
     <!-- the version of MatCloud's module SDK the adapter is built against (MatCloud refuses an adapter of another major at its start) -->
     <MatCloudModulesVersion>1.1.0</MatCloudModulesVersion>
+
+    <!-- the version of MatUi (MatDesign) whose Razor helpers the pages are drawn with -->
+    <MatUiVersion>0.16.0</MatUiVersion>
 
     <Version>$(ThixContactsModuleVersion)</Version>
     <AssemblyVersion>$(ThixContactsModuleVersion).0</AssemblyVersion>

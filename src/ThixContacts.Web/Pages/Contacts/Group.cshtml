@@ -14,20 +14,20 @@
 }
 
 <form class="mat-form" method="post" asp-route-key="@Model.Group.Key" novalidate>
-    <partial name="_ContactsFormSummary" model="ViewData.ModelState" />
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
     <div class="mat-card">
         <div class="mat-card__body">
-            <mc-field name="Name" label="Name" required value="@Model.Name" maxlength="100" msg-required="Bitte einen Namen eingeben." full />
+            <mat-field name="Name" label="Name" required value="@Model.Name" maxlength="100" msg-required="Bitte einen Namen eingeben." full />
         </div>
     </div>
-    <mc-buttons save="Speichern" back="/Contacts/Groups" delete-handler="Delete" delete-confirm="Diese Gruppe löschen? Ihre Kontakte bleiben." />
+    <mat-buttons save="Speichern" back="/Contacts/Groups" delete-handler="Delete" delete-confirm="Diese Gruppe löschen? Ihre Kontakte bleiben." />
 </form>
 
 <h2 class="mc-section-title">Mitglieder</h2>
 <div class="mat-list">
     @if (Model.Members.Count == 0)
     {
-        <partial name="_ContactsEmpty" model="@(new EmptyStateModel("users", "Noch keine Mitglieder", "Füge unten Kontakte hinzu – oder wähle sie in der Liste und „Zur Gruppe …“.", false))" />
+        <partial name="_MatEmpty" model="@(new EmptyStateModel("users", "Noch keine Mitglieder", "Füge unten Kontakte hinzu – oder wähle sie in der Liste und „Zur Gruppe …“.", false))" />
     }
     else
     {
@@ -55,13 +55,13 @@
             </div>
         </div>
         <div class="mat-actions">
-            <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("plus")<span>Hinzufügen</span></button>
+            <button type="submit" class="mat-btn mat-btn--primary">@UiHtml.Icon("plus")<span>Hinzufügen</span></button>
             @if (mails.Length > 0)
             {
-                <a class="mat-btn mat-btn--secondary" href="mailto:@mails">@Ui.Icon("mail")<span>E-Mail an alle</span></a>
+                <a class="mat-btn mat-btn--secondary" href="mailto:@mails">@UiHtml.Icon("mail")<span>E-Mail an alle</span></a>
             }
             <span class="mat-btn-row__spacer"></span>
-            <button type="submit" form="group-selection" class="mat-btn mat-btn--danger" data-needs="some" disabled>@Ui.Icon("minus")<span>Aus der Gruppe nehmen</span></button>
+            <button type="submit" form="group-selection" class="mat-btn mat-btn--danger" data-needs="some" disabled>@UiHtml.Icon("minus")<span>Aus der Gruppe nehmen</span></button>
         </div>
     </form>
 </div>

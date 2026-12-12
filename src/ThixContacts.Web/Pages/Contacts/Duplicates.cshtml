@@ -14,7 +14,7 @@
 <div class="mat-list">
     @if (Model.Sets.Count == 0)
     {
-        <partial name="_ContactsEmpty" model="@(new EmptyStateModel("check-circle", "Keine Dubletten", "Jeder Kontakt kommt nur einmal vor.", false))" />
+        <partial name="_MatEmpty" model="@(new EmptyStateModel("check-circle", "Keine Dubletten", "Jeder Kontakt kommt nur einmal vor.", false))" />
     }
     else
     {
@@ -34,7 +34,7 @@
                         }
                     </ul>
                     <div class="mat-actions">
-                        <a class="mat-btn mat-btn--primary" href="/Contacts/Merge?@string.Join("&", set.Select(c => "keys=" + Uri.EscapeDataString(c.Key)))">@Ui.Icon("layers")<span>Zusammenführen …</span></a>
+                        <a class="mat-btn mat-btn--primary" href="/Contacts/Merge?@string.Join("&", set.Select(c => "keys=" + Uri.EscapeDataString(c.Key)))">@UiHtml.Icon("layers")<span>Zusammenführen …</span></a>
                     </div>
                 </div>
             </section>

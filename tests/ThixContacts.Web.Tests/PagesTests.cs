@@ -26,6 +26,7 @@ public sealed class PagesTests
         Assert.Contains("data-test-layout", empty);
         Assert.Contains("Alle Kontakte", empty); // the menu partial
         Assert.Contains("/_content/ThixContacts.Web/css/contacts.css", empty); // the pages' own stylesheet comes with the top actions
+        Assert.Contains("/_content/MatUi/css/matui-razor.css", empty); // and the one of MatUi's Razor helpers
 
         // a new contact through the form
         var created = await browser.PostAsync("/Contacts/Contact", Form(
@@ -35,6 +36,8 @@ public sealed class PagesTests
         var key = Regex.Match(created.Headers.Location!.OriginalString, "key=([^&]+)").Groups[1].Value;
 
         var page = await browser.GetStringAsync("/Contacts/Contact?key=" + key);
+        Assert.Contains("mat-btn-row mat-btn-row--form", page); // MatUi's <mat-buttons>
+        Assert.Contains("class=\"mat-label\" for=\"GivenName\"", page); // MatUi's <mat-field>
         Assert.Contains("01.05.1980", page);
         Assert.Contains("anna@x.de", page);
         Assert.Contains("/_content/ThixContacts.Web/js/contacts.js", page);

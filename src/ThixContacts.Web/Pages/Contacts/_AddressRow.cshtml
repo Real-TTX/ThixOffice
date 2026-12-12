@@ -9,7 +9,7 @@
                 <option value="@l.Value" selected="@(l.Value == Model.Label)">@l.Label</option>
             }
         </select>
-        <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon" data-remove-row aria-label="Adresse entfernen" data-tip="Entfernen">@Ui.Icon("x")</button>
+        <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon" data-remove-row aria-label="Adresse entfernen" data-tip="Entfernen">@UiHtml.Icon("x")</button>
     </div>
     <textarea class="mat-textarea" name="AddressStreets" rows="2" placeholder="Straße und Hausnummer" aria-label="Straße" maxlength="@ContactsContract.MaxValueLength">@Model.Street</textarea>
     <div class="mc-row__city">

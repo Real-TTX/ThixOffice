@@ -27,18 +27,18 @@
 }
 <nav class="mat-nav__scroll" aria-label="Kontakte" data-nav-panel="@CloudApps.Contacts" hidden="@(!Model)">
     <ul class="mat-nav__list">
-        <li><a class="mat-nav__item mat-nav__item--primary" href="/Contacts/Contact">@Ui.Icon("plus")<span>Neuer Kontakt</span></a></li>
-        <li><a class="@Cls(all)" href="/Contacts" aria-current="@Cur(all)">@Ui.Icon("users")<span>Alle Kontakte</span></a></li>
-        <li><a class="@Cls(onList && show == "favorites")" href="/Contacts?show=favorites" aria-current="@Cur(onList && show == "favorites")">@Ui.Icon("star")<span>Favoriten</span></a></li>
+        <li><a class="mat-nav__item mat-nav__item--primary" href="/Contacts/Contact">@UiHtml.Icon("plus")<span>Neuer Kontakt</span></a></li>
+        <li><a class="@Cls(all)" href="/Contacts" aria-current="@Cur(all)">@UiHtml.Icon("users")<span>Alle Kontakte</span></a></li>
+        <li><a class="@Cls(onList && show == "favorites")" href="/Contacts?show=favorites" aria-current="@Cur(onList && show == "favorites")">@UiHtml.Icon("star")<span>Favoriten</span></a></li>
         @foreach (var g in groups)
         {
             var active = onList && group == g.Key;
-            <li><a class="@Cls(active)" href="/Contacts?group=@Uri.EscapeDataString(g.Key)" aria-current="@Cur(active)">@Ui.Icon("user-circle")<span>@g.Name</span></a></li>
+            <li><a class="@Cls(active)" href="/Contacts?group=@Uri.EscapeDataString(g.Key)" aria-current="@Cur(active)">@UiHtml.Icon("user-circle")<span>@g.Name</span></a></li>
         }
     </ul>
     <ul class="mat-nav__list">
-        <li><a class="@Cls(path.StartsWith("/Contacts/Group", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Groups">@Ui.Icon("layers")<span>Kontaktgruppen</span></a></li>
-        <li><a class="@Cls(path.Equals("/Contacts/Duplicates", StringComparison.OrdinalIgnoreCase) || path.Equals("/Contacts/Merge", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Duplicates">@Ui.Icon("copy")<span>Dubletten</span></a></li>
-        <li><a class="@Cls(path.Equals("/Contacts/Import", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Import">@Ui.Icon("upload")<span>Importieren</span></a></li>
+        <li><a class="@Cls(path.StartsWith("/Contacts/Group", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Groups">@UiHtml.Icon("layers")<span>Kontaktgruppen</span></a></li>
+        <li><a class="@Cls(path.Equals("/Contacts/Duplicates", StringComparison.OrdinalIgnoreCase) || path.Equals("/Contacts/Merge", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Duplicates">@UiHtml.Icon("copy")<span>Dubletten</span></a></li>
+        <li><a class="@Cls(path.Equals("/Contacts/Import", StringComparison.OrdinalIgnoreCase))" href="/Contacts/Import">@UiHtml.Icon("upload")<span>Importieren</span></a></li>
     </ul>
 </nav>

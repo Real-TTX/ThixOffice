@@ -10,7 +10,7 @@ export as vCard 3.0/4.0 and CSV), their business layer and the device routes of 
 | Layer | Here | Knows |
 | --- | --- | --- |
 | Domain | `ThixContacts.Domain` (same repository), compiled in as source | the record format (the contract copy's `ContactData`) |
-| Product | this library: `Business/`, `Api/`, `Pages/`, `PageKit/`, `Hosting/` | the domain, ASP.NET Core, its own seam `IContactsHost` |
+| Product | this library: `Business/`, `Api/`, `Pages/`, `Hosting/` | the domain, ASP.NET Core, MatUi's Razor helpers, its own seam `IContactsHost` |
 | Adapter | `ThixContacts.CloudModule` | the product and MatCloud's contract `MatCloud.Modules` only |
 
 - **The seam** (`Hosting/IContactsHost.cs`): who acts (`ContactsActor`: the account, may read, may write, the device), the store (the items of the
@@ -22,12 +22,12 @@ export as vCard 3.0/4.0 and CSV), their business layer and the device routes of 
 - **The record format is internal.** The rules (`ThixContacts.Domain/*.cs`) and the two contract files they need (`ThixOffice.Core/MatCloud/CloudContract.cs`,
   `Contacts/ContactsContract.cs`) are compiled in with every top-level type made internal (`ThixContacts.Web.csproj`, target `InternalizeSharedSources`),
   so a host that has `MatCloud.Contract` itself never sees a second `CloudApps` or `ContactData`.
-- **The pages' own styles** are `wwwroot/css/contacts.css` (MatUi tokens only), linked by `_ContactsTopActions` (every page draws it in its
-  top actions; the host's layout has no head section). Generic `mc-*` classes of MatCloud's kit (`mc-star`, `mc-live-region`, `mc-section-title`,
-  `mc-btn-row`) still come from the host's stylesheet, like PageKit's markup.
-- **PageKit/** is MatUi's markup as MatCloud's pages draw it (`mc-field`, `mc-buttons`, `mc-table`, the toolbar, pager, empty state and form summary as
-  `_Contacts*` partials, `Ui.Icon`, `Dates`), taken over with the module so the pages need nothing of MatCloud. Open decision: these helpers belong in
-  MatUi as a package of their own; then this folder goes. The partials carry the product's name, so they are never taken for a host's.
+- **The pages are drawn with MatUi's Razor helpers** (the NuGet package `MatUi`, `MatUiVersion` in `src/ThixContacts.Module.props`; MatDesign
+  docs/RAZOR.md): `<mat-field>`, `<mat-buttons>`, `<mat-table>`, the partials `_MatToolbar`, `_MatPager`, `_MatEmpty`, `_MatFormSummary` with their
+  models, `UiHtml`, `UiDates`, and `ContactsPageModel : UiPageModel`. No copy of them here.
+- **The pages' own styles** are `wwwroot/css/contacts.css` (MatUi tokens only; the star, the live region and the section title too, so nothing comes from
+  a host's stylesheet), linked by `_ContactsTopActions` together with MatUi's `_content/MatUi/css/matui-razor.css` (every page draws it in its top
+  actions; the host's layout has no head section). The host's layout carries `matui.css` and the sprite.
 - The bound fields of the page models are nullable-oblivious (`#nullable disable annotations` around them): the business layer checks a contact, and the
   pages do not depend on the host's MVC options.
 

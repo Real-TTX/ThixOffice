@@ -1,31 +1,28 @@
 using System.Net;
 using ThixContacts.Web.Business;
-using ThixContacts.Web.PageKit;
+using MatUi.Razor;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection;
 using ThixContacts.Web.Hosting;
 
 namespace ThixContacts.Web.Pages.Contacts;
 
 /// <summary>
-/// What every page of the contacts has (the place of MatCloud's AppPageModel): the host and the person who acts (to hand to the business layer – a page
-/// never reads the store itself), the store of the pictures, the messages after a redirect (the host's layout shows <c>TempData["Flash"]</c> and
-/// <c>TempData["FlashError"]</c>), and a 404 when the app is switched off (the business layer checks again).
+/// What every page of the contacts has, on MatUi's page base (<see cref="UiPageModel"/>: the messages after a redirect, Back, AddError, Ct): the host and
+/// the person who acts (to hand to the business layer – a page never reads the store itself), the store of the pictures, and a 404 when the app is
+/// switched off (the business layer checks again).
 /// The bound fields of the pages are nullable-oblivious (#nullable disable annotations around them): the business layer checks a contact and its
 /// messages go to the fields, so the pages never depend on whether the host's MVC adds an implicit [Required] to every non-nullable string.
 /// </summary>
-internal abstract class ContactsPageModel : PageModel
+internal abstract class ContactsPageModel : UiPageModel
 {
     protected IContactsHost Host => HttpContext.RequestServices.GetRequiredService<IContactsHost>();
 
     protected ContactsActor Actor => _actor ??= Host.BrowserActor(HttpContext);
 
     protected ContactPhotoStore Photos => HttpContext.RequestServices.GetRequiredService<ContactPhotoStore>();
-
-    protected CancellationToken Ct => HttpContext.RequestAborted;
 
     private ContactsActor? _actor;
 
@@ -46,17 +43,6 @@ internal abstract class ContactsPageModel : PageModel
             context.Result = NotFound();
         }
     }
-
-    protected void Flash(string message) => TempData["Flash"] = message;
-
-    protected void FlashError(string message) => TempData["FlashError"] = message;
-
-    /// <summary>Back to where the person came from, only to an address of this app.</summary>
-    protected IActionResult Back(string? returnUrl, string fallback)
-        => !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : LocalRedirect(fallback);
-
-    /// <summary>Writes the error of an outcome at its field (or at the top of the form).</summary>
-    protected void AddError(string? field, string? message) => ModelState.AddModelError(field ?? string.Empty, message ?? "Das hat nicht geklappt.");
 }
 
 /// <summary>One address row of the form (the partial <c>_AddressRow</c>).</summary>
@@ -99,7 +85,7 @@ internal static class ContactsUi
             return string.Concat(new[] { given, family }.Where(p => p.Length > 0).Select(p => char.ToUpperInvariant(p[0])));
         }
 
-        return Ui.Initials(contact.NameToShow());
+        return UiHtml.Initials(contact.NameToShow());
     }
 
     /// <summary>"1. Mai 1980" / "1. Mai" for a date of a contact.</summary>

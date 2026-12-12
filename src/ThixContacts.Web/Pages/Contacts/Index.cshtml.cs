@@ -1,6 +1,6 @@
 using System.Text;
 using ThixContacts.Web.Business;
-using ThixContacts.Web.PageKit;
+using MatUi.Razor;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ThixContacts.Web.Pages.Contacts;
@@ -150,7 +150,7 @@ internal sealed class IndexModel : ContactsPageModel
     public async Task<IActionResult> OnPostExportAsync(string[] keys, string? format)
     {
         var contacts = await ContactBook.ExportAsync(Host, Actor, Photos, keys, Ct);
-        var stamp = Dates.Local(DateTime.UtcNow).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var stamp = UiDates.Local(DateTime.UtcNow).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         return format switch
         {
             "csv" => File(ContactCsv.Write(contacts.Select(c => c.Data)), "text/csv; charset=utf-8", $"Kontakte {stamp}.csv"),

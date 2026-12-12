@@ -15,16 +15,16 @@
 @if (Model.Table is null)
 {
     <form class="mat-form" method="post" enctype="multipart/form-data" novalidate>
-        <partial name="_ContactsFormSummary" model="ViewData.ModelState" />
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
         <div class="mat-card">
             <div class="mat-card__body">
-                <mc-field name="Upload" kind="file" label="Datei" required accept=".vcf,.vcard,.csv,.txt,text/vcard,text/csv" max-size="15728640"
+                <mat-field name="Upload" kind="file" label="Datei" required accept=".vcf,.vcard,.csv,.txt,text/vcard,text/csv" max-size="15728640"
                           hint="vCard (.vcf, auch mit vielen Kontakten und Bildern) oder CSV (.csv). Höchstens 15 MB." msg-required="Bitte eine Datei wählen." />
-                <mc-field name="SkipDuplicates" kind="switch" label="Dubletten überspringen" value="@Model.SkipDuplicates" />
+                <mat-field name="SkipDuplicates" kind="switch" label="Dubletten überspringen" value="@Model.SkipDuplicates" />
                 <p class="mat-hint">Eine Dublette hat denselben Namen, eine gleiche E-Mail-Adresse oder Telefonnummer wie ein Kontakt, den du schon hast.</p>
             </div>
         </div>
-        <mc-buttons save="Importieren" save-icon="upload" back="/Contacts" />
+        <mat-buttons save="Importieren" save-icon="upload" back="/Contacts" />
     </form>
 }
 else
@@ -34,7 +34,7 @@ else
         <input type="hidden" name="token" value="@Model.Token" />
         <input type="hidden" name="SkipDuplicates" value="@(Model.SkipDuplicates ? "true" : "false")" />
         <p class="mat-hint">@table.Rows.Count Zeilen. Vorgeschlagen ist, was die Spaltennamen sagen; Spalten ohne Feld werden nicht übernommen.</p>
-        <mc-table caption="Spalten der Datei">
+        <mat-table caption="Spalten der Datei">
             <thead>
                 <tr>
                     <th scope="col">Spalte</th>
@@ -60,7 +60,7 @@ else
                     </tr>
                 }
             </tbody>
-        </mc-table>
-        <mc-buttons save="Importieren" save-icon="upload" back="/Contacts/Import" />
+        </mat-table>
+        <mat-buttons save="Importieren" save-icon="upload" back="/Contacts/Import" />
     </form>
 }

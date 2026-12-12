@@ -1,4 +1,10 @@
 /* ThixContacts in the browser: the styles of its own pages (MatUi tokens only; moved from MatCloud's app.css with the module). */
+/* the live region of a list (the script swaps its rows), the star of a favourite, a title above a section */
+.mc-live-region { display: contents; }
+.mc-star .mat-icon { transition: fill var(--mat-dur) var(--mat-ease), color var(--mat-dur) var(--mat-ease); }
+.mc-star.is-on { color: var(--mat-accent-text); }
+.mc-star.is-on .mat-icon { fill: currentColor; }
+.mc-section-title { margin: var(--mat-space-6) 0 var(--mat-space-3); font-size: var(--mat-fs-lg); }
 .mc-contacts__check { width: 36px; }
 .mc-contacts__box, .mc-member__check input { width: 18px; height: 18px; accent-color: var(--mat-accent); cursor: pointer; }
 .mc-contacts__name { min-width: 0; }
