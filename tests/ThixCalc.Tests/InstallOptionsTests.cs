@@ -9,7 +9,7 @@ using static ThixCalc.Tests.TestData;
 namespace ThixCalc.Tests;
 
 /// <summary>
-/// ThixCalc's install options (SETUP-08: its installer.json, what the setup assistant and ThixLauncher ask) and the way a
+/// ThixCalc's install options (SETUP-08: its installer.json, what the setup assistant and MatLauncher ask) and the way a
 /// document reaches it: as the first argument of a start, and from a second start through the running instance.
 /// </summary>
 public sealed class InstallOptionsTests

@@ -9,7 +9,7 @@ using static ThixWrite.Tests.TestData;
 namespace ThixWrite.Tests;
 
 /// <summary>
-/// ThixWrite's install options (SETUP-08: its installer.json, what the setup assistant and ThixLauncher ask) and the way a
+/// ThixWrite's install options (SETUP-08: its installer.json, what the setup assistant and MatLauncher ask) and the way a
 /// document reaches it: as the first argument of a start, and from a second start through the running instance.
 /// </summary>
 public sealed class InstallOptionsTests

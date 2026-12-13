@@ -688,7 +688,7 @@ public abstract class OfficeApplication : Application
     }
 
     /// <summary>
-    /// MatCloud at the start, in the background and silent: the sign-in ThixLauncher left is redeemed (when the app is not signed in),
+    /// MatCloud at the start, in the background and silent: the sign-in MatLauncher left is redeemed (when the app is not signed in),
     /// then the account is asked once (the state: online, offline, signed out by the cloud, switched off).
     /// </summary>
     private static async Task ConnectCloudAtStartAsync()
@@ -808,12 +808,12 @@ public abstract class OfficeApplication : Application
     /// <summary>
     /// The command line of SETUP-05 with the install options of SETUP-08 (InstallerOptions; a wrong option or value: the message
     /// on stderr and in the log, exit code 2, nothing installed). Both systems: "--configure [options]" applies the options to the
-    /// installed app and ends (macOS: ThixLauncher calls it after it copied the bundle). Windows: the published exe is its own
+    /// installed app and ends (macOS: MatLauncher calls it after it copied the bundle). Windows: the published exe is its own
     /// setup (InstallService):
     ///  - "--uninstall" (from "Installierte Apps"): the uninstall assistant, or silently with "--quiet";
-    ///  - "--update [options]" (the update, ThixLauncher): installs itself silently, an installed app keeps its choices; with
+    ///  - "--update [options]" (the update, MatLauncher): installs itself silently, an installed app keeps its choices; with
     ///    "--restart" it starts the app again;
-    ///  - "--quiet [options] [--start]" (ThixLauncher, ThixInstall, an administrator): installs itself without a window, options
+    ///  - "--quiet [options] [--start]" (MatLauncher, ThixInstall, an administrator): installs itself without a window, options
     ///    not given take the default of installer.json; "--start" starts the app afterwards;
     ///  - started anywhere else than the program folder without a document: the setup assistant.
     /// A development build (not single-file) runs as the application otherwise.

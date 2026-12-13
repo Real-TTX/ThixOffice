@@ -80,7 +80,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            DocumentService (Open, Save, SaveAs, TargetPath, recovery), AccessPolicy (LockConfiguration, DisableUpdates,
                            DisableCloud, DisableFileAssociations, DisablePrinting), PrintService (printers, PagesOf "1-3, 5",
                            Print = policy + validation, then the IPrinterSystem), InstallService (Windows self-installing exe), UninstallEntry (what
-                           ThixLauncher reads), CloudService + DriveService (MatCloud / ThixDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
+                           MatLauncher reads), CloudService + DriveService (MatCloud / ThixDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
                            Capabilities for every supported type; the extension's default only for the types chosen in the setup – Register(…,
                            defaults), null = keep), InstallerOptions (SETUP-08 of MatDesign: the app's src/<App>/installer.json – embedded in the
                            app's assembly (AppInfo.AppAssembly), and as "installer" in the update manifest – says what the setup offers: desktop
@@ -1244,7 +1244,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - **Documents are never lost:** save atomically (temporary file, then replace), recovery files while unsaved, ask before closing
   (Speichern | Abbrechen | gap | Nicht speichern), never open a format the app cannot read (planned types are not registered and
   are refused), never take a file type silently (FileAssociations: "Öffnen mit" for every supported type; the default only for the
-  types the user chose in the setup / ThixLauncher – installer.json, SETUP-08; Windows' own UserChoice stays). Updates install when the app closes.
+  types the user chose in the setup / MatLauncher – installer.json, SETUP-08; Windows' own UserChoice stays). Updates install when the app closes.
 - **UI rules:** lists get a toolbar above (search, filter, sort); list actions below, left-aligned, positive → negative,
   delete-like actions with a gap (`controls:ActionBar.Separated`); buttons in one row; icons where they help; tabs for areas of
   one item; hide what does not apply; tiles keep their distance; About opens from the version bottom left.
@@ -1292,4 +1292,4 @@ types as `DocumentTypes` (installer.json offers them unticked).
 5. `src/ThixCalc/installer.json` (embedded; every supported type, the own format on; a test holds it to the definition);
    `scripts/macos-document-types/thixcalc.plist`; `.github/workflows/thixcalc.yml` = a copy of thixwrite.yml with its paths,
    app name/id, project and tests.
-6. Launcher: catalog entry, logo `branding/launcher/thixcalc.png` (on a branch of ThixLauncher, see PLAN section 6).
+6. Launcher: catalog entry, logo `branding/launcher/thixcalc.png` (on a branch of MatLauncher, see PLAN section 6).

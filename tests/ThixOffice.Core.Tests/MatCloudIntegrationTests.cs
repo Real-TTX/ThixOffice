@@ -80,10 +80,10 @@ public sealed class MatCloudIntegrationTests
             await CloudService.DisconnectAsync();
         }
 
-        // ThixLauncher signs in once and hands a sign-in to the app it installs: redeemed without a browser
-        var launcher = await new MatCloudClient(url, null, "ThixLauncher-IT/1.0").LoginAsync(
+        // MatLauncher signs in once and hands a sign-in to the app it installs: redeemed without a browser
+        var launcher = await new MatCloudClient(url, null, "MatLauncher-IT/1.0").LoginAsync(
             new DeviceLoginRequest(user, password, "THIXOFFICE-IT-LAUNCHER", "Windows", "1.0", CloudApps.Launcher), CancellationToken.None);
-        using (var client = new MatCloudClient(url, launcher.Token, "ThixLauncher-IT/1.0"))
+        using (var client = new MatCloudClient(url, launcher.Token, "MatLauncher-IT/1.0"))
         {
             var handoff = await client.HandOffAsync(new DeviceHandoffRequest(CloudApps.Write, "1.0"), CancellationToken.None);
             CloudHandoff.Write(CloudApps.Write, new DeviceHandoff(url, handoff.PollToken, user, DateTimeOffset.UtcNow.AddSeconds(handoff.ExpiresInSeconds)));

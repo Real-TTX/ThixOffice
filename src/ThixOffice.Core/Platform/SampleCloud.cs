@@ -126,7 +126,7 @@ internal sealed class SampleCloud : HttpMessageHandler
         }
     }
 
-    /// <summary>A hand-over of ThixLauncher: the poll token of a confirmed sign-in.</summary>
+    /// <summary>A hand-over of MatLauncher: the poll token of a confirmed sign-in.</summary>
     public string IssueHandoff()
     {
         lock (_gate)

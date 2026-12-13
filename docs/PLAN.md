@@ -399,7 +399,7 @@ Strg+Umschalt+T hängender Einzug, Strg+Q Absatzformat zurücksetzen (Mac ⌥⌘
 - ThixOffice: `DriveService` + Drive-Dateidialog; Öffnen/Speichern direkt im Drive, Konflikt über Versionen.
 - **Stand (2026-11-19): ThixOffice-Seite erledigt** gegen MatCloud-Vertrag 1.4.0 (Drive-Geräte-API, App-IDs write/calc/show).
   Gemeinsam in ThixOffice.Core/Desktop, eine App schaltet es mit `OfficeAppDefinition.CloudAppId` ein (ThixWrite = `write`):
-  `CloudService` (Anmeldung im Browser mit Code, mit Passwort, Übergabe von ThixLauncher still beim Start; Abmelden; Konto;
+  `CloudService` (Anmeldung im Browser mit Code, mit Passwort, Übergabe von MatLauncher still beim Start; Abmelden; Konto;
   Zustand; 401 meldet ab, 403 = „von der Verwaltung abgeschaltet“; Richtlinie DisableCloud), `DriveService` (Ordner mit Seiten
   und Sortierung, Suche, Zuletzt, Neuer Ordner, Umbenennen, Papierkorb, Speicherplatz; Öffnen in eine **lokale Arbeitskopie** mit
   Begleitdatei drive.json – Element-ID, ETag, Server, Konto; Speichern = erst atomar lokal, dann neue Version mit If-Match;
@@ -995,7 +995,7 @@ Dokument-App wie ThixWrite (ein Fenster je Datenbank, Akzent `#A4373A`, Id `thix
   vollständig, sortiert und durchsuchbar. ACE selbst ist hier nicht installiert.
 - **Was verloren ginge, wird vorher genannt** (`DataDocument.SaveLosses` → Frage „Trotzdem speichern“).
 
-**Stand (erste Version, live seit 2026-12-06: Release 0.1.4, im ThixLauncher ab 0.1.180, Seite thixapps.de/apps/data):** Navigationsbereich, Datenblatt (Neu-Zeile, Navigation, Sortieren, Filtern, Suchen/Ersetzen,
+**Stand (erste Version, live seit 2026-12-06: Release 0.1.4, im MatLauncher ab 0.1.180, Seite thixapps.de/apps/data):** Navigationsbereich, Datenblatt (Neu-Zeile, Navigation, Sortieren, Filtern, Suchen/Ersetzen,
 Zwischenablage), Entwurfsansicht mit Feldeigenschaften, SQL-Ansicht und Abfrage-Datenblatt, Beziehungen (Diagramm + Liste, Bearbeiten), CSV
 Import/Export, Access-Menüband (Start, Erstellen, Externe Daten, Datenbanktools, kontextabhängige Registerkarten), Beispieldatenbank
 „Kundenverwaltung“, Snapshots, Selbsttest (auch .accdb/.mdb), CI `thixdata.yml`, Logos.
@@ -1044,7 +1044,7 @@ einen Branch; nach `main` wird dort nur nach Rückfrage gepusht.
 | --- | --- | --- |
 | MatDesign | MatRibbon, Backstage, Icons → MatDesktop 0.3.0 | `feature/ribbon` (von `feature/desktop-and-services`) |
 | MatCloud | App-IDs, Drive-Modul, später Web-Apps | Feature-Branches |
-| ThixLauncher | SampleGitHub-Korrektur, Katalogeinträge | Feature-Branches |
+| MatLauncher | SampleGitHub-Korrektur, Katalogeinträge | Feature-Branches |
 
 ## 8. Risiken
 

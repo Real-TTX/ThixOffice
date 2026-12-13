@@ -5,7 +5,7 @@ using ThixOffice.Desktop;
 
 namespace ThixData.Tests;
 
-/// <summary>ThixData's install options (SETUP-08: its installer.json, what the setup assistant and ThixLauncher ask).</summary>
+/// <summary>ThixData's install options (SETUP-08: its installer.json, what the setup assistant and MatLauncher ask).</summary>
 public sealed class InstallOptionsTests
 {
     [AvaloniaFact]

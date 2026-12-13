@@ -2,7 +2,7 @@ namespace ThixOffice.Core.Models;
 
 /// <summary>
 /// What the setup of an app offers (SETUP-08 of MatDesign): the app's <c>installer.json</c> (src/&lt;App&gt;/installer.json),
-/// embedded in the program and published as the block <c>"installer"</c> of the update manifest – so ThixLauncher and
+/// embedded in the program and published as the block <c>"installer"</c> of the update manifest – so MatLauncher and
 /// ThixInstall ask the same questions as the setup assistant and pass the answers to the quiet install. An option that is null
 /// is not offered.
 /// </summary>

@@ -8,7 +8,7 @@
 # Runs on macOS (iconutil, codesign, ditto, hdiutil). Everything per app comes from its name: the id (lower case), the
 # bundle id info.schmoldt.<id>, Major/Minor from Directory.Build.props (<Name>Major), the icons from branding/<id>/png
 # (tools/render-icons.js) and the document types from scripts/macos-document-types/<id>.plist. CFBundleGetInfoString is
-# "<Name> <full version>" – ThixLauncher reads the installed version from it. Without an Apple Developer ID the app is
+# "<Name> <full version>" – MatLauncher reads the installed version from it. Without an Apple Developer ID the app is
 # signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once (right click > Öffnen).
 set -eu
 

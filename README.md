@@ -439,7 +439,7 @@ jedem Computer und im Browser.
    Anmeldeseite; dort anmelden und prüfen, dass derselbe Code steht – ThixWrite verbindet sich, sobald Sie bestätigen.
    Oder **Mit Benutzername und Passwort** eines Kontos der MatCloud. Das Passwort wird nur für die Anmeldung verwendet und nie
    gespeichert; das Geräte-Token liegt geschützt (Windows: DPAPI, macOS: Schlüsselbund).
-3. Hat **ThixLauncher** ThixWrite installiert, ist es beim ersten Start schon angemeldet.
+3. Hat **MatLauncher** ThixWrite installiert, ist es beim ersten Start schon angemeldet.
 
 Abmelden unter *Einstellungen › Cloud* entfernt diesen Computer aus Ihrem Konto; Ihre Dokumente bleiben, wo sie sind.
 
@@ -509,9 +509,9 @@ Text (.txt) oder CSV fragt die App, ob ohne Kennwort gespeichert werden soll.
 - Updates kommen automatisch aus dem eigenen Kanal (`release-channel` für main, `nightly-channel` für dev) und werden
   installiert, wenn ThixWrite geschlossen wird – nie mitten in der Arbeit. „Jetzt installieren“ (Einstellungen › Updates)
   schließt alle Fenster und startet die App danach mit den geöffneten Dokumenten wieder.
-- ThixLauncher kann die Apps installieren (je App eigenes Manifest `<app>-update.json`, siehe Plan Abschnitt 6).
+- MatLauncher kann die Apps installieren (je App eigenes Manifest `<app>-update.json`, siehe Plan Abschnitt 6).
 
-**Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
+**Ohne Fenster** (MatLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `src/<App>/installer.json` und im Update-Manifest unter `installer`):
 
 ```
