@@ -630,6 +630,10 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   `THIXDATA_JACKCESS_CLASSPATH`) checks .accdb and .mdb with Jackcess/Check.java (also the queries as Jackcess reads them). Fixtures/make-fixtures.ps1
   made jet4-types.mdb (ADO) and jet4-queries.mdb (DAO) with Jet; `AccessQueryTests` compare ThixData's rows, the SQL read back, Jet's own text of
   every query (ADOX) and Jackcess's with those of Jet's rows.
+- **The engine as packages** (MatOffice's Base opens Access and SQLite files with it in MatCloud): ThixData.Core, ThixData.Access and ThixOffice.Core
+  are published with ONE package version, `ThixDataEngineVersion` in `src/ThixData.Engine.props` (imported by the three projects; it sets only
+  `PackageVersion`, the assemblies of the desktop apps keep their versions). `.github/workflows/data-engine.yml` tests ThixData.Core on Linux and
+  publishes a new version to GitHub Packages with the tag `ThixData.Engine/v<version>`; a change without a new version is published with the next one.
 - **UI:** `DataEditor` = navigation pane | tabs of open objects (`IObjectView`: datasheet, design, query, relationships, info), contextual tabs
   (Tabellenfelder, Entwurf, Abfrageentwurf, Beziehungsentwurf); `DatasheetGrid` draws itself and hosts one TextBox editor; leaving a typed new row
   (Enter on its last field, ↓, another row, Umschalt+Eingabe) saves it. Snapshot scenes `main-design`, `main-query`, `main-sql`,

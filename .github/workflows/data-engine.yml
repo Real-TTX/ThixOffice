@@ -1,0 +1,90 @@
+name: data-engine
+
+# ThixData's engine as packages for the web (src/ThixData.Engine.props: ThixData.Core, ThixData.Access and the shared ThixOffice.Core, ONE version):
+# MatOffice's Base opens Access and SQLite files with it (MatCloud docs/OFFICE-IN-MATCLOUD.md phase 4). Every run tests ThixData.Core on Linux (the
+# Jet and Jackcess oracles skip themselves there). A push to dev or main publishes a version that is not published yet to GitHub Packages
+# (nuget.pkg.github.com/Real-TTX) and tags its commit ThixData.Engine/v<version>. ThixOffice.Core changes with every app: a change without a new
+# ThixDataEngineVersion is NOT an error here – it is only published with the next version (a published version never changes).
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixData.Core/**'
+      - 'src/ThixData.Access/**'
+      - 'src/ThixOffice.Core/**'
+      - 'src/ThixData.Engine.props'
+      - 'tests/ThixData.Core.Tests/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/data-engine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages
+
+concurrency:
+  group: data-engine-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: dotnet test tests/ThixData.Core.Tests -c Release --logger GitHubActions
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/ThixData.Core/ThixData.Core.csproj -getProperty:PackageVersion | tr -d '[:space:]')
+          tag="ThixData.Engine/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "published=yes" >> "$GITHUB_OUTPUT"
+            if git diff --quiet "$tag" HEAD -- src/ThixData.Core src/ThixData.Access src/ThixOffice.Core src/ThixData.Engine.props; then
+              echo "ThixData.Engine $v is published and unchanged."
+            else
+              echo "::notice::The engine changed since $tag: raise ThixDataEngineVersion in src/ThixData.Engine.props to publish it."
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### ThixData.Engine\n\n- version: `%s`\n' "$v" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack
+        run: |
+          for p in ThixOffice.Core ThixData.Access ThixData.Core; do
+            dotnet pack "src/$p/$p.csproj" -c Release -o out
+          done
+
+      - name: Publish to GitHub Packages and tag
+        if: steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          for id in ThixOffice.Core ThixData.Access ThixData.Core; do
+            dotnet nuget push "out/$id.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThixData.Engine
+          path: out/*.nupkg

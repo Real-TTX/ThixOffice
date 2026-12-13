@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\ThixData.Engine.props" />
+
   <!--
     The shared core of every ThixOffice app (ThixWrite, ThixCalc, ThixShow): the app definition, the commands, the
     document files, the recent documents, settings, policies, setup, file types, autostart, updates and the copy of the

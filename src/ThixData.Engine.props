@@ -1,0 +1,19 @@
+<Project>
+
+  <!--
+    ThixData's engine as packages for the web (MatOffice's Base opens Access and SQLite files in MatCloud, MatCloud docs/OFFICE-IN-MATCLOUD.md phase 4):
+    ThixData.Core (schema, the SQLite working copy, Access SQL, the session, the document), ThixData.Access (Access files without Access) and the shared
+    ThixOffice.Core they stand on – three packages with ONE version. Imported by the three projects; it sets the PACKAGE version only, so the assemblies of
+    the desktop apps keep their own versions. CI (.github/workflows/data-engine.yml) publishes a version that is not published yet and tags its commit
+    ThixData.Engine/v<version>; a change without a new version here is published with the next one.
+  -->
+  <PropertyGroup>
+    <ThixDataEngineVersion>1.0.0</ThixDataEngineVersion>
+    <PackageVersion>$(ThixDataEngineVersion)</PackageVersion>
+    <IsPackable>true</IsPackable>
+    <Authors>Matthias Schmoldt</Authors>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixOffice</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+</Project>

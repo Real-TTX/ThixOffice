@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\ThixData.Engine.props" />
+
   <!--
     Microsoft Access databases without Access: the file format of Jet 3 (Access 97, read), Jet 4 (Access 2000-2003, .mdb) and ACE
     (Access 2007 and later, .accdb) read and written in C# with the BCL only - pages, table definitions, rows, long values, indexes with

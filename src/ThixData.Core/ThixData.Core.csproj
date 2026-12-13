@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\ThixData.Engine.props" />
+
   <!--
     ThixData without UI: its app definition (accent, document types) and the database's core – the schema model (Model: tables, fields with
     Access's data types, indexes, relationships, queries), the working copy every database is edited in (Store: one SQLite file per open
