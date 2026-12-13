@@ -38,7 +38,7 @@ public sealed record CloudStatus(CloudState State, string Message);
 /// The connection of an office app to MatCloud, the same for every app of the suite: the app signs in as its
 /// <see cref="OfficeAppDefinition.CloudAppId"/> (ThixWrite = <c>write</c>) and reaches the Drive of its account through
 /// <see cref="DriveService"/>. Signing in – in the browser with a code (first), with user name and password (second), or with the
-/// sign-in ThixLauncher left when it installed the app (redeemed silently at the start) – and out, the account, the state.
+/// sign-in MatLauncher left when it installed the app (redeemed silently at the start) – and out, the account, the state.
 /// A device the cloud removed (401) is signed out here too; an app or Drive the administration switched off (403) is shown as
 /// such. The device token is kept protected (<see cref="TokenStore"/>, one entry per app); a password is used once and never
 /// stored. Nothing here logs a token or a password. Every entry checks the policy DisableCloud first.
@@ -168,7 +168,7 @@ public static class CloudService
     }
 
     /// <summary>
-    /// At the start: the sign-in ThixLauncher left when it installed the app (<see cref="CloudHandoff"/>). While the app is not signed
+    /// At the start: the sign-in MatLauncher left when it installed the app (<see cref="CloudHandoff"/>). While the app is not signed
     /// in, it fetches its own token with it – no browser. The hand-over is removed when it was used or had expired, and kept when
     /// the cloud did not answer (the next start tries again). Returns the account it signed in with, or null. Never throws.
     /// </summary>
@@ -205,19 +205,19 @@ public static class CloudService
         }
         catch (Exception exception) when (exception is CloudException or HttpRequestException or TaskCanceledException or JsonException)
         {
-            Log.Warning($"The sign-in of ThixLauncher could not be fetched ({exception.GetType().Name}); trying again at the next start");
+            Log.Warning($"The sign-in of MatLauncher could not be fetched ({exception.GetType().Name}); trying again at the next start");
             return null;
         }
 
         CloudHandoff.Remove(app);
         if (login is null || IsConnected)
         {
-            Log.Info("The sign-in of ThixLauncher was used or had expired");
+            Log.Info("The sign-in of MatLauncher was used or had expired");
             return null;
         }
 
         SignedIn(url, login);
-        Log.Info("Connected with the sign-in of ThixLauncher");
+        Log.Info("Connected with the sign-in of MatLauncher");
         return login.Account.DisplayName.Length > 0 ? login.Account.DisplayName : login.Account.UserName;
     }
 

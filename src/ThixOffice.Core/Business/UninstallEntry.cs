@@ -4,7 +4,7 @@ using ThixOffice.Core.Models;
 namespace ThixOffice.Core.Business;
 
 /// <summary>
-/// The entry of an app in "Installierte Apps" (HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\&lt;App&gt;). ThixLauncher
+/// The entry of an app in "Installierte Apps" (HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\&lt;App&gt;). MatLauncher
 /// finds an installed app by exactly these values: DisplayVersion (the version it compares), InstallLocation (the program
 /// folder), DisplayIcon ("&lt;exe&gt;,0", the program if the folder is not named), UninstallString and QuietUninstallString.
 /// </summary>

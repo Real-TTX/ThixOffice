@@ -12,7 +12,7 @@ using static ThixMail.Tests.TestData;
 namespace ThixMail.Tests;
 
 /// <summary>
-/// ThixMail's install options (SETUP-08: its installer.json, what the setup assistant and ThixLauncher ask) and "Anwendung ins Tray minimieren": on by
+/// ThixMail's install options (SETUP-08: its installer.json, what the setup assistant and MatLauncher ask) and "Anwendung ins Tray minimieren": on by
 /// default – new mail must arrive with the window closed.
 /// </summary>
 public sealed class InstallOptionsTests

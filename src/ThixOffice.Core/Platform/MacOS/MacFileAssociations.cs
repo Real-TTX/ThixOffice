@@ -9,7 +9,7 @@ namespace ThixOffice.Core.Platform.MacOS;
 /// macOS (SETUP-08): the bundle declares its document types in Info.plist (CFBundleDocumentTypes from
 /// scripts/macos-document-types/&lt;id&gt;.plist, rank Alternate), so it is offered in "Öffnen mit"; <see cref="MakeDefault"/>
 /// makes it the app that opens the types the user chose (Launch Services, per user) – "&lt;App&gt; --configure --file-types=…",
-/// which ThixLauncher calls after it copied the bundle.
+/// which MatLauncher calls after it copied the bundle.
 /// </summary>
 [SupportedOSPlatform("macos")]
 internal static partial class MacFileAssociations

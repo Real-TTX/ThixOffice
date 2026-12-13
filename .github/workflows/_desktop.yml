@@ -213,7 +213,7 @@ jobs:
     steps:
       # The app's installer.json (SETUP-08: what the setup offers – desktop shortcut, autostart, automatic updates,
       # "Anwendung ins Tray minimieren", file types) goes
-      # into the manifest as "installer", where ThixLauncher and ThixInstall read it before a quiet install.
+      # into the manifest as "installer", where MatLauncher and ThixInstall read it before a quiet install.
       - uses: actions/checkout@v4
         with:
           path: source

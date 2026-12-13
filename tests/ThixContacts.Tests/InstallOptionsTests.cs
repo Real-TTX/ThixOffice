@@ -11,7 +11,7 @@ using static ThixContacts.Tests.TestData;
 namespace ThixContacts.Tests;
 
 /// <summary>
-/// ThixContacts' install options (SETUP-08: its installer.json, what the setup assistant and ThixLauncher ask) and "Anwendung ins Tray minimieren":
+/// ThixContacts' install options (SETUP-08: its installer.json, what the setup assistant and MatLauncher ask) and "Anwendung ins Tray minimieren":
 /// off by default – an ordinary program, closing its window ends it.
 /// </summary>
 public sealed class InstallOptionsTests

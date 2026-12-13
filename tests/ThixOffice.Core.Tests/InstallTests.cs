@@ -5,7 +5,7 @@ using ThixOffice.Core.Models;
 namespace ThixOffice.Core.Tests;
 
 /// <summary>
-/// The rules of the setup in an in-memory registry (on every system): the uninstall entry exactly as ThixLauncher reads it,
+/// The rules of the setup in an in-memory registry (on every system): the uninstall entry exactly as MatLauncher reads it,
 /// the document types ("Öffnen mit" for every supported type, the default only for the chosen ones), autostart, the install
 /// options of SETUP-08 (installer.json, the command line). On Windows the whole install and uninstall runs in a temporary folder.
 /// </summary>
@@ -15,7 +15,7 @@ public sealed class InstallTests
     private const string ProgramFolder = @"C:\Users\Anna\AppData\Local\Programs\ThixTest";
 
     [Fact]
-    public void The_uninstall_entry_has_what_ThixLauncher_reads()
+    public void The_uninstall_entry_has_what_MatLauncher_reads()
     {
         using var data = new TestData();
         UninstallEntry.Write(data.Registry, TestApp.Definition, Executable, ProgramFolder, "0.1.42-20261118", 40 * 1024 * 1024);
@@ -67,7 +67,7 @@ public sealed class InstallTests
         Assert.Equal("OtherEditor.Text", data.Registry.GetValue(@"Software\Classes\.tst", ""));
         Assert.Empty(FileAssociations.Defaults(data.Registry, TestApp.Definition));
 
-        // The user chose the type in the setup (or ThixLauncher passed --file-types=.tst).
+        // The user chose the type in the setup (or MatLauncher passed --file-types=.tst).
         FileAssociations.Register(data.Registry, TestApp.Definition, Executable, null, defaults: [".TST"]);
         Assert.True(FileAssociations.IsDefaultFor(data.Registry, TestApp.Definition.SaveType));
         Assert.Equal([".tst"], FileAssociations.Defaults(data.Registry, TestApp.Definition));
@@ -294,7 +294,7 @@ public sealed class InstallTests
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--desktop-shortcut=yes"])); // options without --quiet/--update/--configure
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--uninstall", "--file-types=none"]));
 
-        // "Anwendung ins Tray minimieren" and the start at sign-in (ThixLauncher passes them to --quiet and, on macOS, to --configure)
+        // "Anwendung ins Tray minimieren" and the start at sign-in (MatLauncher passes them to --quiet and, on macOS, to --configure)
         var tray = InstallerOptions.Parse(["--quiet", "--autostart=yes", "--minimize-to-tray=no", "--start"]);
         Assert.Equal(((bool?)true, (bool?)false), (tray.Choices.Autostart, tray.Choices.MinimizeToTray));
         Assert.Equal(["--autostart=yes", "--minimize-to-tray=no"], InstallerOptions.ToArguments(tray.Choices));

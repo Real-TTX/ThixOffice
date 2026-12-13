@@ -82,7 +82,7 @@ public sealed class CloudTests
     }
 
     [Fact]
-    public async Task The_hand_over_of_ThixLauncher_signs_in_once_and_is_removed()
+    public async Task The_hand_over_of_MatLauncher_signs_in_once_and_is_removed()
     {
         using var data = new TestData();
         var cloud = Use(new SampleCloud());

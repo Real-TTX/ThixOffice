@@ -179,7 +179,7 @@ public sealed record OfficeAppDefinition
     /// <summary>The setup that CI publishes: <c>ThixWriteSetup.exe</c> (the program itself under another name).</summary>
     public string SetupFileName => Name + "Setup.exe";
 
-    /// <summary>The key of the entry in "Installierte Apps" below HKCU (ThixLauncher looks for it).</summary>
+    /// <summary>The key of the entry in "Installierte Apps" below HKCU (MatLauncher looks for it).</summary>
     public string UninstallKey => $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{Name}";
 
     /// <summary>The machine policies (DWORD values): <c>SOFTWARE\Policies\ThixWrite</c> below HKLM.</summary>

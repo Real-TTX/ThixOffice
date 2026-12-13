@@ -10,7 +10,7 @@ namespace ThixOffice.Core.Business;
 /// Windows only (macOS: the app bundle, <see cref="MacAppBundle"/>). Every app of the suite installs itself – like ThixNote –
 /// without a separate installer: the published ThixWrite.exe is the setup. Started from anywhere else it copies itself to
 /// %LocalAppData%\Programs\&lt;App&gt; (per user, no administrator rights), writes the document icon, creates the Start menu
-/// entry, the entry in "Installierte Apps" (<see cref="UninstallEntry"/>, what ThixLauncher reads), the document types
+/// entry, the entry in "Installierte Apps" (<see cref="UninstallEntry"/>, what MatLauncher reads), the document types
 /// (<see cref="FileAssociations"/>: "Öffnen mit") and – as the install options say (<see cref="InstallerOptions"/>, SETUP-08) –
 /// a desktop shortcut, the start at sign-in, automatic updates, "Anwendung ins Tray minimieren" and the types the app opens by default. "--update" replaces the program silently,
 /// "--uninstall" removes every one of them, "--quiet" asks nothing.

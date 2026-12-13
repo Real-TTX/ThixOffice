@@ -32,7 +32,7 @@ Das Skript rendert mit dem installierten Microsoft Edge (headless) nach
 - `branding/<id>/png/` – App-Icon 16–1024 px, macOS-Varianten `-mac-*` (mit Apples Rand; `scripts/package-macos.sh` baut
   daraus das `.icns`), Dateisymbol `-document-*` und `-document-mac-*`, das Logo mit Wortmarke `-full.png`;
 - `branding/<id>/<id>.ico` und `<id>-document.ico` (16–256 px);
-- `branding/launcher/<id>.png` (256 px) – für ThixLauncher (`src/ThixLauncher/Assets/apps/<id>.png`);
+- `branding/launcher/<id>.png` (256 px) – für MatLauncher (`src/MatLauncher/Assets/apps/<id>.png`);
 - `src/<App>/Assets/` (`<id>.ico`, `<id>-document.ico`, `logo-256.png`, `logo-64.png`), sobald es das Projekt der App gibt.
 
 Farben in den SVGs sind Markenfarben, keine Oberflächenfarben: die Oberfläche selbst nimmt Farben nur aus MatDesktop

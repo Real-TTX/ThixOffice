@@ -18,7 +18,7 @@
     </StackPanel>
     <controls:InfoBar x:Name="Message" />
 
-    <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – ThixLauncher meldet die App beim Installieren schon an.">
+    <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – MatLauncher meldet die App beim Installieren schon an.">
       <TextBox x:Name="ServerUrlBox" Watermark="https://" AutomationProperties.Name="Adresse der MatCloud" />
     </mat:MatFormField>
     <mat:MatFormField x:Name="DeviceNameField" Label="Name dieses Geräts" controls:FormErrors.Field="DeviceName" Hint="So erscheint dieser Computer in der MatCloud unter „Geräte“.">

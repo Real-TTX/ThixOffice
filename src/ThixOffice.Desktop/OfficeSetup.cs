@@ -11,7 +11,7 @@ namespace ThixOffice.Desktop;
 /// The Windows setup of every app in MatDesktop's setup window (SETUP-01, SETUP-02): one window for install, update and
 /// uninstall, 600 × 560, the footer with "Version x · channel" (SETUP-07). Install: Welcome (per user, no administrator
 /// rights, where to: SETUP-03) → Options (what the app's installer.json offers, SETUP-08: desktop shortcut, automatic
-/// updates, the start at sign-in, "Anwendung ins Tray minimieren", a switch per document type – the same questions ThixLauncher
+/// updates, the start at sign-in, "Anwendung ins Tray minimieren", a switch per document type – the same questions MatLauncher
 /// asks, each as the app's default) → Progress → Finish. Update: Welcome with the installed and the new version → Progress → Finish. Uninstall:
 /// what goes and "Auch meine Einstellungen löschen" (off; documents are never deleted) → Progress → Finish (SETUP-04).
 /// The work (InstallService) runs on a background task and reports its steps.
@@ -110,7 +110,7 @@ public static class OfficeSetup
 
     /// <summary>
     /// The switches of the Options step from the install options (installer.json, SETUP-08), each as its default: the same
-    /// questions ThixLauncher asks before it installs quietly. A document type is "type:.docx".
+    /// questions MatLauncher asks before it installs quietly. A document type is "type:.docx".
     /// </summary>
     internal static IEnumerable<MatSetupOption> Options(OfficeAppDefinition definition)
     {
@@ -153,7 +153,7 @@ public static class OfficeSetup
 
     private const string FileTypeKey = "type:";
 
-    /// <summary>The key of "Anwendung ins Tray minimieren" (the same as in ThixLauncher's install dialog).</summary>
+    /// <summary>The key of "Anwendung ins Tray minimieren" (the same as in MatLauncher's install dialog).</summary>
     private const string TrayKey = "tray";
 
     /// <summary>A note under the text of a step, in the tint of information.</summary>

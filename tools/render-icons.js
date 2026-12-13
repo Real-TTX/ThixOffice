@@ -1,5 +1,5 @@
 // Renders the logos of every app of ThixOffice (branding/<id>/*.svg) into every file the apps, the packages and
-// ThixLauncher need, with the installed Microsoft Edge (headless).
+// MatLauncher need, with the installed Microsoft Edge (headless).
 //
 //   cd tools && npm install && node render-icons.js [--preview <file.png>]
 //
@@ -14,7 +14,7 @@
 //   branding/<id>/png/<id>-document-<size>.png   document icon 16 … 1024 (and -document-mac-<size> for the .icns)
 //   branding/<id>/png/<id>-full.png              logo with word mark
 //   branding/<id>/<id>.ico, <id>-document.ico    Windows icons (16-256)
-//   branding/launcher/<id>.png                   256 px tile for ThixLauncher (its Assets/apps/<id>.png)
+//   branding/launcher/<id>.png                   256 px tile for MatLauncher (its Assets/apps/<id>.png)
 //   src/<Name>/Assets/{<id>.ico, <id>-document.ico, logo-256.png, logo-64.png}   when the app's project exists
 // --preview <file>: one sheet with every app at 16, 20, 24, 32, 48, 64 and 256 px on light and dark, to LOOK at.
 'use strict';
