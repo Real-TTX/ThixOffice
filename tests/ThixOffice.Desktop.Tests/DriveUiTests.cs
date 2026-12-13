@@ -13,13 +13,13 @@ using ThixOffice.Desktop.Shell;
 namespace ThixOffice.Desktop.Tests;
 
 /// <summary>
-/// MatCloud and ThixDrive in the window, against a cloud in memory: the places of Öffnen and Speichern unter, the sign-in, the
+/// MatCloud and MatDrive in the window, against a cloud in memory: the places of Öffnen and Speichern unter, the sign-in, the
 /// browser in both modes, the title bar's state, the conflict question, a waiting upload when closing, the Cloud tab, the policy.
 /// </summary>
 public sealed class DriveUiTests
 {
     [AvaloniaFact]
-    public async Task The_ThixDrive_place_shows_the_sign_in_until_signed_in_and_then_the_folders_and_documents()
+    public async Task The_MatDrive_place_shows_the_sign_in_until_signed_in_and_then_the_folders_and_documents()
     {
         using var data = new TestData();
         var cloud = Use(SampleCloud.WithSampleDrive());
@@ -45,21 +45,21 @@ public sealed class DriveUiTests
         TestData.Settle();
 
         Assert.Equal(["Privat", "Projekte", "Rechnungen", "Brief.tst"], browser.Rows.Select(row => row.Name)); // folders first, only the app's type
-        Assert.Equal("ThixDrive", browser.CrumbText);
+        Assert.Equal("MatDrive", browser.CrumbText);
         Assert.Equal("folder", browser.Rows[0].Icon);
         Assert.Equal("", signIn.PasswordField.Text); // the password is not kept
         Assert.Equal(CloudIndicatorKind.SignedIn, window.CloudIndicator.Kind);
 
         await browser.NavigateAsync(browser.Rows.Single(row => row.Name == "Projekte").Item.Id);
-        Assert.Equal("ThixDrive › Projekte", browser.CrumbText);
+        Assert.Equal("MatDrive › Projekte", browser.CrumbText);
         await browser.SearchAsync("brief");
         Assert.Equal(["Brief.tst"], browser.Rows.Select(row => row.Name)); // across the Drive, the type filter still applies
         Assert.True(browser.Rows[0].ShowsLocation);
-        Assert.Equal("ThixDrive › Suche: „brief“", browser.CrumbText);
+        Assert.Equal("MatDrive › Suche: „brief“", browser.CrumbText);
     }
 
     [AvaloniaFact]
-    public async Task A_document_opened_from_ThixDrive_comes_into_the_window_and_the_title_bar_says_so()
+    public async Task A_document_opened_from_MatDrive_comes_into_the_window_and_the_title_bar_says_so()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync(new SampleCloud());
@@ -80,7 +80,7 @@ public sealed class DriveUiTests
         Assert.Equal("Hallo aus der Cloud", ((TestTextDocument)window.Document).Text);
         Assert.Equal("Brief.tst", window.DocumentNameText);
         Assert.Equal(CloudIndicatorKind.InDrive, window.CloudIndicator.Kind);
-        Assert.Equal("In ThixDrive", window.CloudIndicator.Text);
+        Assert.Equal("In MatDrive", window.CloudIndicator.Text);
 
         window.Backstage.Open(OfficeWindow.OpenPageId);
         var recent = ((OpenPage)window.Backstage.CurrentPage!).Rows.Single();
@@ -205,7 +205,7 @@ public sealed class DriveUiTests
     }
 
     [AvaloniaFact]
-    public async Task Speichern_unter_into_ThixDrive_adds_the_type_and_asks_before_replacing()
+    public async Task Speichern_unter_into_MatDrive_adds_the_type_and_asks_before_replacing()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync(new SampleCloud());
@@ -242,7 +242,7 @@ public sealed class DriveUiTests
     }
 
     [AvaloniaFact]
-    public async Task Speichern_unter_into_ThixDrive_as_PDF_uploads_a_copy_and_the_document_stays_as_it_is()
+    public async Task Speichern_unter_into_MatDrive_as_PDF_uploads_a_copy_and_the_document_stays_as_it_is()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync(new SampleCloud());
@@ -306,7 +306,7 @@ public sealed class DriveUiTests
     }
 
     [AvaloniaFact]
-    public void Under_the_policy_DisableCloud_the_place_ThixDrive_is_not_offered()
+    public void Under_the_policy_DisableCloud_the_place_MatDrive_is_not_offered()
     {
         using var data = new TestData();
         data.Policies.Add(AccessPolicy.DisableCloud);

@@ -407,7 +407,7 @@ Strg+Umschalt+T hängender Einzug, Strg+Q Absatzformat zurücksetzen (Mac ⌥⌘
   Begleitdatei drive.json – Element-ID, ETag, Server, Konto; Speichern = erst atomar lokal, dann neue Version mit If-Match;
   Konflikt → Als Kopie speichern / Später / Überschreiben; offline → „Nicht hochgeladen“, nie verloren, Wiederholung alle 30 s
   und beim nächsten Öffnen; Kontingent/zu groß als klare Meldung; Speichern unter mit Namenskonflikt → Ersetzen?). Oberfläche:
-  Orte in Öffnen/Speichern unter (Zuletzt verwendet, ThixDrive, Dieser PC), der ThixDrive-Browser (Suche, Typfilter, Sortierung,
+  Orte in Öffnen/Speichern unter (Zuletzt verwendet, MatDrive, Dieser PC), der MatDrive-Browser (Suche, Typfilter, Sortierung,
   Pfad, „Weitere laden“, Aktionen unten), Einstellungen › Cloud, Zustand rechts in der Titelleiste, „Zuletzt verwendet“ mit
   Wolke (öffnet aus dem Drive, offline aus der Arbeitskopie). Geprüft gegen eine MatCloud im Speicher (Tests, Selbsttest,
   Snapshots) und einmal gegen eine echte MatCloud (feature/drive, Wegwerf-Instanz). **Lücken:** Versionen ansehen/wiederherstellen
@@ -433,7 +433,7 @@ Formate, Sortieren/Filtern, Fixieren, bedingte Formatierung, Diagramme, xlsx/csv
   Regeln verwalten), Seite einrichten, Zoom, Link, Notiz, Textimport; Suchen/Ersetzen (gemeinsame Leiste); Zwischenablage (eigen,
   Text, HTML-Tabelle hin und zurück); Filterpfeile mit Werteliste und Sortieren, Auswahlliste der Datenüberprüfung neben der Zelle
   (Alt+Pfeil unten), Notiz-Dreieck mit Anzeige beim Zeigen, Links per Strg+Klick; Drucken mit Vorschau (aktives Blatt, Mappe, Auswahl) und PDF; Hinweise bei CSV und Makros;
-  ThixDrive über die Shell. Gemeinsam gemacht (ThixWrite nutzt sie mit): Skia-Zeichenoperation, Druck- und Exportseite,
+  MatDrive über die Shell. Gemeinsam gemacht (ThixWrite nutzt sie mit): Skia-Zeichenoperation, Druck- und Exportseite,
   Dialograhmen, Suchleiste, Kontextmenüs aus Befehlen, Speichern-Rückfrage des Editors.
 - **Stand Diagramme (2026-11-19): erledigt.** Gemeinsame, UI-freie Komponente `ThixOffice.Charts` (Modell, Datenanbindung über
   `IChartDataSource`, Layout und Zeichnen in die Display-Liste, DrawingML-Teile `c:chartSpace` lesen/schreiben) – ThixShow und
@@ -646,7 +646,7 @@ Präsentations- und Referentenansicht, pptx, danach odp.
   UI-Tests; 200 Folien: Folienwechsel ≈ 9 ms, Miniaturen-Scrollen ≈ 5 ms je Schritt.
   Nachgezogen (2026-11-20): Datei › Exportieren als Bild (PNG/JPEG, alle Folien oder die aktuelle, 1280/1920/3840 Pixel),
   Kopf- und Fußzeile mit Datum (automatisch oder fest), Foliennummer, Fußzeile, „Auf Titelfolie nicht anzeigen“ (Felder bleiben in
-  pptx), Tests der Abläufe Wiederherstellen und ThixDrive,
+  pptx), Tests der Abläufe Wiederherstellen und MatDrive,
   Bildformat › Zuschneiden (der sichtbare Teil bleibt am Platz), Animationen › Effektoptionen › Nach Absatz, Bildschirm/Referentenansicht/Wiederholen bleiben
   zwischen Sitzungen gespeichert (`AppSettings.AppValues`).
   Kern-Lücken geschlossen: Diagramme behalten beim Kopieren zwischen Präsentationen ihre Daten, „Passend skalieren“ verkleinert die
@@ -663,8 +663,8 @@ Präsentations- und Referentenansicht, pptx, danach odp.
 
 - **Stand (2026-11-24): erledigt (dev).** ThixWrite, ThixCalc und ThixShow öffnen mit „Mit Kennwort verschlüsseln“ geschützte .docx/.xlsx/.xlsm/
   .pptx/.pptm (Agile- und Standard-Verschlüsselung, [MS-OFFCRYPTO]) nach Eingabe des Kennworts wie Word (Dialog „Kennwort“, falsches Kennwort am Feld,
-  erneuter Versuch; Abbrechen öffnet nichts) – lokal, aus ThixDrive, aus „Zuletzt verwendet“ und übergebene Dateien. Speichern, Speichern unter,
-  ThixDrive und Wiederherstellungsdateien bleiben verschlüsselt (Agile wie aktuelles Office); Speichern als Typ ohne Kennwort (.txt/.csv) fragt
+  erneuter Versuch; Abbrechen öffnet nichts) – lokal, aus MatDrive, aus „Zuletzt verwendet“ und übergebene Dateien. Speichern, Speichern unter,
+  MatDrive und Wiederherstellungsdateien bleiben verschlüsselt (Agile wie aktuelles Office); Speichern als Typ ohne Kennwort (.txt/.csv) fragt
   „Ohne Kennwort speichern?“. Kennwort setzen/entfernen: „Mit Kennwort verschlüsseln“ (Überprüfen › Schützen in allen drei Apps,
   Speichern unter › Dieser PC, Suche), Schloss in der Titelleiste. Eine geschützte Wiederherstellungsdatei wird beim Start nach dem Kennwort gefragt
   (Abbrechen behält sie, „Verwerfen“ löscht sie). Ältere Verschlüsselung, IRM und Binärformate (.doc/.xls/.ppt) werden
@@ -963,7 +963,7 @@ gespeist über den Sync von MatCloud.** Mail-Konten zuerst über **IMAP und SMTP
     ThixContacts folgt denselben Regeln (auch dort ging bisher ein lokaler Kontakt verloren, der zwischen zwei Anmeldungen am selben Konto entstand).
   - **Anmeldung als Angebot:** über Kalender und Personen eine schmale Leiste „Mit MatCloud auf allen Geräten synchronisieren – … nur auf diesem
     Computer“ mit „Anmelden“ und „Nicht mehr anzeigen“; die Texte der Anmeldung kommen von der App (`OfficeAppDefinition.CloudPurpose/CloudIntro/
-    CloudSignedInText`: ThixMail spricht von Kalender, Kontakten und Einstellungen, nicht von ThixDrive). Einladungen, Besprechungen, Erinnerungen,
+    CloudSignedInText`: ThixMail spricht von Kalender, Kontakten und Einstellungen, nicht von MatDrive). Einladungen, Besprechungen, Erinnerungen,
     Adressvorschläge und „Zu Kontakten hinzufügen“ arbeiten lokal.
   - **Menüband je Modul wie Outlook:** die Hülle kann Registerkarten austauschen (`OfficeRibbonBinding.ShowTabs`, `OfficeEditor.RibbonBound`): E-Mail
     Start | Senden/Empfangen | Ordner | Ansicht, Kalender Start | Ansicht, Personen Start | Ordner | Ansicht (ThixContacts' Karten). Start der E-Mail:

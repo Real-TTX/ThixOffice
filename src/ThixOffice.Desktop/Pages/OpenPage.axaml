@@ -6,8 +6,8 @@
              x:Class="ThixOffice.Desktop.Pages.OpenPage">
   <!--
     Datei › Öffnen with places like Word: "Zuletzt verwendet" (the recent list by the house rules for lists: the toolbar above – search,
-    sort –, the list – ThixDrive documents with a cloud –, the actions below at the left from positive to negative, "Aus Liste
-    entfernen" and "Nicht gefundene entfernen" set apart), "ThixDrive" (the DriveBrowser; hidden for an app without the cloud or under
+    sort –, the list – MatDrive documents with a cloud –, the actions below at the left from positive to negative, "Aus Liste
+    entfernen" and "Nicht gefundene entfernen" set apart), "MatDrive" (the DriveBrowser; hidden for an app without the cloud or under
     the policy DisableCloud) and "Dieser PC" (Durchsuchen: the system's dialog, and the folders used last).
   -->
   <UserControl.Styles>
@@ -31,8 +31,8 @@
       <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="Zuletzt verwendet">
         <controls:IconLabel Icon="clock" Text="Zuletzt verwendet" />
       </ListBoxItem>
-      <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="ThixDrive">
-        <controls:IconLabel Icon="cloud" Text="ThixDrive" />
+      <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="MatDrive">
+        <controls:IconLabel Icon="cloud" Text="MatDrive" />
       </ListBoxItem>
       <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="Dieser PC">
         <controls:IconLabel Icon="monitor" Text="Dieser PC" />
@@ -99,7 +99,7 @@
         </Panel>
       </DockPanel>
 
-      <!-- ThixDrive: the browser is made when the place is chosen -->
+      <!-- MatDrive: the browser is made when the place is chosen -->
       <ContentControl x:Name="DrivePlace" IsVisible="False" />
 
       <!-- Dieser PC -->

@@ -9,7 +9,7 @@ using static ThixOffice.Core.Tests.CloudTests;
 namespace ThixOffice.Core.Tests;
 
 /// <summary>
-/// Documents in ThixDrive against a cloud in memory: browsing, the working copy and its sidecar, saving with If-Match, the conflict
+/// Documents in MatDrive against a cloud in memory: browsing, the working copy and its sidecar, saving with If-Match, the conflict
 /// (overwrite, copy), offline (saved here, uploaded later, never replaced by a download), quota, save as, recent entries, the names.
 /// </summary>
 public sealed class DriveTests
@@ -62,7 +62,7 @@ public sealed class DriveTests
         Assert.Equal(file.Id, document.Drive!.ItemId);
         Assert.Equal(file.ETag, document.Drive.ETag);
         Assert.Equal(DriveSyncState.Uploaded, document.DriveState);
-        Assert.Equal("ThixDrive: /Brief.tst", document.LocationText);
+        Assert.Equal("MatDrive: /Brief.tst", document.LocationText);
         var sidecar = DriveService.ReadSidecar(Path.GetDirectoryName(document.FilePath!)!);
         Assert.Equal(file.Id, sidecar!.ItemId);
         Assert.False(sidecar.IsUploadPending);
@@ -70,7 +70,7 @@ public sealed class DriveTests
         var recent = Assert.Single(RecentDocuments.List());
         Assert.True(recent.Document.IsInDrive);
         Assert.Equal(file.Id, recent.Document.Drive!.ItemId);
-        Assert.Equal("ThixDrive › /", recent.Document.Folder);
+        Assert.Equal("MatDrive › /", recent.Document.Folder);
         Assert.True(recent.Exists);
         Assert.DoesNotContain(document.FilePath!, RecentDocuments.RecentFolders().Select(folder => folder + Path.DirectorySeparatorChar + "Brief.tst"));
     }
@@ -182,7 +182,7 @@ public sealed class DriveTests
     }
 
     [Fact]
-    public async Task A_recent_ThixDrive_document_opens_from_its_working_copy_when_the_cloud_is_away()
+    public async Task A_recent_MatDrive_document_opens_from_its_working_copy_when_the_cloud_is_away()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync(new SampleCloud());
@@ -270,7 +270,7 @@ public sealed class DriveTests
     }
 
     [Fact]
-    public async Task Saving_a_ThixDrive_document_on_this_computer_makes_it_a_local_file()
+    public async Task Saving_a_MatDrive_document_on_this_computer_makes_it_a_local_file()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync(new SampleCloud());

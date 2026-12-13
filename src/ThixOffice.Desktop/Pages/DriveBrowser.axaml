@@ -4,7 +4,7 @@
              xmlns:controls="using:ThixOffice.Desktop.Controls"
              x:Class="ThixOffice.Desktop.Pages.DriveBrowser">
   <!--
-    The place ThixDrive of Öffnen and Speichern unter (one control, two modes), by the house rules for lists: the toolbar ABOVE (search
+    The place MatDrive of Öffnen and Speichern unter (one control, two modes), by the house rules for lists: the toolbar ABOVE (search
     across the Drive, the type filter – the app's documents by default –, the order), the breadcrumbs, the list of folders and files
     (type icon, name, modified, size; a double click opens a folder or the file), "Weitere laden" below the list, then – in the save
     mode – the file name and type, and the actions left-aligned from positive to negative: Öffnen / Speichern, Neuer Ordner,
@@ -18,8 +18,8 @@
     <DockPanel x:Name="BrowserPlace">
       <!-- Toolbar above the list: search, type, order -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
-        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="In ThixDrive suchen"
-                 AutomationProperties.Name="In ThixDrive suchen" Width="320" HorizontalAlignment="Left" />
+        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="In MatDrive suchen"
+                 AutomationProperties.Name="In MatDrive suchen" Width="320" HorizontalAlignment="Left" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
           <mat:MatIcon Icon="filter" Size="16" Foreground="{DynamicResource Mat.TextMuted}" VerticalAlignment="Center" />
           <ComboBox x:Name="TypeChoice" AutomationProperties.Name="Dateityp" />
@@ -35,7 +35,7 @@
         </StackPanel>
       </Grid>
 
-      <!-- Where the list is: ThixDrive › Projekte › 2026, or the search -->
+      <!-- Where the list is: MatDrive › Projekte › 2026, or the search -->
       <WrapPanel DockPanel.Dock="Top" x:Name="Crumbs" Margin="0,0,0,6" />
 
       <!-- Below the list: more, the name to save as, the message, the actions -->
@@ -81,7 +81,7 @@
 
       <Panel>
         <TextBlock x:Name="EmptyText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" Margin="12,10" IsVisible="False" />
-        <ListBox x:Name="List" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatChoiceRow}" AutomationProperties.Name="ThixDrive">
+        <ListBox x:Name="List" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatChoiceRow}" AutomationProperties.Name="MatDrive">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <Grid ColumnDefinitions="40,*,150,90" Margin="0,6">

@@ -48,7 +48,7 @@ public static class OfficeSnapshot
 
     private static readonly string[] SetupPictures = ["setup-welcome", "setup-options", "setup-update", "setup-uninstall"];
 
-    /// <summary>The pictures of MatCloud and ThixDrive (an app with a cloud id): drawn against the sample cloud in memory.</summary>
+    /// <summary>The pictures of MatCloud and MatDrive (an app with a cloud id): drawn against the sample cloud in memory.</summary>
     private static readonly string[] CloudPictures =
     [
         "backstage-open-signin", "backstage-open-drive", "backstage-saveas-drive", "backstage-settings-cloud", "main-drive-pending", "dialog-drive-conflict",
@@ -291,8 +291,8 @@ public static class OfficeSnapshot
     }
 
     /// <summary>
-    /// MatCloud and ThixDrive against the sample cloud in memory: the sign-in in the place ThixDrive (not signed in yet), then signed in
-    /// the place ThixDrive of Öffnen and of Speichern unter, Einstellungen › Cloud, a document whose save waits for its upload (the title
+    /// MatCloud and MatDrive against the sample cloud in memory: the sign-in in the place MatDrive (not signed in yet), then signed in
+    /// the place MatDrive of Öffnen and of Speichern unter, Einstellungen › Cloud, a document whose save waits for its upload (the title
     /// bar says "Nicht hochgeladen") and the question after a conflict.
     /// </summary>
     private static void RenderCloud(OfficeApplication app, OfficeWindow window, string folder, string theme, SnapshotReport report)
@@ -330,12 +330,12 @@ public static class OfficeSnapshot
         var name = document.Title;
         document.SetDrive(new DriveOrigin { ServerUrl = SampleCloud.ServerUrl, UserName = SampleCloud.UserName, ItemId = 4711, Name = name, Location = "/Projekte", IsUploadPending = true }, DriveSyncState.NotUploaded);
         CloudService.ShowStatusForSnapshot(new CloudStatus(CloudState.Offline, "Offline – die MatCloud ist nicht erreichbar"));
-        window.ShowMessage($"„{name}“ ist auf diesem Computer gespeichert, aber noch nicht in ThixDrive: Die MatCloud ist nicht erreichbar. Es wird hochgeladen, sobald sie wieder erreichbar ist.", InfoSeverity.Warning, isClosable: true);
+        window.ShowMessage($"„{name}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive: Die MatCloud ist nicht erreichbar. Es wird hochgeladen, sobald sie wieder erreichbar ist.", InfoSeverity.Warning, isClosable: true);
         Settle(window, waitLonger: true);
         Save(window, folder, $"{id}-main-drive-pending-{theme}.png", report);
         window.ShowMessage(null);
 
-        _ = DriveDialogs.AskConflictAsync(window, name, $"„{name}“ wurde in ThixDrive inzwischen geändert (von „LAPTOP-BERT“).");
+        _ = DriveDialogs.AskConflictAsync(window, name, $"„{name}“ wurde in MatDrive inzwischen geändert (von „LAPTOP-BERT“).");
         Settle(window);
         var dialog = window.OwnedWindows.OfType<QuestionDialog>().Single();
         Settle(dialog);

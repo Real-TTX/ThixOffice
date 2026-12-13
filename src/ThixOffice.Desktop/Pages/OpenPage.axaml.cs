@@ -8,7 +8,7 @@ using ThixOffice.Desktop.Shell;
 
 namespace ThixOffice.Desktop.Pages;
 
-/// <summary>A row of "Zuletzt verwendet" as the list shows it (a ThixDrive document has a cloud for its icon).</summary>
+/// <summary>A row of "Zuletzt verwendet" as the list shows it (a MatDrive document has a cloud for its icon).</summary>
 public sealed record RecentRow(string Path, string FileName, string Folder, string State, bool IsPinned, bool Exists, bool IsInDrive = false)
 {
     public string Icon => !Exists ? "alert" : IsInDrive ? "cloud" : "file-text";
@@ -24,7 +24,7 @@ public enum DocumentPlace
 
 /// <summary>
 /// Datei › Öffnen: the places "Zuletzt verwendet" (search, sort, pin, show in the folder, remove from the list, remove the ones that
-/// are gone; ThixDrive documents open from the Drive), "ThixDrive" (<see cref="DriveBrowser"/>) and "Dieser PC" (Durchsuchen, recent
+/// are gone; MatDrive documents open from the Drive), "MatDrive" (<see cref="DriveBrowser"/>) and "Dieser PC" (Durchsuchen, recent
 /// folders). Every change of the list goes through <see cref="RecentDocuments"/>.
 /// </summary>
 public partial class OpenPage : UserControl
@@ -73,7 +73,7 @@ public partial class OpenPage : UserControl
     /// <summary>The place shown.</summary>
     public DocumentPlace Place { get; private set; }
 
-    /// <summary>The ThixDrive place once it was shown (tests, snapshots).</summary>
+    /// <summary>The MatDrive place once it was shown (tests, snapshots).</summary>
     public DriveBrowser? Drive => DrivePlace.Content as DriveBrowser;
 
     /// <summary>Chooses the row of <paramref name="path"/> (tests, snapshots).</summary>
@@ -205,7 +205,7 @@ public partial class OpenPage : UserControl
         {
             RecentDocuments.Remove(row.Path);
             Message.Show(row.IsInDrive
-                ? $"„{row.FileName}“ steht nicht mehr in der Liste. In ThixDrive bleibt es, wo es ist."
+                ? $"„{row.FileName}“ steht nicht mehr in der Liste. In MatDrive bleibt es, wo es ist."
                 : $"„{row.FileName}“ steht nicht mehr in der Liste. Die Datei selbst bleibt, wo sie ist.", InfoSeverity.Info);
         }
     });

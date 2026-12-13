@@ -48,19 +48,19 @@ public abstract class OfficeDocument
     public bool IsPristine => FilePath is null && !IsDirty && !IsRecovered;
 
     /// <summary>
-    /// The ThixDrive item this document belongs to, or null for a local file. A Drive document's <see cref="FilePath"/> is its local
+    /// The MatDrive item this document belongs to, or null for a local file. A Drive document's <see cref="FilePath"/> is its local
     /// working copy (<see cref="Business.DriveService"/>); saving writes it, then uploads a new version.
     /// </summary>
     public DriveOrigin? Drive { get; private set; }
 
-    /// <summary>Where the upload of a ThixDrive document stands (<see cref="DriveSyncState.Uploaded"/> for a local file).</summary>
+    /// <summary>Where the upload of a MatDrive document stands (<see cref="DriveSyncState.Uploaded"/> for a local file).</summary>
     public DriveSyncState DriveState { get; private set; }
 
-    /// <summary>True for a document of ThixDrive.</summary>
+    /// <summary>True for a document of MatDrive.</summary>
     public bool IsInDrive => Drive is not null;
 
-    /// <summary>Where the document lives, for people: the file path, "ThixDrive: /Projekte/Bericht.docx" or "Noch nicht gespeichert".</summary>
-    public string LocationText => Drive is { } drive ? $"ThixDrive: {drive.DisplayPath}" : FilePath ?? "Noch nicht gespeichert";
+    /// <summary>Where the document lives, for people: the file path, "MatDrive: /Projekte/Bericht.docx" or "Noch nicht gespeichert".</summary>
+    public string LocationText => Drive is { } drive ? $"MatDrive: {drive.DisplayPath}" : FilePath ?? "Noch nicht gespeichert";
 
     /// <summary>
     /// True for a document protected with "Mit Kennwort verschlüsseln": its saves (and recovery files) are encrypted. The password
@@ -205,7 +205,7 @@ public abstract class OfficeDocument
         RaiseChanged();
     }
 
-    /// <summary>The business layer ties the document to a ThixDrive item (null: a local file again) and sets its upload state.</summary>
+    /// <summary>The business layer ties the document to a MatDrive item (null: a local file again) and sets its upload state.</summary>
     internal void SetDrive(DriveOrigin? origin, DriveSyncState state)
     {
         Drive = origin;

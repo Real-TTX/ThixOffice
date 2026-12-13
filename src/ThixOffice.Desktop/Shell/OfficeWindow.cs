@@ -227,7 +227,7 @@ public sealed class OfficeWindow : MatWindow
     /// <summary>The message under the ribbon (a recovered document, a problem), for tests.</summary>
     public InfoBar MessageBar => _messageBar;
 
-    /// <summary>The state of MatCloud and of a ThixDrive document at the right of the title bar.</summary>
+    /// <summary>The state of MatCloud and of a MatDrive document at the right of the title bar.</summary>
     public CloudIndicator CloudIndicator => _cloudIndicator;
 
     /// <summary>The upload that runs or ran last (tests, closing waits for it).</summary>
@@ -281,7 +281,7 @@ public sealed class OfficeWindow : MatWindow
     }
 
     /// <summary>
-    /// "Speichern unter" › ThixDrive: the document as <paramref name="fileName"/> into a folder of the Drive (null: the top). A taken name
+    /// "Speichern unter" › MatDrive: the document as <paramref name="fileName"/> into a folder of the Drive (null: the top). A taken name
     /// asks "Ersetzen?"; false when it was not saved (the person chose another name). Refusals (a bad name, offline) are thrown for
     /// the page to show at its field.
     /// </summary>
@@ -317,7 +317,7 @@ public sealed class OfficeWindow : MatWindow
         return result.IsUploaded;
     }
 
-    /// <summary>Uploads a ThixDrive document that was saved but not uploaded (the title bar's "Nicht hochgeladen", the timer, closing).</summary>
+    /// <summary>Uploads a MatDrive document that was saved but not uploaded (the title bar's "Nicht hochgeladen", the timer, closing).</summary>
     public Task<bool> RetryUploadAsync() =>
         Document.IsInDrive ? SaveToDriveAsync(() => DriveService.UploadAsync(Document)) : Task.FromResult(true);
 
@@ -336,13 +336,13 @@ public sealed class OfficeWindow : MatWindow
             case DriveConflictChoice.Overwrite:
                 return await SaveToDriveAsync(() => DriveService.OverwriteAsync(Document, conflict.Current));
             default:
-                ShowDriveMessage($"„{drive.Name}“ ist auf diesem Computer gespeichert. Die Fassung in ThixDrive wurde inzwischen geändert – „Konflikt“ oben rechts fragt erneut.");
+                ShowDriveMessage($"„{drive.Name}“ ist auf diesem Computer gespeichert. Die Fassung in MatDrive wurde inzwischen geändert – „Konflikt“ oben rechts fragt erneut.");
                 return true;
         }
     }
 
     /// <summary>
-    /// Runs a save into ThixDrive (one at a time) and follows its outcome: uploaded – done; not uploaded – a message, the retry
+    /// Runs a save into MatDrive (one at a time) and follows its outcome: uploaded – done; not uploaded – a message, the retry
     /// timer; changed in between – the conflict question. True when the document is saved (here at least).
     /// </summary>
     private async Task<bool> SaveToDriveAsync(Func<Task<DriveSaveResult>> save)
@@ -571,7 +571,7 @@ public sealed class OfficeWindow : MatWindow
         return true;
     }
 
-    /// <summary>"Speichern unter" › ThixDrive as PDF: a copy into a folder of the Drive (a taken name asks "Ersetzen?"); the document stays as it is.</summary>
+    /// <summary>"Speichern unter" › MatDrive as PDF: a copy into a folder of the Drive (a taken name asks "Ersetzen?"); the document stays as it is.</summary>
     private async Task<bool> ExportIntoDriveAsync(long? folderId, string fileName)
     {
         if (_editor.Pdf is not { } pdf)
@@ -652,7 +652,7 @@ public sealed class OfficeWindow : MatWindow
         Close();
     }
 
-    /// <summary>True while closing waits for the user (the question about unsaved changes, a ThixDrive upload).</summary>
+    /// <summary>True while closing waits for the user (the question about unsaved changes, a MatDrive upload).</summary>
     internal bool IsAskingToClose => _isAsking;
 
     /// <summary>
@@ -752,8 +752,8 @@ public sealed class OfficeWindow : MatWindow
         {
             Icon = "folder-open",
             Shortcut = "Ctrl+O",
-            Description = "Öffnet ein Dokument – zuletzt verwendet, aus ThixDrive oder auf diesem Computer.",
-            Keywords = ["laden", "datei", "zuletzt", "cloud", "thixdrive"],
+            Description = "Öffnet ein Dokument – zuletzt verwendet, aus MatDrive oder auf diesem Computer.",
+            Keywords = ["laden", "datei", "zuletzt", "cloud", "matdrive"],
         });
         Commands.Add(new OfficeCommand(CommonCommandIds.Save, "Speichern", SaveAsync)
         {
@@ -932,7 +932,7 @@ public sealed class OfficeWindow : MatWindow
         }
         else if (document.DriveState == DriveSyncState.NotUploaded)
         {
-            ShowDriveMessage("Dieses Dokument hat Änderungen, die noch nicht in ThixDrive sind. Sie werden hochgeladen, sobald die MatCloud erreichbar ist.", InfoSeverity.Warning);
+            ShowDriveMessage("Dieses Dokument hat Änderungen, die noch nicht in MatDrive sind. Sie werden hochgeladen, sobald die MatCloud erreichbar ist.", InfoSeverity.Warning);
             Dispatcher.UIThread.Post(() => _ = RetryUploadQuietlyAsync(), DispatcherPriority.Background);
         }
         else
@@ -1106,26 +1106,26 @@ public sealed class OfficeWindow : MatWindow
         }
     }
 
-    /// <summary>A ThixDrive document whose save is being uploaded or waits (saved here, not in the Drive yet).</summary>
+    /// <summary>A MatDrive document whose save is being uploaded or waits (saved here, not in the Drive yet).</summary>
     private bool HasUploadToFinish => Document.IsInDrive && !Document.IsDirty &&
                                       (_upload is { IsCompleted: false } || Document.DriveState is DriveSyncState.NotUploaded or DriveSyncState.Conflict);
 
     /// <summary>
-    /// Closing a ThixDrive document: a running upload is waited for; one that waits (offline, conflict) is asked about – Erneut
+    /// Closing a MatDrive document: a running upload is waited for; one that waits (offline, conflict) is asked about – Erneut
     /// versuchen, Abbrechen, Trotzdem schließen (the working copy keeps the changes; they go up when the document is opened again).
     /// </summary>
     private async Task<bool> FinishUploadAsync()
     {
         if (_upload is { IsCompleted: false } running)
         {
-            ShowMessage("Das Dokument wird noch in ThixDrive hochgeladen – das Fenster schließt danach.", InfoSeverity.Info);
+            ShowMessage("Das Dokument wird noch in MatDrive hochgeladen – das Fenster schließt danach.", InfoSeverity.Info);
             await running;
         }
 
         while (Document.DriveState is DriveSyncState.NotUploaded or DriveSyncState.Conflict)
         {
             var isConflict = Document.DriveState == DriveSyncState.Conflict;
-            var message = isConflict ? "Die Fassung in ThixDrive wurde inzwischen geändert." : "";
+            var message = isConflict ? "Die Fassung in MatDrive wurde inzwischen geändert." : "";
             switch (await DriveDialogs.AskPendingUploadAsync(this, Document.Drive!.Name, message))
             {
                 case PendingUploadChoice.Retry when isConflict:

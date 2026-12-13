@@ -7,7 +7,7 @@ using ThixOffice.Desktop.Controls;
 
 namespace ThixOffice.Desktop.Dialogs;
 
-/// <summary>The answers when a ThixDrive file was saved by somebody else in between.</summary>
+/// <summary>The answers when a MatDrive file was saved by somebody else in between.</summary>
 public enum DriveConflictChoice
 {
     /// <summary>The document becomes a new file next to the original ("Bericht (2).docx"); nothing is replaced.</summary>
@@ -20,7 +20,7 @@ public enum DriveConflictChoice
     Overwrite,
 }
 
-/// <summary>The answers when a window with a document that is not in ThixDrive yet closes.</summary>
+/// <summary>The answers when a window with a document that is not in MatDrive yet closes.</summary>
 public enum PendingUploadChoice
 {
     Retry,
@@ -29,7 +29,7 @@ public enum PendingUploadChoice
 }
 
 /// <summary>
-/// The questions of ThixDrive, by the house rule for buttons (one row, positive → negative, the destructive one set apart):
+/// The questions of MatDrive, by the house rule for buttons (one row, positive → negative, the destructive one set apart):
 ///  - "Datei wurde inzwischen geändert": Als Kopie speichern (the safe default: both versions stay, nobody's work is replaced) ·
 ///    Später · gap · Überschreiben (danger: the other version stops being the current one – it stays in the file's versions);
 ///  - "Name schon vergeben": Anderen Namen wählen · gap · Ersetzen (danger);
@@ -42,7 +42,7 @@ public static class DriveDialogs
 
     public static async Task<DriveConflictChoice> AskConflictAsync(Window owner, string fileName, string message) =>
         await QuestionDialog.AskAsync(owner, ConflictTitle,
-            $"{message} Ihre Fassung ist auf diesem Computer gespeichert. Wie möchten Sie „{fileName}“ in ThixDrive speichern?",
+            $"{message} Ihre Fassung ist auf diesem Computer gespeichert. Wie möchten Sie „{fileName}“ in MatDrive speichern?",
             new DialogChoice("Als Kopie speichern", "copy", "MatButton.Primary", IsDefault: true),
             new DialogChoice("Später", "clock", IsCancel: true),
             new DialogChoice("Überschreiben", "upload", "MatButton.Danger", IsSeparated: true)) switch
@@ -55,13 +55,13 @@ public static class DriveDialogs
     /// <summary>"Speichern unter" met a file of the same name: true = replace it.</summary>
     public static async Task<bool> AskReplaceAsync(Window owner, string fileName) =>
         await QuestionDialog.AskAsync(owner, "Name schon vergeben",
-            $"In diesem Ordner von ThixDrive gibt es schon „{fileName}“. Möchten Sie die Datei ersetzen? Die bisherige Fassung bleibt als ältere Version erhalten.",
+            $"In diesem Ordner von MatDrive gibt es schon „{fileName}“. Möchten Sie die Datei ersetzen? Die bisherige Fassung bleibt als ältere Version erhalten.",
             new DialogChoice("Anderen Namen wählen", "edit", "MatButton.Primary", IsDefault: true, IsCancel: true),
             new DialogChoice("Ersetzen", "upload", "MatButton.Danger", IsSeparated: true)) == 1;
 
     public static async Task<PendingUploadChoice> AskPendingUploadAsync(Window owner, string fileName, string message) =>
-        await QuestionDialog.AskAsync(owner, "Noch nicht in ThixDrive",
-            $"„{fileName}“ ist auf diesem Computer gespeichert, aber noch nicht in ThixDrive hochgeladen. {message}".TrimEnd() +
+        await QuestionDialog.AskAsync(owner, "Noch nicht in MatDrive",
+            $"„{fileName}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive hochgeladen. {message}".TrimEnd() +
             " Wenn Sie trotzdem schließen, wird es hochgeladen, sobald Sie es wieder öffnen.",
             new DialogChoice("Erneut versuchen", "upload", "MatButton.Primary", IsDefault: true),
             new DialogChoice("Abbrechen", "back", IsCancel: true),

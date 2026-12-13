@@ -8,9 +8,9 @@ und die aussieht wie die übrigen Thix-Apps.
 
 | Programm | statt | Formate | Stand |
 | --- | --- | --- | --- |
-| **ThixWrite** | Word | docx, odt, txt | Meilenstein 1c; Dokumente in ThixDrive (Phase 2) |
-| **ThixCalc** | Excel | xlsx, xlsm, ods, csv | erstes Release (Phase 3), Arbeitsmappen in ThixDrive |
-| **ThixShow** | PowerPoint | pptx, pptm, odp | erste Version (Phase 4), Präsentationen in ThixDrive |
+| **ThixWrite** | Word | docx, odt, txt | Meilenstein 1c; Dokumente in MatDrive (Phase 2) |
+| **ThixCalc** | Excel | xlsx, xlsm, ods, csv | erstes Release (Phase 3), Arbeitsmappen in MatDrive |
+| **ThixShow** | PowerPoint | pptx, pptm, odp | erste Version (Phase 4), Präsentationen in MatDrive |
 | **ThixContacts** | Outlook › Personen | vCard (Import/Export), CSV | erste Version (Phase 7a), Kontakte über die MatCloud abgeglichen |
 | **ThixMail** | Outlook › E-Mail, Kalender, Personen | IMAP/SMTP, eml, iCalendar-Einladungen | erste Version (Phase 7b/7c), Kalender und Personen über die MatCloud |
 | **ThixData** | Access | accdb, mdb, SQLite, CSV | erste Version (Phase 8) |
@@ -18,7 +18,7 @@ und die aussieht wie die übrigen Thix-Apps.
 Der Plan steht in [docs/PLAN.md](docs/PLAN.md).
 
 **PDF in allen drei Programmen:** *Datei › Speichern unter* bietet „PDF (*.pdf)“ als Dateityp an – auf diesem Computer wie in
-ThixDrive – und der Befehl „Als PDF speichern“ ist über „Was möchten Sie tun?“ zu finden. Wie in Word entsteht eine Kopie: das
+MatDrive – und der Befehl „Als PDF speichern“ ist über „Was möchten Sie tun?“ zu finden. Wie in Word entsteht eine Kopie: das
 Dokument bleibt die .docx/.xlsx/.pptx, die es war (samt ungespeicherter Änderungen); die Meldung „Als PDF gespeichert“ öffnet das PDF.
 
 ## ThixWrite – Stand Meilenstein 1c
@@ -246,7 +246,7 @@ darunter die Notizen, unten die Statusleiste mit „Folie 3 von 12“, Notizen, 
   aktuelle, 1280, 1920 oder 3840 Pixel breit).
 - **Dateien:** PowerPoint-Präsentationen (.pptx) sind Standard; .pptm wird mit seinen Makros gelesen und geschrieben (Makros laufen nie;
   vor dem Speichern als .pptx fragt ThixShow). Was ThixShow noch nicht bearbeitet (SmartArt, OLE-Objekte, Kommentare …), bleibt beim
-  Speichern erhalten – ein Hinweis nennt es beim Öffnen. Präsentationen in ThixDrive wie bei den anderen Apps.
+  Speichern erhalten – ein Hinweis nennt es beim Öffnen. Präsentationen in MatDrive wie bei den anderen Apps.
 - **OpenDocument-Präsentation (.odp)** aus LibreOffice und Co. wird gelesen und geschrieben: Masterfolien, Layouts, Formen (auch
   eigene Geometrie), Text mit Listen, Füllungen und Linien, Bilder mit Zuschnitt, Tabellen, Gruppen, Verbinder, Notizen, Fußzeilen,
   Übergänge und die Animationen Erscheinen, Verblassen und Hereinfliegen/Hinausfliegen. Was eine .odp nicht aufnehmen kann
@@ -428,14 +428,14 @@ Strg++ neuer Datensatz · Umschalt+Eingabe Datensatz speichern · Entf löschen 
 | ![Entwurfsansicht](docs/images/thixdata-main-design-light.png) | ![Beziehungen](docs/images/thixdata-main-relationships-light.png) |
 | ![SQL-Ansicht](docs/images/thixdata-main-sql-light.png) | ![Abfrage im Datenblatt](docs/images/thixdata-main-query-dark.png) |
 
-## MatCloud und ThixDrive
+## MatCloud und MatDrive
 
-ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **ThixDrive**, der Ablage Ihrer **MatCloud** – auf
+ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **MatDrive**, der Ablage Ihrer **MatCloud** – auf
 jedem Computer und im Browser.
 
 **Verbinden:**
 
-1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › ThixDrive*): die Adresse Ihrer MatCloud eintragen
+1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › MatDrive*): die Adresse Ihrer MatCloud eintragen
    (z. B. `https://cloud.example.com`).
 2. **Im Browser anmelden** (empfohlen, für jedes Konto, auch über MatIdentity): ThixWrite zeigt einen Code und öffnet die
    Anmeldeseite; dort anmelden und prüfen, dass derselbe Code steht – ThixWrite verbindet sich, sobald Sie bestätigen.
@@ -445,10 +445,10 @@ jedem Computer und im Browser.
 
 Abmelden unter *Einstellungen › Cloud* entfernt diesen Computer aus Ihrem Konto; Ihre Dokumente bleiben, wo sie sind.
 
-**Arbeiten:** *Datei › Öffnen* und *Datei › Speichern unter* haben die Orte „Zuletzt verwendet“, „ThixDrive“ und „Dieser PC“.
-In ThixDrive suchen Sie über die ganze Ablage, filtern nach Typ, sortieren, legen Ordner an, benennen um und legen in den
-Papierkorb (30 Tage, im Browser wiederherstellbar). Strg+S speichert ein ThixDrive-Dokument zuerst auf diesem Computer, dann
-als neue Version in ThixDrive; oben rechts in der Titelleiste steht, wo es steht („In ThixDrive“, „Wird hochgeladen …“).
+**Arbeiten:** *Datei › Öffnen* und *Datei › Speichern unter* haben die Orte „Zuletzt verwendet“, „MatDrive“ und „Dieser PC“.
+In MatDrive suchen Sie über die ganze Ablage, filtern nach Typ, sortieren, legen Ordner an, benennen um und legen in den
+Papierkorb (30 Tage, im Browser wiederherstellbar). Strg+S speichert ein MatDrive-Dokument zuerst auf diesem Computer, dann
+als neue Version in MatDrive; oben rechts in der Titelleiste steht, wo es steht („In MatDrive“, „Wird hochgeladen …“).
 
 - **Ohne Verbindung geht nichts verloren:** Das Dokument bleibt gespeichert (als Arbeitskopie auf diesem Computer) und ist als
   **„Nicht hochgeladen“** markiert; ThixWrite versucht es alle 30 Sekunden erneut, ein Klick darauf sofort. Beim Schließen
@@ -459,7 +459,7 @@ als neue Version in ThixDrive; oben rechts in der Titelleiste steht, wo es steht
 
 | | |
 | --- | --- |
-| ![ThixDrive öffnen](docs/images/thixwrite-backstage-open-drive-light.png) | ![In ThixDrive speichern](docs/images/thixwrite-backstage-saveas-drive-light.png) |
+| ![MatDrive öffnen](docs/images/thixwrite-backstage-open-drive-light.png) | ![In MatDrive speichern](docs/images/thixwrite-backstage-saveas-drive-light.png) |
 | ![Anmelden](docs/images/thixwrite-backstage-open-signin-dark.png) | ![Einstellungen › Cloud](docs/images/thixwrite-backstage-settings-cloud-light.png) |
 | ![Nicht hochgeladen](docs/images/thixwrite-main-drive-pending-light.png) | ![Datei wurde inzwischen geändert](docs/images/thixwrite-dialog-drive-conflict-light.png) |
 
@@ -487,7 +487,7 @@ Wie im deutschen Word, wo sie nicht kollidieren (unter macOS ⌘ statt Strg, ⌥
 ## Kennwortschutz
 
 ThixWrite, ThixCalc und ThixShow öffnen Dokumente, die in Word, Excel oder PowerPoint mit **„Mit Kennwort verschlüsseln“** geschützt wurden
-(.docx, .xlsx, .xlsm, .pptx, .pptm): Sie geben das Kennwort ein, wie in Office – auch für Dateien aus ThixDrive. Unter **Überprüfen › Schützen ›
+(.docx, .xlsx, .xlsm, .pptx, .pptm): Sie geben das Kennwort ein, wie in Office – auch für Dateien aus MatDrive. Unter **Überprüfen › Schützen ›
 Mit Kennwort verschlüsseln** (oder Datei › Speichern unter › Dieser PC) schützen Sie ein Dokument selbst mit einem Kennwort oder entfernen es wieder;
 gespeichert wird verschlüsselt wie in aktuellem Office, auch die Wiederherstellungsdatei nach einem Absturz. Ein Schloss in der Titelleiste zeigt
 geschützte Dokumente. Auch OpenDocument-Dateien (.odt, .ods, .odp), die in LibreOffice mit **„Mit Kennwort speichern“** geschützt wurden, öffnen mit
@@ -542,7 +542,7 @@ Exit-Code 2 ab, ohne etwas zu installieren.
 
 Richtlinien je App (Wert 1 = an): Windows `HKLM\SOFTWARE\Policies\ThixWrite` (DWORD), macOS ein Konfigurationsprofil für
 `info.schmoldt.thixwrite` – `LockConfiguration` (Einstellungen gesperrt), `DisableUpdates`, `DisableCloud` (keine Anmeldung
-an der MatCloud, kein ThixDrive), `DisableFileAssociations`, `DisablePrinting`. In der MatCloud selbst lässt sich ThixDrive (oder
+an der MatCloud, kein MatDrive), `DisableFileAssociations`, `DisablePrinting`. In der MatCloud selbst lässt sich MatDrive (oder
 die App) für alle abschalten; ThixWrite zeigt dann „von der Verwaltung abgeschaltet“.
 ThixMail liest außerdem Textwerte (REG_SZ bzw. Zeichenkette im Profil) für eine eigene OAuth-Registrierung der Organisation:
 `OAuthGoogleClientId`, `OAuthGoogleClientSecret`, `OAuthMicrosoftClientId`.

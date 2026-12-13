@@ -27,7 +27,7 @@ public enum CloudState
     /// <summary>The cloud ended the sign-in (the device was removed, 401): sign in again.</summary>
     SignedOut,
 
-    /// <summary>The administration of the cloud switched the app or ThixDrive off (403).</summary>
+    /// <summary>The administration of the cloud switched the app or MatDrive off (403).</summary>
     Forbidden,
 }
 
@@ -76,7 +76,7 @@ public static class CloudService
     /// <summary>Tests (and the self test, the snapshots) talk to a cloud in memory.</summary>
     internal static Func<HttpMessageHandler>? HandlerForTests { get; set; }
 
-    /// <summary>True when this app is signed in at <paramref name="serverUrl"/> as <paramref name="userName"/> (a recent ThixDrive document can open).</summary>
+    /// <summary>True when this app is signed in at <paramref name="serverUrl"/> as <paramref name="userName"/> (a recent MatDrive document can open).</summary>
     public static bool IsSignedInTo(string serverUrl, string userName)
     {
         if (!AppInfo.IsInitialized || !IsConnected)
@@ -327,18 +327,18 @@ public static class CloudService
             case CloudException { IsForbidden: true }:
                 var forbidden = AppInfo.Definition.IsWorkspace
                     ? $"{AppInfo.ProductName} ist von der Verwaltung der MatCloud abgeschaltet."
-                    : $"ThixDrive ist für {AppInfo.ProductName} von der Verwaltung der MatCloud abgeschaltet.";
+                    : $"MatDrive ist für {AppInfo.ProductName} von der Verwaltung der MatCloud abgeschaltet.";
                 SetStatus(new CloudStatus(CloudState.Forbidden, forbidden));
                 return new BusinessException(forbidden);
             case CloudException { StatusCode: HttpStatusCode.NotFound }:
                 ReportOnline();
-                return new BusinessException("Diese Datei oder diesen Ordner gibt es in ThixDrive nicht mehr (gelöscht oder im Papierkorb).");
+                return new BusinessException("Diese Datei oder diesen Ordner gibt es in MatDrive nicht mehr (gelöscht oder im Papierkorb).");
             case CloudException { StatusCode: HttpStatusCode.RequestEntityTooLarge }:
                 ReportOnline();
-                return new BusinessException("Die Datei ist zu groß für ThixDrive.");
+                return new BusinessException("Die Datei ist zu groß für MatDrive.");
             case CloudException { StatusCode: HttpStatusCode.InsufficientStorage }:
                 ReportOnline();
-                return new BusinessException("Ihr Speicherplatz in ThixDrive ist voll. Leeren Sie den Papierkorb oder löschen Sie Dateien, die Sie nicht mehr brauchen.");
+                return new BusinessException("Ihr Speicherplatz in MatDrive ist voll. Leeren Sie den Papierkorb oder löschen Sie Dateien, die Sie nicht mehr brauchen.");
             case CloudException { StatusCode: HttpStatusCode.BadRequest } cloud:
                 ReportOnline();
                 return new BusinessException(cloud.Message, cloud.Field?.ToLowerInvariant() == "name" ? "FileName" : cloud.Field);

@@ -24,7 +24,7 @@ public static class AppPaths
     public static string RecoveryDirectory => Path.Combine(DataDirectory, "recovery");
 
     /// <summary>
-    /// The local working copies of documents opened from ThixDrive (one folder per account and item, the document and its sidecar
+    /// The local working copies of documents opened from MatDrive (one folder per account and item, the document and its sidecar
     /// drive.json): a document saved while the cloud cannot be reached waits here until it is uploaded.
     /// </summary>
     public static string DriveDirectory => Path.Combine(DataDirectory, "drive");

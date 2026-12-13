@@ -5,7 +5,7 @@
              x:Class="ThixOffice.Desktop.Pages.SaveAsPage">
   <!--
     Datei › Speichern unter with places like Word: "Zuletzt verwendet" (the folders of recently used documents: the system's dialog
-    starts there), "ThixDrive" (the DriveBrowser in its save mode: folders, file name and type, Speichern; hidden for an app without
+    starts there), "MatDrive" (the DriveBrowser in its save mode: folders, file name and type, Speichern; hidden for an app without
     the cloud or under the policy DisableCloud) and "Dieser PC" (where the document is now, its format, Durchsuchen, Als PDF speichern, Mit Kennwort verschlüsseln).
   -->
   <UserControl.Styles>
@@ -28,8 +28,8 @@
       <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="Zuletzt verwendet">
         <controls:IconLabel Icon="clock" Text="Zuletzt verwendet" />
       </ListBoxItem>
-      <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="ThixDrive">
-        <controls:IconLabel Icon="cloud" Text="ThixDrive" />
+      <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="MatDrive">
+        <controls:IconLabel Icon="cloud" Text="MatDrive" />
       </ListBoxItem>
       <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="Dieser PC">
         <controls:IconLabel Icon="monitor" Text="Dieser PC" />
@@ -53,7 +53,7 @@
         </StackPanel>
       </ScrollViewer>
 
-      <!-- ThixDrive: the browser is made when the place is chosen -->
+      <!-- MatDrive: the browser is made when the place is chosen -->
       <ContentControl x:Name="DrivePlace" IsVisible="False" />
 
       <!-- Dieser PC: where the document is now, Durchsuchen -->

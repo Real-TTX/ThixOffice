@@ -19,7 +19,7 @@ MatRibbon, MatBackstage, MatStatusBar and MatQuickAccess in the window.
 **Milestone 1a (done): ThixWrite's native editor** on `WordDocument` (docx default, txt), the filled ribbon, find/replace,
 page setup, zoom, PDF export. **Milestone 1b (done):** printing, tables, pictures, headers/footers/page numbers, links, ruler and
 tab stops, the dialogs Schriftart/Absatz, format painter, symbols, HTML paste (see the sections below; gaps in docs/PLAN.md).
-**Phase 2, ThixOffice side (done):** MatCloud sign-in and documents in ThixDrive for every app (section "MatCloud and ThixDrive").
+**Phase 2, ThixOffice side (done):** MatCloud sign-in and documents in MatDrive for every app (section "MatCloud and MatDrive").
 **Phase 3, first release of ThixCalc (done):** the grid, cell and formula editing, sheet tabs, the German Excel ribbon and dialogs,
 find/replace, clipboard, page setup, printing and PDF, CSV/xlsx/xlsm flows (section "ThixCalc's editor"; gaps in docs/PLAN.md).
 **ThixCalc charts (done):** the shared `ThixOffice.Charts` (section "Charts"). **Phase 7a, ThixContacts (done, first version):** the
@@ -69,7 +69,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            LibreOffice – AES-256, 100,000 iterations, salt + IV per part, no thumbnail; Blowfish, AES-GCM/Argon2id and
                            24.2's "encrypted-package" detected as OdfBlowfish/OdfModern/OdfOther and refused in words)
   Documents/               OfficeDocument: the UI-free base of every document model (FilePath, FileType, Title (virtual), IsDirty, IsPristine,
-                           IsRecovered, Undo/Redo, protected Read/Write(Stream), Changed; Drive + DriveState + LocationText for a ThixDrive
+                           IsRecovered, Undo/Redo, protected Read/Write(Stream), Changed; Drive + DriveState + LocationText for a MatDrive
                            document whose FilePath is its local working copy; HasPassword + SetPassword, the password in memory only – internal
                            ReadContent/WriteContent(As) decrypt/encrypt, see "Password-protected documents")
   Commands/                OfficeCommand (Id, Label, Icon, Shortcut "Ctrl+S", MacShortcut, CurrentShortcut, Description, Keywords,
@@ -80,7 +80,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            DocumentService (Open, Save, SaveAs, TargetPath, recovery), AccessPolicy (LockConfiguration, DisableUpdates,
                            DisableCloud, DisableFileAssociations, DisablePrinting), PrintService (printers, PagesOf "1-3, 5",
                            Print = policy + validation, then the IPrinterSystem), InstallService (Windows self-installing exe), UninstallEntry (what
-                           ThixLauncher reads), CloudService + DriveService (MatCloud / ThixDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
+                           MatLauncher reads), CloudService + DriveService (MatCloud / MatDrive, see below), FileAssociations (ProgIDs, "Öffnen mit",
                            Capabilities for every supported type; the extension's default only for the types chosen in the setup – Register(…,
                            defaults), null = keep), InstallerOptions (SETUP-08 of MatDesign: the app's src/<App>/installer.json – embedded in the
                            app's assembly (AppInfo.AppAssembly), and as "installer" in the update manifest – says what the setup offers: desktop
@@ -98,7 +98,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
   Infrastructure/          AppInfo (Initialize(definition, appAssembly), Version/Channel/BuildNumber from the app's assembly, Pin for
                            snapshots), AppPaths, JsonFileStore, UserRegistry (IUserRegistry: WindowsUserRegistry | MemoryUserRegistry),
                            TokenStore (DPAPI / Keychain), Log, ProblemReports, FileSystemProbe (snapshots show C:\Users\Anna\…),
-                           AppPaths.DriveDirectory (the working copies of ThixDrive documents)
+                           AppPaths.DriveDirectory (the working copies of MatDrive documents)
   Platform/                IPrinterSystem (+ SamplePrinterSystem for snapshots/tests); SampleCloud (a MatCloud in memory: sign-in,
                            Drive, faults, a long poll of at most 2 s – snapshots, self test, tests); Windows/ ShellLink (.lnk through generated
                            COM), GdiPrinterSystem (winspool/gdi32 LibraryImport: pages as Skia pixel bands ≤ 600 dpi via
@@ -122,7 +122,7 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            (display lists → print bands / PDF on the app's paper colour, Grayscale), OfficeFonts (THE measurer of the
                            process: Skia + a cache for the UI thread; CalcFonts/WriteFonts are names for it)
   Shell/PdfSource          the pages + measurer of a PDF; OfficeEditor.Pdf gives it (every app): "Speichern unter" › PDF (local and
-                           ThixDrive: DocumentService.ExportTypeOf → OfficeWindow.ExportToAsync / DriveService.ExportAsync) and the
+                           MatDrive: DocumentService.ExportTypeOf → OfficeWindow.ExportToAsync / DriveService.ExportAsync) and the
                            command file.saveAsPdf "Als PDF speichern" write a COPY – the document keeps file, type and dirty state;
                            the message bar says "Als PDF gespeichert" with "Öffnen" (InfoBar action)
   OfficeProgram            Main helper: Run<TApp>(args, definition); BuildAvaloniaApp<TApp>() (macOS: ShowInDock = !MinimizeToTray, DisableDefaultApplicationMenuItems instead of UseMatAppMenu)
@@ -145,8 +145,8 @@ src/ThixOffice.Desktop     shared Avalonia UI
                            OfficeCommandMenu (context menus made of commands), OfficeEditor.ConfirmSaveAsync (the editor may warn before a
                            save: CSV, macros)
   Pages/                   OfficePrintPage (Datei › Drucken: IPrintSource gives pages, scopes, Seite einrichten) + OfficeExportPage (PDF),
-  Pages/                   NewPage, OpenPage + SaveAsPage (places: Zuletzt verwendet, ThixDrive, Dieser PC), DriveBrowser (the place
-                           ThixDrive, open and save mode), SettingsPage (Allgemein – with "Mit der Anmeldung starten" and TrayRow/TraySwitch
+  Pages/                   NewPage, OpenPage + SaveAsPage (places: Zuletzt verwendet, MatDrive, Dieser PC), DriveBrowser (the place
+                           MatDrive, open and save mode), SettingsPage (Allgemein – with "Mit der Anmeldung starten" and TrayRow/TraySwitch
                            "Anwendung ins Tray minimieren" – | Speichern | Cloud | Updates | Erweitert), AboutPage
   Dialogs/                 PasswordDialogs (DocumentPasswordDialog: the password before a protected file opens / comes back from recovery, retries
                            through its attempt callback; EncryptDocumentDialog: Dokument verschlüsseln),
@@ -323,7 +323,7 @@ tests/ThixOffice.Core.Tests     definition, version, settings, policies, recent 
                                 autostart in an in-memory registry (+ the whole setup on Windows), updates, commands, MatCloud copy,
                                 CloudTests + DriveTests (against SampleCloud), MatCloudIntegrationTests (real MatCloud, env-gated)
 tests/ThixOffice.Desktop.Tests  headless with a small TestOfficeApp: shell, search, backstage, keyboard, unsaved prompt, ribbon,
-                                ThixDrive (DriveUiTests: places, sign-in, browser modes, title bar state, conflict, closing, Cloud tab),
+                                MatDrive (DriveUiTests: places, sign-in, browser modes, title bar state, conflict, closing, Cloud tab),
                                 binding, quick access, zoom,
                                 settings + lock, no literal colours, MatDesktop copy
 tests/ThixCalc.Core.Tests       model, engine, functions, formats, editing, layout, pagination, selection layer
@@ -412,7 +412,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 
 ## Anwendung ins Tray minimieren (every app)
 
-- The contract with ThixLauncher (`_tray/SPEC.md` of the owner): installer.json `"minimizeToTray": { "default": … }` and `"autostart"`, the command
+- The contract with MatLauncher (`_tray/SPEC.md` of the owner): installer.json `"minimizeToTray": { "default": … }` and `"autostart"`, the command
   line `--minimize-to-tray=yes|no` / `--autostart=yes|no` with `--quiet` (Windows) and `--configure` (macOS); the launcher adds `--start` when the app
   starts at sign-in. Defaults: ThixMail both on (new mail must arrive), ThixWrite, ThixCalc, ThixShow, ThixContacts, ThixData both off (ordinary
   programs). The setting's default is `OfficeAppDefinition.MinimizeToTrayDefault` (ThixMail sets it); each app's test holds installer.json to it.
@@ -602,7 +602,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   (Enter on its last field, ↓, another row, Umschalt+Eingabe) saves it. Snapshot scenes `main-design`, `main-query`, `main-sql`,
   `main-relationships`, `main-filter` on `SampleDatabase` ("Kundenverwaltung"); `THIXDATA_SCREENSHOTS=<folder> dotnet test tests/ThixData.Tests`.
 
-## MatCloud and ThixDrive (shared by every app)
+## MatCloud and MatDrive (shared by every app)
 
 - **Opt in:** `OfficeAppDefinition.CloudAppId` (ThixWrite `write`, ThixCalc `calc`, ThixShow `show` – MatCloud's `CloudApps`; the Drive grants
   its routes to these ids). Nothing else per app: the places, the browser, the Cloud tab, the title bar state, the save flow, the self test
@@ -622,7 +622,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   (a new file "Name (2).ext", the document follows it), `SaveAsAsync(folder, name, replacing)` (`NameTaken` → ask, then `replacing`);
   `OpenRecentAsync` (from the Drive, else the working copy); `PendingUploads`. `DocumentService.SaveAs` to a local path makes a Drive
   document local again; `DocumentService.Save` refuses a Drive document (the window routes it).
-- **UI (Desktop):** Öffnen / Speichern unter have places (`DocumentPlace`: Zuletzt verwendet, ThixDrive, Dieser PC) as a row of
+- **UI (Desktop):** Öffnen / Speichern unter have places (`DocumentPlace`: Zuletzt verwendet, MatDrive, Dieser PC) as a row of
   choices above the content (a column left too little width for the list's actions). `DriveBrowser(window, mode)`: toolbar (search across
   the Drive, type filter = the app's types by default, sort), breadcrumbs, list (icon, name, modified, size), "Weitere laden", in the save
   mode file name + type, actions Öffnen/Speichern · Neuer Ordner · Umbenennen · gap · In den Papierkorb; not signed in it shows the
@@ -630,7 +630,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   `OfficeWindow.SaveIntoDriveAsync/RetryUploadAsync/ResolveConflictAsync`; Strg+S on a Drive document runs `DriveService.SaveAsync` (one
   upload at a time, `OfficeWindow.Upload`), a waiting upload is retried every 30 s and when the document opens; closing waits for a
   running upload and asks about a waiting one. `CloudIndicator` at the right of the title bar (Mat tokens): nothing / quiet cloud /
-  "In ThixDrive" / "Wird hochgeladen …" / "Nicht hochgeladen" (click = retry) / "Konflikt" (click = the question) / "Offline" / "Abgemeldet".
+  "In MatDrive" / "Wird hochgeladen …" / "Nicht hochgeladen" (click = retry) / "Konflikt" (click = the question) / "Offline" / "Abgemeldet".
 - **Decisions:** conflict = Als Kopie speichern (primary, default: nobody's work is replaced) · Später · gap · Überschreiben (danger: the
   other version stops being current, it stays a version). Name taken = Anderen Namen wählen · gap · Ersetzen. Closing with a waiting upload
   = Erneut versuchen · Abbrechen · gap · Trotzdem schließen (uploaded at the next open). No backstage entry "Konto": like the reference
@@ -649,7 +649,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   password AND the type can carry one (`DocumentType.CanEncrypt`: the OOXML and ODF extensions of `OfficeEncryption.CanEncrypt`; a test type may set
   it). `OfficeEncryption.Encrypt` picks the scheme by the package: an ODF package (`OdfEncryption.IsOdfPackage`) gets ODF encryption, anything
   else Agile.
-  So Speichern, Speichern unter, ThixDrive saves/uploads/Speichern unter and recovery files follow by themselves. `MarkSaved` into a type that
+  So Speichern, Speichern unter, MatDrive saves/uploads/Speichern unter and recovery files follow by themselves. `MarkSaved` into a type that
   cannot carry a password (.txt, .csv) drops it; the window asks first (`DocumentService.LosesPassword` / `PasswordLossQuestion`: "Ohne Kennwort speichern" ·
   Abbrechen) in `SaveAsync`, `SaveToAsync` and `SaveIntoDriveAsync`. PDF is an export copy and never encrypted.
 - **Opening:** `DocumentService.Open/Load/Recover` and `DriveService.OpenAsync/OpenRecentAsync` take `password`; `Load`/`Recover` turn
@@ -1258,7 +1258,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - **Documents are never lost:** save atomically (temporary file, then replace), recovery files while unsaved, ask before closing
   (Speichern | Abbrechen | gap | Nicht speichern), never open a format the app cannot read (planned types are not registered and
   are refused), never take a file type silently (FileAssociations: "Öffnen mit" for every supported type; the default only for the
-  types the user chose in the setup / ThixLauncher – installer.json, SETUP-08; Windows' own UserChoice stays). Updates install when the app closes.
+  types the user chose in the setup / MatLauncher – installer.json, SETUP-08; Windows' own UserChoice stays). Updates install when the app closes.
 - **UI rules:** lists get a toolbar above (search, filter, sort); list actions below, left-aligned, positive → negative,
   delete-like actions with a gap (`controls:ActionBar.Separated`); buttons in one row; icons where they help; tabs for areas of
   one item; hide what does not apply; tiles keep their distance; About opens from the version bottom left.
@@ -1296,7 +1296,7 @@ A workspace app (one window over its own data, like ThixContacts) sets `Kind = O
 types as `DocumentTypes` (installer.json offers them unticked).
 
 1. `src/ThixCalc.Core`: `ThixCalcApp.Definition` (id `thixcalc`, name `ThixCalc`, accent, description, document types – formats
-   without a reader are `Planned`; `UntitledBaseName` "Mappe", `BlankDocumentLabel` "Leere Arbeitsmappe", `CloudAppId = CloudApps.Calc` for ThixDrive) and the document model
+   without a reader are `Planned`; `UntitledBaseName` "Mappe", `BlankDocumentLabel` "Leere Arbeitsmappe", `CloudAppId = CloudApps.Calc` for MatDrive) and the document model
    (derive from `OfficeDocument`).
 2. `src/ThixCalc`: copy ThixWrite's csproj / app.manifest / App.axaml / Program.cs; `App : OfficeApplication` with
    `CreateDocument`, `CreateEditor` (an `OfficeEditor`), `AddCommands`, `Ribbon`; `Program.Main => OfficeProgram.Run<App>(…)`.
@@ -1306,4 +1306,4 @@ types as `DocumentTypes` (installer.json offers them unticked).
 5. `src/ThixCalc/installer.json` (embedded; every supported type, the own format on; a test holds it to the definition);
    `scripts/macos-document-types/thixcalc.plist`; `.github/workflows/thixcalc.yml` = a copy of thixwrite.yml with its paths,
    app name/id, project and tests.
-6. Launcher: catalog entry, logo `branding/launcher/thixcalc.png` (on a branch of ThixLauncher, see PLAN section 6).
+6. Launcher: catalog entry, logo `branding/launcher/thixcalc.png` (on a branch of MatLauncher, see PLAN section 6).
