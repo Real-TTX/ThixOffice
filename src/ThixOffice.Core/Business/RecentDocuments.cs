@@ -60,7 +60,7 @@ public static class RecentDocuments
     public static void Add(string path, DateTimeOffset? openedAt = null) => Add(path, null, openedAt);
 
     /// <summary>
-    /// A document of ThixDrive was opened or saved: its working copy <paramref name="workingCopy"/> comes first, marked as the Drive item
+    /// A document of MatDrive was opened or saved: its working copy <paramref name="workingCopy"/> comes first, marked as the Drive item
     /// of <paramref name="origin"/> (it opens from the Drive again).
     /// </summary>
     public static void AddDrive(string workingCopy, DriveOrigin origin, DateTimeOffset? openedAt = null) =>
@@ -117,7 +117,7 @@ public static class RecentDocuments
         return removed;
     }
 
-    /// <summary>The entry of a path (a ThixDrive working copy tells its item), or null.</summary>
+    /// <summary>The entry of a path (a MatDrive working copy tells its item), or null.</summary>
     public static RecentDocument? Find(string path)
     {
         var fullPath = FullPath(path);
@@ -127,7 +127,7 @@ public static class RecentDocuments
     /// <summary>Drops the cache (tests).</summary>
     internal static void ResetCache() => Store.Reset();
 
-    /// <summary>A file that is there; a ThixDrive document whose working copy is there or whose account this app is signed in to.</summary>
+    /// <summary>A file that is there; a MatDrive document whose working copy is there or whose account this app is signed in to.</summary>
     private static bool CanOpen(RecentDocument document) =>
         FileSystemProbe.FileExists(document.Path) || (document.Drive is { } drive && CloudService.IsSignedInTo(drive.ServerUrl, drive.UserName));
 

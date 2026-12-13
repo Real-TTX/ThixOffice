@@ -15,21 +15,21 @@ using ThixOffice.Desktop.Shell;
 
 namespace ThixOffice.Desktop.Pages;
 
-/// <summary>What the ThixDrive place does with a file: open it, or save the window's document into a folder.</summary>
+/// <summary>What the MatDrive place does with a file: open it, or save the window's document into a folder.</summary>
 public enum DriveBrowserMode
 {
     Open,
     Save,
 }
 
-/// <summary>A row of the ThixDrive list.</summary>
+/// <summary>A row of the MatDrive list.</summary>
 public sealed record DriveRow(DriveItem Item, string Icon, string Name, string Location, bool ShowsLocation, string Modified, string Size)
 {
     public bool IsFolder => Item.Kind == DriveItemKind.Folder;
 }
 
 /// <summary>
-/// The place ThixDrive (Datei › Öffnen and Datei › Speichern unter): browse the folders of the Drive with paging, search across it,
+/// The place MatDrive (Datei › Öffnen and Datei › Speichern unter): browse the folders of the Drive with paging, search across it,
 /// filter by type, sort; open a file (<see cref="OfficeApplication.OpenFromDriveAsync"/>) or save the document into the folder shown
 /// (<see cref="OfficeWindow.SaveIntoDriveAsync"/>); new folder, rename, into the trash. Everything goes through
 /// <see cref="DriveService"/>; not signed in, it shows the compact <see cref="CloudSignInPanel"/>. Several instances may live at once.
@@ -136,7 +136,7 @@ public partial class DriveBrowser : UserControl
 
     public InfoBar MessageBar => Message;
 
-    /// <summary>The breadcrumbs as text: "ThixDrive › Projekte" (tests).</summary>
+    /// <summary>The breadcrumbs as text: "MatDrive › Projekte" (tests).</summary>
     public string CrumbText => string.Join(" › ", Crumbs.Children.Select(child => child switch
     {
         Button { Content: TextBlock text } => text.Text,
@@ -337,9 +337,9 @@ public partial class DriveBrowser : UserControl
         Rows = items.Select(item => ToRow(item, showsLocation: _search is not null)).ToList();
         List.ItemsSource = Rows;
         List.SelectedItem = Rows.FirstOrDefault(row => row.Item.Id == selectedId);
-        EmptyText.Text = _search is not null ? $"Nichts in ThixDrive passt zu „{_search}“."
+        EmptyText.Text = _search is not null ? $"Nichts in MatDrive passt zu „{_search}“."
             : _loaded.Count > 0 ? "In diesem Ordner liegt nichts von diesem Typ. „Alle Dateien“ zeigt alles."
-            : FolderId is null ? "Ihr ThixDrive ist noch leer. Was Sie hier speichern, erscheint in dieser Liste." : "Dieser Ordner ist leer.";
+            : FolderId is null ? "Ihr MatDrive ist noch leer. Was Sie hier speichern, erscheint in dieser Liste." : "Dieser Ordner ist leer.";
         EmptyText.IsVisible = Rows.Count == 0 && !Message.IsVisible;
         MoreButton.IsVisible = _loaded.Count < _total;
         CountText.Text = _loaded.Count < _total ? $"{_loaded.Count} von {_total} geladen" : "";
@@ -361,7 +361,7 @@ public partial class DriveBrowser : UserControl
     private void ShowCrumbs()
     {
         Crumbs.Children.Clear();
-        var trail = new List<(string Name, long? Id)> { ("ThixDrive", null) };
+        var trail = new List<(string Name, long? Id)> { ("MatDrive", null) };
         if (_search is null)
         {
             trail.AddRange(_ancestors.Select(crumb => (crumb.Name, (long?)crumb.Id)));
@@ -580,7 +580,7 @@ public partial class DriveBrowser : UserControl
 
         var what = row.IsFolder ? $"Den Ordner „{row.Name}“ mit allem, was darin liegt," : $"„{row.Name}“";
         if (!await QuestionDialog.ConfirmAsync(owner, "In den Papierkorb legen?",
-                $"{what} in den Papierkorb von ThixDrive legen? Dort bleibt es {DriveContract.TrashDays} Tage und lässt sich im Browser wiederherstellen.",
+                $"{what} in den Papierkorb von MatDrive legen? Dort bleibt es {DriveContract.TrashDays} Tage und lässt sich im Browser wiederherstellen.",
                 "In den Papierkorb", isDestructive: true))
         {
             return;
@@ -590,7 +590,7 @@ public partial class DriveBrowser : UserControl
         {
             await DriveService.TrashAsync(row.Item.Id);
             await ReloadAsync();
-            Message.Show($"„{row.Name}“ liegt im Papierkorb von ThixDrive.", InfoSeverity.Info);
+            Message.Show($"„{row.Name}“ liegt im Papierkorb von MatDrive.", InfoSeverity.Info);
         }
         catch (BusinessException exception)
         {

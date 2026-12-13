@@ -11,9 +11,9 @@ using ThixOffice.Desktop.Shell;
 namespace ThixOffice.Desktop.Pages;
 
 /// <summary>
-/// Datei › Speichern unter: the places "Zuletzt verwendet" (recent folders as starting points of the system's dialog), "ThixDrive"
-/// (<see cref="DriveBrowser"/> in its save mode) and "Dieser PC" (the document's place and format, Durchsuchen). A ThixDrive document
-/// starts in ThixDrive, any other in "Zuletzt verwendet".
+/// Datei › Speichern unter: the places "Zuletzt verwendet" (recent folders as starting points of the system's dialog), "MatDrive"
+/// (<see cref="DriveBrowser"/> in its save mode) and "Dieser PC" (the document's place and format, Durchsuchen). A MatDrive document
+/// starts in MatDrive, any other in "Zuletzt verwendet".
 /// </summary>
 public partial class SaveAsPage : UserControl
 {
@@ -58,7 +58,7 @@ public partial class SaveAsPage : UserControl
     /// <summary>The place shown.</summary>
     public DocumentPlace Place { get; private set; }
 
-    /// <summary>The ThixDrive place once it was shown (tests, snapshots).</summary>
+    /// <summary>The MatDrive place once it was shown (tests, snapshots).</summary>
     public DriveBrowser? Drive => DrivePlace.Content as DriveBrowser;
 
     /// <summary>Shows a place (the list of places follows).</summary>

@@ -1,7 +1,7 @@
 namespace ThixOffice.Core.Models;
 
 /// <summary>
-/// Where a document opened from ThixDrive belongs: the cloud and account, the item (its id never changes), the version that was
+/// Where a document opened from MatDrive belongs: the cloud and account, the item (its id never changes), the version that was
 /// opened or saved last (<see cref="ETag"/>, sent as If-Match with the next save) and whether the local working copy holds changes
 /// that are not uploaded yet. It is kept next to the working copy (drive.json, the sidecar) so that it outlives the app.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed record DriveOrigin
     public string DisplayPath => Location.TrimEnd('/') + "/" + Name;
 }
 
-/// <summary>Where the upload of a ThixDrive document stands (the title bar shows it).</summary>
+/// <summary>Where the upload of a MatDrive document stands (the title bar shows it).</summary>
 public enum DriveSyncState
 {
     /// <summary>The Drive has what the working copy has.</summary>

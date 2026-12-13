@@ -214,7 +214,7 @@ public static class OfficeSelfTest
 
         if (definition.HasCloud && !definition.IsWorkspace)
         {
-            await Check("MatCloud and ThixDrive (a cloud in memory)", () => CheckCloudAsync(app, folder));
+            await Check("MatCloud and MatDrive (a cloud in memory)", () => CheckCloudAsync(app, folder));
         }
 
         foreach (var (name, check) in app.SelfTestChecks())
@@ -242,7 +242,7 @@ public static class OfficeSelfTest
 
     /// <summary>
     /// Signs in at a MatCloud in memory (the JSON of the contract, the token protected for real), saves the app's sample document into
-    /// ThixDrive, opens it again in a window, saves a new version with If-Match, meets a version saved in between and overwrites it,
+    /// MatDrive, opens it again in a window, saves a new version with If-Match, meets a version saved in between and overwrites it,
     /// saves while offline (kept in the working copy) and uploads it afterwards, signs out.
     /// </summary>
     private static async Task<string> CheckCloudAsync(OfficeApplication app, string folder)
@@ -258,13 +258,13 @@ public static class OfficeSelfTest
 
             var document = app.CreateSampleDocument(Path.Combine(folder, "Selbsttest-Drive" + app.Definition.SaveType.Extension));
             var saved = await DriveService.SaveAsAsync(document, listing.Items.First(item => item.Kind == MatCloud.Contract.Drive.DriveItemKind.Folder).Id, "Selbsttest");
-            Ensure(saved.IsUploaded && document.Drive is not null, $"save as into ThixDrive: {saved.Message}");
+            Ensure(saved.IsUploaded && document.Drive is not null, $"save as into MatDrive: {saved.Message}");
             var itemId = document.Drive!.ItemId;
             var workingCopy = await File.ReadAllBytesAsync(document.FilePath!);
             Ensure(cloud.ContentOf(itemId).SequenceEqual(workingCopy), "the Drive has other bytes than the working copy");
 
             var window = await app.OpenFromDriveAsync(itemId);
-            Ensure(window is { Document.IsInDrive: true, Document.IsDirty: false }, "the ThixDrive document did not open in a window");
+            Ensure(window is { Document.IsInDrive: true, Document.IsDirty: false }, "the MatDrive document did not open in a window");
             await Settle();
             var opened = window!.Document;
             Ensure((await DriveService.SaveAsync(opened)).IsUploaded, "saving a new version failed");

@@ -354,7 +354,7 @@ public sealed class ComposeWindow : MatWindow
         var total = _attachments.Sum(a => a.Size);
         if (total > MailSession.LargeAttachmentWarning)
         {
-            _message.Show($"Die Anlagen sind zusammen {MessageSizeText(total)} groß. Manche Empfänger erhalten so große Nachrichten nicht – erwägen Sie einen Link (z. B. ThixDrive).", InfoSeverity.Warning, isClosable: true);
+            _message.Show($"Die Anlagen sind zusammen {MessageSizeText(total)} groß. Manche Empfänger erhalten so große Nachrichten nicht – erwägen Sie einen Link (z. B. MatDrive).", InfoSeverity.Warning, isClosable: true);
         }
     }
 

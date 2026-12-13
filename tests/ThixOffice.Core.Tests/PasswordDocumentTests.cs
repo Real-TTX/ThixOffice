@@ -11,7 +11,7 @@ namespace ThixOffice.Core.Tests;
 
 /// <summary>
 /// Documents protected with "Mit Kennwort verschlüsseln" through the business layer: opening asks for the password (and refuses a wrong
-/// one), saving, Speichern unter, recovery files and ThixDrive keep the encryption, a type without passwords drops it, foreign kinds are
+/// one), saving, Speichern unter, recovery files and MatDrive keep the encryption, a type without passwords drops it, foreign kinds are
 /// refused in words instead of being read as garbage.
 /// </summary>
 public sealed class PasswordDocumentTests
@@ -210,7 +210,7 @@ public sealed class PasswordDocumentTests
     }
 
     [Fact]
-    public async Task A_protected_ThixDrive_document_opens_with_its_password_and_uploads_encrypted()
+    public async Task A_protected_MatDrive_document_opens_with_its_password_and_uploads_encrypted()
     {
         using var data = Protecting();
         var cloud = await SignedInAsync(new SampleCloud());
@@ -236,7 +236,7 @@ public sealed class PasswordDocumentTests
     }
 
     [Fact]
-    public async Task Speichern_unter_into_ThixDrive_keeps_or_drops_the_password_by_the_type()
+    public async Task Speichern_unter_into_MatDrive_keeps_or_drops_the_password_by_the_type()
     {
         using var data = Protecting();
         var cloud = await SignedInAsync(new SampleCloud());

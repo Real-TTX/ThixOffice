@@ -9,7 +9,7 @@ using ThixOffice.Core.Models;
 
 namespace ThixOffice.Core.Business;
 
-/// <summary>How a save into ThixDrive ended.</summary>
+/// <summary>How a save into MatDrive ended.</summary>
 public enum DriveSaveOutcome
 {
     /// <summary>The Drive has the new version.</summary>
@@ -25,14 +25,14 @@ public enum DriveSaveOutcome
     NameTaken,
 }
 
-/// <summary>The end of a save into ThixDrive: the outcome, its words for people and – after a conflict – the item as the Drive has it now.</summary>
+/// <summary>The end of a save into MatDrive: the outcome, its words for people and – after a conflict – the item as the Drive has it now.</summary>
 public sealed record DriveSaveResult(DriveSaveOutcome Outcome, string Message, DriveItem? Current = null)
 {
     public bool IsUploaded => Outcome == DriveSaveOutcome.Uploaded;
 }
 
 /// <summary>
-/// The documents of an office app in ThixDrive (the Drive of the account in MatCloud, <see cref="DriveContract"/>), the same for
+/// The documents of an office app in MatDrive (the Drive of the account in MatCloud, <see cref="DriveContract"/>), the same for
 /// every app of the suite:
 ///  - browsing: folders with paging and sort, search, recent, new folder, rename, into the trash, the quota;
 ///  - open: the file is downloaded into a LOCAL WORKING COPY below the app's data folder (<see cref="AppPaths.DriveDirectory"/>), next to
@@ -101,7 +101,7 @@ public static class DriveService
         return RunAsync(client => client.RenameDriveItemAsync(id, checkedName, cancellationToken), cancellationToken);
     }
 
-    /// <summary>"In den Papierkorb" (30 days there, the browser of ThixDrive restores it).</summary>
+    /// <summary>"In den Papierkorb" (30 days there, the browser of MatDrive restores it).</summary>
     public static Task<DriveItem> TrashAsync(long id, CancellationToken cancellationToken = default) =>
         RunAsync(client => client.TrashDriveItemAsync(id, cancellationToken), cancellationToken);
 
@@ -169,7 +169,7 @@ public static class DriveService
     }
 
     /// <summary>
-    /// "Speichern unter" › ThixDrive as PDF: <paramref name="write"/> fills a new file <paramref name="fileName"/> in a folder of the Drive
+    /// "Speichern unter" › MatDrive as PDF: <paramref name="write"/> fills a new file <paramref name="fileName"/> in a folder of the Drive
     /// (null: the top) – a copy; the document keeps its own file, type and unsaved state. <paramref name="replacing"/>: the file of that name
     /// the person chose to replace after <see cref="DriveSaveOutcome.NameTaken"/>.
     /// </summary>
@@ -200,8 +200,8 @@ public static class DriveService
                 return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{name}“ wurde inzwischen geändert.", conflict.Current);
             }
 
-            Log.Info($"Document exported into ThixDrive ({type.Name})");
-            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in ThixDrive gespeichert.");
+            Log.Info($"Document exported into MatDrive ({type.Name})");
+            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
         }
         finally
         {
@@ -226,7 +226,7 @@ public static class DriveService
         var folder = WorkingFolder(cloud.ServerUrl, cloud.UserName, item.Id);
         if (ReadSidecar(folder) is { IsUploadPending: true } pending && File.Exists(Path.Combine(folder, pending.Name)))
         {
-            Log.Info("A ThixDrive document with changes not uploaded was opened from its working copy");
+            Log.Info("A MatDrive document with changes not uploaded was opened from its working copy");
             return OpenFrom(Path.Combine(folder, pending.Name), pending, DriveSyncState.NotUploaded, create, password);
         }
 
@@ -264,13 +264,13 @@ public static class DriveService
     }
 
     /// <summary>
-    /// "Zuletzt verwendet" of a ThixDrive document: from the Drive when it can be reached, otherwise its working copy (the document
+    /// "Zuletzt verwendet" of a MatDrive document: from the Drive when it can be reached, otherwise its working copy (the document
     /// is then marked "Nicht hochgeladen" when it holds changes, else it opens as it was last seen; saving uploads when the cloud is back).
     /// </summary>
     public static async Task<T> OpenRecentAsync<T>(RecentDocument entry, Func<string, T> create, CancellationToken cancellationToken = default, string? password = null)
         where T : OfficeDocument
     {
-        var drive = entry.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in ThixDrive.");
+        var drive = entry.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
         if (CloudService.IsSignedInTo(drive.ServerUrl, drive.UserName))
         {
             try
@@ -286,23 +286,23 @@ public static class DriveService
         if (!File.Exists(entry.Path) || ReadSidecar(Path.GetDirectoryName(entry.Path)!) is not { } origin)
         {
             throw new BusinessException(CloudService.IsConnected
-                ? $"„{entry.FileName}“ kann gerade nicht aus ThixDrive geladen werden, und es gibt keine Kopie auf diesem Computer."
-                : $"„{entry.FileName}“ liegt in ThixDrive. Bitte melden Sie sich bei MatCloud an, um es zu öffnen.");
+                ? $"„{entry.FileName}“ kann gerade nicht aus MatDrive geladen werden, und es gibt keine Kopie auf diesem Computer."
+                : $"„{entry.FileName}“ liegt in MatDrive. Bitte melden Sie sich bei MatCloud an, um es zu öffnen.");
         }
 
-        Log.Info("A ThixDrive document was opened from its working copy (the cloud could not be reached)");
+        Log.Info("A MatDrive document was opened from its working copy (the cloud could not be reached)");
         return OpenFrom(entry.Path, origin, origin.IsUploadPending ? DriveSyncState.NotUploaded : DriveSyncState.Uploaded, create, password);
     }
 
     // ===== Saving =====
 
     /// <summary>
-    /// "Speichern" of a ThixDrive document: the working copy is written atomically (from here on nothing is lost), then the new version
+    /// "Speichern" of a MatDrive document: the working copy is written atomically (from here on nothing is lost), then the new version
     /// is uploaded with If-Match. See <see cref="DriveSaveOutcome"/>; too large or quota full throw (the working copy is kept, pending).
     /// </summary>
     public static async Task<DriveSaveResult> SaveAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in ThixDrive.");
+        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
         var path = document.FilePath ?? throw new BusinessException("Dieses Dokument hat keine Arbeitskopie.");
         var type = document.FileType ?? AppInfo.Definition.SupportedTypeOf(path) ?? AppInfo.Definition.SaveType;
         DocumentFiles.SaveAtomic(path, stream => document.WriteContentAs(stream, type));
@@ -317,7 +317,7 @@ public static class DriveService
     /// <summary>Uploads the working copy of a document that was saved but not uploaded ("Erneut hochladen", the window's retry).</summary>
     public static Task<DriveSaveResult> UploadAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in ThixDrive.");
+        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
         return UploadVersionAsync(document, origin.ETag.Length > 0 ? origin.ETag : DriveContract.AnyVersion, progress, cancellationToken);
     }
 
@@ -331,7 +331,7 @@ public static class DriveService
     /// </summary>
     public static async Task<DriveSaveResult> SaveCopyAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in ThixDrive.");
+        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
         var path = document.FilePath ?? throw new BusinessException("Dieses Dokument hat keine Arbeitskopie.");
         document.SetDrive(origin, DriveSyncState.Uploading);
         DriveItem item;
@@ -349,7 +349,7 @@ public static class DriveService
         var oldFolder = Path.GetDirectoryName(path)!;
         Adopt(document, path, item, deleteSource: false);
         TryDeleteFolder(oldFolder); // its content is the copy now; the original is downloaded anew when it is opened
-        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"Als „{item.Name}“ in ThixDrive gespeichert.");
+        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"Als „{item.Name}“ in MatDrive gespeichert.");
     }
 
     /// <summary>
@@ -387,7 +387,7 @@ public static class DriveService
             }
 
             Adopt(document, temporary, item, deleteSource: true);
-            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in ThixDrive gespeichert.");
+            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
         }
         finally
         {
@@ -424,7 +424,7 @@ public static class DriveService
         }
         catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
         {
-            Log.Warning($"A ThixDrive sidecar could not be read ({exception.GetType().Name})");
+            Log.Warning($"A MatDrive sidecar could not be read ({exception.GetType().Name})");
             return null;
         }
     }
@@ -448,7 +448,7 @@ public static class DriveService
             CloudService.ReportOnline();
             document.SetDrive(origin, DriveSyncState.Conflict);
             var by = conflict.Current?.ModifiedBy is { Length: > 0 } device ? $" (von „{device}“)" : "";
-            return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{origin.Name}“ wurde in ThixDrive inzwischen geändert{by}.", conflict.Current);
+            return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{origin.Name}“ wurde in MatDrive inzwischen geändert{by}.", conflict.Current);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -464,10 +464,10 @@ public static class DriveService
         {
             var reason = exception is DriveConflictException conflict ? new BusinessException(conflict.Message) : CloudService.Explain(exception);
             document.SetDrive(origin, DriveSyncState.NotUploaded);
-            var text = $"{reason.Message} Das Dokument ist auf diesem Computer gespeichert und noch nicht in ThixDrive.";
+            var text = $"{reason.Message} Das Dokument ist auf diesem Computer gespeichert und noch nicht in MatDrive.";
             if (CloudService.IsTransient(exception))
             {
-                Log.Warning($"A ThixDrive document was not uploaded ({exception.GetType().Name}); it waits in its working copy");
+                Log.Warning($"A MatDrive document was not uploaded ({exception.GetType().Name}); it waits in its working copy");
                 return new DriveSaveResult(DriveSaveOutcome.NotUploaded, text);
             }
 
@@ -487,8 +487,8 @@ public static class DriveService
         WriteSidecar(Path.GetDirectoryName(path)!, uploaded);
         document.SetDrive(uploaded, DriveSyncState.Uploaded);
         RecentDocuments.AddDrive(path, uploaded);
-        Log.Info("A ThixDrive document was uploaded");
-        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in ThixDrive gespeichert.");
+        Log.Info("A MatDrive document was uploaded");
+        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
     }
 
     /// <summary>The document belongs to <paramref name="item"/> from now on: its file goes into the item's working folder with a sidecar.</summary>
@@ -524,7 +524,7 @@ public static class DriveService
         DocumentFiles.DeleteRecovery(document.RecoveryId);
         document.SetDrive(origin, DriveSyncState.Uploaded);
         RecentDocuments.AddDrive(target, origin);
-        Log.Info("A document was saved into ThixDrive");
+        Log.Info("A document was saved into MatDrive");
     }
 
     private static T OpenFrom<T>(string workingCopy, DriveOrigin origin, DriveSyncState state, Func<string, T> create, string? password)
@@ -602,7 +602,7 @@ public static class DriveService
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Log.Warning($"An old ThixDrive working copy could not be removed ({exception.GetType().Name})");
+            Log.Warning($"An old MatDrive working copy could not be removed ({exception.GetType().Name})");
         }
     }
 

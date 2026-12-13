@@ -18,7 +18,7 @@ public enum CloudIndicatorKind
     /// <summary>Signed in, the document is local: a quiet cloud.</summary>
     SignedIn,
 
-    /// <summary>A ThixDrive document whose version is in the Drive.</summary>
+    /// <summary>A MatDrive document whose version is in the Drive.</summary>
     InDrive,
 
     Uploading,
@@ -36,7 +36,7 @@ public enum CloudIndicatorKind
 }
 
 /// <summary>
-/// The state of MatCloud and of the window's document at the right of the title bar (Mat tokens only): "In ThixDrive", "Wird
+/// The state of MatCloud and of the window's document at the right of the title bar (Mat tokens only): "In MatDrive", "Wird
 /// hochgeladen …", "Nicht hochgeladen" (warning; a click uploads again), "Konflikt" (a click asks), "Offline", "Abgemeldet".
 /// What does not apply is hidden: an app without the cloud, or not signed in with a local document, shows nothing.
 /// </summary>
@@ -87,33 +87,33 @@ public sealed class CloudIndicator : Button
             switch (document.DriveState)
             {
                 case DriveSyncState.Uploading:
-                    return (CloudIndicatorKind.Uploading, "upload", "Wird hochgeladen …", $"„{drive.Name}“ wird in ThixDrive gespeichert.", "Mat.TextMuted");
+                    return (CloudIndicatorKind.Uploading, "upload", "Wird hochgeladen …", $"„{drive.Name}“ wird in MatDrive gespeichert.", "Mat.TextMuted");
                 case DriveSyncState.NotUploaded:
                     return (CloudIndicatorKind.NotUploaded, "alert", "Nicht hochgeladen",
-                        "Auf diesem Computer gespeichert, aber noch nicht in ThixDrive. Klicken Sie, um es erneut zu versuchen.", "Mat.Warning");
+                        "Auf diesem Computer gespeichert, aber noch nicht in MatDrive. Klicken Sie, um es erneut zu versuchen.", "Mat.Warning");
                 case DriveSyncState.Conflict:
                     return (CloudIndicatorKind.Conflict, "alert", "Konflikt",
-                        "Die Datei wurde in ThixDrive inzwischen geändert. Klicken Sie, um zu entscheiden, wie gespeichert wird.", "Mat.Danger");
+                        "Die Datei wurde in MatDrive inzwischen geändert. Klicken Sie, um zu entscheiden, wie gespeichert wird.", "Mat.Danger");
             }
 
             if (status.State == CloudState.Offline)
             {
-                return (CloudIndicatorKind.Offline, "alert", "Offline", $"ThixDrive: {drive.DisplayPath} – die MatCloud ist gerade nicht erreichbar.", "Mat.TextMuted");
+                return (CloudIndicatorKind.Offline, "alert", "Offline", $"MatDrive: {drive.DisplayPath} – die MatCloud ist gerade nicht erreichbar.", "Mat.TextMuted");
             }
 
             if (status.State is CloudState.SignedOut or CloudState.Forbidden or CloudState.Off)
             {
-                return (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "ThixDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning");
+                return (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "MatDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning");
             }
 
-            return (CloudIndicatorKind.InDrive, "cloud", "In ThixDrive", $"Gespeichert in ThixDrive: {drive.DisplayPath}", "Mat.Accent");
+            return (CloudIndicatorKind.InDrive, "cloud", "In MatDrive", $"Gespeichert in MatDrive: {drive.DisplayPath}", "Mat.Accent");
         }
 
         return status.State switch
         {
             CloudState.Online or CloudState.Connecting => (CloudIndicatorKind.SignedIn, "cloud", "", $"MatCloud: {status.Message}", "Mat.TextMuted"),
             CloudState.Offline => (CloudIndicatorKind.Offline, "alert", "Offline", status.Message, "Mat.TextMuted"),
-            CloudState.SignedOut or CloudState.Forbidden => (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "ThixDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning"),
+            CloudState.SignedOut or CloudState.Forbidden => (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "MatDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning"),
             _ => (CloudIndicatorKind.Hidden, "cloud", "", "", "Mat.TextMuted"),
         };
     }

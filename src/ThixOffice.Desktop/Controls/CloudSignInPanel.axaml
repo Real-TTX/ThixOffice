@@ -4,7 +4,7 @@
              xmlns:controls="using:ThixOffice.Desktop.Controls"
              x:Class="ThixOffice.Desktop.Controls.CloudSignInPanel">
   <!--
-    The sign-in at MatCloud, the same in Einstellungen › Cloud and in the place ThixDrive of Öffnen / Speichern unter (compact: a heading,
+    The sign-in at MatCloud, the same in Einstellungen › Cloud and in the place MatDrive of Öffnen / Speichern unter (compact: a heading,
     no device name). The first way is the browser (every account, also MatIdentity): the code big in a card, "Bestätigen Sie den Code
     im Browser", Seite erneut öffnen, Abbrechen. The second way is user name and password of a local account. The address first.
   -->

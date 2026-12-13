@@ -33,7 +33,7 @@ public static class DocumentService
         return document;
     }
 
-    /// <summary>Reads a file into a new document of <paramref name="type"/> (also a ThixDrive working copy); not added to the recent list.</summary>
+    /// <summary>Reads a file into a new document of <paramref name="type"/> (also a MatDrive working copy); not added to the recent list.</summary>
     internal static T Load<T>(string fullPath, DocumentType type, Func<string, T> create, string? password = null)
         where T : OfficeDocument
     {
@@ -60,7 +60,7 @@ public static class DocumentService
     {
         if (document.IsInDrive)
         {
-            throw new BusinessException("Dieses Dokument liegt in ThixDrive und wird dort gespeichert.");
+            throw new BusinessException("Dieses Dokument liegt in MatDrive und wird dort gespeichert.");
         }
 
         if (document.FilePath is null)

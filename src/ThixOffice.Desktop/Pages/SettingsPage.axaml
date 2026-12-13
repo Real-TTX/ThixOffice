@@ -88,7 +88,7 @@
         </ScrollViewer>
       </TabItem>
 
-      <!-- ===== Cloud (MatCloud and ThixDrive); hidden for an app without the cloud ===== -->
+      <!-- ===== Cloud (MatCloud and MatDrive); hidden for an app without the cloud ===== -->
       <TabItem x:Name="CloudTabItem" Header="Cloud">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,16,0">
@@ -120,13 +120,13 @@
                   <TextBlock Grid.Row="2" Grid.Column="1" x:Name="CloudDeviceText" Margin="0,4" />
                   <TextBlock Grid.Row="3" Text="Status" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
                   <TextBlock Grid.Row="3" Grid.Column="1" x:Name="CloudStateText" Margin="0,4" TextWrapping="Wrap" />
-                  <TextBlock Grid.Row="4" x:Name="CloudQuotaLabel" Text="ThixDrive" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" IsVisible="False" />
+                  <TextBlock Grid.Row="4" x:Name="CloudQuotaLabel" Text="MatDrive" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" IsVisible="False" />
                   <TextBlock Grid.Row="4" Grid.Column="1" x:Name="CloudQuotaText" Margin="0,4" IsVisible="False" />
                 </Grid>
               </Border>
               <controls:ActionBar>
                 <Button Theme="{StaticResource MatButton.Primary}" Click="OnOpenCloudClick">
-                  <controls:IconLabel Icon="external" Text="ThixDrive im Browser öffnen" />
+                  <controls:IconLabel Icon="external" Text="MatDrive im Browser öffnen" />
                 </Button>
                 <Button x:Name="DisconnectButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnDisconnectClick">
                   <controls:IconLabel Icon="logout" Text="Abmelden" />

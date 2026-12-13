@@ -151,7 +151,7 @@ public sealed record OfficeAppDefinition
 
     /// <summary>
     /// The app's id at MatCloud (its <c>CloudApps</c>: <c>write</c>, <c>calc</c>, <c>show</c>): its devices sign in as this app and
-    /// reach the Drive of their account (ThixDrive). Null: the app has no cloud (sign-in, the ThixDrive places and the Cloud tab are hidden).
+    /// reach the Drive of their account (MatDrive). Null: the app has no cloud (sign-in, the MatDrive places and the Cloud tab are hidden).
     /// </summary>
     public string? CloudAppId { get; init; }
 
@@ -159,15 +159,15 @@ public sealed record OfficeAppDefinition
     public bool HasCloud => CloudAppId is not null;
 
     /// <summary>
-    /// What the sign-in at MatCloud is for, the end of "Melden Sie sich an, um …" in the sign-in panel. A document app opens and saves in ThixDrive (the
+    /// What the sign-in at MatCloud is for, the end of "Melden Sie sich an, um …" in the sign-in panel. A document app opens and saves in MatDrive (the
     /// default); a workspace app talks about its data ("Ihre Kontakte auf allen Geräten abzugleichen").
     /// </summary>
-    public string CloudPurpose { get; init; } = "Ihre Dokumente in ThixDrive zu öffnen und zu speichern – auf jedem Computer und im Browser";
+    public string CloudPurpose { get; init; } = "Ihre Dokumente in MatDrive zu öffnen und zu speichern – auf jedem Computer und im Browser";
 
-    /// <summary>The introduction of Einstellungen › Cloud; null: the one of a document app (ThixDrive and its working copies).</summary>
+    /// <summary>The introduction of Einstellungen › Cloud; null: the one of a document app (MatDrive and its working copies).</summary>
     public string? CloudIntro { get; init; }
 
-    /// <summary>The message after a sign-in in Einstellungen › Cloud; null: the one of a document app (where the ThixDrive documents are).</summary>
+    /// <summary>The message after a sign-in in Einstellungen › Cloud; null: the one of a document app (where the MatDrive documents are).</summary>
     public string? CloudSignedInText { get; init; }
 
     /// <summary>The part of the name after "Thix", drawn in the accent of the word mark: <c>Write</c>.</summary>

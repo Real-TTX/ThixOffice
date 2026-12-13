@@ -9,7 +9,7 @@ namespace ThixOffice.Desktop.Pages;
 
 /// <summary>
 /// The tab "Cloud" (like ThixCalendar's): not signed in, the sign-in (<see cref="CloudSignInPanel"/>: address, device name, browser
-/// first, password second); signed in, the address, the account, this device, the state and the space in ThixDrive, "ThixDrive im
+/// first, password second); signed in, the address, the account, this device, the state and the space in MatDrive, "MatDrive im
 /// Browser öffnen" and – set apart – "Abmelden". Hidden for an app without the cloud; off with a note under the policy DisableCloud.
 /// </summary>
 public partial class SettingsPage
@@ -24,7 +24,7 @@ public partial class SettingsPage
     {
         CloudSignIn.SignedIn += (_, _) =>
         {
-            CloudMessage.Show(AppInfo.Definition.CloudSignedInText ?? "Angemeldet. Ihre Dokumente in ThixDrive öffnen Sie unter Datei › Öffnen › ThixDrive.", InfoSeverity.Success);
+            CloudMessage.Show(AppInfo.Definition.CloudSignedInText ?? "Angemeldet. Ihre Dokumente in MatDrive öffnen Sie unter Datei › Öffnen › MatDrive.", InfoSeverity.Success);
             LoadCloud();
         };
         CloudService.StatusChanged += OnCloudStatusChanged;
@@ -43,7 +43,7 @@ public partial class SettingsPage
         }
 
         CloudIntro.Text = definition.CloudIntro ??
-                          $"Mit MatCloud öffnen und speichern Sie Ihre Dokumente in ThixDrive – auf jedem Computer, in {definition.Name} und im Browser. " +
+                          $"Mit MatCloud öffnen und speichern Sie Ihre Dokumente in MatDrive – auf jedem Computer, in {definition.Name} und im Browser. " +
                           "Was Sie dort speichern, liegt zusätzlich als Arbeitskopie auf diesem Computer: Ohne Verbindung geht nichts verloren, es wird später hochgeladen.";
         var connected = CloudService.IsConnected;
         CloudSignIn.IsVisible = !connected;
@@ -71,7 +71,7 @@ public partial class SettingsPage
         _ = LoadQuotaAsync();
     }
 
-    /// <summary>The space of the account in ThixDrive ("1,2 GB von 5 GB belegt"); hidden when the cloud cannot be asked.</summary>
+    /// <summary>The space of the account in MatDrive ("1,2 GB von 5 GB belegt"); hidden when the cloud cannot be asked.</summary>
     private async Task LoadQuotaAsync()
     {
         try

@@ -17,7 +17,7 @@ using static ThixShow.Tests.TestData;
 namespace ThixShow.Tests;
 
 /// <summary>
-/// ThixShow's documents through the window flow: recovery after a crash, closing without saving, and presentations in ThixDrive
+/// ThixShow's documents through the window flow: recovery after a crash, closing without saving, and presentations in MatDrive
 /// (open from the Drive, save into it, a waiting upload, a version saved in between) against a cloud in memory.
 /// </summary>
 public sealed class FlowTests
@@ -67,13 +67,13 @@ public sealed class FlowTests
     }
 
     [AvaloniaFact]
-    public async Task A_presentation_from_ThixDrive_opens_saves_back_and_asks_when_someone_saved_in_between()
+    public async Task A_presentation_from_MatDrive_opens_saves_back_and_asks_when_someone_saved_in_between()
     {
         using var data = new TestData();
         var cloud = await SignedInAsync();
         var file = cloud.AddFile(null, "Vortrag.pptx", PptxBytes(SampleDeck.Create()));
 
-        // Öffnen › ThixDrive lists the presentation (only ThixShow's types) and opens it into the untouched window.
+        // Öffnen › MatDrive lists the presentation (only ThixShow's types) and opens it into the untouched window.
         var window = TestData.App.NewDocumentWindow();
         window.Backstage.Open(OfficeWindow.OpenPageId);
         var page = (OpenPage)window.Backstage.CurrentPage!;
@@ -115,7 +115,7 @@ public sealed class FlowTests
         var window = await NewWindowAsync();
         await TypeTitleAsync(window, "Unterwegs");
 
-        // Speichern unter › ThixDrive: the name gets .pptx.
+        // Speichern unter › MatDrive: the name gets .pptx.
         window.Backstage.Open(OfficeWindow.SaveAsPageId);
         var page = (SaveAsPage)window.Backstage.CurrentPage!;
         page.ShowPlace(DocumentPlace.Drive);
