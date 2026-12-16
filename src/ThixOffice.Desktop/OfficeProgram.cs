@@ -22,6 +22,8 @@ public static class OfficeProgram
     public static int Run<TApp>(string[] args, OfficeAppDefinition definition)
         where TApp : OfficeApplication, new()
     {
+        // "Jetzt neu starten" of the setting Sprache: the new process waits here until the old one has ended (then it is the first instance)
+        args = MatRestart.WaitForPrevious(args);
         AppInfo.Initialize(definition, typeof(TApp).Assembly);
         var isSnapshot = args.Contains(OfficeSnapshot.Argument);
         var isSelfTest = args.Contains(OfficeSelfTest.Argument);

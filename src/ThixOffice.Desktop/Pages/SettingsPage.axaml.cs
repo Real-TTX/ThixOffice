@@ -44,6 +44,8 @@ public partial class SettingsPage : UserControl
         RecentChoice.ItemsSource = SettingsService.RecentListSizeChoices.Select(count => $"{count} Dokumente").ToList();
 
         ThemeChoice.SelectionChanged += (_, _) => Change(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) });
+        LanguageRow.LanguageChanged += (_, language) => Change(settings => settings with { Language = language });
+        LanguageRow.RestartRequested += (_, _) => _ = OfficeApplication.Instance.RestartAsync();
         RibbonSwitch.IsCheckedChanged += (_, _) => OnRibbonChanged();
         AutostartSwitch.IsCheckedChanged += (_, _) => OnAutostartChanged();
         TrayRow.Description = TrayBehavior.Description;
@@ -117,6 +119,7 @@ public partial class SettingsPage : UserControl
         }
 
         ThemeChoice.SelectedIndex = (int)settings.Theme;
+        LanguageRow.Show(settings.Language);
         UserNameBox.Text = settings.UserName;
         UserNameBox.Watermark = UserIdentity.DisplayName;
         UserInitialsBox.Text = settings.UserInitials;
@@ -144,7 +147,7 @@ public partial class SettingsPage : UserControl
             ? $"{definition.Name} steht unter „Öffnen mit“ für {types}. Welches Programm ein Typ standardmäßig öffnet, legen Sie in den Standard-Apps von Windows fest."
             : $"{definition.Name} ist für {types} noch nicht eingetragen (es wurde nicht installiert). „Erneut eintragen“ holt das nach.";
 
-        foreach (var control in new Control[] { ThemeChoice, UserNameBox, UserInitialsBox, SpellingSwitch, AutostartSwitch, TraySwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
+        foreach (var control in new Control[] { ThemeChoice, LanguageRow, UserNameBox, UserInitialsBox, SpellingSwitch, AutostartSwitch, TraySwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
         {
             control.IsEnabled = !locked;
         }

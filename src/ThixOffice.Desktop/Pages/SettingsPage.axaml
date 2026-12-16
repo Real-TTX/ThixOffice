@@ -25,6 +25,7 @@
                 <ComboBoxItem Content="Dunkel" />
               </ComboBox>
             </mat:MatSettingRow>
+            <mat:MatLanguageRow x:Name="LanguageRow" />
             <mat:MatSettingRow Title="Benutzername" Description="So erscheinen Sie als Autor von Kommentaren. Leer: Ihr Name aus dem System.">
               <TextBox x:Name="UserNameBox" MinWidth="220" MaxLength="80" AutomationProperties.Name="Benutzername" />
             </mat:MatSettingRow>

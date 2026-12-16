@@ -17,6 +17,9 @@ public sealed record AppSettings
 {
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>"Sprache": <c>de</c>, <c>en</c> or null = the system's (MatDesign docs/LANGUAGES.md); it takes effect at the next start.</summary>
+    public string? Language { get; init; }
+
     /// <summary>"Benutzername" – the author of comments (empty: the user's name from the system).</summary>
     public string UserName { get; init; } = "";
 

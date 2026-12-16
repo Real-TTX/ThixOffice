@@ -34,4 +34,7 @@
     <ProjectReference Include="..\ThixOffice.Charts\ThixOffice.Charts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

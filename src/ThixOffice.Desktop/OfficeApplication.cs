@@ -206,8 +206,8 @@ public abstract class OfficeApplication : Application
             AppInfo.Initialize(Definition, GetType().Assembly);
         }
 
-        // The apps speak German, the texts of MatDesktop (title bar, setup) too.
-        MatText.Language = "de";
+        // German or English (the system, or the setting Sprache): MatDesktop's texts, the windows and the core libraries follow this one choice.
+        ApplyLanguage(LanguageForTests ?? SettingsService.Get().Language);
         MatTheme.Install(this, new MatThemeOptions(Definition.Accent) { Icon = AppIcon });
         // the menu under the app's name in the menu bar of macOS: Info and Einstellungen of the backstage, never Avalonia's "About Avalonia"
         MatAppMenu.Install(this, Definition.Name, about: () => ShowBackstagePage(OfficeWindow.AboutPageId), settings: () => ShowBackstagePage(OfficeWindow.SettingsPageId));
@@ -653,6 +653,54 @@ public abstract class OfficeApplication : Application
         _isExiting = false;
         ExitApplication();
         return true;
+    }
+
+    /// <summary>The language the tests pin (GermanTexts): <see cref="Initialize"/> takes it before the setting, so an English runner of CI keeps the tests German.</summary>
+    internal static string? LanguageForTests { get; set; }
+
+    /// <summary>Applies the setting Sprache (<c>de</c>, <c>en</c>, null = the system) to the whole process and returns the language in force.</summary>
+    public static string ApplyLanguage(string? setting) => MatLanguage.Apply(setting);
+
+    /// <summary>
+    /// "Jetzt neu starten" of the setting Sprache: every window is closed (each asks about its changes; Abbrechen keeps the app, and the documents closed
+    /// before open again), then a new process starts with the documents that were open (local files) and waits until this one has ended.
+    /// A development build started through <c>dotnet</c> cannot start itself: then the documents open again and nothing else happens.
+    /// </summary>
+    public async Task RestartAsync()
+    {
+        var reopen = new List<string>();
+        _installingUpdate = true; // closing the last window must not end the app before the new process starts
+        foreach (var window in _windows.ToList())
+        {
+            window.Close();
+            await Task.Delay(50);
+            while (window.IsVisible && window.OwnedWindows.Count > 0)
+            {
+                await Task.Delay(100);
+            }
+
+            if (_windows.Contains(window))
+            {
+                _installingUpdate = false;
+                await ReopenAsync(reopen);
+                return; // the user kept a document open (Abbrechen)
+            }
+
+            if (!Definition.IsWorkspace && window.Document is { IsInDrive: false, FilePath: { } path })
+            {
+                reopen.Add(path);
+            }
+        }
+
+        _installingUpdate = false;
+        if (MatRestart.Start(reopen))
+        {
+            Log.Info($"{Definition.Name} restarts for the language");
+            ExitApplication();
+            return;
+        }
+
+        await ReopenAsync(reopen);
     }
 
     /// <summary>The update did not go ahead: the documents closed for it open again (a workspace app its main window).</summary>

@@ -89,4 +89,7 @@
     <EmbeddedResource Include="..\..\tests\ThixWrite.Core.Tests\Fixtures\RealWorld\09-letter-din5008.docx" LogicalName="corpus-letter.docx" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="MatDesktop.MatLanguage" Static="true" />
+  </ItemGroup>
 </Project>

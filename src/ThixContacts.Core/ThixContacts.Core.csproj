@@ -21,4 +21,7 @@
     <ProjectReference Include="..\ThixOffice.Pim\ThixOffice.Pim.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

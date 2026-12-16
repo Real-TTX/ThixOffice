@@ -39,4 +39,7 @@
     <Compile Include="..\ThixContacts.Domain\*.cs" Link="Domain\%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

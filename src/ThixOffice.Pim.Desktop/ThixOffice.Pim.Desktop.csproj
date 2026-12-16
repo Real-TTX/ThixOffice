@@ -32,4 +32,7 @@
     <ProjectReference Include="..\ThixContacts.Core\ThixContacts.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="MatDesktop.MatLanguage" Static="true" />
+  </ItemGroup>
 </Project>

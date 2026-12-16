@@ -38,4 +38,7 @@
     <Using Include="ThixOffice.Text.Drawing.Geometry" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

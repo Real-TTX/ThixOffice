@@ -27,6 +27,9 @@ public static class OfficeSnapshot
 {
     public const string Argument = "--snapshot";
 
+    /// <summary>"--language de|en": the language of the pictures (German without it).</summary>
+    public const string LanguageArgument = "--language";
+
     public const string Version = "0.1.0";
 
     public const string Channel = "release";
@@ -72,7 +75,7 @@ public static class OfficeSnapshot
         var index = Array.IndexOf(args, Argument);
         if (index + 1 >= args.Length || args[index + 1].StartsWith("--", StringComparison.Ordinal))
         {
-            Console.Error.WriteLine($"Usage: {AppInfo.ProductName} {Argument} <folder>");
+            Console.Error.WriteLine($"Usage: {AppInfo.ProductName} {Argument} <folder> [{LanguageArgument} de|en]");
             return 2;
         }
 
@@ -82,6 +85,8 @@ public static class OfficeSnapshot
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         AvaloniaSynchronizationContext.InstallIfNeeded();
+        var language = Array.IndexOf(args, LanguageArgument) is var at and >= 0 && at + 1 < args.Length ? MatLanguage.Normalize(args[at + 1]) ?? MatLanguage.German : MatLanguage.German;
+        OfficeApplication.ApplyLanguage(language);
 
         int exitCode;
         try
@@ -430,6 +435,8 @@ public static class OfficeSnapshot
         var missing = Path.Combine(Documents, "Archiv", "Entwurf alt" + extension);
         FileSystemProbe.UseForSnapshots(path => path != missing, folder => folder.StartsWith(Documents, StringComparison.OrdinalIgnoreCase), Documents);
         UserIdentity.UseForSnapshots("Anna Berger");
+        // the setting Sprache is the one the pictures are drawn in (the row shows it chosen, without "Jetzt neu starten")
+        SettingsService.Update(settings => settings with { Language = MatLanguage.Setting });
         Core.Spelling.SpellingService.UseForTests(SnapshotSpelling); // the same words underlined on every machine
         var now = DateTimeOffset.Now;
         RecentDocuments.Add(missing, now.AddDays(-40));

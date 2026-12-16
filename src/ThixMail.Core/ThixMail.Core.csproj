@@ -30,4 +30,7 @@
     <PackageReference Include="MailKit" Version="5.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

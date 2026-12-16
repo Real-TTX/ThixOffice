@@ -20,4 +20,7 @@
     <ProjectReference Include="..\ThixOffice.Text\ThixOffice.Text.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Charts.ChartsLanguage" Static="true" />
+  </ItemGroup>
 </Project>

@@ -29,4 +29,7 @@
     <ProjectReference Include="..\ThixData.Access\ThixData.Access.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="ThixOffice.Core.Infrastructure.CoreLanguage" Static="true" />
+  </ItemGroup>
 </Project>

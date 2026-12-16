@@ -54,4 +54,7 @@
     <ProjectReference Include="..\ThixOffice.Text.Skia\ThixOffice.Text.Skia.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="MatDesktop.MatLanguage" Static="true" />
+  </ItemGroup>
 </Project>

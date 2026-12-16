@@ -91,4 +91,7 @@
     <Using Include="ThixOffice.Text.Drawing.Geometry" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="MatDesktop.MatLanguage" Static="true" />
+  </ItemGroup>
 </Project>
