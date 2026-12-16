@@ -36,7 +36,7 @@ internal sealed class SlideListView : Control
         IsSorter = isSorter;
         Focusable = true;
         ClipToBounds = true;
-        Avalonia.Automation.AutomationProperties.SetName(this, isSorter ? "Foliensortierung" : "Folienminiaturen");
+        Avalonia.Automation.AutomationProperties.SetName(this, isSorter ? T("Foliensortierung", "Slide Sorter") : T("Folienminiaturen", "Slide thumbnails"));
     }
 
     /// <summary>True for the slide sorter (a grid), false for the thumbnail pane.</summary>
@@ -455,7 +455,7 @@ internal sealed class SlideListView : Control
         {
             var ids = session.Selection.Slides.ToList();
             var before = Presentation.Slides.Take(drop).Count(slide => ids.Contains(slide.Id));
-            _ = _editor.RunAsync("Folien verschieben", () => session.MoveSlides(ids, drop - before));
+            _ = _editor.RunAsync(T("Folien verschieben", "Move Slides"), () => session.MoveSlides(ids, drop - before));
         }
     }
 
@@ -532,7 +532,7 @@ internal sealed class SlideListView : Control
                 e.Handled = true;
                 break;
             case Key.Enter:
-                _ = _editor.RunAsync("Neue Folie", () => session.AddSlide());
+                _ = _editor.RunAsync(T("Neue Folie", "New Slide"), () => session.AddSlide());
                 e.Handled = true;
                 break;
         }

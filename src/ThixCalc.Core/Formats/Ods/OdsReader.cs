@@ -20,7 +20,7 @@ namespace ThixCalc.Core.Formats.Ods;
 /// </summary>
 public static class OdsReader
 {
-    public const string NotAnOdsMessage = "Die Datei ist keine gültige OpenDocument-Tabelle (.ods).";
+    public static string NotAnOdsMessage => T("Die Datei ist keine gültige OpenDocument-Tabelle (.ods).", "The file isn't a valid OpenDocument spreadsheet (.ods).");
 
     /// <summary>Repeated rows with content beyond this are not materialized (a file could claim a million copies).</summary>
     private const int MaxMaterializedRows = 65536;
@@ -228,7 +228,7 @@ public static class OdsReader
 
             if (element.Elements(StyleNs + "map").Any())
             {
-                Note("Bedingte Formatierungen im älteren OpenDocument-Format (werden nicht übernommen)");
+                Note(T("Bedingte Formatierungen im älteren OpenDocument-Format (werden nicht übernommen)", "Conditional formatting in the older OpenDocument format (not taken over)"));
             }
 
             var parentName = (string?)element.Attribute(StyleNs + "parent-style-name");
@@ -406,7 +406,7 @@ public static class OdsReader
                     var copies = Math.Min(count, MaxMaterializedRows);
                     if (copies < count)
                     {
-                        Note("Sehr oft wiederholte Zeilen (nur die ersten 65.536 Wiederholungen übernommen)");
+                        Note(T("Sehr oft wiederholte Zeilen (nur die ersten 65.536 Wiederholungen übernommen)", "Rows repeated very often (only the first 65,536 repetitions taken over)"));
                     }
 
                     ReadCells(sheet, row, index, copies, context);
@@ -572,7 +572,7 @@ public static class OdsReader
 
             if (hasRichText)
             {
-                Note("Teilweise formatierter Text in Zellen (wird einheitlich angezeigt)");
+                Note(T("Teilweise formatierter Text in Zellen (wird einheitlich angezeigt)", "Partially formatted text in cells (shown with one format)"));
             }
 
             Formula? formula = null;
@@ -654,7 +654,7 @@ public static class OdsReader
         {
             if (OdsFormulas.ToCanonical(text) is not { } canonical)
             {
-                Note("Formeln, die ThixCalc nicht übernehmen kann (ihr Ergebnis bleibt als Wert)");
+                Note(T("Formeln, die ThixCalc nicht übernehmen kann (ihr Ergebnis bleibt als Wert)", "Formulas ThixCalc can't take over (their result stays as a value)"));
                 return null;
             }
 
@@ -664,7 +664,7 @@ public static class OdsReader
             }
             catch (FormulaParseException)
             {
-                Note("Formeln, die ThixCalc nicht übernehmen kann (ihr Ergebnis bleibt als Wert)");
+                Note(T("Formeln, die ThixCalc nicht übernehmen kann (ihr Ergebnis bleibt als Wert)", "Formulas ThixCalc can't take over (their result stays as a value)"));
                 return null;
             }
         }
@@ -728,7 +728,7 @@ public static class OdsReader
                 };
                 if (OdsFormulas.ToCanonical(text) is not { } canonical)
                 {
-                    Note("Namen, die ThixCalc nicht übernehmen kann");
+                    Note(T("Namen, die ThixCalc nicht übernehmen kann", "Names ThixCalc can't take over"));
                     continue;
                 }
 
@@ -844,7 +844,7 @@ public static class OdsReader
                 var rule = OdsValidations.Read((string?)element.Attribute(TableNs + "condition"));
                 if (rule is null)
                 {
-                    Note("Datenüberprüfungen, die ThixCalc nicht kennt");
+                    Note(T("Datenüberprüfungen, die ThixCalc nicht kennt", "Data validations ThixCalc doesn't know"));
                     continue;
                 }
 
@@ -915,7 +915,7 @@ public static class OdsReader
                 {
                     if (child.Name != CalcExtNs + "condition")
                     {
-                        Note("Farbskalen, Datenbalken und Symbolsätze (werden nicht übernommen)");
+                        Note(T("Farbskalen, Datenbalken und Symbolsätze (werden nicht übernommen)", "Color scales, data bars and icon sets (not taken over)"));
                         continue;
                     }
 
@@ -924,7 +924,7 @@ public static class OdsReader
                     var style = styleName is null ? null : _named.GetValueOrDefault(styleName) ?? _automatic.GetValueOrDefault(styleName);
                     if (rule is null || style is null)
                     {
-                        Note("Bedingte Formatierungen, die ThixCalc nicht kennt (werden nicht übernommen)");
+                        Note(T("Bedingte Formatierungen, die ThixCalc nicht kennt (werden nicht übernommen)", "Conditional formatting ThixCalc doesn't know (not taken over)"));
                         continue;
                     }
 
@@ -1046,7 +1046,7 @@ public static class OdsReader
                 _workbook.Date1904 = nullDate.Year == 1904;
                 if (nullDate != new DateTime(1899, 12, 30) && nullDate.Year != 1904)
                 {
-                    Note("Ein anderes Basisdatum als 30.12.1899 (Datumswerte werden auf 1900 bezogen)");
+                    Note(T("Ein anderes Basisdatum als 30.12.1899 (Datumswerte werden auf 1900 bezogen)", "A base date other than 12/30/1899 (dates are based on 1900)"));
                 }
             }
 
@@ -1125,15 +1125,15 @@ public static class OdsReader
             {
                 if (shape.Name == DrawNs + "frame" && shape.Element(DrawNs + "object") is not null)
                 {
-                    Note("Diagramme und eingebettete Objekte");
+                    Note(T("Diagramme und eingebettete Objekte", "Charts and embedded objects"));
                 }
                 else if (shape.Name == DrawNs + "frame" && shape.Element(DrawNs + "image") is not null)
                 {
-                    Note("Bilder");
+                    Note(T("Bilder", "Pictures"));
                 }
                 else
                 {
-                    Note("Formen und Zeichnungen");
+                    Note(T("Formen und Zeichnungen", "Shapes and drawings"));
                 }
             }
         }
@@ -1152,28 +1152,28 @@ public static class OdsReader
 
                 if (table.Element(TableNs + "scenario") is not null)
                 {
-                    Note("Szenarien");
+                    Note(T("Szenarien", "Scenarios"));
                 }
 
                 if (table.Element(TableNs + "table-source") is not null)
                 {
-                    Note("Verknüpfungen mit anderen Dateien (die Werte bleiben)");
+                    Note(T("Verknüpfungen mit anderen Dateien (die Werte bleiben)", "Links to other files (the values stay)"));
                 }
             }
 
             if (spreadsheet.Element(TableNs + "data-pilot-tables") is not null)
             {
-                Note("Pivot-Tabellen (Datenpilot; die Werte bleiben)");
+                Note(T("Pivot-Tabellen (Datenpilot; die Werte bleiben)", "PivotTables (DataPilot; the values stay)"));
             }
 
             if (spreadsheet.Element(TableNs + "tracked-changes") is not null)
             {
-                Note("Nachverfolgte Änderungen");
+                Note(T("Nachverfolgte Änderungen", "Tracked changes"));
             }
 
             if (_package.Paths.Any(path => path.StartsWith("Basic/", StringComparison.Ordinal) || path.StartsWith("Scripts/", StringComparison.Ordinal)))
             {
-                Note("Makros (werden nicht übernommen und nie ausgeführt)");
+                Note(T("Makros (werden nicht übernommen und nie ausgeführt)", "Macros (not taken over and never run)"));
             }
         }
     }

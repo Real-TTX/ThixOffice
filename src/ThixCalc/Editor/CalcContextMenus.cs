@@ -7,13 +7,13 @@ namespace ThixCalc.Editor;
 /// <summary>The right-click menus of the grid, like Excel's: for cells, for row headers and for column headers.</summary>
 internal static class CalcContextMenus
 {
-    private static readonly OfficeCommandMenu.Submenu PasteSpecial = new("Inhalte einfügen", "paste",
+    private static OfficeCommandMenu.Submenu PasteSpecial => new(T("Inhalte einfügen", "Paste Special"), "paste",
     [
         CalcCommandIds.PasteValues, CalcCommandIds.PasteFormulas, CalcCommandIds.PasteFormats, CalcCommandIds.PasteValuesAndFormats,
         CalcCommandIds.PasteNoBorders, CalcCommandIds.PasteTranspose, null, CalcCommandIds.PasteSpecial,
     ]);
 
-    private static readonly OfficeCommandMenu.Submenu SortMenu = new("Sortieren", "sort",
+    private static OfficeCommandMenu.Submenu SortMenu => new(T("Sortieren", "Sort"), "sort",
         [CalcCommandIds.SortAscending, CalcCommandIds.SortDescending, null, CalcCommandIds.SortCustom]);
 
     /// <summary>The menu of a chart: clipboard, the chart's type and data, its order, deleting it.</summary>
@@ -29,7 +29,7 @@ internal static class CalcContextMenus
     public static ContextMenu ForPivot(OfficeWindow window) => OfficeCommandMenu.Create(window,
     [
         CalcCommandIds.Copy, CalcCommandIds.FormatCells, null,
-        CalcCommandIds.PivotRefresh, new OfficeCommandMenu.Submenu("Sortieren", "sort", [CalcCommandIds.PivotSortAscending, CalcCommandIds.PivotSortDescending]), null,
+        CalcCommandIds.PivotRefresh, new OfficeCommandMenu.Submenu(T("Sortieren", "Sort"), "sort", [CalcCommandIds.PivotSortAscending, CalcCommandIds.PivotSortDescending]), null,
         CalcCommandIds.PivotValueSettings, CalcCommandIds.PivotFieldSettings, CalcCommandIds.PivotDetails, null,
         CalcCommandIds.PivotGroup, CalcCommandIds.PivotUngroup, null,
         CalcCommandIds.PivotFieldList, CalcCommandIds.PivotDelete,

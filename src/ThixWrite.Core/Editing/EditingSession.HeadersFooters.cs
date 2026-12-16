@@ -15,13 +15,13 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the header (or footer) of a kind in a section (null removes it: the section before is shown again).</summary>
     public void SetHeaderFooter(int section, HeaderFooterKind kind, bool footer, Story? story) =>
-        ChangeSection(section, footer ? "Fußzeile" : "Kopfzeile", properties => footer
+        ChangeSection(section, footer ? T("Fußzeile", "Footer") : T("Kopfzeile", "Header"), properties => footer
             ? properties with { Footers = properties.Footers.With(kind, story) }
             : properties with { Headers = properties.Headers.With(kind, story) });
 
     /// <summary>"Erste Seite anders" for the section of the caret.</summary>
     public void SetTitlePage(bool value, int? section = null) =>
-        ChangeSection(section ?? CurrentSection, "Erste Seite anders", properties => properties with { TitlePage = value });
+        ChangeSection(section ?? CurrentSection, T("Erste Seite anders", "Different First Page"), properties => properties with { TitlePage = value });
 
     /// <summary>"Gerade & ungerade Seiten unterschiedlich" (the whole document).</summary>
     public void SetEvenAndOddHeaders(bool value)
@@ -31,7 +31,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Gerade & ungerade Seiten unterschiedlich", EditKind.Other, null, () =>
+        Run(T("Gerade & ungerade Seiten unterschiedlich", "Different Odd & Even Pages"), EditKind.Other, null, () =>
             Apply(DocumentSteps.Settings(Document, Document.Settings with { EvenAndOddHeaders = value })));
     }
 
@@ -42,7 +42,7 @@ public sealed partial class EditingSession
     public void InsertPageNumber(bool top, ParagraphAlignment alignment)
     {
         var style = top ? HeaderStyle : FooterStyle;
-        Run("Seitenzahl", EditKind.Other, null, () =>
+        Run(T("Seitenzahl", "Page Number"), EditKind.Other, null, () =>
         {
             EnsureStyle(style);
             var paragraph = new Paragraph([FieldInline.Page(CharacterProperties.Empty)], new ParagraphProperties { StyleId = style, Alignment = alignment });
@@ -56,7 +56,7 @@ public sealed partial class EditingSession
     /// <summary>A field at the caret (Seitenzahl, Anzahl der Seiten, Datum) in the formatting of the text there.</summary>
     public void InsertField(FieldKind kind, DateTime? today = null)
     {
-        var label = kind switch { FieldKind.Page => "Seitenzahl", FieldKind.NumPages => "Seitenanzahl", _ => "Datum" };
+        var label = kind switch { FieldKind.Page => T("Seitenzahl", "Page Number"), FieldKind.NumPages => T("Seitenanzahl", "Number of Pages"), _ => T("Datum", "Date") };
         Run(label, EditKind.Other, null, () =>
         {
             ClearWholeCells();
@@ -80,7 +80,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Formatvorlagen", EditKind.Other, null, () =>
+        Run(T("Formatvorlagen", "Styles"), EditKind.Other, null, () =>
         {
             if (!ReferenceEquals(styles, Document.Styles))
             {
@@ -115,7 +115,7 @@ public sealed partial class EditingSession
         var style = footer ? FooterStyle : HeaderStyle;
         if (Document.Styles.Find(style) is null)
         {
-            Run("Formatvorlage", EditKind.Other, null, () => EnsureStyle(style));
+            Run(T("Formatvorlage", "Style"), EditKind.Other, null, () => EnsureStyle(style));
         }
 
         return new Story([Paragraph.Empty(new ParagraphProperties { StyleId = style })]);

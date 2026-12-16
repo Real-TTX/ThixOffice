@@ -26,15 +26,15 @@ public static class DocumentFiles
     /// <summary>Writes the document through <paramref name="write"/> into a temporary file and replaces <paramref name="path"/> with it.</summary>
     public static void SaveAtomic(string path, Action<Stream> write, bool keepBackup = false)
     {
-        var folder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? throw new BusinessException("Dieser Speicherort ist ungültig.");
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? throw new BusinessException(T("Dieser Speicherort ist ungültig.", "This location is not valid."));
         if (!Directory.Exists(folder))
         {
-            throw new BusinessException("Den Ordner gibt es nicht (mehr). Bitte einen anderen Speicherort wählen.");
+            throw new BusinessException(T("Den Ordner gibt es nicht (mehr). Bitte einen anderen Speicherort wählen.", "The folder doesn’t exist (anymore). Please choose another location."));
         }
 
         if (File.Exists(path) && IsLockedByAnotherProgram(path))
         {
-            throw new BusinessException($"„{Path.GetFileName(path)}“ ist in einem anderen Programm geöffnet. Bitte dort schließen oder unter einem anderen Namen speichern.");
+            throw new BusinessException(F("„{0}“ ist in einem anderen Programm geöffnet. Bitte dort schließen oder unter einem anderen Namen speichern.", "“{0}” is open in another program. Please close it there or save under another name.", Path.GetFileName(path)));
         }
 
         var temporary = Path.Combine(folder, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N")[..8] + TemporarySuffix);
@@ -71,12 +71,12 @@ public static class DocumentFiles
         }
         catch (UnauthorizedAccessException)
         {
-            throw new BusinessException("Hier darf nicht gespeichert werden (keine Berechtigung oder schreibgeschützt). Bitte einen anderen Speicherort wählen.");
+            throw new BusinessException(T("Hier darf nicht gespeichert werden (keine Berechtigung oder schreibgeschützt). Bitte einen anderen Speicherort wählen.", "You can’t save here (no permission or read-only). Please choose another location."));
         }
         catch (IOException exception)
         {
             Log.Warning($"Saving failed: {exception.GetType().Name} {exception.HResult:X8}");
-            throw new BusinessException($"Das Dokument konnte nicht gespeichert werden: {exception.Message}");
+            throw new BusinessException(F("Das Dokument konnte nicht gespeichert werden: {0}", "The document could not be saved: {0}", exception.Message));
         }
         finally
         {
@@ -89,7 +89,7 @@ public static class DocumentFiles
     {
         if (!File.Exists(path))
         {
-            throw new BusinessException($"„{Path.GetFileName(path)}“ wurde nicht gefunden. Wurde die Datei verschoben oder gelöscht?");
+            throw new BusinessException(F("„{0}“ wurde nicht gefunden. Wurde die Datei verschoben oder gelöscht?", "“{0}” was not found. Was the file moved or deleted?", Path.GetFileName(path)));
         }
 
         try
@@ -102,11 +102,11 @@ public static class DocumentFiles
         }
         catch (UnauthorizedAccessException)
         {
-            throw new BusinessException($"„{Path.GetFileName(path)}“ darf nicht gelesen werden (keine Berechtigung).");
+            throw new BusinessException(F("„{0}“ darf nicht gelesen werden (keine Berechtigung).", "“{0}” can’t be read (no permission).", Path.GetFileName(path)));
         }
         catch (IOException exception)
         {
-            throw new BusinessException($"„{Path.GetFileName(path)}“ konnte nicht gelesen werden: {exception.Message}");
+            throw new BusinessException(F("„{0}“ konnte nicht gelesen werden: {1}", "“{0}” could not be read: {1}", Path.GetFileName(path), exception.Message));
         }
     }
 

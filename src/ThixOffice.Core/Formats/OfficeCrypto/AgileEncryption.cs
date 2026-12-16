@@ -29,7 +29,7 @@ internal static class AgileEncryption
     public static byte[] Decrypt(byte[] encryptionInfo, byte[] encryptedPackage, string password)
     {
         var info = Parse(encryptionInfo);
-        var encryptor = info.Password ?? throw new Models.BusinessException(OfficeEncryption.CertificateText, OfficeEncryption.PasswordField);
+        var encryptor = info.Password ?? throw new Models.BusinessException(OfficeEncryption.CertificateMessage, OfficeEncryption.PasswordField);
         CheckSupported(info.KeyData);
         CheckSupported(encryptor);
 
@@ -178,7 +178,7 @@ internal static class AgileEncryption
         var actual = CryptographicOperations.HmacData(keyData.Hash, hmacKey.AsSpan(0, hashSize), encryptedPackage);
         if (!CryptographicOperations.FixedTimeEquals(actual, hmacValue.AsSpan(0, hashSize)))
         {
-            throw new InvalidDataException("Die verschlüsselte Datei ist beschädigt: ihre Prüfsumme stimmt nicht.");
+            throw new InvalidDataException(T("Die verschlüsselte Datei ist beschädigt: ihre Prüfsumme stimmt nicht.", "The encrypted file is damaged: its checksum doesn’t match."));
         }
     }
 
@@ -302,7 +302,7 @@ internal static class AgileEncryption
         if (parameters.CipherAlgorithm != "AES" || parameters.CipherChaining != "ChainingModeCBC" || parameters.BlockSize != 16
             || parameters.KeyBits is not (128 or 192 or 256) || parameters.HashSize != HashSize(parameters.Hash) || parameters.Salt.Length == 0)
         {
-            throw new Models.BusinessException(OfficeEncryption.UnsupportedText, OfficeEncryption.PasswordField);
+            throw new Models.BusinessException(OfficeEncryption.UnsupportedMessage, OfficeEncryption.PasswordField);
         }
     }
 
@@ -387,7 +387,7 @@ internal static class AgileEncryption
             "SHA256" => HashAlgorithmName.SHA256,
             "SHA384" => HashAlgorithmName.SHA384,
             "SHA512" => HashAlgorithmName.SHA512,
-            _ => throw new Models.BusinessException(OfficeEncryption.UnsupportedText, OfficeEncryption.PasswordField),
+            _ => throw new Models.BusinessException(OfficeEncryption.UnsupportedMessage, OfficeEncryption.PasswordField),
         };
 
         return new KeyParameters(salt.Length, Int(reader, "blockSize"), Int(reader, "keyBits"), Int(reader, "hashSize"),
@@ -399,7 +399,7 @@ internal static class AgileEncryption
 
     private static byte[] Base64(XmlReader reader, string name) => Convert.FromBase64String(reader.GetAttribute(name) ?? throw Invalid());
 
-    private const string InvalidText = "Die verschlüsselte Datei ist beschädigt.";
+    private static string InvalidText => T("Die verschlüsselte Datei ist beschädigt.", "The encrypted file is damaged.");
 
     private static InvalidDataException Invalid() => new(InvalidText);
 

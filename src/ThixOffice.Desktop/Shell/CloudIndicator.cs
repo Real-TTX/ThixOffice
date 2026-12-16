@@ -87,33 +87,33 @@ public sealed class CloudIndicator : Button
             switch (document.DriveState)
             {
                 case DriveSyncState.Uploading:
-                    return (CloudIndicatorKind.Uploading, "upload", "Wird hochgeladen …", $"„{drive.Name}“ wird in MatDrive gespeichert.", "Mat.TextMuted");
+                    return (CloudIndicatorKind.Uploading, "upload", T("Wird hochgeladen …", "Uploading …"), F("„{0}“ wird in MatDrive gespeichert.", "“{0}” is being saved in MatDrive.", drive.Name), "Mat.TextMuted");
                 case DriveSyncState.NotUploaded:
-                    return (CloudIndicatorKind.NotUploaded, "alert", "Nicht hochgeladen",
-                        "Auf diesem Computer gespeichert, aber noch nicht in MatDrive. Klicken Sie, um es erneut zu versuchen.", "Mat.Warning");
+                    return (CloudIndicatorKind.NotUploaded, "alert", T("Nicht hochgeladen", "Not uploaded"),
+                        T("Auf diesem Computer gespeichert, aber noch nicht in MatDrive. Klicken Sie, um es erneut zu versuchen.", "Saved on this computer but not in MatDrive yet. Click to try again."), "Mat.Warning");
                 case DriveSyncState.Conflict:
-                    return (CloudIndicatorKind.Conflict, "alert", "Konflikt",
-                        "Die Datei wurde in MatDrive inzwischen geändert. Klicken Sie, um zu entscheiden, wie gespeichert wird.", "Mat.Danger");
+                    return (CloudIndicatorKind.Conflict, "alert", T("Konflikt", "Conflict"),
+                        T("Die Datei wurde in MatDrive inzwischen geändert. Klicken Sie, um zu entscheiden, wie gespeichert wird.", "The file has changed in MatDrive in the meantime. Click to decide how to save."), "Mat.Danger");
             }
 
             if (status.State == CloudState.Offline)
             {
-                return (CloudIndicatorKind.Offline, "alert", "Offline", $"MatDrive: {drive.DisplayPath} – die MatCloud ist gerade nicht erreichbar.", "Mat.TextMuted");
+                return (CloudIndicatorKind.Offline, "alert", T("Offline", "Offline"), F("MatDrive: {0} – die MatCloud ist gerade nicht erreichbar.", "MatDrive: {0} – MatCloud can’t be reached right now.", drive.DisplayPath), "Mat.TextMuted");
             }
 
             if (status.State is CloudState.SignedOut or CloudState.Forbidden or CloudState.Off)
             {
-                return (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "MatDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning");
+                return (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? T("MatDrive abgeschaltet", "MatDrive turned off") : T("Abgemeldet", "Signed out"), status.Message, "Mat.Warning");
             }
 
-            return (CloudIndicatorKind.InDrive, "cloud", "In MatDrive", $"Gespeichert in MatDrive: {drive.DisplayPath}", "Mat.Accent");
+            return (CloudIndicatorKind.InDrive, "cloud", T("In MatDrive", "In MatDrive"), F("Gespeichert in MatDrive: {0}", "Saved in MatDrive: {0}", drive.DisplayPath), "Mat.Accent");
         }
 
         return status.State switch
         {
             CloudState.Online or CloudState.Connecting => (CloudIndicatorKind.SignedIn, "cloud", "", $"MatCloud: {status.Message}", "Mat.TextMuted"),
-            CloudState.Offline => (CloudIndicatorKind.Offline, "alert", "Offline", status.Message, "Mat.TextMuted"),
-            CloudState.SignedOut or CloudState.Forbidden => (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? "MatDrive abgeschaltet" : "Abgemeldet", status.Message, "Mat.Warning"),
+            CloudState.Offline => (CloudIndicatorKind.Offline, "alert", T("Offline", "Offline"), status.Message, "Mat.TextMuted"),
+            CloudState.SignedOut or CloudState.Forbidden => (CloudIndicatorKind.Problem, "alert", status.State == CloudState.Forbidden ? T("MatDrive abgeschaltet", "MatDrive turned off") : T("Abgemeldet", "Signed out"), status.Message, "Mat.Warning"),
             _ => (CloudIndicatorKind.Hidden, "cloud", "", "", "Mat.TextMuted"),
         };
     }

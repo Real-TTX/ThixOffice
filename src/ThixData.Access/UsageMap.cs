@@ -43,7 +43,7 @@ internal static class UsageMap
                 var bytes = file.Page(mapPage);
                 if (bytes[0] != 0x05)
                 {
-                    throw new InvalidDataException("Die Access-Datei ist beschädigt (Belegungsseite fehlt).");
+                    throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Belegungsseite fehlt).", "The Access file is damaged (usage page missing)."));
                 }
 
                 AddBits(bytes[4..], (at - 1) / 4 * bitsPerPage, pages, file.PageCount);
@@ -52,7 +52,7 @@ internal static class UsageMap
             return pages;
         }
 
-        throw new InvalidDataException($"Die Access-Datei ist beschädigt (unbekannte Belegungstabelle {map[0]}).");
+        throw new InvalidDataException(T($"Die Access-Datei ist beschädigt (unbekannte Belegungstabelle {map[0]}).", $"The Access file is damaged (unknown usage map {map[0]})."));
     }
 
     private static void AddBits(ReadOnlySpan<byte> bits, int start, List<int> pages, int pageCount)

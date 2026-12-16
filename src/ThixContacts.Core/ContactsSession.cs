@@ -166,13 +166,13 @@ public sealed class ContactsSession : IDisposable
 
         if (contact.PhotoId.Length > 0 && !Store.HasPhoto(contact.PhotoId))
         {
-            throw new BusinessException("Das Bild fehlt. Bitte wählen Sie es noch einmal.", nameof(ContactData.PhotoId));
+            throw new BusinessException(T("Das Bild fehlt. Bitte wählen Sie es noch einmal.", "The picture is missing. Please choose it again."), nameof(ContactData.PhotoId));
         }
 
         var existing = Find(id);
         if (id is not null && existing is null)
         {
-            throw new BusinessException("Diesen Kontakt gibt es nicht mehr (er wurde auf einem anderen Gerät gelöscht).");
+            throw new BusinessException(T("Diesen Kontakt gibt es nicht mehr (er wurde auf einem anderen Gerät gelöscht).", "This contact no longer exists (it was deleted on another device)."));
         }
 
         if (existing is not null)
@@ -181,7 +181,7 @@ public sealed class ContactsSession : IDisposable
         }
 
         var person = new Person(id ?? Guid.NewGuid().ToString(), contact, DateTimeOffset.UtcNow);
-        Apply(new Change(existing is null ? "Neuer Kontakt" : "Kontakt bearbeiten", [(existing, person)], []));
+        Apply(new Change(existing is null ? T("Neuer Kontakt", "New contact") : T("Kontakt bearbeiten", "Edit contact"), [(existing, person)], []));
         return person.Id;
     }
 
@@ -194,14 +194,14 @@ public sealed class ContactsSession : IDisposable
             return 0;
         }
 
-        Apply(new Change(people.Count == 1 ? "Kontakt löschen" : "Kontakte löschen", people.Select(p => ((Person?)p, (Person?)null)).ToList(), []));
+        Apply(new Change(people.Count == 1 ? T("Kontakt löschen", "Delete contact") : T("Kontakte löschen", "Delete contacts"), people.Select(p => ((Person?)p, (Person?)null)).ToList(), []));
         return people.Count;
     }
 
     public void SetFavorite(IEnumerable<string> ids, bool favorite)
     {
         var people = ids.Select(Find).OfType<Person>().Where(p => p.Data.IsFavorite != favorite).ToList();
-        Apply(new Change(favorite ? "Zu den Favoriten" : "Aus den Favoriten",
+        Apply(new Change(favorite ? T("Zu den Favoriten", "Add to favorites") : T("Aus den Favoriten", "Remove from favorites"),
             people.Select(p => ((Person?)p, (Person?)(p with { Data = p.Data with { IsFavorite = favorite } }))).ToList(), []));
     }
 
@@ -225,7 +225,7 @@ public sealed class ContactsSession : IDisposable
             }
         }
 
-        Apply(new Change("Kategorisieren", changes, []));
+        Apply(new Change(T("Kategorisieren", "Categorize"), changes, []));
     }
 
     /// <summary>The picture of a contact into the store (JPEG, PNG, GIF, WebP; ≤ 5 MB); answers its id for <see cref="ContactData.PhotoId"/>.</summary>
@@ -233,12 +233,12 @@ public sealed class ContactsSession : IDisposable
     {
         if (bytes.Length > ContactsContract.MaxPhotoBytes)
         {
-            throw new BusinessException($"Ein Bild hat höchstens {ContactsContract.MaxPhotoBytes / 1024 / 1024} MB.", nameof(ContactData.PhotoId));
+            throw new BusinessException(F("Ein Bild hat höchstens {0} MB.", "A picture has at most {0} MB.", ContactsContract.MaxPhotoBytes / 1024 / 1024), nameof(ContactData.PhotoId));
         }
 
         if (VCard.ImageTypeOf(bytes) is null)
         {
-            throw new BusinessException("Das ist kein Bild (JPEG, PNG, GIF oder WebP).", nameof(ContactData.PhotoId));
+            throw new BusinessException(T("Das ist kein Bild (JPEG, PNG, GIF oder WebP).", "This is not a picture (JPEG, PNG, GIF or WebP)."), nameof(ContactData.PhotoId));
         }
 
         var id = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
@@ -254,27 +254,27 @@ public sealed class ContactsSession : IDisposable
     {
         var clean = CheckGroupName(name, null);
         var group = new PersonGroup(Guid.NewGuid().ToString(), new ContactGroupData { Name = clean }, DateTimeOffset.UtcNow);
-        Apply(new Change("Neue Kontaktgruppe", [], [(null, group)]));
+        Apply(new Change(T("Neue Kontaktgruppe", "New contact group"), [], [(null, group)]));
         return group.Id;
     }
 
     public void RenameGroup(string id, string name)
     {
-        var group = FindGroup(id) ?? throw new BusinessException("Diese Gruppe gibt es nicht mehr.");
+        var group = FindGroup(id) ?? throw new BusinessException(T("Diese Gruppe gibt es nicht mehr.", "This group no longer exists."));
         var clean = CheckGroupName(name, id);
-        Apply(new Change("Gruppe umbenennen", [], [(group, group with { Data = group.Data with { Name = clean } })]));
+        Apply(new Change(T("Gruppe umbenennen", "Rename group"), [], [(group, group with { Data = group.Data with { Name = clean } })]));
     }
 
     public void DeleteGroup(string id)
     {
-        var group = FindGroup(id) ?? throw new BusinessException("Diese Gruppe gibt es nicht mehr.");
-        Apply(new Change("Gruppe löschen", [], [(group, null)]));
+        var group = FindGroup(id) ?? throw new BusinessException(T("Diese Gruppe gibt es nicht mehr.", "This group no longer exists."));
+        Apply(new Change(T("Gruppe löschen", "Delete group"), [], [(group, null)]));
     }
 
     /// <summary>Adds persons to a group (<paramref name="add"/>) or takes them out; answers how many changed.</summary>
     public int SetMembers(string groupId, IEnumerable<string> ids, bool add)
     {
-        var group = FindGroup(groupId) ?? throw new BusinessException("Diese Gruppe gibt es nicht mehr.");
+        var group = FindGroup(groupId) ?? throw new BusinessException(T("Diese Gruppe gibt es nicht mehr.", "This group no longer exists."));
         var members = group.Data.Members.ToList();
         var changed = 0;
         foreach (var id in ids.Distinct())
@@ -292,12 +292,12 @@ public sealed class ContactsSession : IDisposable
 
         if (members.Count > ContactsContract.MaxGroupMembers)
         {
-            throw new BusinessException($"Eine Gruppe hat höchstens {ContactsContract.MaxGroupMembers} Mitglieder.");
+            throw new BusinessException(F("Eine Gruppe hat höchstens {0} Mitglieder.", "A group has at most {0} members.", ContactsContract.MaxGroupMembers));
         }
 
         if (changed > 0)
         {
-            Apply(new Change(add ? "Zur Gruppe hinzufügen" : "Aus der Gruppe entfernen", [], [(group, group with { Data = group.Data with { Members = members } })]));
+            Apply(new Change(add ? T("Zur Gruppe hinzufügen", "Add to group") : T("Aus der Gruppe entfernen", "Remove from group"), [], [(group, group with { Data = group.Data with { Members = members } })]));
         }
 
         return changed;
@@ -317,7 +317,7 @@ public sealed class ContactsSession : IDisposable
 
         if (Groups.Any(g => g.Id != except && g.Name.Equals(clean, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new BusinessException("Eine Gruppe mit diesem Namen gibt es schon.", "Name");
+            throw new BusinessException(T("Eine Gruppe mit diesem Namen gibt es schon.", "A group with this name already exists."), "Name");
         }
 
         return clean;
@@ -343,7 +343,7 @@ public sealed class ContactsSession : IDisposable
         var people = ids.Distinct().Select(Find).OfType<Person>().ToList();
         if (people.Count < 2)
         {
-            throw new BusinessException("Bitte mindestens zwei Kontakte zum Zusammenführen wählen.");
+            throw new BusinessException(T("Bitte mindestens zwei Kontakte zum Zusammenführen wählen.", "Please choose at least two contacts to merge."));
         }
 
         var byIndex = choices?.Where(c => people.Any(p => p.Id == c.Value)).ToDictionary(c => c.Key, c => people.FindIndex(p => p.Id == c.Value));
@@ -357,7 +357,7 @@ public sealed class ContactsSession : IDisposable
             {
                 Data = g.Data with { Members = FindRawGroup(g.Id)!.Data.Members.Select(m => others.Contains(m) ? kept.Id : m).Distinct().ToList() },
             }))).ToList();
-        Apply(new Change("Zusammenführen", personChanges, groupChanges));
+        Apply(new Change(T("Zusammenführen", "Merge"), personChanges, groupChanges));
         return kept.Id;
     }
 
@@ -401,7 +401,7 @@ public sealed class ContactsSession : IDisposable
 
         if (added.Count > 0)
         {
-            Apply(new Change(added.Count == 1 ? "Kontakt importieren" : "Kontakte importieren", added, []));
+            Apply(new Change(added.Count == 1 ? T("Kontakt importieren", "Import contact") : T("Kontakte importieren", "Import contacts"), added, []));
         }
 
         return new ContactImportResult(added.Count, skipped);

@@ -258,7 +258,7 @@ public sealed class AccessEditor
             : _base.Tables.FirstOrDefault(t => string.Equals(t.Name, definition.Name, StringComparison.OrdinalIgnoreCase) && !_drops.Contains(t.Definition.Page));
         if (source is not null && source.Columns.Any(c => c.IsCalculated))
         {
-            throw new InvalidDataException($"Die Tabelle „{source.Name}“ hat berechnete Felder; solche Tabellen kann ThixData in Access-Dateien noch nicht speichern.");
+            throw new InvalidDataException(T($"Die Tabelle „{source.Name}“ hat berechnete Felder; solche Tabellen kann ThixData in Access-Dateien noch nicht speichern.", $"The table “{source.Name}” has calculated fields; ThixData can’t save such tables in Access files yet."));
         }
 
         var columns = Layout(definition.Columns);
@@ -854,7 +854,7 @@ public sealed class AccessEditor
         }
 
         var table = _base.Tables.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) && !_drops.Contains(t.Definition.Page))
-                    ?? throw new InvalidDataException($"Die Tabelle „{name}“ der Beziehung gibt es nicht.");
+                    ?? throw new InvalidDataException(T($"Die Tabelle „{name}“ der Beziehung gibt es nicht.", $"The relationship’s table “{name}” doesn’t exist."));
         plan = PlanUnchanged(table);
         plans.Add(plan);
         return plan;
@@ -900,7 +900,7 @@ public sealed class AccessEditor
             var foreign = PlanOf(plans, relationship.ForeignTable);
             var primaryKey = primary.RealIndexes.FirstOrDefault(r => (r.Flags & 0x01) != 0 && r.Columns.Count == relationship.PrimaryColumns.Count
                                                                      && r.Columns.All(c => relationship.PrimaryColumns.Contains(c.Column.Name, StringComparer.OrdinalIgnoreCase)))
-                             ?? throw new InvalidDataException($"Referentielle Integrität braucht einen eindeutigen Index auf {string.Join(", ", relationship.PrimaryColumns)} in „{relationship.PrimaryTable}“.");
+                             ?? throw new InvalidDataException(T($"Referentielle Integrität braucht einen eindeutigen Index auf {string.Join(", ", relationship.PrimaryColumns)} in „{relationship.PrimaryTable}“.", $"Referential integrity needs a unique index on {string.Join(", ", relationship.PrimaryColumns)} in “{relationship.PrimaryTable}”."));
             var foreignColumns = relationship.ForeignColumns.Select(name => (Column: foreign.Columns.First(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)), Ascending: true)).ToList();
             var foreignReal = foreign.RealIndexes.FirstOrDefault(r => r.Columns.Count == foreignColumns.Count && r.Columns.Zip(foreignColumns).All(p => p.First.Column == p.Second.Column && p.First.Ascending));
             if (foreignReal is null)
@@ -1207,7 +1207,7 @@ public sealed class AccessEditor
     private bool UpdateQueries(List<Dictionary<string, object?>> catalog, int parentId, Dictionary<string, object?>? template, DateTime now,
         List<int> newIds, HashSet<int> droppedIds)
     {
-        var table = _base.SystemTable("MSysQueries") ?? throw new InvalidDataException("Die Access-Datei hat keine Tabelle MSysQueries.");
+        var table = _base.SystemTable("MSysQueries") ?? throw new InvalidDataException(T("Die Access-Datei hat keine Tabelle MSysQueries.", "The Access file has no MSysQueries table."));
         var visible = catalog.Where(r => Int(r.GetValueOrDefault("Type")) == AccessDatabase.QueryObject && (Int(r.GetValueOrDefault("Flags")) & 0x08) == 0).ToList();
         var claimed = new HashSet<int>();
         var rewritten = new Dictionary<int, List<QueryRow>>();

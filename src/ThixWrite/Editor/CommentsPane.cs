@@ -29,10 +29,10 @@ internal sealed class CommentsPane : Border
         Width = 280;
         BorderThickness = new Thickness(1, 0, 0, 0);
         this.Use(BorderBrushProperty, "Mat.Border").Use(BackgroundProperty, "Mat.Surface");
-        var title = new TextBlock { Text = "Kommentare", FontSize = 15, FontWeight = FontWeight.SemiBold, Margin = new Thickness(14, 12, 14, 10) };
+        var title = new TextBlock { Text = T("Kommentare", "Comments"), FontSize = 15, FontWeight = FontWeight.SemiBold, Margin = new Thickness(14, 12, 14, 10) };
         _empty = new TextBlock
         {
-            Text = "Noch keine Kommentare. Markieren Sie Text und wählen Sie „Neuer Kommentar“ (Strg+Alt+K).",
+            Text = T("Noch keine Kommentare. Markieren Sie Text und wählen Sie „Neuer Kommentar“ (Strg+Alt+K).", "No comments yet. Select text and choose “New Comment” (Ctrl+Alt+K)."),
             TextWrapping = TextWrapping.Wrap,
             FontSize = 12,
             Margin = new Thickness(14, 0, 14, 0),
@@ -124,8 +124,8 @@ internal sealed class CommentsPane : Border
     {
         var comment = placed.Comment;
         var delete = new Button { Content = new MatIcon { Icon = "trash", Size = 14 }, Padding = new Thickness(5), VerticalAlignment = VerticalAlignment.Top }.Themed("MatButton.Ghost");
-        ToolTip.SetTip(delete, "Kommentar löschen");
-        Avalonia.Automation.AutomationProperties.SetName(delete, "Kommentar löschen");
+        ToolTip.SetTip(delete, T("Kommentar löschen", "Delete comment"));
+        Avalonia.Automation.AutomationProperties.SetName(delete, T("Kommentar löschen", "Delete comment"));
         delete.Click += (_, _) => Delete(comment.Id);
         var header = new DockPanel();
         DockPanel.SetDock(delete, Dock.Right);
@@ -146,10 +146,10 @@ internal sealed class CommentsPane : Border
                 Text = comment.Text,
                 AcceptsReturn = true,
                 TextWrapping = TextWrapping.Wrap,
-                Watermark = "Kommentar eingeben …",
+                Watermark = T("Kommentar eingeben …", "Type a comment …"),
                 MinHeight = 32,
             };
-            Avalonia.Automation.AutomationProperties.SetName(field, $"Kommentar von {comment.Author}");
+            Avalonia.Automation.AutomationProperties.SetName(field, F("Kommentar von {0}", "Comment by {0}", comment.Author));
             field.LostFocus += (_, _) => Commit(comment.Id, field.Text ?? "");
             field.KeyDown += (_, e) =>
             {
@@ -172,7 +172,7 @@ internal sealed class CommentsPane : Border
 
         if (comment.Done)
         {
-            body.Children.Add(new TextBlock { Text = "Erledigt", FontSize = 11 }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"));
+            body.Children.Add(new TextBlock { Text = T("Erledigt", "Resolved"), FontSize = 11 }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"));
         }
 
         var card = new Border { Padding = new Thickness(10), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Child = body, Tag = comment.Id }
@@ -185,7 +185,7 @@ internal sealed class CommentsPane : Border
     private static Control Byline(Comment comment)
     {
         var line = new StackPanel { Spacing = 0 };
-        line.Children.Add(new TextBlock { Text = comment.Author.Length > 0 ? comment.Author : "Unbekannt", FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+        line.Children.Add(new TextBlock { Text = comment.Author.Length > 0 ? comment.Author : T("Unbekannt", "Unknown"), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
         if (comment.Date is { } date)
         {
             line.Children.Add(new TextBlock { Text = Ui.FormatDateTime(new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Local))), FontSize = 11 }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"));

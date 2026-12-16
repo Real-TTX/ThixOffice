@@ -18,19 +18,19 @@
     <DockPanel x:Name="BrowserPlace">
       <!-- Toolbar above the list: search, type, order -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
-        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="In MatDrive suchen"
-                 AutomationProperties.Name="In MatDrive suchen" Width="320" HorizontalAlignment="Left" />
+        <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="{mat:T In MatDrive suchen, Search MatDrive}"
+                 AutomationProperties.Name="{mat:T In MatDrive suchen, Search MatDrive}" Width="320" HorizontalAlignment="Left" />
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
           <mat:MatIcon Icon="filter" Size="16" Foreground="{DynamicResource Mat.TextMuted}" VerticalAlignment="Center" />
-          <ComboBox x:Name="TypeChoice" AutomationProperties.Name="Dateityp" />
+          <ComboBox x:Name="TypeChoice" AutomationProperties.Name="{mat:T Dateityp, File type}" />
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
           <mat:MatIcon Icon="sort" Size="16" Foreground="{DynamicResource Mat.TextMuted}" VerticalAlignment="Center" />
-          <ComboBox x:Name="SortChoice" MinWidth="130" AutomationProperties.Name="Sortieren">
+          <ComboBox x:Name="SortChoice" MinWidth="130" AutomationProperties.Name="{mat:T Sortieren, Sort}">
             <ComboBoxItem Content="Name" />
-            <ComboBoxItem Content="Zuletzt geändert" />
-            <ComboBoxItem Content="Größe" />
-            <ComboBoxItem Content="Typ" />
+            <ComboBoxItem Content="{mat:T Zuletzt geändert, Last modified}" />
+            <ComboBoxItem Content="{mat:T Größe, Size}" />
+            <ComboBoxItem Content="{mat:T Typ, Type}" />
           </ComboBox>
         </StackPanel>
       </Grid>
@@ -42,32 +42,32 @@
       <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
         <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
           <Button x:Name="MoreButton" Theme="{StaticResource MatButton.Ghost}" Click="OnMoreClick" IsVisible="False">
-            <controls:IconLabel Icon="chevron-down" Text="Weitere laden" />
+            <controls:IconLabel Icon="chevron-down" Text="{mat:T Weitere laden, Load more}" />
           </Button>
           <TextBlock Grid.Column="1" x:Name="CountText" Theme="{StaticResource MatText.Muted}" VerticalAlignment="Center" Margin="12,0,0,0" />
         </Grid>
         <Grid x:Name="SaveFields" ColumnDefinitions="*,Auto" IsVisible="False">
-          <mat:MatFormField Label="Dateiname" controls:FormErrors.Field="FileName">
-            <TextBox x:Name="FileNameBox" AutomationProperties.Name="Dateiname" />
+          <mat:MatFormField Label="{mat:T Dateiname, File name}" controls:FormErrors.Field="FileName">
+            <TextBox x:Name="FileNameBox" AutomationProperties.Name="{mat:T Dateiname, File name}" />
           </mat:MatFormField>
-          <mat:MatFormField Grid.Column="1" Label="Dateityp" Margin="12,0,0,0">
-            <ComboBox x:Name="SaveTypeChoice" MinWidth="230" AutomationProperties.Name="Speichern als Dateityp" />
+          <mat:MatFormField Grid.Column="1" Label="{mat:T Dateityp, File type}" Margin="12,0,0,0">
+            <ComboBox x:Name="SaveTypeChoice" MinWidth="230" AutomationProperties.Name="{mat:T Speichern als Dateityp, Save as file type}" />
           </mat:MatFormField>
         </Grid>
         <controls:InfoBar x:Name="Message" />
         <ProgressBar x:Name="Progress" IsIndeterminate="True" Height="4" Margin="0,0,0,10" IsVisible="False" />
         <controls:ActionBar>
           <Button x:Name="PrimaryButton" Theme="{StaticResource MatButton.Primary}" Click="OnPrimaryClick">
-            <controls:IconLabel x:Name="PrimaryLabel" Icon="folder-open" Text="Öffnen" />
+            <controls:IconLabel x:Name="PrimaryLabel" Icon="folder-open" Text="{mat:T Öffnen, Open}" />
           </Button>
           <Button x:Name="NewFolderButton" Click="OnNewFolderClick">
-            <controls:IconLabel Icon="plus" Text="Neuer Ordner" />
+            <controls:IconLabel Icon="plus" Text="{mat:T Neuer Ordner, New Folder}" />
           </Button>
           <Button x:Name="RenameButton" Click="OnRenameClick">
-            <controls:IconLabel Icon="edit" Text="Umbenennen" />
+            <controls:IconLabel Icon="edit" Text="{mat:T Umbenennen, Rename}" />
           </Button>
           <Button x:Name="TrashButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnTrashClick">
-            <controls:IconLabel Icon="trash" Text="In den Papierkorb" />
+            <controls:IconLabel Icon="trash" Text="{mat:T In den Papierkorb, Move to Trash}" />
           </Button>
         </controls:ActionBar>
       </StackPanel>
@@ -75,8 +75,8 @@
       <!-- The column heads -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="40,*,150,90" Margin="12,0,14,4">
         <TextBlock Grid.Column="1" Text="Name" Theme="{StaticResource MatText.Muted}" />
-        <TextBlock Grid.Column="2" Text="Geändert" Theme="{StaticResource MatText.Muted}" />
-        <TextBlock Grid.Column="3" Text="Größe" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="{mat:T Geändert, Modified}" Theme="{StaticResource MatText.Muted}" />
+        <TextBlock Grid.Column="3" Text="{mat:T Größe, Size}" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Right" />
       </Grid>
 
       <Panel>

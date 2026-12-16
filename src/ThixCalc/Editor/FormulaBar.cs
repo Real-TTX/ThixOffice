@@ -56,8 +56,8 @@ internal sealed class FormulaBar : Border
             Focusable = false,
             Theme = Ui.Theme("MatButton.Ghost"),
         };
-        AutomationProperties.SetName(NamesButton, "Namen");
-        ToolTip.SetTip(NamesButton, "Namen");
+        AutomationProperties.SetName(NamesButton, T("Namen", "Names"));
+        ToolTip.SetTip(NamesButton, T("Namen", "Names"));
         NamesButton.Click += (_, _) => ShowNames(NameBox!);
         NameBox = new TextBox
         {
@@ -71,14 +71,14 @@ internal sealed class FormulaBar : Border
             FontSize = 13,
             InnerRightContent = NamesButton,
         };
-        AutomationProperties.SetName(NameBox, "Namenfeld");
-        ToolTip.SetTip(NameBox, "Namenfeld – Zelle, Bereich oder Name eingeben und Eingabe drücken");
+        AutomationProperties.SetName(NameBox, T("Namenfeld", "Name Box"));
+        ToolTip.SetTip(NameBox, T("Namenfeld – Zelle, Bereich oder Name eingeben und Eingabe drücken", "Name Box – type a cell, a range or a name and press Enter"));
         NameBox.KeyDown += OnNameBoxKey;
         NameBox.LostFocus += (_, _) => Refresh();
 
-        _cancel = IconButton("x", "Abbrechen (Esc)", 28);
+        _cancel = IconButton("x", T("Abbrechen (Esc)", "Cancel (Esc)"), 28);
         _cancel.Click += (_, _) => _editor.Editing.Cancel();
-        _enter = IconButton("check", "Eingeben (Eingabe)", 28);
+        _enter = IconButton("check", T("Eingeben (Eingabe)", "Enter (Enter)"), 28);
         _enter.Click += (_, _) => _editor.Editing.Commit();
         var function = new Button
         {
@@ -92,22 +92,22 @@ internal sealed class FormulaBar : Border
             VerticalContentAlignment = VAlign.Center,
             Theme = Ui.Theme("MatButton.Ghost"),
         };
-        AutomationProperties.SetName(function, "Funktion einfügen");
-        ToolTip.SetTip(function, Ui.Tooltip("Funktion einfügen", OperatingSystem.IsMacOS() ? null : "Shift+F3"));
+        AutomationProperties.SetName(function, T("Funktion einfügen", "Insert Function"));
+        ToolTip.SetTip(function, Ui.Tooltip(T("Funktion einfügen", "Insert Function"), OperatingSystem.IsMacOS() ? null : "Shift+F3"));
         function.Click += (_, _) => _ = _editor.InsertFunctionAsync();
 
         // The content field: framed like the Namenfeld and as high; one line sits in its middle, more lines follow below it.
         field.Wrap = true;
         field.VerticalAlignment = VAlign.Top;
         field.Use(FormulaTextBox.ForegroundBrushProperty, "Mat.Text");
-        AutomationProperties.SetName(field, "Bearbeitungsleiste");
+        AutomationProperties.SetName(field, T("Bearbeitungsleiste", "Formula Bar"));
         FieldFrame = new Border { Child = field, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), VerticalAlignment = VAlign.Top };
         FieldFrame.Use(Border.BorderBrushProperty, "Mat.BorderStrong");
         field.GotFocus += (_, _) => FieldFrame.Use(Border.BorderBrushProperty, "Mat.Accent");
         field.LostFocus += (_, _) => FieldFrame.Use(Border.BorderBrushProperty, "Mat.BorderStrong");
         FieldFrame.Use(Border.BackgroundProperty, "Mat.Surface");
 
-        _expand = IconButton("chevron-down", "Bearbeitungsleiste erweitern", 26);
+        _expand = IconButton("chevron-down", T("Bearbeitungsleiste erweitern", "Expand Formula Bar"), 26);
         _expand.Content = _expandIcon;
         _expand.Click += (_, _) => Expanded = !Expanded;
 
@@ -153,7 +153,7 @@ internal sealed class FormulaBar : Border
             Field.Padding = new Thickness(6, top, 6, top);
             Field.Height = value ? ExpandedLines * line + 2 * top : inner;
             _expandIcon.Icon = value ? "chevron-up" : "chevron-down";
-            ToolTip.SetTip(_expand, value ? "Bearbeitungsleiste reduzieren" : "Bearbeitungsleiste erweitern");
+            ToolTip.SetTip(_expand, value ? T("Bearbeitungsleiste reduzieren", "Collapse Formula Bar") : T("Bearbeitungsleiste erweitern", "Expand Formula Bar"));
         }
     }
 
@@ -201,7 +201,7 @@ internal sealed class FormulaBar : Border
         {
             case Key.Enter:
                 e.Handled = true;
-                _ = _editor.RunAsync("Gehe zu", () => _editor.GoTo(NameBox.Text ?? string.Empty));
+                _ = _editor.RunAsync(T("Gehe zu", "Go To"), () => _editor.GoTo(NameBox.Text ?? string.Empty));
                 _editor.FocusDocument();
                 break;
             case Key.Escape:
@@ -218,13 +218,13 @@ internal sealed class FormulaBar : Border
         var names = _editor.Session.Workbook.Names.Where(name => !name.IsBuiltIn && !name.Hidden).OrderBy(name => name.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         if (names.Count == 0)
         {
-            flyout.Items.Add(new MenuItem { Header = "Keine Namen definiert", IsEnabled = false });
+            flyout.Items.Add(new MenuItem { Header = T("Keine Namen definiert", "No names defined"), IsEnabled = false });
         }
 
         foreach (var name in names)
         {
             var item = new MenuItem { Header = name.Name };
-            item.Click += (_, _) => _ = _editor.RunAsync("Gehe zu", () => _editor.GoTo(name.Name));
+            item.Click += (_, _) => _ = _editor.RunAsync(T("Gehe zu", "Go To"), () => _editor.GoTo(name.Name));
             flyout.Items.Add(item);
         }
 

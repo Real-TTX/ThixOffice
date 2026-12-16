@@ -124,7 +124,7 @@ internal static class IndexKeys
                 WriteBinary(value as byte[] ?? [], ascending, output);
                 break;
             default:
-                throw new InvalidDataException($"Ein Index über das Feld „{column.Name}“ ({column.Type}) kann ThixData nicht schreiben.");
+                throw new InvalidDataException(T($"Ein Index über das Feld „{column.Name}“ ({column.Type}) kann ThixData nicht schreiben.", $"ThixData can’t write an index on the field “{column.Name}” ({column.Type})."));
         }
     }
 
@@ -177,7 +177,7 @@ internal static class IndexKeys
         var magnitude = unscaled.ToByteArray(isUnsigned: true, isBigEndian: true);
         if (magnitude.Length > 16)
         {
-            throw new InvalidDataException("Die Dezimalzahl ist zu groß für das Feld.");
+            throw new InvalidDataException(T("Die Dezimalzahl ist zu groß für das Feld.", "The decimal number is too large for the field."));
         }
 
         magnitude.CopyTo(bytes, 17 - magnitude.Length);

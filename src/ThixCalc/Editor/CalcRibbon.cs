@@ -20,7 +20,7 @@ public static class CalcRibbon
     {
         var theme = (window.Document as CalcDocument)?.Workbook.Theme ?? ThemeColors.Office;
         var palette = GridPalette.Colors(theme);
-        var definition = new MatRibbonDefinition { FileLabel = "Datei" };
+        var definition = new MatRibbonDefinition { FileLabel = T("Datei", "File") };
         void Launch(string id)
         {
             if (window.Commands.Find(id) is { } command)
@@ -34,11 +34,11 @@ public static class CalcRibbon
     }
 
     private static MatRibbonTab HomeTab(IReadOnlyList<string> palette, Action<string> launch) =>
-        new MatRibbonTab("home", "Start").Add(
-            new MatRibbonGroup("undo", "Rückgängig") { Icon = "undo" }.Add(
+        new MatRibbonTab("home", T("Start", "Home")).Add(
+            new MatRibbonGroup("undo", T("Rückgängig", "Undo")) { Icon = "undo" }.Add(
                 Button(CommonCommandIds.Undo, MatRibbonSize.Small),
                 Button(CommonCommandIds.Redo, MatRibbonSize.Small)),
-            new MatRibbonGroup("clipboard", "Zwischenablage") { Icon = "paste", ShrinkOrder = 1 }.Add(
+            new MatRibbonGroup("clipboard", T("Zwischenablage", "Clipboard")) { Icon = "paste", ShrinkOrder = 1 }.Add(
                 new MatRibbonSplitButton(CalcCommandIds.Paste, "", menu:
                 [
                     Button(CalcCommandIds.PasteValues), Button(CalcCommandIds.PasteFormulas), Button(CalcCommandIds.PasteFormats),
@@ -48,7 +48,7 @@ public static class CalcRibbon
                 Button(CalcCommandIds.Cut),
                 Button(CalcCommandIds.Copy),
                 Toggle(CalcCommandIds.FormatPainter)),
-            new MatRibbonGroup("font", "Schriftart") { Icon = "type", ShrinkOrder = 5, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
+            new MatRibbonGroup("font", T("Schriftart", "Font")) { Icon = "type", ShrinkOrder = 5, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
                 new MatRibbonStack("font-rows",
                     new MatRibbonRow("font-row-1",
                         ComboBox(CalcCommandIds.FontName, width: 136, isEditable: true),
@@ -61,9 +61,9 @@ public static class CalcRibbon
                         Toggle(CalcCommandIds.Underline, size: MatRibbonSize.Small),
                         new MatRibbonSplitButton(CalcCommandIds.Borders, "", menu: [.. CalcCommands.BorderChoices.Select(choice => Button($"{CalcCommandIds.Borders}.{choice.Id}"))]) { Size = MatRibbonSize.Small },
                         new MatRibbonSeparator("font-separator"),
-                        ColorPicker(CalcCommandIds.FillColor, palette, "Keine Füllung"),
+                        ColorPicker(CalcCommandIds.FillColor, palette, T("Keine Füllung", "No Fill")),
                         ColorPicker(CalcCommandIds.FontColor, palette)))),
-            new MatRibbonGroup("alignment", "Ausrichtung") { Icon = "align-center", ShrinkOrder = 4, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
+            new MatRibbonGroup("alignment", T("Ausrichtung", "Alignment")) { Icon = "align-center", ShrinkOrder = 4, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
                 new MatRibbonStack("alignment-rows",
                     new MatRibbonRow("alignment-row-1",
                         Toggle(CalcCommandIds.AlignTop, "vertical", MatRibbonSize.Small),
@@ -80,7 +80,7 @@ public static class CalcRibbon
                         [
                             Button(CalcCommandIds.MergeCenter), Button(CalcCommandIds.MergeAcross), Button(CalcCommandIds.MergeCells), Button(CalcCommandIds.Unmerge),
                         ]) { Size = MatRibbonSize.Small }))),
-            new MatRibbonGroup("number", "Zahl") { Icon = "percent", ShrinkOrder = 3, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
+            new MatRibbonGroup("number", T("Zahl", "Number")) { Icon = "percent", ShrinkOrder = 3, Launcher = () => launch(CalcCommandIds.FormatCells) }.Add(
                 new MatRibbonStack("number-rows",
                     ComboBox(CalcCommandIds.NumberFormat, width: 150),
                     new MatRibbonRow("number-row-2",
@@ -89,7 +89,7 @@ public static class CalcRibbon
                         Button(CalcCommandIds.Thousands, MatRibbonSize.Small),
                         Button(CalcCommandIds.DecimalsMore, MatRibbonSize.Small),
                         Button(CalcCommandIds.DecimalsLess, MatRibbonSize.Small)))),
-            new MatRibbonGroup("styles", "Formatvorlagen") { Icon = "template", ShrinkOrder = 6 }.Add(
+            new MatRibbonGroup("styles", T("Formatvorlagen", "Styles")) { Icon = "template", ShrinkOrder = 6 }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.ConditionalFormatting, "", null,
                 [
                     .. CalcStyleCommands.Rules.Take(6).Select(rule => Button(CalcStyleCommands.RuleId(rule.Id))),
@@ -108,7 +108,7 @@ public static class CalcRibbon
                 ]) { Size = MatRibbonSize.Large },
                 TableStyleMenu(CalcCommandIds.FormatAsTable),
                 CellStylesGallery()),
-            new MatRibbonGroup("cells", "Zellen") { Icon = "row-insert", ShrinkOrder = 2 }.Add(
+            new MatRibbonGroup("cells", T("Zellen", "Cells")) { Icon = "row-insert", ShrinkOrder = 2 }.Add(
                 new MatRibbonSplitButton(CalcCommandIds.Insert, "", menu:
                 [
                     Button(CalcCommandIds.InsertCells), Button(CalcCommandIds.InsertRows), Button(CalcCommandIds.InsertColumns), Button(CalcCommandIds.InsertSheet),
@@ -127,7 +127,7 @@ public static class CalcRibbon
                     new MatRibbonSeparator("format-separator-3"),
                     Button(CalcCommandIds.FormatCells),
                 ]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("editing", "Bearbeiten") { Icon = "search", ShrinkOrder = 7 }.Add(
+            new MatRibbonGroup("editing", T("Bearbeiten", "Editing")) { Icon = "search", ShrinkOrder = 7 }.Add(
                 new MatRibbonStack("editing-left",
                     new MatRibbonSplitButton(CalcCommandIds.AutoSum, "", menu: [.. CalcCommands.AutoSumFunctions.Select(entry => Button($"{CalcCommandIds.AutoSum}.{entry.Function.ToLowerInvariant()}"))]),
                     new MatRibbonMenuButton(CalcCommandIds.Fill, "", null, Button(CalcCommandIds.FillDown), Button(CalcCommandIds.FillRight), Button(CalcCommandIds.FillSeries)),
@@ -151,17 +151,17 @@ public static class CalcRibbon
     }
 
     private static MatRibbonTab InsertTab() =>
-        new MatRibbonTab("insert", "Einfügen").Add(
-            new MatRibbonGroup("tables", "Tabellen") { Icon = "table" }.Add(
+        new MatRibbonTab("insert", T("Einfügen", "Insert")).Add(
+            new MatRibbonGroup("tables", T("Tabellen", "Tables")) { Icon = "table" }.Add(
                 Button(CalcCommandIds.InsertPivot, MatRibbonSize.Large),
                 Button(CalcCommandIds.InsertTable, MatRibbonSize.Large)),
-            new MatRibbonGroup("charts", "Diagramme") { Icon = "chart-column" }.Add(
+            new MatRibbonGroup("charts", T("Diagramme", "Charts")) { Icon = "chart-column" }.Add(
                 new MatRibbonStack("charts-left", ChartFamily(ThixOffice.Charts.ChartFamily.Column), ChartFamily(ThixOffice.Charts.ChartFamily.Bar), ChartFamily(ThixOffice.Charts.ChartFamily.Line)),
                 new MatRibbonStack("charts-middle", ChartFamily(ThixOffice.Charts.ChartFamily.Pie), ChartFamily(ThixOffice.Charts.ChartFamily.Area), ChartFamily(ThixOffice.Charts.ChartFamily.Scatter)),
                 new MatRibbonStack("charts-right", ChartFamily(ThixOffice.Charts.ChartFamily.Combo))),
-            new MatRibbonGroup("links", "Links") { Icon = "link" }.Add(
+            new MatRibbonGroup("links", T("Links", "Links")) { Icon = "link" }.Add(
                 Button(CalcCommandIds.Hyperlink, MatRibbonSize.Large)),
-            new MatRibbonGroup("comments", "Kommentare") { Icon = "comment" }.Add(
+            new MatRibbonGroup("comments", T("Kommentare", "Comments")) { Icon = "comment" }.Add(
                 Button(CalcCommandIds.Comment, MatRibbonSize.Large)));
 
     /// <summary>A family of the Diagramme group: a menu of its chart types.</summary>
@@ -180,43 +180,43 @@ public static class CalcRibbon
 
     /// <summary>Tabellenentwurf (contextual, while the active cell is in a table).</summary>
     private static MatRibbonTab TableDesignTab() =>
-        new MatRibbonTab("tableDesign", "Tabellenentwurf") { Context = CalcTableCommands.Context }.Add(
-            new MatRibbonGroup("table-properties", "Eigenschaften") { Icon = "tag" }.Add(
+        new MatRibbonTab("tableDesign", T("Tabellenentwurf", "Table Design")) { Context = CalcTableCommands.Context }.Add(
+            new MatRibbonGroup("table-properties", T("Eigenschaften", "Properties")) { Icon = "tag" }.Add(
                 new MatRibbonStack("table-properties-rows",
                     ComboBox(CalcCommandIds.TableName, width: 130, isEditable: true),
                     Button(CalcCommandIds.TableResize, MatRibbonSize.Medium))),
-            new MatRibbonGroup("table-tools", "Tools") { Icon = "grid" }.Add(
+            new MatRibbonGroup("table-tools", T("Tools", "Tools")) { Icon = "grid" }.Add(
                 Button(CalcCommandIds.TableConvert, MatRibbonSize.Large)),
-            new MatRibbonGroup("table-options", "Tabellenformatoptionen") { Icon = "check-square" }.Add(
+            new MatRibbonGroup("table-options", T("Tabellenformatoptionen", "Table Style Options")) { Icon = "check-square" }.Add(
                 new MatRibbonStack("table-options-1", Toggle(CalcCommandIds.TableHeaderRow), Toggle(CalcCommandIds.TableTotalRow), Toggle(CalcCommandIds.TableBandedRows)),
                 new MatRibbonStack("table-options-2", Toggle(CalcCommandIds.TableFirstColumn), Toggle(CalcCommandIds.TableLastColumn), Toggle(CalcCommandIds.TableBandedColumns)),
                 new MatRibbonStack("table-options-3", Toggle(CalcCommandIds.TableFilterButton))),
-            new MatRibbonGroup("table-styles", "Tabellenformatvorlagen") { Icon = "template" }.Add(
+            new MatRibbonGroup("table-styles", T("Tabellenformatvorlagen", "Table Styles")) { Icon = "template" }.Add(
                 TableStyleMenu(CalcCommandIds.TableStyles)));
 
     /// <summary>PivotTable-Analyse (contextual, while the active cell is in a PivotTable).</summary>
     private static MatRibbonTab PivotAnalyzeTab() =>
-        new MatRibbonTab(CalcEditor.PivotAnalyzeTab, "PivotTable-Analyse") { Context = CalcPivotCommands.Context }.Add(
-            new MatRibbonGroup("pivot-table", "PivotTable") { Icon = "table" }.Add(
+        new MatRibbonTab(CalcEditor.PivotAnalyzeTab, T("PivotTable-Analyse", "PivotTable Analyze")) { Context = CalcPivotCommands.Context }.Add(
+            new MatRibbonGroup("pivot-table", T("PivotTable", "PivotTable")) { Icon = "table" }.Add(
                 new MatRibbonStack("pivot-name", ComboBox(CalcCommandIds.PivotName, width: 130, isEditable: true))),
-            new MatRibbonGroup("pivot-field", "Aktives Feld") { Icon = "settings" }.Add(
+            new MatRibbonGroup("pivot-field", T("Aktives Feld", "Active Field")) { Icon = "settings" }.Add(
                 new MatRibbonStack("pivot-field-rows", Button(CalcCommandIds.PivotFieldSettings, MatRibbonSize.Medium), Button(CalcCommandIds.PivotValueSettings, MatRibbonSize.Medium))),
-            new MatRibbonGroup("pivot-group", "Gruppieren") { Icon = "layers" }.Add(
+            new MatRibbonGroup("pivot-group", T("Gruppieren", "Group")) { Icon = "layers" }.Add(
                 new MatRibbonStack("pivot-group-rows", Button(CalcCommandIds.PivotGroup, MatRibbonSize.Medium), Button(CalcCommandIds.PivotUngroup, MatRibbonSize.Medium))),
-            new MatRibbonGroup("pivot-sort", "Sortieren") { Icon = "sort" }.Add(
+            new MatRibbonGroup("pivot-sort", T("Sortieren", "Sort")) { Icon = "sort" }.Add(
                 new MatRibbonStack("pivot-sort-rows", Button(CalcCommandIds.PivotSortAscending, MatRibbonSize.Small), Button(CalcCommandIds.PivotSortDescending, MatRibbonSize.Small))),
-            new MatRibbonGroup("pivot-data", "Daten") { Icon = "refresh" }.Add(
+            new MatRibbonGroup("pivot-data", T("Daten", "Data")) { Icon = "refresh" }.Add(
                 new MatRibbonSplitButton(CalcCommandIds.PivotRefresh, "", menu: [Button(CalcCommandIds.PivotRefreshAll)]) { Size = MatRibbonSize.Large },
                 Button(CalcCommandIds.PivotChangeSource, MatRibbonSize.Large)),
-            new MatRibbonGroup("pivot-actions", "Aktionen") { Icon = "external" }.Add(
+            new MatRibbonGroup("pivot-actions", T("Aktionen", "Actions")) { Icon = "external" }.Add(
                 new MatRibbonStack("pivot-actions-rows", Button(CalcCommandIds.PivotDelete, MatRibbonSize.Medium), Button(CalcCommandIds.PivotMove, MatRibbonSize.Medium), Button(CalcCommandIds.PivotDetails, MatRibbonSize.Medium))),
-            new MatRibbonGroup("pivot-show", "Anzeigen") { Icon = "sidebar" }.Add(
+            new MatRibbonGroup("pivot-show", T("Anzeigen", "Show")) { Icon = "sidebar" }.Add(
                 Toggle(CalcCommandIds.PivotFieldList, size: MatRibbonSize.Large)));
 
     /// <summary>Entwurf (contextual, while the active cell is in a PivotTable).</summary>
     private static MatRibbonTab PivotDesignTab() =>
-        new MatRibbonTab(CalcEditor.PivotDesignTab, "Entwurf") { Context = CalcPivotCommands.Context }.Add(
-            new MatRibbonGroup("pivot-layout", "Layout") { Icon = "grid" }.Add(
+        new MatRibbonTab(CalcEditor.PivotDesignTab, T("Entwurf", "Design")) { Context = CalcPivotCommands.Context }.Add(
+            new MatRibbonGroup("pivot-layout", T("Layout", "Layout")) { Icon = "grid" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.PivotSubtotals, "", null,
                     Toggle($"{CalcCommandIds.PivotSubtotals}.none", "pivot-subtotals"), Toggle($"{CalcCommandIds.PivotSubtotals}.bottom", "pivot-subtotals"), Toggle($"{CalcCommandIds.PivotSubtotals}.top", "pivot-subtotals")) { Size = MatRibbonSize.Large },
                 new MatRibbonMenuButton(CalcCommandIds.PivotGrandTotals, "", null,
@@ -226,10 +226,10 @@ public static class CalcRibbon
                     Toggle($"{CalcCommandIds.PivotLayout}.compact", "pivot-layout"), Toggle($"{CalcCommandIds.PivotLayout}.outline", "pivot-layout"), Toggle($"{CalcCommandIds.PivotLayout}.tabular", "pivot-layout"),
                     new MatRibbonSeparator("pivot-layout-separator"),
                     Toggle($"{CalcCommandIds.PivotLayout}.repeat", "pivot-repeat"), Toggle($"{CalcCommandIds.PivotLayout}.norepeat", "pivot-repeat")) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("pivot-options", "Optionen für PivotTable-Formate") { Icon = "check-square" }.Add(
+            new MatRibbonGroup("pivot-options", T("Optionen für PivotTable-Formate", "PivotTable Style Options")) { Icon = "check-square" }.Add(
                 new MatRibbonStack("pivot-options-1", Toggle(CalcCommandIds.PivotRowHeaders), Toggle(CalcCommandIds.PivotColumnHeaders)),
                 new MatRibbonStack("pivot-options-2", Toggle(CalcCommandIds.PivotBandedRows), Toggle(CalcCommandIds.PivotBandedColumns))),
-            new MatRibbonGroup("pivot-styles", "PivotTable-Formatvorlagen") { Icon = "template" }.Add(
+            new MatRibbonGroup("pivot-styles", T("PivotTable-Formatvorlagen", "PivotTable Styles")) { Icon = "template" }.Add(
                 PivotStyleGallery()));
 
     private static MatRibbonGallery PivotStyleGallery()
@@ -242,8 +242,8 @@ public static class CalcRibbon
 
     /// <summary>Diagrammentwurf (contextual, while a chart is selected).</summary>
     private static MatRibbonTab ChartDesignTab() =>
-        new MatRibbonTab(CalcEditor.ChartDesignTab, "Diagrammentwurf") { Context = CalcChartCommands.Context }.Add(
-            new MatRibbonGroup("chart-layouts", "Diagrammlayouts") { Icon = "plus" }.Add(
+        new MatRibbonTab(CalcEditor.ChartDesignTab, T("Diagrammentwurf", "Chart Design")) { Context = CalcChartCommands.Context }.Add(
+            new MatRibbonGroup("chart-layouts", T("Diagrammlayouts", "Chart Layouts")) { Icon = "plus" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.ChartAddElement, "", null,
                 [
                     new MatRibbonMenuButton(CalcCommandIds.ChartAxes, "", null, Toggle(CalcCommandIds.ChartAxisHorizontal), Toggle(CalcCommandIds.ChartAxisVertical)),
@@ -253,26 +253,26 @@ public static class CalcRibbon
                     new MatRibbonMenuButton(CalcCommandIds.ChartGridlines, "", null, Toggle(CalcCommandIds.ChartGridlinesMajor), Toggle(CalcCommandIds.ChartGridlinesVertical)),
                     new MatRibbonMenuButton(CalcCommandIds.ChartLegend, "", null, [.. CalcChartCommands.LegendChoices.Select(choice => Toggle(CalcCommandIds.ChartLegendPrefix + choice.Id, "chartLegend"))]),
                 ]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("chart-styles", "Diagrammformatvorlagen") { Icon = "palette" }.Add(
+            new MatRibbonGroup("chart-styles", T("Diagrammformatvorlagen", "Chart Styles")) { Icon = "palette" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.ChartColors, "", null,
                     [.. ThixOffice.Charts.ChartColors.Sets.Select(set => Toggle(CalcCommandIds.ChartColorPrefix + set.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), "chartColors"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("chart-data", "Daten") { Icon = "table" }.Add(
+            new MatRibbonGroup("chart-data", T("Daten", "Data")) { Icon = "table" }.Add(
                 Button(CalcCommandIds.ChartSwitchRowColumn, MatRibbonSize.Large),
                 Button(CalcCommandIds.ChartSelectData, MatRibbonSize.Large)),
-            new MatRibbonGroup("chart-type", "Typ") { Icon = "chart-column" }.Add(
+            new MatRibbonGroup("chart-type", T("Typ", "Type")) { Icon = "chart-column" }.Add(
                 Button(CalcCommandIds.ChartChangeType, MatRibbonSize.Large)));
 
     /// <summary>Format (contextual, while a chart is selected): order and size.</summary>
     private static MatRibbonTab ChartFormatTab() =>
-        new MatRibbonTab("chartFormat", "Format") { Context = CalcChartCommands.Context }.Add(
-            new MatRibbonGroup("chart-arrange", "Anordnen") { Icon = "layers" }.Add(
+        new MatRibbonTab("chartFormat", T("Format", "Format")) { Context = CalcChartCommands.Context }.Add(
+            new MatRibbonGroup("chart-arrange", T("Anordnen", "Arrange")) { Icon = "layers" }.Add(
                 new MatRibbonStack("chart-arrange-forward", Button(CalcCommandIds.ChartBringForward, MatRibbonSize.Medium), Button(CalcCommandIds.ChartBringToFront, MatRibbonSize.Medium)),
                 new MatRibbonStack("chart-arrange-backward", Button(CalcCommandIds.ChartSendBackward, MatRibbonSize.Medium), Button(CalcCommandIds.ChartSendToBack, MatRibbonSize.Medium))),
-            new MatRibbonGroup("chart-size", "Größe") { Icon = "crop" }.Add(
+            new MatRibbonGroup("chart-size", T("Größe", "Size")) { Icon = "crop" }.Add(
                 new MatRibbonStack("chart-size-fields",
-                    Labelled(Number(CalcCommandIds.ChartHeight, 0.5, 500, 0.1, "cm", 2), "Höhe"),
-                    Labelled(Number(CalcCommandIds.ChartWidth, 0.5, 500, 0.1, "cm", 2), "Breite"))),
-            new MatRibbonGroup("chart-delete", "Löschen") { Icon = "trash" }.Add(
+                    Labelled(Number(CalcCommandIds.ChartHeight, 0.5, 500, 0.1, "cm", 2), T("Höhe", "Height")),
+                    Labelled(Number(CalcCommandIds.ChartWidth, 0.5, 500, 0.1, "cm", 2), T("Breite", "Width")))),
+            new MatRibbonGroup("chart-delete", T("Löschen", "Delete")) { Icon = "trash" }.Add(
                 Button(CalcCommandIds.ChartDelete, MatRibbonSize.Large)));
 
     private static MatRibbonNumber Labelled(MatRibbonNumber number, string label)
@@ -284,8 +284,8 @@ public static class CalcRibbon
     }
 
     private static MatRibbonTab PageLayoutTab() =>
-        new MatRibbonTab("pageLayout", "Seitenlayout").Add(
-            new MatRibbonGroup("page-setup", "Seite einrichten") { Icon = "margins" }.Add(
+        new MatRibbonTab("pageLayout", T("Seitenlayout", "Page Layout")).Add(
+            new MatRibbonGroup("page-setup", T("Seite einrichten", "Page Setup")) { Icon = "margins" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.Margins, "", null,
                     [.. CalcPageCommands.MarginPresets.Select(preset => Toggle($"{CalcCommandIds.Margins}.{preset.Id}", "margins"))]) { Size = MatRibbonSize.Large },
                 new MatRibbonMenuButton(CalcCommandIds.Orientation, "", null,
@@ -297,10 +297,10 @@ public static class CalcRibbon
                     Button(CalcCommandIds.SetPrintArea), Button(CalcCommandIds.ClearPrintArea)) { Size = MatRibbonSize.Large },
                 Button(CalcCommandIds.PrintTitles, MatRibbonSize.Large),
                 Button(CalcCommandIds.PageSetup)),
-            new MatRibbonGroup("scale", "An Format anpassen") { Icon = "zoom-out" }.Add(
+            new MatRibbonGroup("scale", T("An Format anpassen", "Scale to Fit")) { Icon = "zoom-out" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.FitToPage, "", null,
                     [.. CalcPageCommands.FitChoices.Select(fit => Toggle($"{CalcCommandIds.FitToPage}.{fit.Id}", "fit"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("sheet-options", "Blattoptionen") { Icon = "grid" }.Add(
+            new MatRibbonGroup("sheet-options", T("Blattoptionen", "Sheet Options")) { Icon = "grid" }.Add(
                 Toggle(CalcCommandIds.PrintGridLines),
                 Toggle(CalcCommandIds.PrintHeadings)));
 
@@ -308,7 +308,7 @@ public static class CalcRibbon
     {
         // Like Excel: Funktion einfügen, then the main categories, the others under Weitere Funktionen; every menu lists ALL
         // functions of its category and ends with Funktion einfügen ….
-        var library = new MatRibbonGroup("function-library", "Funktionsbibliothek") { Icon = "sum" };
+        var library = new MatRibbonGroup("function-library", T("Funktionsbibliothek", "Function Library")) { Icon = "sum" };
         library.Add(Button(CalcCommandIds.InsertFunction, MatRibbonSize.Large));
         var menus = CalcDataCommands.MenuFunctionsOf(Core.Globalization.CalcLocale.German).Where(entry => entry.Functions.Count > 0).ToList();
         MatRibbonMenuButton Menu((FunctionCategory Category, IReadOnlyList<FunctionInfo> Functions) entry) =>
@@ -327,15 +327,15 @@ public static class CalcRibbon
         library.Add(new MatRibbonMenuButton(CalcCommandIds.MoreFunctions, "", null,
             [.. menus.Where(entry => !main.Contains(entry.Category)).Select(Menu)]) { Size = MatRibbonSize.Medium });
 
-        return new MatRibbonTab("formulas", "Formeln").Add(
+        return new MatRibbonTab("formulas", T("Formeln", "Formulas")).Add(
             library,
-            new MatRibbonGroup("names", "Definierte Namen") { Icon = "tag" }.Add(
+            new MatRibbonGroup("names", T("Definierte Namen", "Defined Names")) { Icon = "tag" }.Add(
                 Button(CalcCommandIds.NameManager, MatRibbonSize.Large),
                 new MatRibbonStack("names-rows", Button(CalcCommandIds.DefineName), Button(CalcCommandIds.UseInFormula), Button(CalcCommandIds.CreateNames))),
-            new MatRibbonGroup("auditing", "Formelüberwachung") { Icon = "code" }.Add(
+            new MatRibbonGroup("auditing", T("Formelüberwachung", "Formula Auditing")) { Icon = "code" }.Add(
                 new MatRibbonStack("auditing-trace", Button(CalcCommandIds.TracePrecedents), Button(CalcCommandIds.TraceDependents), Button(CalcCommandIds.RemoveArrows)),
                 new MatRibbonStack("auditing-check", Toggle(CalcCommandIds.ShowFormulas), Button(CalcCommandIds.ErrorChecking), Button(CalcCommandIds.EvaluateFormula))),
-            new MatRibbonGroup("calculation", "Berechnung") { Icon = "refresh" }.Add(
+            new MatRibbonGroup("calculation", T("Berechnung", "Calculation")) { Icon = "refresh" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.CalculationOptions, "", null,
                     Toggle(CalcCommandIds.CalculationAutomatic, "calculation"),
                     Toggle(CalcCommandIds.CalculationManual, "calculation")) { Size = MatRibbonSize.Large },
@@ -344,48 +344,48 @@ public static class CalcRibbon
     }
 
     private static MatRibbonTab DataTab() =>
-        new MatRibbonTab("data", "Daten").Add(
-            new MatRibbonGroup("sort-filter", "Sortieren und Filtern") { Icon = "sort" }.Add(
+        new MatRibbonTab("data", T("Daten", "Data")).Add(
+            new MatRibbonGroup("sort-filter", T("Sortieren und Filtern", "Sort & Filter")) { Icon = "sort" }.Add(
                 new MatRibbonStack("sort-quick",
                     Button(CalcCommandIds.DataSortAscending, MatRibbonSize.Small),
                     Button(CalcCommandIds.DataSortDescending, MatRibbonSize.Small)),
                 Button(CalcCommandIds.DataSort, MatRibbonSize.Large),
                 Toggle(CalcCommandIds.DataFilter, size: MatRibbonSize.Large),
                 Button(CalcCommandIds.DataFilterClear)),
-            new MatRibbonGroup("data-tools", "Datentools") { Icon = "wrench" }.Add(
+            new MatRibbonGroup("data-tools", T("Datentools", "Data Tools")) { Icon = "wrench" }.Add(
                 Button(CalcCommandIds.TextToColumns, MatRibbonSize.Large),
                 Button(CalcCommandIds.RemoveDuplicates),
                 Button(CalcCommandIds.Validation)),
-            new MatRibbonGroup("forecast", "Prognose") { Icon = "help-circle" }.Add(
+            new MatRibbonGroup("forecast", T("Prognose", "Forecast")) { Icon = "help-circle" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.WhatIf, "", null, Button(CalcCommandIds.GoalSeek)) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("outline", "Gliederung") { Icon = "layers" }.Add(
+            new MatRibbonGroup("outline", T("Gliederung", "Outline")) { Icon = "layers" }.Add(
                 new MatRibbonStack("outline-group", Button(CalcCommandIds.Group), Button(CalcCommandIds.Ungroup), Button(CalcCommandIds.Subtotals)),
                 new MatRibbonStack("outline-detail", Button(CalcCommandIds.ShowDetail, MatRibbonSize.Small), Button(CalcCommandIds.HideDetail, MatRibbonSize.Small))));
 
     private static MatRibbonTab ReviewTab() =>
-        new MatRibbonTab("review", "Überprüfen").Add(
-            new MatRibbonGroup("notes", "Notizen") { Icon = "comment" }.Add(
+        new MatRibbonTab("review", T("Überprüfen", "Review")).Add(
+            new MatRibbonGroup("notes", T("Notizen", "Notes")) { Icon = "comment" }.Add(
                 Button(CalcCommandIds.NewComment, MatRibbonSize.Large),
                 Button(CalcCommandIds.DeleteCommentReview)),
-            new MatRibbonGroup("protect", "Schützen") { Icon = "lock" }.Add(
+            new MatRibbonGroup("protect", T("Schützen", "Protect")) { Icon = "lock" }.Add(
                 Toggle(CalcCommandIds.ProtectSheet, size: MatRibbonSize.Large),
                 Toggle(CalcCommandIds.ProtectWorkbook, size: MatRibbonSize.Large),
                 Toggle(CommonCommandIds.Encrypt, size: MatRibbonSize.Large)));
 
     private static MatRibbonTab ViewTab() =>
-        new MatRibbonTab("view", "Ansicht").Add(
-            new MatRibbonGroup("show", "Anzeigen") { Icon = "eye" }.Add(
+        new MatRibbonTab("view", T("Ansicht", "View")).Add(
+            new MatRibbonGroup("show", T("Anzeigen", "Show")) { Icon = "eye" }.Add(
                 Toggle(CalcCommandIds.ShowGridLines),
                 Toggle(CalcCommandIds.ShowHeadings),
                 Toggle(CalcCommandIds.ShowFormulaBar)),
-            new MatRibbonGroup("zoom", "Zoom") { Icon = "zoom-in" }.Add(
+            new MatRibbonGroup("zoom", T("Zoom", "Zoom")) { Icon = "zoom-in" }.Add(
                 Button(CalcCommandIds.ZoomDialog, MatRibbonSize.Large),
                 Button(CommonCommandIds.Zoom100, MatRibbonSize.Large),
                 Button(CalcCommandIds.ZoomSelection, MatRibbonSize.Large)),
-            new MatRibbonGroup("window", "Fenster") { Icon = "freeze" }.Add(
+            new MatRibbonGroup("window", T("Fenster", "Window")) { Icon = "freeze" }.Add(
                 new MatRibbonMenuButton(CalcCommandIds.Freeze, "", null,
                     Button(CalcCommandIds.FreezePanes), Button(CalcCommandIds.FreezeTopRow), Button(CalcCommandIds.FreezeFirstColumn),
                     new MatRibbonSeparator("freeze-separator"), Button(CalcCommandIds.Unfreeze)) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("ribbon", "Menüband") { Icon = "chevron-up" }.Add(
+            new MatRibbonGroup("ribbon", T("Menüband", "Ribbon")) { Icon = "chevron-up" }.Add(
                 Toggle(CommonCommandIds.ToggleRibbon)));
 }

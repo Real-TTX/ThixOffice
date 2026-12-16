@@ -18,7 +18,7 @@ public sealed record QueryResult(QueryKind Kind, IReadOnlyList<QueryColumn> Colu
 }
 
 /// <summary>A query needs the value of a parameter (Access's "Parameterwert eingeben"): ask for it and run again with it.</summary>
-public sealed class ParameterRequiredException(string name) : BusinessException($"Parameterwert eingeben: {name}", name)
+public sealed class ParameterRequiredException(string name) : BusinessException(T($"Parameterwert eingeben: {name}", $"Enter Parameter Value: {name}"), name)
 {
     public string Name { get; } = name;
 }
@@ -32,7 +32,7 @@ public sealed partial class DataSession
     /// <summary>Runs a saved query.</summary>
     public QueryResult RunQuery(string name, IReadOnlyDictionary<string, object?>? parameters = null)
     {
-        var query = Schema.Query(name) ?? throw new BusinessException($"Die Abfrage „{name}“ gibt es nicht.");
+        var query = Schema.Query(name) ?? throw new BusinessException(T($"Die Abfrage „{name}“ gibt es nicht.", $"The query “{name}” doesn’t exist."));
         return Run(IsSqliteFile ? $"SELECT * FROM main.{SqliteSchema.Quote(query.Name)}" : query.Sql, parameters, query.Name);
     }
 
@@ -44,7 +44,7 @@ public sealed partial class DataSession
     {
         if (string.IsNullOrWhiteSpace(sql))
         {
-            throw new BusinessException("Die Abfrage hat keine SQL-Anweisung.", "Sql");
+            throw new BusinessException(T("Die Abfrage hat keine SQL-Anweisung.", "The query has no SQL statement."), "Sql");
         }
 
         try
@@ -61,7 +61,7 @@ public sealed partial class DataSession
         }
         catch (SqliteException exception)
         {
-            throw new BusinessException("Die Abfrage kann nicht ausgeführt werden: " + Clean(exception.Message), "Sql");
+            throw new BusinessException(T("Die Abfrage kann nicht ausgeführt werden: ", "The query can’t be run: ") + Clean(exception.Message), "Sql");
         }
     }
 
@@ -135,10 +135,10 @@ public sealed partial class DataSession
 
     private static string ActionLabel(QueryKind kind) => kind switch
     {
-        QueryKind.Update => "Aktualisierungsabfrage",
-        QueryKind.Delete => "Löschabfrage",
-        QueryKind.MakeTable => "Tabellenerstellungsabfrage",
-        _ => "Anfügeabfrage",
+        QueryKind.Update => T("Aktualisierungsabfrage", "Update Query"),
+        QueryKind.Delete => T("Löschabfrage", "Delete Query"),
+        QueryKind.MakeTable => T("Tabellenerstellungsabfrage", "Make Table Query"),
+        _ => T("Anfügeabfrage", "Append Query"),
     };
 
     private QueryResult Select(QueryKind kind, string sql)
@@ -206,7 +206,7 @@ public sealed partial class DataSession
         var target = statement.Target is null ? null : Schema.Table(statement.Target);
         if (target is null)
         {
-            throw new BusinessException($"Die Tabelle „{statement.Target}“ gibt es nicht.", "Sql");
+            throw new BusinessException(T($"Die Tabelle „{statement.Target}“ gibt es nicht.", $"The table “{statement.Target}” doesn’t exist."), "Sql");
         }
 
         RefuseReadOnly(target);
@@ -245,23 +245,23 @@ public sealed partial class DataSession
     /// <summary>SELECT … INTO: a new table with the result's columns (an existing table of that name is replaced, like Access after its question).</summary>
     private QueryResult MakeTable(string target, string selectSql)
     {
-        CheckName(target, "die Tabelle");
+        CheckName(target, T("die Tabelle", "the table"));
         var result = Select(QueryKind.Select, selectSql);
         if (result.IsTruncated)
         {
-            throw new BusinessException($"Die Tabellenerstellungsabfrage liefert mehr als {MaxResultRows:N0} Datensätze.", "Sql");
+            throw new BusinessException(T($"Die Tabellenerstellungsabfrage liefert mehr als {MaxResultRows:N0} Datensätze.", $"The make-table query returns more than {MaxResultRows:N0} records."), "Sql");
         }
 
         if (Schema.Query(target) is not null)
         {
-            throw new BusinessException($"Es gibt bereits eine Abfrage namens „{target}“.", "Sql");
+            throw new BusinessException(T($"Es gibt bereits eine Abfrage namens „{target}“.", $"There is already a query named “{target}”."), "Sql");
         }
 
         var fields = result.Columns.Select(column => InferField(column, result.Rows, result.Columns.ToList().IndexOf(column))).ToList();
         var table = new TableSchema(target, fields);
         var existing = Schema.Table(target);
         var after = Schema with { Tables = [.. Schema.Tables.Where(t => !ReferenceEquals(t, existing)), table], Relationships = Schema.Relationships.Where(r => existing is null || !Involves(r, existing.Name)).ToList() };
-        RunSnapshotted("Tabellenerstellungsabfrage", existing is null ? [] : [existing.Name], () =>
+        RunSnapshotted(T("Tabellenerstellungsabfrage", "Make Table Query"), existing is null ? [] : [existing.Name], () =>
         {
             if (existing is not null)
             {

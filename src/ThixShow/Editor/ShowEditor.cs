@@ -123,20 +123,20 @@ public sealed class ShowEditor : OfficeEditor
         _view.Use(Panel.BackgroundProperty, "Mat.Bg");
         _view.ActualThemeVariantChanged += (_, _) => RefreshAll();
 
-        _notesButton = StatusToggle("Notizen", "comment", "Notizen ein- oder ausblenden", () => SetNotesVisible(!NotesVisible));
+        _notesButton = StatusToggle(T("Notizen", "Notes"), "comment", T("Notizen ein- oder ausblenden", "Show or hide notes"), () => SetNotesVisible(!NotesVisible));
         SetActive(_notesButton, true);
         var statusRight = window.StatusBar.View.Right;
         statusRight.Add(_notesButton);
-        foreach (var (view, icon, label) in new[] { (ShowView.Normal, "sidebar", "Normal"), (ShowView.Sorter, "grid", "Foliensortierung"), (ShowView.Reading, "book", "Leseansicht") })
+        foreach (var (view, icon, label) in new[] { (ShowView.Normal, "sidebar", "Normal"), (ShowView.Sorter, "grid", T("Foliensortierung", "Slide Sorter")), (ShowView.Reading, "book", T("Leseansicht", "Reading View")) })
         {
             var button = StatusToggle(null, icon, label, () => SetView(view));
             _viewButtons[view] = button;
             statusRight.Add(button);
         }
 
-        var showButton = StatusToggle(null, "present", "Bildschirmpräsentation (Umschalt+F5)", () => _ = SlideShowWindow.StartAsync(_window, this, fromCurrent: true));
+        var showButton = StatusToggle(null, "present", T("Bildschirmpräsentation (Umschalt+F5)", "Slide Show (Shift+F5)"), () => _ = SlideShowWindow.StartAsync(_window, this, fromCurrent: true));
         statusRight.Add(showButton);
-        statusRight.Add(StatusToggle(null, "zoom-in", "An Fenster anpassen", FitToWindow));
+        statusRight.Add(StatusToggle(null, "zoom-in", T("An Fenster anpassen", "Fit to Window"), FitToWindow));
 
         Attach();
         document.ContentReplaced += OnContentReplaced;
@@ -244,17 +244,17 @@ public sealed class ShowEditor : OfficeEditor
                 var lost = Document.UnsupportedContent.Select(content => "• " + content.PlainMessage).ToList();
                 return lost.Count == 0
                     ? null
-                    : $"Diese OpenDocument-Präsentation enthält Inhalte, die ThixShow nicht anzeigt. Beim Speichern sind sie nicht mehr enthalten:{Environment.NewLine}{string.Join(Environment.NewLine, lost)}";
+                    : T("Diese OpenDocument-Präsentation enthält Inhalte, die ThixShow nicht anzeigt. Beim Speichern sind sie nicht mehr enthalten:", "This OpenDocument presentation has content that ThixShow does not show. It will no longer be there when you save:") + Environment.NewLine + string.Join(Environment.NewLine, lost);
             }
 
             var notes = Document.UnsupportedContent.Select(content => "• " + content.Message).ToList();
-            var macros = Document.HasMacros ? "Diese Präsentation enthält Makros. Makros werden nicht ausgeführt, bleiben aber erhalten." : null;
+            var macros = Document.HasMacros ? T("Diese Präsentation enthält Makros. Makros werden nicht ausgeführt, bleiben aber erhalten.", "This presentation contains macros. Macros are not run, but they are kept.") : null;
             if (notes.Count == 0)
             {
                 return macros;
             }
 
-            var text = $"Diese Präsentation enthält Inhalte, die ThixShow noch nicht bearbeitet. Sie bleiben beim Speichern als PowerPoint-Präsentation erhalten:{Environment.NewLine}{string.Join(Environment.NewLine, notes)}";
+            var text = T("Diese Präsentation enthält Inhalte, die ThixShow noch nicht bearbeitet. Sie bleiben beim Speichern als PowerPoint-Präsentation erhalten:", "This presentation has content that ThixShow cannot edit yet. It is kept when you save as a PowerPoint presentation:") + Environment.NewLine + string.Join(Environment.NewLine, notes);
             return macros is null ? text : macros + Environment.NewLine + text;
         }
     }
@@ -279,7 +279,7 @@ public sealed class ShowEditor : OfficeEditor
     {
         var count = Session.Presentation.SlideCount;
         var index = CurrentIndex;
-        statusBar.SetItem(SlideItem, index < 0 ? $"{count.ToString(CultureInfo.CurrentCulture)} Folien" : $"Folie {(index + 1).ToString(CultureInfo.CurrentCulture)} von {count.ToString(CultureInfo.CurrentCulture)}");
+        statusBar.SetItem(SlideItem, index < 0 ? F("{0} Folien", count == 1 ? "{0} slide" : "{0} slides", count) : F("Folie {0} von {1}", "Slide {0} of {1}", index + 1, count));
     }
 
     public override void Detach()
@@ -315,10 +315,10 @@ public sealed class ShowEditor : OfficeEditor
             }
 
             var list = string.Join(Environment.NewLine, losses.Select(loss => "• " + loss));
-            var answer = await QuestionDialog.AskAsync(_window, "Als OpenDocument speichern",
-                $"Diese Präsentation enthält Inhalte, die das OpenDocument-Format in ThixShow nicht aufnehmen kann. Sie sind in der .odp-Datei nicht enthalten:{Environment.NewLine}{list}{Environment.NewLine}Möchten Sie trotzdem als OpenDocument speichern?",
-                new DialogChoice("Als OpenDocument speichern", "save", "MatButton.Primary", IsDefault: true),
-                new DialogChoice("Abbrechen", "x", IsCancel: true));
+            var answer = await QuestionDialog.AskAsync(_window, T("Als OpenDocument speichern", "Save as OpenDocument"),
+                F("Diese Präsentation enthält Inhalte, die das OpenDocument-Format in ThixShow nicht aufnehmen kann. Sie sind in der .odp-Datei nicht enthalten:{0}{1}{0}Möchten Sie trotzdem als OpenDocument speichern?", "This presentation has content that the OpenDocument format cannot hold in ThixShow. It will not be in the .odp file:{0}{1}{0}Do you want to save as OpenDocument anyway?", Environment.NewLine, list),
+                new DialogChoice(T("Als OpenDocument speichern", "Save as OpenDocument"), "save", "MatButton.Primary", IsDefault: true),
+                new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
             if (answer != 0)
             {
                 return false;
@@ -330,10 +330,10 @@ public sealed class ShowEditor : OfficeEditor
 
         if (Path.GetExtension(path).Equals(".pptx", StringComparison.OrdinalIgnoreCase) && Document.HasMacros)
         {
-            var save = await QuestionDialog.AskAsync(_window, "Makros gehen verloren",
-                "Diese Präsentation enthält Makros. Eine .pptx-Datei kann sie nicht speichern – wählen Sie „PowerPoint-Präsentation mit Makros (.pptm)“, um sie zu behalten.",
-                new DialogChoice("Ohne Makros speichern", "save", "MatButton.Primary"),
-                new DialogChoice("Abbrechen", "x", IsDefault: true, IsCancel: true));
+            var save = await QuestionDialog.AskAsync(_window, T("Makros gehen verloren", "Macros will be lost"),
+                T("Diese Präsentation enthält Makros. Eine .pptx-Datei kann sie nicht speichern – wählen Sie „PowerPoint-Präsentation mit Makros (.pptm)“, um sie zu behalten.", "This presentation contains macros. A .pptx file cannot save them – choose “PowerPoint Macro-Enabled Presentation (.pptm)” to keep them."),
+                new DialogChoice(T("Ohne Makros speichern", "Save without Macros"), "save", "MatButton.Primary"),
+                new DialogChoice(T("Abbrechen", "Cancel"), "x", IsDefault: true, IsCancel: true));
             return save == 0;
         }
 
@@ -548,7 +548,7 @@ public sealed class ShowEditor : OfficeEditor
     public Task DeleteSlidesAsync()
     {
         var ids = SelectedSlideIds;
-        return ids.Count == 0 ? Task.CompletedTask : RunAsync(ids.Count == 1 ? "Folie löschen" : "Folien löschen", () => Session.DeleteSlides(ids));
+        return ids.Count == 0 ? Task.CompletedTask : RunAsync(ids.Count == 1 ? T("Folie löschen", "Delete Slide") : T("Folien löschen", "Delete Slides"), () => Session.DeleteSlides(ids));
     }
 
     /// <summary>Pictures from files: each read in the business layer, inserted centred (or where they were dropped), one undo step.</summary>
@@ -559,10 +559,10 @@ public sealed class ShowEditor : OfficeEditor
             return;
         }
 
-        await OfficeWindow.RunAsync(_window, "Bilder einfügen", () =>
+        await OfficeWindow.RunAsync(_window, T("Bilder einfügen", "Insert Pictures"), () =>
         {
             var images = paths.Select(path => ImageData.From(ImageFiles.Read(path))).ToList();
-            Session.Group(images.Count == 1 ? "Bild einfügen" : "Bilder einfügen", () =>
+            Session.Group(images.Count == 1 ? T("Bild einfügen", "Insert Picture") : T("Bilder einfügen", "Insert Pictures"), () =>
             {
                 foreach (var image in images)
                 {

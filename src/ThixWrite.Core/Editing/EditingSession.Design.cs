@@ -8,13 +8,13 @@ public sealed partial class EditingSession
 {
     /// <summary>Entwurf › Designs: the design's colours and fonts become the document's theme (one undo step).</summary>
     public void ApplyDesign(DocumentDesign design) =>
-        ChangeTheme(Document.Theme.WithColors(design.Colors).WithFonts(design.Fonts), $"Design {design.Name}");
+        ChangeTheme(Document.Theme.WithColors(design.Colors).WithFonts(design.Fonts), F("Design {0}", "Theme {0}", design.Name));
 
     /// <summary>Entwurf › Farben.</summary>
-    public void SetThemeColors(ThemeColorSet colors) => ChangeTheme(Document.Theme.WithColors(colors), "Designfarben");
+    public void SetThemeColors(ThemeColorSet colors) => ChangeTheme(Document.Theme.WithColors(colors), T("Designfarben", "Theme Colors"));
 
     /// <summary>Entwurf › Schriftarten.</summary>
-    public void SetThemeFonts(ThemeFontSet fonts) => ChangeTheme(Document.Theme.WithFonts(fonts), "Designschriftarten");
+    public void SetThemeFonts(ThemeFontSet fonts) => ChangeTheme(Document.Theme.WithFonts(fonts), T("Designschriftarten", "Theme Fonts"));
 
     /// <summary>The colour set the document's theme uses (by its colours), or null for colours of its own.</summary>
     public ThemeColorSet? CurrentThemeColors =>
@@ -75,7 +75,7 @@ public sealed partial class EditingSession
         }
 
         var sections = Document.Sections;
-        Run(watermark is null ? "Wasserzeichen entfernen" : "Wasserzeichen", EditKind.Other, null, () =>
+        Run(watermark is null ? T("Wasserzeichen entfernen", "Remove Watermark") : T("Wasserzeichen", "Watermark"), EditKind.Other, null, () =>
         {
             var number = 0;
             for (var index = 0; index < sections.Count; index++)
@@ -106,7 +106,7 @@ public sealed partial class EditingSession
                 if (headers != properties.Headers)
                 {
                     var updated = headers;
-                    ChangeSection(index, "Wasserzeichen", section => section with { Headers = updated });
+                    ChangeSection(index, T("Wasserzeichen", "Watermark"), section => section with { Headers = updated });
                 }
             }
         });

@@ -63,22 +63,22 @@ public sealed class CalendarView : Border
         Mode = Enum.TryParse<CalendarMode>(SettingsService.AppValue(_settings + ".mode"), out var mode) ? mode : CalendarMode.WorkWeek;
         Anchor = DateTime.Today;
 
-        TodayButton = new Button { Content = new IconLabel { Icon = "calendar", Text = "Heute" } };
+        TodayButton = new Button { Content = new IconLabel { Icon = "calendar", Text = T("Heute", "Today") } };
         TodayButton.Click += (_, _) => GoToday();
-        ToolTip.SetTip(TodayButton, "Zum heutigen Tag");
+        ToolTip.SetTip(TodayButton, T("Zum heutigen Tag", "Go to today"));
         PreviousButton = new Button { Content = new MatIcon { Icon = "chevron-left" }, Padding = new Thickness(8, 4) }.Themed("MatButton.Ghost");
         PreviousButton.Click += (_, _) => Previous();
-        AutomationProperties.SetName(PreviousButton, "Zurück");
-        ToolTip.SetTip(PreviousButton, "Zurück");
+        AutomationProperties.SetName(PreviousButton, T("Zurück", "Back"));
+        ToolTip.SetTip(PreviousButton, T("Zurück", "Back"));
         NextButton = new Button { Content = new MatIcon { Icon = "chevron-right" }, Padding = new Thickness(8, 4) }.Themed("MatButton.Ghost");
         NextButton.Click += (_, _) => Next();
-        AutomationProperties.SetName(NextButton, "Weiter");
-        ToolTip.SetTip(NextButton, "Weiter");
+        AutomationProperties.SetName(NextButton, T("Weiter", "Forward"));
+        ToolTip.SetTip(NextButton, T("Weiter", "Forward"));
         TitleText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) }.Themed("MatText.SectionTitle");
         var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(12, 10, 12, 8), Children = { TodayButton, PreviousButton, NextButton, TitleText } };
 
         var calendars = new DockPanel();
-        var calendarsTitle = new TextBlock { Text = "Meine Kalender", Margin = new Thickness(16, 14, 12, 6) }.Themed("MatText.SectionTitle");
+        var calendarsTitle = new TextBlock { Text = T("Meine Kalender", "My Calendars"), Margin = new Thickness(16, 14, 12, 6) }.Themed("MatText.SectionTitle");
         DockPanel.SetDock(calendarsTitle, Dock.Top);
         calendars.Children.Add(calendarsTitle);
         calendars.Children.Add(new ScrollViewer { Content = _calendarList });
@@ -295,15 +295,22 @@ public sealed class CalendarView : Border
         var days = Days;
         if (Mode == CalendarMode.Month)
         {
-            return Anchor.ToString("MMMM yyyy", German);
+            return Anchor.ToString("MMMM yyyy", IsGerman ? German : Culture);
         }
 
         if (days.Count == 1)
         {
-            return days[0].ToString("dddd, d. MMMM yyyy", German);
+            return IsGerman ? days[0].ToString("dddd, d. MMMM yyyy", German) : days[0].ToString("dddd, MMMM d, yyyy", Culture);
         }
 
         var (first, last) = (days[0], days[^1]);
+        if (!IsGerman)
+        {
+            return first.Month == last.Month
+                ? $"{first.ToString("MMMM d", Culture)}–{last.Day}, {last.Year}"
+                : first.Year == last.Year ? $"{first.ToString("MMMM d", Culture)} – {last.ToString("MMMM d, yyyy", Culture)}" : $"{first.ToString("MMMM d, yyyy", Culture)} – {last.ToString("MMMM d, yyyy", Culture)}";
+        }
+
         return first.Month == last.Month
             ? $"{first.Day}.–{last.ToString("d. MMMM yyyy", German)}"
             : first.Year == last.Year ? $"{first.ToString("d. MMMM", German)} – {last.ToString("d. MMMM yyyy", German)}" : $"{first.ToString("d. MMMM yyyy", German)} – {last.ToString("d. MMMM yyyy", German)}";
@@ -346,7 +353,7 @@ public sealed class CalendarView : Border
             {
                 var icon = new MatIcon { Icon = "lock", Size = 12, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
                 icon.Use(MatIcon.ForegroundProperty, "Mat.TextMuted");
-                ToolTip.SetTip(icon, "Wird über die MatCloud abgeglichen – ändern in ThixCalendar");
+                ToolTip.SetTip(icon, T("Wird über die MatCloud abgeglichen – ändern in ThixCalendar", "Synced through MatCloud – change it in ThixCalendar"));
                 label.Children.Add(icon);
             }
 
@@ -359,7 +366,7 @@ public sealed class CalendarView : Border
 
         if (_calendarList.Children.Count == 0)
         {
-            var empty = new TextBlock { Text = "Noch kein Kalender – der erste Termin legt „Kalender“ an.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 0, 0) };
+            var empty = new TextBlock { Text = T("Noch kein Kalender – der erste Termin legt „Kalender“ an.", "No calendar yet – the first appointment creates “Kalender”."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 4, 0, 0) };
             empty.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             _calendarList.Children.Add(empty);
         }
@@ -379,7 +386,7 @@ public sealed class CalendarView : Border
         {
             var day = days[i];
             var today = day == DateTime.Today;
-            var name = new TextBlock { Text = day.ToString("ddd d.", German), FontWeight = today ? FontWeight.Bold : FontWeight.Normal, Width = dayWidth - 8 };
+            var name = new TextBlock { Text = IsGerman ? day.ToString("ddd d.", German) : day.ToString("ddd d", Culture), FontWeight = today ? FontWeight.Bold : FontWeight.Normal, Width = dayWidth - 8 };
             name.Use(TextBlock.ForegroundProperty, today ? "Mat.Accent" : "Mat.TextMuted");
             Canvas.SetLeft(name, TimeColumn + (i * dayWidth) + 6);
             Canvas.SetTop(name, 6);
@@ -415,7 +422,7 @@ public sealed class CalendarView : Border
         }
 
         _header.Height = 32 + (Math.Max(1, lanes.Count) * 22);
-        var allDayLabel = new TextBlock { Text = "ganztägig", FontSize = MatTokens.Type.FsXs, Width = TimeColumn - 6, TextAlignment = TextAlignment.Right };
+        var allDayLabel = new TextBlock { Text = T("ganztägig", "all day"), FontSize = MatTokens.Type.FsXs, Width = TimeColumn - 6, TextAlignment = TextAlignment.Right };
         allDayLabel.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         Canvas.SetLeft(allDayLabel, 0);
         Canvas.SetTop(allDayLabel, 32);
@@ -433,7 +440,7 @@ public sealed class CalendarView : Border
         var dayWidth = DayWidth(width);
         for (var hour = 0; hour < 24; hour++)
         {
-            var label = new TextBlock { Text = $"{hour:00}:00", FontSize = MatTokens.Type.FsXs, Width = TimeColumn - 10, TextAlignment = TextAlignment.Right };
+            var label = new TextBlock { Text = IsGerman ? $"{hour:00}:00" : DateTime.Today.AddHours(hour).ToString("t", Culture), FontSize = MatTokens.Type.FsXs, Width = TimeColumn - 10, TextAlignment = TextAlignment.Right };
             label.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             Canvas.SetLeft(label, 0);
             Canvas.SetTop(label, (hour * HourHeight) + 2);
@@ -520,7 +527,7 @@ public sealed class CalendarView : Border
         var cellHeight = (height - nameHeight) / 6;
         for (var column = 0; column < 7; column++)
         {
-            var name = new TextBlock { Text = days[column].ToString("dddd", German), Width = cellWidth - 8 };
+            var name = new TextBlock { Text = days[column].ToString("dddd", IsGerman ? German : Culture), Width = cellWidth - 8 };
             name.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             Canvas.SetLeft(name, (column * cellWidth) + 6);
             Canvas.SetTop(name, 4);
@@ -542,7 +549,7 @@ public sealed class CalendarView : Border
             Canvas.SetLeft(cell, x);
             Canvas.SetTop(cell, y);
             _month.Children.Add(cell);
-            var number = new TextBlock { Text = day.Day == 1 ? day.ToString("d. MMM", German) : day.Day.ToString(German), FontWeight = day == DateTime.Today ? FontWeight.Bold : FontWeight.Normal };
+            var number = new TextBlock { Text = day.Day == 1 ? (IsGerman ? day.ToString("d. MMM", German) : day.ToString("MMM d", Culture)) : day.Day.ToString(German), FontWeight = day == DateTime.Today ? FontWeight.Bold : FontWeight.Normal };
             number.Use(TextBlock.ForegroundProperty, day == DateTime.Today ? "Mat.Accent" : day.Month == Anchor.Month ? "Mat.Text" : "Mat.TextMuted");
             Canvas.SetLeft(number, x + 6);
             Canvas.SetTop(number, y + 3);
@@ -554,7 +561,7 @@ public sealed class CalendarView : Border
                 var appointment = ofDay[i];
                 if (i == lines - 1 && ofDay.Count > lines)
                 {
-                    var more = new TextBlock { Text = $"+{ofDay.Count - lines + 1} weitere", FontSize = MatTokens.Type.FsXs };
+                    var more = new TextBlock { Text = F("+{0} weitere", "+{0} more", ofDay.Count - lines + 1), FontSize = MatTokens.Type.FsXs };
                     more.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
                     Canvas.SetLeft(more, x + 6);
                     Canvas.SetTop(more, y + 24 + (i * 19));
@@ -562,7 +569,7 @@ public sealed class CalendarView : Border
                     break;
                 }
 
-                var text = appointment.IsAllDay ? appointment.Title : $"{appointment.StartLocal:HH:mm} {appointment.Title}";
+                var text = appointment.IsAllDay ? appointment.Title : IsGerman ? $"{appointment.StartLocal:HH:mm} {appointment.Title}" : $"{appointment.StartLocal.ToString("t", Culture)} {appointment.Title}";
                 var block = Block(appointment, text, compact: true);
                 block.Width = cellWidth - 6;
                 block.Height = 18;
@@ -614,10 +621,11 @@ public sealed class CalendarView : Border
             block.Use(BackgroundProperty, "Mat.AccentSoft");
         }
 
-        var when = appointment.IsAllDay ? "ganztägig" : $"{appointment.StartLocal:HH:mm}–{appointment.EndLocal:HH:mm}";
+        var when = appointment.IsAllDay ? T("ganztägig", "all day")
+            : IsGerman ? $"{appointment.StartLocal:HH:mm}–{appointment.EndLocal:HH:mm}" : $"{appointment.StartLocal.ToString("t", Culture)}–{appointment.EndLocal.ToString("t", Culture)}";
         AutomationProperties.SetName(block, $"{appointment.Title}, {when}");
         ToolTip.SetTip(block, $"{appointment.Title}\n{when}" + (appointment.Location.Length > 0 ? $"\n{appointment.Location}" : "")
-            + (appointment.IsReadOnly ? "\nWird über die MatCloud abgeglichen – ändern in ThixCalendar" : ""));
+            + (appointment.IsReadOnly ? "\n" + T("Wird über die MatCloud abgeglichen – ändern in ThixCalendar", "Synced through MatCloud – change it in ThixCalendar") : ""));
         block.PointerPressed += (_, e) =>
         {
             e.Handled = true;
@@ -694,7 +702,7 @@ public sealed class CalendarView : Border
             e.Pointer.Capture(null);
             if (drag.Result is { } result && !CalendarMoves.Same(result, appointment))
             {
-                ChangeRequested?.Invoke(this, new CalendarChange(result, drag.Resize ? "Termin verlängern" : "Termin verschieben"));
+                ChangeRequested?.Invoke(this, new CalendarChange(result, drag.Resize ? T("Termin verlängern", "Extend appointment") : T("Termin verschieben", "Move appointment")));
                 Refresh(); // where the book has it now – moved, or back where it was when the host refused
             }
         };

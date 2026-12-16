@@ -28,7 +28,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
     private readonly ScrollBar _horizontal = new() { Orientation = Orientation.Horizontal };
     private readonly TextBox _position = new() { Width = 110, MinHeight = 0, TextAlignment = Avalonia.Media.TextAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly Button _filterState = new() { MinHeight = 0, Padding = new Thickness(8, 2) };
-    private readonly TextBox _search = new() { Width = 160, MinHeight = 0, Watermark = "Suchen", VerticalContentAlignment = VerticalAlignment.Center };
+    private readonly TextBox _search = new() { Width = 160, MinHeight = 0, Watermark = T("Suchen", "Search"), VerticalContentAlignment = VerticalAlignment.Center };
     private bool _scrolling;
 
     public DatasheetView(DataEditor editor, DatasheetSource source, string objectName, DataObjectKind kind)
@@ -37,7 +37,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
         ObjectName = objectName;
         Kind = kind;
         Grid = new DatasheetGrid(source);
-        AutomationProperties.SetName(Grid, "Datenblatt " + objectName);
+        AutomationProperties.SetName(Grid, T("Datenblatt ", "Datasheet ") + objectName);
         Grid.StateChanged += (_, _) => OnStateChanged();
         Grid.ScrollChanged += (_, _) => UpdateScrollBars();
         Grid.Refused += (_, exception) => _editor.Window.ShowMessage(exception.Message, InfoSeverity.Warning, isClosable: true);
@@ -81,7 +81,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
 
     public DataObjectKind Kind { get; }
 
-    public string ViewName => "Datenblattansicht";
+    public string ViewName => T("Datenblattansicht", "Datasheet View");
 
     public DataView View => DataView.Datasheet;
 
@@ -167,9 +167,9 @@ public sealed class DatasheetView : DockPanel, IObjectView
                 e.Handled = true;
             }
         };
-        AutomationProperties.SetName(_position, "Aktueller Datensatz");
+        AutomationProperties.SetName(_position, T("Aktueller Datensatz", "Current record"));
         _filterState.Click += (_, _) => ToggleFilter();
-        AutomationProperties.SetName(_search, "Suchen");
+        AutomationProperties.SetName(_search, T("Suchen", "Search"));
         _search.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter)
@@ -178,7 +178,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
                 e.Handled = true;
             }
         };
-        var label = new TextBlock { Text = "Datensatz:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0) }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        var label = new TextBlock { Text = T("Datensatz:", "Record:"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 4, 0) }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -187,12 +187,12 @@ public sealed class DatasheetView : DockPanel, IObjectView
             Children =
             {
                 label,
-                Small("chevron-up", "Erster Datensatz", () => MoveTo(0)),
-                Small("chevron-left", "Vorheriger Datensatz", () => MoveTo(Grid.CurrentRow - 1)),
+                Small("chevron-up", T("Erster Datensatz", "First record"), () => MoveTo(0)),
+                Small("chevron-left", T("Vorheriger Datensatz", "Previous record"), () => MoveTo(Grid.CurrentRow - 1)),
                 _position,
-                Small("chevron-right", "Nächster Datensatz", () => MoveTo(Grid.CurrentRow + 1)),
-                Small("chevron-down", "Letzter Datensatz", () => MoveTo(Source.Count - 1)),
-                Small("plus", "Neuer (leerer) Datensatz", GoToNewRow),
+                Small("chevron-right", T("Nächster Datensatz", "Next record"), () => MoveTo(Grid.CurrentRow + 1)),
+                Small("chevron-down", T("Letzter Datensatz", "Last record"), () => MoveTo(Source.Count - 1)),
+                Small("plus", T("Neuer (leerer) Datensatz", "New (blank) record"), GoToNewRow),
                 new Border { Width = 12 },
                 _filterState,
                 new Border { Width = 8 },
@@ -245,15 +245,15 @@ public sealed class DatasheetView : DockPanel, IObjectView
     private void UpdateRecordBar()
     {
         var count = Source.Count;
-        _position.Text = Grid.IsNewRow ? $"{count + 1} von {count}" : $"{Grid.CurrentRow + 1} von {count}";
+        _position.Text = Grid.IsNewRow ? T($"{count + 1} von {count}", $"{count + 1} of {count}") : T($"{Grid.CurrentRow + 1} von {count}", $"{Grid.CurrentRow + 1} of {count}");
         var query = Source.Query;
         _filterState.Content = new IconLabel
         {
             Icon = "filter",
-            Text = query.Filters.Count == 0 ? "Kein Filter" : query.FilterActive ? "Gefiltert" : "Ungefiltert",
+            Text = query.Filters.Count == 0 ? T("Kein Filter", "No Filter") : query.FilterActive ? T("Gefiltert", "Filtered") : T("Ungefiltert", "Unfiltered"),
         };
         _filterState.IsEnabled = query.Filters.Count > 0;
-        ToolTip.SetTip(_filterState, query.Filters.Count == 0 ? "Kein Filter angewendet" : query.FilterActive ? "Filter entfernen" : "Filter anwenden");
+        ToolTip.SetTip(_filterState, query.Filters.Count == 0 ? T("Kein Filter angewendet", "No filter applied") : query.FilterActive ? T("Filter entfernen", "Remove filter") : T("Filter anwenden", "Apply filter"));
     }
 
     private void UpdateScrollBars()
@@ -450,19 +450,19 @@ public sealed class DatasheetView : DockPanel, IObjectView
             return item;
         }
 
-        menu.Items.Add(Item(text ? "Von A bis Z sortieren" : field.Type == FieldType.DateTime ? "Vom ältesten zum neuesten sortieren" : "Nach Größe sortieren (aufsteigend)", "arrow-up", () => Sort(false)));
-        menu.Items.Add(Item(text ? "Von Z bis A sortieren" : field.Type == FieldType.DateTime ? "Vom neuesten zum ältesten sortieren" : "Nach Größe sortieren (absteigend)", "arrow-down", () => Sort(true)));
+        menu.Items.Add(Item(text ? T("Von A bis Z sortieren", "Sort A to Z") : field.Type == FieldType.DateTime ? T("Vom ältesten zum neuesten sortieren", "Sort Oldest to Newest") : T("Nach Größe sortieren (aufsteigend)", "Sort Smallest to Largest"), "arrow-up", () => Sort(false)));
+        menu.Items.Add(Item(text ? T("Von Z bis A sortieren", "Sort Z to A") : field.Type == FieldType.DateTime ? T("Vom neuesten zum ältesten sortieren", "Sort Newest to Oldest") : T("Nach Größe sortieren (absteigend)", "Sort Largest to Smallest"), "arrow-down", () => Sort(true)));
         menu.Items.Add(new Separator());
         var filtered = Source.Query.Filters.Any(f => string.Equals(f.Field, field.Name, StringComparison.OrdinalIgnoreCase));
-        menu.Items.Add(Item($"Filter löschen aus {field.Heading}", "x", () => ClearFilter(field.Name), filtered));
-        menu.Items.Add(Item(text ? "Textfilter …" : field.Type == FieldType.DateTime ? "Datumsfilter …" : "Zahlenfilter …", "filter", async () => await AskFilterAsync(field)));
+        menu.Items.Add(Item(T($"Filter löschen aus {field.Heading}", $"Clear filter from {field.Heading}"), "x", () => ClearFilter(field.Name), filtered));
+        menu.Items.Add(Item(text ? T("Textfilter …", "Text Filters …") : field.Type == FieldType.DateTime ? T("Datumsfilter …", "Date Filters …") : T("Zahlenfilter …", "Number Filters …"), "filter", async () => await AskFilterAsync(field)));
         var values = Source.DistinctValues(column).Take(40).ToList();
         if (values.Count > 0)
         {
             menu.Items.Add(new Separator());
             foreach (var value in values)
             {
-                var label = value is null ? "(Leer)" : FieldValues.Format(field, value);
+                var label = value is null ? T("(Leer)", "(Blanks)") : FieldValues.Format(field, value);
                 menu.Items.Add(Item(label.Length > 60 ? label[..60] + "…" : label, null, () => AddFilter(new RowFilter(field.Name, FilterOperator.Equals, value))));
             }
         }
@@ -504,8 +504,8 @@ public sealed class DatasheetView : DockPanel, IObjectView
             return;
         }
 
-        var question = rows.Count == 1 ? "Sie sind dabei, 1 Datensatz zu löschen." : $"Sie sind dabei, {rows.Count} Datensätze zu löschen.";
-        if (!await QuestionDialog.ConfirmAsync(_editor.Window, "Datensätze löschen", question + " Mit Rückgängig (Strg+Z) holen Sie sie zurück.", "Löschen", isDestructive: true))
+        var question = rows.Count == 1 ? T("Sie sind dabei, 1 Datensatz zu löschen.", "You are about to delete 1 record.") : T($"Sie sind dabei, {rows.Count} Datensätze zu löschen.", $"You are about to delete {rows.Count} records.");
+        if (!await QuestionDialog.ConfirmAsync(_editor.Window, T("Datensätze löschen", "Delete Records"), question + T(" Mit Rückgängig (Strg+Z) holen Sie sie zurück.", " Undo (Ctrl+Z) brings them back."), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -550,7 +550,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
             }
         }
 
-        _editor.Window.ShowMessage($"„{text}“ wurde nicht gefunden.", InfoSeverity.Info, isClosable: true);
+        _editor.Window.ShowMessage(T($"„{text}“ wurde nicht gefunden.", $"“{text}” was not found."), InfoSeverity.Info, isClosable: true);
         return false;
     }
 
@@ -673,7 +673,7 @@ public sealed class DatasheetView : DockPanel, IObjectView
             }
             catch (BusinessException exception)
             {
-                _editor.Window.ShowMessage($"{added} Datensätze eingefügt. Danach: {exception.Message}", InfoSeverity.Warning, isClosable: true);
+                _editor.Window.ShowMessage(T($"{added} Datensätze eingefügt. Danach: {exception.Message}", added == 1 ? $"1 record pasted. Then: {exception.Message}" : $"{added} records pasted. Then: {exception.Message}"), InfoSeverity.Warning, isClosable: true);
                 break;
             }
         }

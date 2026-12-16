@@ -61,11 +61,11 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         if (list.RowCount < 2 || columns.Count == 0 || groupColumn < 0 || groupColumn >= list.ColumnCount || columns.Any(column => column < 0 || column >= list.ColumnCount))
         {
-            throw new BusinessException("Markieren Sie eine Liste mit Überschrift und wählen Sie mindestens eine Spalte für das Teilergebnis.");
+            throw new BusinessException(T("Markieren Sie eine Liste mit Überschrift und wählen Sie mindestens eine Spalte für das Teilergebnis.", "Select a list with a header and choose at least one column for the subtotal."));
         }
 
         var result = list;
-        Execute("Teilergebnis", () =>
+        Execute(T("Teilergebnis", "Subtotal"), () =>
         {
             if (replace)
             {
@@ -85,7 +85,7 @@ public sealed partial class EditingSession
                 if (row > groupStart && (row > end || ValueComparer.Compare(value, previous) != 0))
                 {
                     // A subtotal row below the group.
-                    Shift("Teilergebnis", sheet, rows: true, row, 1, null);
+                    Shift(T("Teilergebnis", "Subtotal"), sheet, rows: true, row, 1, null);
                     end++;
                     SetCell(sheet, row, groupAt, new Cell(CellValue.FromText($"{PivotLabel(previous)} {label}"), null, BoldStyle(sheet, row, groupAt)));
                     foreach (var column in columns)
@@ -107,7 +107,7 @@ public sealed partial class EditingSession
 
             // Gesamtergebnis below everything (its TEILERGEBNIS skips the subtotals above).
             var total = end + 1;
-            Shift("Teilergebnis", sheet, rows: true, total, 1, null);
+            Shift(T("Teilergebnis", "Subtotal"), sheet, rows: true, total, 1, null);
             SetCell(sheet, total, groupAt, new Cell(CellValue.FromText($"Gesamt{label.ToLowerInvariant()}"), null, BoldStyle(sheet, total, groupAt)));
             foreach (var column in columns)
             {
@@ -126,7 +126,7 @@ public sealed partial class EditingSession
     public void RemoveSubtotals(CellRange list)
     {
         var sheet = ActiveSheet;
-        Execute("Teilergebnisse entfernen", () => RemoveSubtotalsIn(sheet, list));
+        Execute(T("Teilergebnisse entfernen", "Remove Subtotals"), () => RemoveSubtotalsIn(sheet, list));
     }
 
     private CellRange RemoveSubtotalsIn(Worksheet sheet, CellRange list)
@@ -138,7 +138,7 @@ public sealed partial class EditingSession
                 .Any(column => sheet.GetFormula(row, column)?.Root is FunctionNode { Name: "SUBTOTAL" });
             if (isSubtotal)
             {
-                Shift("Teilergebnisse entfernen", sheet, rows: true, row, -1, null);
+                Shift(T("Teilergebnisse entfernen", "Remove Subtotals"), sheet, rows: true, row, -1, null);
                 last--;
             }
         }
@@ -191,7 +191,7 @@ public sealed partial class EditingSession
         var level = axis[index].OutlineLevel;
         if (level == 0)
         {
-            throw new BusinessException("Zum Ein- oder Ausblenden von Details markieren Sie eine Zelle in einer Gruppe.");
+            throw new BusinessException(T("Zum Ein- oder Ausblenden von Details markieren Sie eine Zelle in einer Gruppe.", "To show or hide details, select a cell in a group."));
         }
 
         var first = index;
@@ -206,7 +206,7 @@ public sealed partial class EditingSession
             last++;
         }
 
-        ChangeAxis(show ? "Detail einblenden" : "Detail ausblenden", axis, first, last, info => info with { Hidden = !show && info.OutlineLevel >= level });
+        ChangeAxis(show ? T("Detail einblenden", "Show Detail") : T("Detail ausblenden", "Hide Detail"), axis, first, last, info => info with { Hidden = !show && info.OutlineLevel >= level });
     }
 
     /// <summary>The outline level buttons 1, 2, 3 …: rows deeper than <paramref name="level"/> hidden, the others shown.</summary>
@@ -214,7 +214,7 @@ public sealed partial class EditingSession
     {
         var axis = rows ? ActiveSheet.Rows : ActiveSheet.Columns;
         var used = ActiveSheet.UsedRange ?? new CellRange(0, 0, 0, 0);
-        ChangeAxis($"Ebene {level}", axis, 0, rows ? used.LastRow + 1 : used.LastColumn + 1, info => info.OutlineLevel == 0 ? info : info with { Hidden = info.OutlineLevel >= level });
+        ChangeAxis(F("Ebene {0}", "Level {0}", level), axis, 0, rows ? used.LastRow + 1 : used.LastColumn + 1, info => info.OutlineLevel == 0 ? info : info with { Hidden = info.OutlineLevel >= level });
     }
 
     // ---------------------------------------------------------------- Zielwertsuche
@@ -228,12 +228,12 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         if (sheet.GetFormula(target.Row, target.Column) is null)
         {
-            throw new BusinessException("Die Zielzelle muss eine Formel enthalten.", "target");
+            throw new BusinessException(T("Die Zielzelle muss eine Formel enthalten.", "The target cell must contain a formula."), "target");
         }
 
         if (sheet.GetFormula(changing.Row, changing.Column) is not null)
         {
-            throw new BusinessException("Die veränderbare Zelle muss einen Wert enthalten, keine Formel.", "changing");
+            throw new BusinessException(T("Die veränderbare Zelle muss einen Wert enthalten, keine Formel.", "The changing cell must contain a value, not a formula."), "changing");
         }
 
         var original = sheet.GetCell(changing);
@@ -283,7 +283,7 @@ public sealed partial class EditingSession
             return (false, original.Value.Number, sheet.GetValue(target).Number);
         }
 
-        Execute("Zielwertsuche", () => SetCell(sheet, changing.Row, changing.Column, new Cell(CellValue.FromNumber(best), null, original.StyleId)));
+        Execute(T("Zielwertsuche", "Goal Seek"), () => SetCell(sheet, changing.Row, changing.Column, new Cell(CellValue.FromNumber(best), null, original.StyleId)));
         return (true, best, sheet.GetValue(target).Number);
     }
 
@@ -299,7 +299,7 @@ public sealed partial class EditingSession
         var formula = ActiveSheet.GetFormula(cell.Row, cell.Column);
         if (formula is null)
         {
-            throw new BusinessException("Die aktive Zelle enthält keine Formel, deren Vorgänger angezeigt werden könnten.");
+            throw new BusinessException(T("Die aktive Zelle enthält keine Formel, deren Vorgänger angezeigt werden könnten.", "The active cell doesn't contain a formula whose precedents could be shown."));
         }
 
         var added = 0;
@@ -337,7 +337,7 @@ public sealed partial class EditingSession
 
         if (added == 0)
         {
-            throw new BusinessException("Es gibt keine Formeln auf diesem Blatt, die sich auf die aktive Zelle beziehen.");
+            throw new BusinessException(T("Es gibt keine Formeln auf diesem Blatt, die sich auf die aktive Zelle beziehen.", "No formulas on this sheet refer to the active cell."));
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -441,16 +441,16 @@ public sealed partial class EditingSession
     /// <summary>What an error means (Fehlerüberprüfung's explanation, German).</summary>
     public static string ExplainError(CellError error) => error switch
     {
-        CellError.DivisionByZero => "Fehler „Division durch 0“: Die Formel teilt durch 0 oder eine leere Zelle.",
-        CellError.NotAvailable => "Fehler „Wert nicht verfügbar“: Ein gesuchter Wert wurde nicht gefunden (z. B. von SVERWEIS oder VERGLEICH).",
-        CellError.Name => "Fehler „Ungültiger Name“: Die Formel enthält einen Namen oder eine Funktion, die es nicht gibt.",
-        CellError.Reference => "Fehler „Ungültiger Zellbezug“: Die Formel bezieht sich auf gelöschte Zellen.",
-        CellError.Value => "Fehler „Wert“: Ein Argument hat den falschen Datentyp (z. B. Text statt einer Zahl).",
-        CellError.Number => "Fehler „Ungültige Zahl“: Das Ergebnis ist zu groß, zu klein oder nicht definiert.",
-        CellError.Null => "Fehler „Leere Schnittmenge“: Zwei Bereiche schneiden sich nicht.",
-        CellError.Spill => "Fehler „Überlauf“: Der Bereich für das Ergebnis ist nicht leer.",
-        CellError.Calc => "Fehler „Berechnung“: Das Ergebnis ist ein leeres Array oder lässt sich nicht berechnen.",
-        _ => "Die Formel ergibt einen Fehler.",
+        CellError.DivisionByZero => T("Fehler „Division durch 0“: Die Formel teilt durch 0 oder eine leere Zelle.", "“Divide by zero” error: the formula divides by 0 or by an empty cell."),
+        CellError.NotAvailable => T("Fehler „Wert nicht verfügbar“: Ein gesuchter Wert wurde nicht gefunden (z. B. von SVERWEIS oder VERGLEICH).", "“Value not available” error: a value that was looked up wasn't found (for example by SVERWEIS or VERGLEICH)."),
+        CellError.Name => T("Fehler „Ungültiger Name“: Die Formel enthält einen Namen oder eine Funktion, die es nicht gibt.", "“Invalid name” error: the formula contains a name or a function that doesn't exist."),
+        CellError.Reference => T("Fehler „Ungültiger Zellbezug“: Die Formel bezieht sich auf gelöschte Zellen.", "“Invalid cell reference” error: the formula refers to deleted cells."),
+        CellError.Value => T("Fehler „Wert“: Ein Argument hat den falschen Datentyp (z. B. Text statt einer Zahl).", "“Value” error: an argument has the wrong data type (for example text instead of a number)."),
+        CellError.Number => T("Fehler „Ungültige Zahl“: Das Ergebnis ist zu groß, zu klein oder nicht definiert.", "“Invalid number” error: the result is too large, too small or not defined."),
+        CellError.Null => T("Fehler „Leere Schnittmenge“: Zwei Bereiche schneiden sich nicht.", "“Null intersection” error: two ranges don't intersect."),
+        CellError.Spill => T("Fehler „Überlauf“: Der Bereich für das Ergebnis ist nicht leer.", "“Spill” error: the range for the result isn't empty."),
+        CellError.Calc => T("Fehler „Berechnung“: Das Ergebnis ist ein leeres Array oder lässt sich nicht berechnen.", "“Calculation” error: the result is an empty array or can't be calculated."),
+        _ => T("Die Formel ergibt einen Fehler.", "The formula results in an error."),
     };
 
     /// <summary>
@@ -460,7 +460,7 @@ public sealed partial class EditingSession
     public IReadOnlyList<string> EvaluateFormulaSteps(CellAddress cell)
     {
         var sheet = ActiveSheet;
-        var formula = sheet.GetFormula(cell.Row, cell.Column) ?? throw new BusinessException("Die Zelle enthält keine Formel.");
+        var formula = sheet.GetFormula(cell.Row, cell.Column) ?? throw new BusinessException(T("Die Zelle enthält keine Formel.", "The cell doesn't contain a formula."));
         var steps = new List<string>();
         var text = "=" + FormulaFormatter.Format(formula, Workbook, cell, Syntax);
         steps.Add(text);
@@ -580,7 +580,7 @@ public sealed partial class EditingSession
         var lastColumn = range.LastColumn - (right ? 1 : 0);
         if (firstRow > lastRow || firstColumn > lastColumn)
         {
-            throw new BusinessException("Die Auswahl ist für Namen aus Auswahl zu klein.");
+            throw new BusinessException(T("Die Auswahl ist für Namen aus Auswahl zu klein.", "The selection is too small for Create from Selection."));
         }
 
         for (var column = firstColumn; column <= lastColumn; column++)
@@ -611,11 +611,11 @@ public sealed partial class EditingSession
 
         if (created.Count == 0)
         {
-            throw new BusinessException("In der Auswahl stehen keine Beschriftungen, aus denen Namen werden könnten.");
+            throw new BusinessException(T("In der Auswahl stehen keine Beschriftungen, aus denen Namen werden könnten.", "The selection has no labels that could become names."));
         }
 
         var prefix = sheet.Name.All(character => char.IsLetterOrDigit(character) || character == '_') ? sheet.Name : $"'{sheet.Name.Replace("'", "''", StringComparison.Ordinal)}'";
-        Execute("Namen aus Auswahl erstellen", () =>
+        Execute(T("Namen aus Auswahl erstellen", "Create Names from Selection"), () =>
         {
             foreach (var (name, target) in created)
             {
@@ -702,7 +702,7 @@ public sealed partial class EditingSession
 
         if (ranges.Count == 0)
         {
-            throw new BusinessException("Es wurden keine Zellen gefunden.");
+            throw new BusinessException(T("Es wurden keine Zellen gefunden.", "No cells were found."));
         }
 
         SetSelection(ranges[0].First, ranges);

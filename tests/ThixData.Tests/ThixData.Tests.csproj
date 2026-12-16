@@ -32,4 +32,7 @@
     <ProjectReference Include="..\..\src\ThixData\ThixData.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\ThixOffice.Desktop.Tests\LanguageCheck.cs" Link="LanguageCheck.cs" />
+  </ItemGroup>
 </Project>

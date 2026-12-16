@@ -28,7 +28,10 @@ public static class ChartColors
     ];
 
     /// <summary>The colour sets of "Farben ändern": Farbig 1–4 and one monochrome set per accent.</summary>
-    public static IReadOnlyList<ChartColorSet> Sets { get; } = CreateSets();
+    public static IReadOnlyList<ChartColorSet> Sets => IsGerman ? _germanSets ??= CreateSets() : _englishSets ??= CreateSets();
+
+    private static IReadOnlyList<ChartColorSet>? _germanSets;
+    private static IReadOnlyList<ChartColorSet>? _englishSets;
 
     /// <summary>The automatic colour of a series (or a pie slice) <paramref name="index"/> of <paramref name="count"/> in a set.</summary>
     public static ChartColor SeriesColor(int colorSet, int index, int count)
@@ -47,15 +50,15 @@ public static class ChartColors
 
         var sets = new List<ChartColorSet>
         {
-            new(0, "Farbig 1", false, (index, _) => Colorful([1, 2, 3, 4, 5, 6], index)),
-            new(1, "Farbig 2", false, (index, _) => Colorful([2, 4, 6], index)),
-            new(2, "Farbig 3", false, (index, _) => Colorful([3, 5, 1], index)),
-            new(3, "Farbig 4", false, (index, _) => Colorful([4, 6, 2], index)),
+            new(0, T("Farbig 1", "Colorful 1"), false, (index, _) => Colorful([1, 2, 3, 4, 5, 6], index)),
+            new(1, T("Farbig 2", "Colorful 2"), false, (index, _) => Colorful([2, 4, 6], index)),
+            new(2, T("Farbig 3", "Colorful 3"), false, (index, _) => Colorful([3, 5, 1], index)),
+            new(3, T("Farbig 4", "Colorful 4"), false, (index, _) => Colorful([4, 6, 2], index)),
         };
         for (var accent = 1; accent <= 6; accent++)
         {
             var fixedAccent = accent;
-            sets.Add(new ChartColorSet(3 + accent, $"Einfarbig {accent}", true, (index, count) => Monochrome(fixedAccent, index, count)));
+            sets.Add(new ChartColorSet(3 + accent, F("Einfarbig {0}", "Monochromatic {0}", accent), true, (index, count) => Monochrome(fixedAccent, index, count)));
         }
 
         return sets;

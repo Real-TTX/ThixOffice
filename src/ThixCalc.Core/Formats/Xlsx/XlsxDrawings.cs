@@ -76,8 +76,8 @@ internal static class XlsxDrawings
                 return null;
             }
 
-            var unsupported = new Chart { UnsupportedType = "Neuer Diagrammtyp (Wasserfall, Treemap …)", Legend = null };
-            context.Note("Diagrammtypen, die ThixCalc nicht anzeigt (erscheinen als Rahmen)");
+            var unsupported = new Chart { UnsupportedType = T("Neuer Diagrammtyp (Wasserfall, Treemap …)", "New chart type (Waterfall, Treemap …)"), Legend = null };
+            context.Note(T("Diagrammtypen, die ThixCalc nicht anzeigt (erscheinen als Rahmen)", "Chart types ThixCalc doesn't show (they appear as frames)"));
             return new SheetChart(context.Workbook.NextChartId(), exAnchor, unsupported)
             {
                 Name = NameOf(frame) ?? "Diagramm",
@@ -111,7 +111,7 @@ internal static class XlsxDrawings
         var chart = ChartXml.Read(xml);
         if (!chart.IsSupported)
         {
-            context.Note("Diagrammtypen, die ThixCalc nicht anzeigt (erscheinen als Rahmen)");
+            context.Note(T("Diagrammtypen, die ThixCalc nicht anzeigt (erscheinen als Rahmen)", "Chart types ThixCalc doesn't show (they appear as frames)"));
         }
 
         return new SheetChart(context.Workbook.NextChartId(), anchor, chart)

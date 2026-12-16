@@ -40,6 +40,18 @@ public sealed record DocumentType(
     string? MimeType = null,
     string? MacTypeIdentifier = null)
 {
+    private readonly string _description = Description;
+
+    /// <summary>The name of the type in the language of the program (Explorer, Finder, the file dialogs, Speichern unter): German as given, else <see cref="EnglishDescription"/>.</summary>
+    public string Description
+    {
+        get => T(_description, EnglishDescription ?? _description);
+        init => _description = value;
+    }
+
+    /// <summary>The English name of the type ("Word Document"); the German one stands in when there is none.</summary>
+    public string? EnglishDescription { get; init; }
+
     /// <summary>The extension without the dot, lower case ("docx").</summary>
     public string Name => Extension.TrimStart('.').ToLowerInvariant();
 
@@ -79,7 +91,7 @@ public sealed record OfficeAppDefinition
         Id = id;
         Name = name;
         Accent = accent;
-        Description = description;
+        _description = description;
         DocumentTypes = documentTypes;
     }
 
@@ -101,8 +113,15 @@ public sealed record OfficeAppDefinition
     /// <summary>The accent of the app (<c>#185ABD</c>): the one literal colour an app has (MatTheme derives everything from it).</summary>
     public string Accent { get; }
 
-    /// <summary>One German sentence: what the app is (setup, about page, shortcuts).</summary>
-    public string Description { get; }
+    private readonly string _description;
+    private readonly string _untitledBaseName = "Dokument";
+    private readonly string _blankDocumentLabel = "Leeres Dokument";
+
+    /// <summary>One sentence: what the app is (setup, about page, shortcuts), German as given or <see cref="EnglishDescription"/> – chosen when it is read, after the language is applied.</summary>
+    public string Description => T(_description, EnglishDescription ?? _description);
+
+    /// <summary>The English sentence of <see cref="Description"/>.</summary>
+    public string? EnglishDescription { get; init; }
 
     public IReadOnlyList<DocumentType> DocumentTypes { get; }
 
@@ -113,10 +132,24 @@ public sealed record OfficeAppDefinition
     public IReadOnlyList<DocumentType> ExportTypes { get; init; } = [];
 
     /// <summary>The name of a new document before it is saved, numbered per process: "Dokument" → Dokument1, Dokument2 …</summary>
-    public string UntitledBaseName { get; init; } = "Dokument";
+    public string UntitledBaseName
+    {
+        get => T(_untitledBaseName, EnglishUntitledBaseName);
+        init => _untitledBaseName = value;
+    }
+
+    /// <summary>The English <see cref="UntitledBaseName"/> ("Document" → Document1).</summary>
+    public string EnglishUntitledBaseName { get; init; } = "Document";
 
     /// <summary>The tile of "Neu" that makes an empty document ("Leeres Dokument", "Leere Arbeitsmappe").</summary>
-    public string BlankDocumentLabel { get; init; } = "Leeres Dokument";
+    public string BlankDocumentLabel
+    {
+        get => T(_blankDocumentLabel, EnglishBlankDocumentLabel);
+        init => _blankDocumentLabel = value;
+    }
+
+    /// <summary>The English <see cref="BlankDocumentLabel"/> ("Blank document").</summary>
+    public string EnglishBlankDocumentLabel { get; init; } = "Blank document";
 
     /// <summary>
     /// The default of "Anwendung ins Tray minimieren" (<see cref="AppSettings.MinimizeToTray"/> as long as the user has not chosen; the app's
@@ -162,13 +195,38 @@ public sealed record OfficeAppDefinition
     /// What the sign-in at MatCloud is for, the end of "Melden Sie sich an, um …" in the sign-in panel. A document app opens and saves in MatDrive (the
     /// default); a workspace app talks about its data ("Ihre Kontakte auf allen Geräten abzugleichen").
     /// </summary>
-    public string CloudPurpose { get; init; } = "Ihre Dokumente in MatDrive zu öffnen und zu speichern – auf jedem Computer und im Browser";
+    public string CloudPurpose
+    {
+        get => T(_cloudPurpose, EnglishCloudPurpose);
+        init => _cloudPurpose = value;
+    }
+
+    /// <summary>The English <see cref="CloudPurpose"/>, the end of "Sign in to …" ("open and save your documents in MatDrive …").</summary>
+    public string EnglishCloudPurpose { get; init; } = "open and save your documents in MatDrive – on any computer and in the browser";
 
     /// <summary>The introduction of Einstellungen › Cloud; null: the one of a document app (MatDrive and its working copies).</summary>
-    public string? CloudIntro { get; init; }
+    public string? CloudIntro
+    {
+        get => _cloudIntro is null ? null : T(_cloudIntro, EnglishCloudIntro ?? _cloudIntro);
+        init => _cloudIntro = value;
+    }
+
+    /// <summary>The English <see cref="CloudIntro"/>.</summary>
+    public string? EnglishCloudIntro { get; init; }
 
     /// <summary>The message after a sign-in in Einstellungen › Cloud; null: the one of a document app (where the MatDrive documents are).</summary>
-    public string? CloudSignedInText { get; init; }
+    public string? CloudSignedInText
+    {
+        get => _cloudSignedInText is null ? null : T(_cloudSignedInText, EnglishCloudSignedInText ?? _cloudSignedInText);
+        init => _cloudSignedInText = value;
+    }
+
+    /// <summary>The English <see cref="CloudSignedInText"/>.</summary>
+    public string? EnglishCloudSignedInText { get; init; }
+
+    private readonly string _cloudPurpose = "Ihre Dokumente in MatDrive zu öffnen und zu speichern – auf jedem Computer und im Browser";
+    private readonly string? _cloudIntro;
+    private readonly string? _cloudSignedInText;
 
     /// <summary>The part of the name after "Thix", drawn in the accent of the word mark: <c>Write</c>.</summary>
     public string Suffix => Name[SuiteMarkPrefix.Length..];

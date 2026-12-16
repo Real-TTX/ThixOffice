@@ -113,7 +113,7 @@ internal sealed partial class GridSurface
             return true;
         }
 
-        SetChartRect(drag.ChartId, drag.Original, drag.Current, drag.Handle is null ? "Diagramm verschieben" : "Diagrammgröße ändern");
+        SetChartRect(drag.ChartId, drag.Original, drag.Current, drag.Handle is null ? T("Diagramm verschieben", "Move Chart") : T("Diagrammgröße ändern", "Resize Chart"));
         return true;
     }
 
@@ -146,22 +146,22 @@ internal sealed partial class GridSurface
         switch (key)
         {
             case Key.Delete or Key.Back:
-                _ = _editor.RunAsync("Diagramm löschen", () => Session.DeleteChart(chart.Id));
+                _ = _editor.RunAsync(T("Diagramm löschen", "Delete Chart"), () => Session.DeleteChart(chart.Id));
                 return true;
             case Key.Escape:
                 Session.SelectChart(null);
                 return true;
             case Key.Left:
-                SetChartRect(chart.Id, rect, rect with { X = rect.X - step }, "Diagramm verschieben");
+                SetChartRect(chart.Id, rect, rect with { X = rect.X - step }, T("Diagramm verschieben", "Move Chart"));
                 return true;
             case Key.Right:
-                SetChartRect(chart.Id, rect, rect with { X = rect.X + step }, "Diagramm verschieben");
+                SetChartRect(chart.Id, rect, rect with { X = rect.X + step }, T("Diagramm verschieben", "Move Chart"));
                 return true;
             case Key.Up:
-                SetChartRect(chart.Id, rect, rect with { Y = rect.Y - step }, "Diagramm verschieben");
+                SetChartRect(chart.Id, rect, rect with { Y = rect.Y - step }, T("Diagramm verschieben", "Move Chart"));
                 return true;
             case Key.Down:
-                SetChartRect(chart.Id, rect, rect with { Y = rect.Y + step }, "Diagramm verschieben");
+                SetChartRect(chart.Id, rect, rect with { Y = rect.Y + step }, T("Diagramm verschieben", "Move Chart"));
                 return true;
             case Key.Tab or Key.Enter or Key.F2:
                 Session.SelectChart(null);

@@ -206,7 +206,7 @@ public sealed class Workbook
     {
         if (_sheets.Count <= 1)
         {
-            throw new BusinessException("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.");
+            throw new BusinessException(T("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.", "A workbook must contain at least one visible sheet."));
         }
 
         var index = _sheets.IndexOf(sheet);
@@ -266,28 +266,28 @@ public sealed class Workbook
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new BusinessException("Der Blattname darf nicht leer sein.", "name");
+            throw new BusinessException(T("Der Blattname darf nicht leer sein.", "The sheet name can't be empty."), "name");
         }
 
         if (name.Length > 31)
         {
-            throw new BusinessException("Der Blattname darf höchstens 31 Zeichen lang sein.", "name");
+            throw new BusinessException(T("Der Blattname darf höchstens 31 Zeichen lang sein.", "The sheet name can't be longer than 31 characters."), "name");
         }
 
         if (name.IndexOfAny([':', '\\', '/', '?', '*', '[', ']']) >= 0 || name.StartsWith('\'') || name.EndsWith('\''))
         {
-            throw new BusinessException("Der Blattname darf die Zeichen : \\ / ? * [ ] nicht enthalten und nicht mit ' beginnen oder enden.", "name");
+            throw new BusinessException(T("Der Blattname darf die Zeichen : \\ / ? * [ ] nicht enthalten und nicht mit ' beginnen oder enden.", "The sheet name can't contain the characters : \\ / ? * [ ] and can't begin or end with '."), "name");
         }
 
         if (string.Equals(name, "Verlauf", StringComparison.OrdinalIgnoreCase) || string.Equals(name, "History", StringComparison.OrdinalIgnoreCase))
         {
-            throw new BusinessException("„Verlauf“ ist als Blattname reserviert.", "name");
+            throw new BusinessException(T("„Verlauf“ ist als Blattname reserviert.", "“History” is reserved as a sheet name."), "name");
         }
 
         var existing = FindSheet(name);
         if (existing is not null && existing != self)
         {
-            throw new BusinessException($"Es gibt bereits ein Blatt namens „{name}“.", "name");
+            throw new BusinessException(F("Es gibt bereits ein Blatt namens „{0}“.", "There is already a sheet named “{0}”.", name), "name");
         }
     }
 

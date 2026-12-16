@@ -87,7 +87,7 @@ public static class RecentDocuments
         {
             if (!list.Documents.Any(document => SamePath(document.Path, fullPath)))
             {
-                throw new BusinessException("Dieses Dokument steht nicht in der Liste „Zuletzt verwendet“.");
+                throw new BusinessException(T("Dieses Dokument steht nicht in der Liste „Zuletzt verwendet“.", "This document is not in the “Recent” list."));
             }
 
             return list with
@@ -159,7 +159,7 @@ public static class RecentDocuments
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new BusinessException("Kein Dokument angegeben.");
+            throw new BusinessException(T("Kein Dokument angegeben.", "No document given."));
         }
 
         return Path.GetFullPath(path);

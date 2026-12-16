@@ -31,8 +31,8 @@ public static class OfficeRibbonItems
         new(commandId, "") { Minimum = minimum, Maximum = maximum, Step = step, Unit = unit, Decimals = decimals };
 
     /// <summary>A colour button of an <see cref="OfficeValueCommand"/> of the kind Color; the palette is the document's (<c>#rrggbb</c>, from the app's core).</summary>
-    public static MatRibbonColorPicker ColorPicker(string commandId, IEnumerable<string> palette, string? automaticLabel = "Automatisch") =>
-        new(commandId, "", null, palette) { AutomaticLabel = automaticLabel };
+    public static MatRibbonColorPicker ColorPicker(string commandId, IEnumerable<string> palette, string? automaticLabel = null) =>
+        new(commandId, "", null, palette) { AutomaticLabel = automaticLabel ?? T("Automatisch", "Automatic") };
 
     /// <summary>A gallery of an <see cref="OfficeValueCommand"/> of the kind Choice (Formatvorlagen): the value is the id of the chosen entry.</summary>
     public static MatRibbonGallery Gallery(string commandId, IEnumerable<MatRibbonGalleryEntry> entries) => new(commandId, "", null, entries);

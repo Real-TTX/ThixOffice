@@ -16,7 +16,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Sprache", EditKind.Other, null, () =>
+        Run(T("Sprache", "Language"), EditKind.Other, null, () =>
         {
             var styles = Document.Styles;
             Apply(DocumentSteps.Styles(Document, styles.WithDefaults(styles.ParagraphDefaults, DocumentLanguage.With(styles.CharacterDefaults, language))));
@@ -31,7 +31,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Rechtschreibung", EditKind.Other, null, () =>
+        Run(T("Rechtschreibung", "Spelling"), EditKind.Other, null, () =>
         {
             var properties = paragraph.InlineAt(range.Start.Offset)?.Properties ?? paragraph.MarkProperties;
             var link = paragraph.InlineAt(range.Start.Offset)?.Link;

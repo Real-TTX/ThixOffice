@@ -14,12 +14,12 @@ public sealed class FindBar : FindBarBase
     private readonly WriteEditor _editor;
 
     public FindBar(WriteEditor editor)
-        : this(editor, new CheckBox { Content = "Groß-/Kleinschreibung" }, new CheckBox { Content = "Nur ganze Wörter" })
+        : this(editor, new CheckBox { Content = T("Groß-/Kleinschreibung", "Match case") }, new CheckBox { Content = T("Nur ganze Wörter", "Find whole words only") })
     {
     }
 
     private FindBar(WriteEditor editor, CheckBox matchCase, CheckBox wholeWord)
-        : base("Im Dokument suchen", matchCase, wholeWord)
+        : base(T("Im Dokument suchen", "Search document"), matchCase, wholeWord)
     {
         _editor = editor;
         MatchCase = matchCase;

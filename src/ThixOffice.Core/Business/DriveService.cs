@@ -69,7 +69,7 @@ public static class DriveService
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            throw new BusinessException("Bitte geben Sie ein, wonach Sie suchen.", "Search");
+            throw new BusinessException(T("Bitte geben Sie ein, wonach Sie suchen.", "Please enter what you are looking for."), "Search");
         }
 
         return RunAsync(client => client.SearchDriveAsync(text.Trim(), cancellationToken, offset, PageSize), cancellationToken);
@@ -124,28 +124,28 @@ public static class DriveService
         var text = (name ?? "").Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie einen Namen an.", field);
+            throw new BusinessException(T("Bitte geben Sie einen Namen an.", "Please enter a name."), field);
         }
 
         if (text.Length > DriveContract.MaxNameLength)
         {
-            throw new BusinessException($"Der Name ist zu lang (höchstens {DriveContract.MaxNameLength} Zeichen).", field);
+            throw new BusinessException(F("Der Name ist zu lang (höchstens {0} Zeichen).", "The name is too long (at most {0} characters).", DriveContract.MaxNameLength), field);
         }
 
         if (text.IndexOfAny(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) >= 0 || text.Any(char.IsControl))
         {
-            throw new BusinessException("Ein Name darf diese Zeichen nicht enthalten: / \\ : * ? \" < > |", field);
+            throw new BusinessException(T("Ein Name darf diese Zeichen nicht enthalten: / \\ : * ? \" < > |", "A name can’t contain these characters: / \\ : * ? \" < > |"), field);
         }
 
         if (text is "." or ".." || text.EndsWith('.'))
         {
-            throw new BusinessException("Ein Name darf nicht mit einem Punkt enden.", field);
+            throw new BusinessException(T("Ein Name darf nicht mit einem Punkt enden.", "A name can’t end with a period."), field);
         }
 
         var stem = text.Split('.')[0].TrimEnd();
         if (ReservedNames.Contains(stem, StringComparer.OrdinalIgnoreCase))
         {
-            throw new BusinessException($"„{stem}“ ist als Name nicht erlaubt.", field);
+            throw new BusinessException(F("„{0}“ ist als Name nicht erlaubt.", "“{0}” is not allowed as a name.", stem), field);
         }
 
         return text;
@@ -162,7 +162,7 @@ public static class DriveService
 
         if (AppInfo.Definition.SupportedTypeOf(name) is null && AppInfo.Definition.ExportTypeOf(name) is null)
         {
-            throw new BusinessException($"Als „{Path.GetExtension(name)}“ kann {AppInfo.ProductName} (noch) nicht speichern. Möglich: {DocumentService.SaveAsList()}.", "FileName");
+            throw new BusinessException(F("Als „{0}“ kann {1} (noch) nicht speichern. Möglich: {2}.", "{1} can’t save as “{0}” (yet). Possible: {2}.", Path.GetExtension(name), AppInfo.ProductName, DocumentService.SaveAsList()), "FileName");
         }
 
         return name;
@@ -177,7 +177,7 @@ public static class DriveService
         CancellationToken cancellationToken = default)
     {
         var name = TargetName(fileName);
-        var type = AppInfo.Definition.ExportTypeOf(name) ?? throw new BusinessException($"„{name}“ ist kein Exportformat.", "FileName");
+        var type = AppInfo.Definition.ExportTypeOf(name) ?? throw new BusinessException(F("„{0}“ ist kein Exportformat.", "“{0}” is not an export format.", name), "FileName");
         Directory.CreateDirectory(AppPaths.DriveDirectory);
         var temporary = Path.Combine(AppPaths.DriveDirectory, $".export-{Guid.NewGuid():N}{type.Extension}");
         try
@@ -193,15 +193,15 @@ public static class DriveService
             }
             catch (DriveConflictException conflict) when (replacing is null && !conflict.IsChangedMeanwhile)
             {
-                return new DriveSaveResult(DriveSaveOutcome.NameTaken, $"In diesem Ordner gibt es schon „{name}“.", conflict.Current);
+                return new DriveSaveResult(DriveSaveOutcome.NameTaken, F("In diesem Ordner gibt es schon „{0}“.", "This folder already has “{0}”.", name), conflict.Current);
             }
             catch (DriveConflictException conflict)
             {
-                return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{name}“ wurde inzwischen geändert.", conflict.Current);
+                return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, F("„{0}“ wurde inzwischen geändert.", "“{0}” has changed in the meantime.", name), conflict.Current);
             }
 
             Log.Info($"Document exported into MatDrive ({type.Name})");
-            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
+            return new DriveSaveResult(DriveSaveOutcome.Uploaded, F("„{0}“ ist in MatDrive gespeichert.", "“{0}” is saved in MatDrive.", item.Name));
         }
         finally
         {
@@ -221,7 +221,7 @@ public static class DriveService
     {
         var item = await GetItemAsync(itemId, cancellationToken);
         var type = AppInfo.Definition.SupportedTypeOf(item.Name)
-                   ?? throw new BusinessException($"{AppInfo.ProductName} kann „{item.Name}“ (noch) nicht öffnen.");
+                   ?? throw new BusinessException(F("{0} kann „{1}“ (noch) nicht öffnen.", "{0} can’t open “{1}” (yet).", AppInfo.ProductName, item.Name));
         var cloud = CloudService.Settings;
         var folder = WorkingFolder(cloud.ServerUrl, cloud.UserName, item.Id);
         if (ReadSidecar(folder) is { IsUploadPending: true } pending && File.Exists(Path.Combine(folder, pending.Name)))
@@ -270,7 +270,7 @@ public static class DriveService
     public static async Task<T> OpenRecentAsync<T>(RecentDocument entry, Func<string, T> create, CancellationToken cancellationToken = default, string? password = null)
         where T : OfficeDocument
     {
-        var drive = entry.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
+        var drive = entry.Drive ?? throw new BusinessException(CoreLanguage.T("Dieses Dokument liegt nicht in MatDrive.", "This document is not in MatDrive."));
         if (CloudService.IsSignedInTo(drive.ServerUrl, drive.UserName))
         {
             try
@@ -286,8 +286,8 @@ public static class DriveService
         if (!File.Exists(entry.Path) || ReadSidecar(Path.GetDirectoryName(entry.Path)!) is not { } origin)
         {
             throw new BusinessException(CloudService.IsConnected
-                ? $"„{entry.FileName}“ kann gerade nicht aus MatDrive geladen werden, und es gibt keine Kopie auf diesem Computer."
-                : $"„{entry.FileName}“ liegt in MatDrive. Bitte melden Sie sich bei MatCloud an, um es zu öffnen.");
+                ? F("„{0}“ kann gerade nicht aus MatDrive geladen werden, und es gibt keine Kopie auf diesem Computer.", "“{0}” can’t be loaded from MatDrive right now, and there is no copy on this computer.", entry.FileName)
+                : F("„{0}“ liegt in MatDrive. Bitte melden Sie sich bei MatCloud an, um es zu öffnen.", "“{0}” is in MatDrive. Please sign in to MatCloud to open it.", entry.FileName));
         }
 
         Log.Info("A MatDrive document was opened from its working copy (the cloud could not be reached)");
@@ -302,8 +302,8 @@ public static class DriveService
     /// </summary>
     public static async Task<DriveSaveResult> SaveAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
-        var path = document.FilePath ?? throw new BusinessException("Dieses Dokument hat keine Arbeitskopie.");
+        var origin = document.Drive ?? throw new BusinessException(T("Dieses Dokument liegt nicht in MatDrive.", "This document is not in MatDrive."));
+        var path = document.FilePath ?? throw new BusinessException(T("Dieses Dokument hat keine Arbeitskopie.", "This document has no working copy."));
         var type = document.FileType ?? AppInfo.Definition.SupportedTypeOf(path) ?? AppInfo.Definition.SaveType;
         DocumentFiles.SaveAtomic(path, stream => document.WriteContentAs(stream, type));
         var pending = origin with { IsUploadPending = true };
@@ -317,7 +317,7 @@ public static class DriveService
     /// <summary>Uploads the working copy of a document that was saved but not uploaded ("Erneut hochladen", the window's retry).</summary>
     public static Task<DriveSaveResult> UploadAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
+        var origin = document.Drive ?? throw new BusinessException(T("Dieses Dokument liegt nicht in MatDrive.", "This document is not in MatDrive."));
         return UploadVersionAsync(document, origin.ETag.Length > 0 ? origin.ETag : DriveContract.AnyVersion, progress, cancellationToken);
     }
 
@@ -331,8 +331,8 @@ public static class DriveService
     /// </summary>
     public static async Task<DriveSaveResult> SaveCopyAsync(OfficeDocument document, IProgress<long>? progress = null, CancellationToken cancellationToken = default)
     {
-        var origin = document.Drive ?? throw new BusinessException("Dieses Dokument liegt nicht in MatDrive.");
-        var path = document.FilePath ?? throw new BusinessException("Dieses Dokument hat keine Arbeitskopie.");
+        var origin = document.Drive ?? throw new BusinessException(T("Dieses Dokument liegt nicht in MatDrive.", "This document is not in MatDrive."));
+        var path = document.FilePath ?? throw new BusinessException(T("Dieses Dokument hat keine Arbeitskopie.", "This document has no working copy."));
         document.SetDrive(origin, DriveSyncState.Uploading);
         DriveItem item;
         try
@@ -343,13 +343,13 @@ public static class DriveService
         catch (BusinessException exception)
         {
             document.SetDrive(origin, DriveSyncState.Conflict);
-            throw new BusinessException($"{exception.Message} Ihr Dokument ist auf diesem Computer gespeichert.", exception.Field);
+            throw new BusinessException(F("{0} Ihr Dokument ist auf diesem Computer gespeichert.", "{0} Your document is saved on this computer.", exception.Message), exception.Field);
         }
 
         var oldFolder = Path.GetDirectoryName(path)!;
         Adopt(document, path, item, deleteSource: false);
         TryDeleteFolder(oldFolder); // its content is the copy now; the original is downloaded anew when it is opened
-        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"Als „{item.Name}“ in MatDrive gespeichert.");
+        return new DriveSaveResult(DriveSaveOutcome.Uploaded, F("Als „{0}“ in MatDrive gespeichert.", "Saved in MatDrive as “{0}”.", item.Name));
     }
 
     /// <summary>
@@ -363,7 +363,7 @@ public static class DriveService
     {
         var name = TargetName(fileName);
         var type = AppInfo.Definition.SupportedTypeOf(name)
-                   ?? throw new BusinessException($"„{name}“ wird als Kopie gespeichert, nicht als das Dokument selbst.", "FileName");
+                   ?? throw new BusinessException(F("„{0}“ wird als Kopie gespeichert, nicht als das Dokument selbst.", "“{0}” is saved as a copy, not as the document itself.", name), "FileName");
         Directory.CreateDirectory(AppPaths.DriveDirectory);
         var temporary = Path.Combine(AppPaths.DriveDirectory, $".upload-{Guid.NewGuid():N}{type.Extension}");
         try
@@ -379,15 +379,15 @@ public static class DriveService
             }
             catch (DriveConflictException conflict) when (replacing is null && !conflict.IsChangedMeanwhile)
             {
-                return new DriveSaveResult(DriveSaveOutcome.NameTaken, $"In diesem Ordner gibt es schon „{name}“.", conflict.Current);
+                return new DriveSaveResult(DriveSaveOutcome.NameTaken, F("In diesem Ordner gibt es schon „{0}“.", "This folder already has “{0}”.", name), conflict.Current);
             }
             catch (DriveConflictException conflict)
             {
-                return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{name}“ wurde inzwischen geändert.", conflict.Current);
+                return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, F("„{0}“ wurde inzwischen geändert.", "“{0}” has changed in the meantime.", name), conflict.Current);
             }
 
             Adopt(document, temporary, item, deleteSource: true);
-            return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
+            return new DriveSaveResult(DriveSaveOutcome.Uploaded, F("„{0}“ ist in MatDrive gespeichert.", "“{0}” is saved in MatDrive.", item.Name));
         }
         finally
         {
@@ -434,7 +434,7 @@ public static class DriveService
     private static async Task<DriveSaveResult> UploadVersionAsync(OfficeDocument document, string ifMatch, IProgress<long>? progress, CancellationToken cancellationToken)
     {
         var origin = document.Drive!;
-        var path = document.FilePath ?? throw new BusinessException("Dieses Dokument hat keine Arbeitskopie.");
+        var path = document.FilePath ?? throw new BusinessException(T("Dieses Dokument hat keine Arbeitskopie.", "This document has no working copy."));
         document.SetDrive(origin, DriveSyncState.Uploading);
         DriveItem item;
         try
@@ -447,24 +447,24 @@ public static class DriveService
         {
             CloudService.ReportOnline();
             document.SetDrive(origin, DriveSyncState.Conflict);
-            var by = conflict.Current?.ModifiedBy is { Length: > 0 } device ? $" (von „{device}“)" : "";
-            return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, $"„{origin.Name}“ wurde in MatDrive inzwischen geändert{by}.", conflict.Current);
+            var by = conflict.Current?.ModifiedBy is { Length: > 0 } device ? F(" (von „{0}“)", " (by “{0}”)", device) : "";
+            return new DriveSaveResult(DriveSaveOutcome.ChangedMeanwhile, F("„{0}“ wurde in MatDrive inzwischen geändert{1}.", "“{0}” has changed in MatDrive in the meantime{1}.", origin.Name, by), conflict.Current);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             document.SetDrive(origin, DriveSyncState.NotUploaded);
-            return new DriveSaveResult(DriveSaveOutcome.NotUploaded, "Das Hochladen wurde abgebrochen. Das Dokument ist auf diesem Computer gespeichert.");
+            return new DriveSaveResult(DriveSaveOutcome.NotUploaded, T("Das Hochladen wurde abgebrochen. Das Dokument ist auf diesem Computer gespeichert.", "The upload was cancelled. The document is saved on this computer."));
         }
         catch (BusinessException exception)
         {
             document.SetDrive(origin, DriveSyncState.NotUploaded);
-            return new DriveSaveResult(DriveSaveOutcome.NotUploaded, $"{exception.Message} Das Dokument ist auf diesem Computer gespeichert.");
+            return new DriveSaveResult(DriveSaveOutcome.NotUploaded, F("{0} Das Dokument ist auf diesem Computer gespeichert.", "{0} The document is saved on this computer.", exception.Message));
         }
         catch (Exception exception) when (CloudService.IsCloudFailure(exception, cancellationToken) || exception is DriveConflictException)
         {
             var reason = exception is DriveConflictException conflict ? new BusinessException(conflict.Message) : CloudService.Explain(exception);
             document.SetDrive(origin, DriveSyncState.NotUploaded);
-            var text = $"{reason.Message} Das Dokument ist auf diesem Computer gespeichert und noch nicht in MatDrive.";
+            var text = F("{0} Das Dokument ist auf diesem Computer gespeichert und noch nicht in MatDrive.", "{0} The document is saved on this computer and not in MatDrive yet.", reason.Message);
             if (CloudService.IsTransient(exception))
             {
                 Log.Warning($"A MatDrive document was not uploaded ({exception.GetType().Name}); it waits in its working copy");
@@ -488,7 +488,7 @@ public static class DriveService
         document.SetDrive(uploaded, DriveSyncState.Uploaded);
         RecentDocuments.AddDrive(path, uploaded);
         Log.Info("A MatDrive document was uploaded");
-        return new DriveSaveResult(DriveSaveOutcome.Uploaded, $"„{item.Name}“ ist in MatDrive gespeichert.");
+        return new DriveSaveResult(DriveSaveOutcome.Uploaded, F("„{0}“ ist in MatDrive gespeichert.", "“{0}” is saved in MatDrive.", item.Name));
     }
 
     /// <summary>The document belongs to <paramref name="item"/> from now on: its file goes into the item's working folder with a sidecar.</summary>
@@ -530,7 +530,7 @@ public static class DriveService
     private static T OpenFrom<T>(string workingCopy, DriveOrigin origin, DriveSyncState state, Func<string, T> create, string? password)
         where T : OfficeDocument
     {
-        var type = AppInfo.Definition.SupportedTypeOf(workingCopy) ?? throw new BusinessException($"{AppInfo.ProductName} kann „{origin.Name}“ (noch) nicht öffnen.");
+        var type = AppInfo.Definition.SupportedTypeOf(workingCopy) ?? throw new BusinessException(F("{0} kann „{1}“ (noch) nicht öffnen.", "{0} can’t open “{1}” (yet).", AppInfo.ProductName, origin.Name));
         var document = DocumentService.Load(workingCopy, type, create, password);
         document.SetDrive(origin, state);
         RecentDocuments.AddDrive(workingCopy, origin);
@@ -558,7 +558,7 @@ public static class DriveService
                 throw;
             }
 
-            throw new BusinessException(conflict.IsChangedMeanwhile ? conflict.Message : "Diesen Namen gibt es in diesem Ordner schon.", "Name");
+            throw new BusinessException(conflict.IsChangedMeanwhile ? conflict.Message : CoreLanguage.T("Diesen Namen gibt es in diesem Ordner schon.", "This name already exists in this folder."), "Name");
         }
         catch (Exception exception) when (CloudService.IsCloudFailure(exception, cancellationToken))
         {

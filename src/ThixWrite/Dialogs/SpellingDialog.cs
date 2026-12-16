@@ -22,20 +22,20 @@ public sealed class SpellingDialog : WriteDialog
     private readonly TextBlock _context = new() { TextWrapping = TextWrapping.Wrap };
     private readonly ListBox _suggestions = new() { Height = 150 };
     private readonly StackPanel _found;
-    private readonly TextBlock _done = new() { Text = "Die Rechtschreibprüfung ist abgeschlossen.", TextWrapping = TextWrapping.Wrap, IsVisible = false };
+    private readonly TextBlock _done = new() { Text = T("Die Rechtschreibprüfung ist abgeschlossen.", "The spelling check is complete."), TextWrapping = TextWrapping.Wrap, IsVisible = false };
     private DocumentRange _range;
     private string _current = "";
 
     public SpellingDialog(WriteEditor editor)
-        : base("Rechtschreibung", 460)
+        : base(T("Rechtschreibung", "Spelling"), 460)
     {
         _editor = editor;
-        OkButton.Content = new IconLabel { Icon = "check", Text = "Ändern" };
-        CancelButton.Content = new IconLabel { Icon = "x", Text = "Schließen" };
-        AutomationProperties.SetName(_suggestions, "Vorschläge");
-        var ignore = new Button { Content = new IconLabel { Icon = "arrow-right", Text = "Ignorieren" } };
-        var ignoreAll = new Button { Content = new IconLabel { Icon = "eye-off", Text = "Alle ignorieren" } };
-        var add = new Button { Content = new IconLabel { Icon = "book", Text = "Zum Wörterbuch hinzufügen" } };
+        OkButton.Content = new IconLabel { Icon = "check", Text = T("Ändern", "Change") };
+        CancelButton.Content = new IconLabel { Icon = "x", Text = T("Schließen", "Close") };
+        AutomationProperties.SetName(_suggestions, T("Vorschläge", "Suggestions"));
+        var ignore = new Button { Content = new IconLabel { Icon = "arrow-right", Text = T("Ignorieren", "Ignore Once") } };
+        var ignoreAll = new Button { Content = new IconLabel { Icon = "eye-off", Text = T("Alle ignorieren", "Ignore All") } };
+        var add = new Button { Content = new IconLabel { Icon = "book", Text = T("Zum Wörterbuch hinzufügen", "Add to Dictionary") } };
         ignore.Click += (_, _) => Next(_range.End);
         ignoreAll.Click += (_, _) =>
         {
@@ -52,7 +52,7 @@ public sealed class SpellingDialog : WriteDialog
             Next(_range.End);
         };
         _suggestions.DoubleTapped += (_, _) => Confirm();
-        var label = new TextBlock { Text = "Nicht im Wörterbuch:" }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        var label = new TextBlock { Text = T("Nicht im Wörterbuch:", "Not in dictionary:") }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         _found = new StackPanel
         {
             Spacing = 10,
@@ -61,7 +61,7 @@ public sealed class SpellingDialog : WriteDialog
                 label,
                 _word,
                 _context,
-                Field("Vorschläge", _suggestions),
+                Field(T("Vorschläge", "Suggestions"), _suggestions),
                 new WrapPanel { Children = { ignore, ignoreAll, add }, ItemSpacing = 8, LineSpacing = 8 },
             },
         };
@@ -108,7 +108,7 @@ public sealed class SpellingDialog : WriteDialog
             _found.IsVisible = false;
             _done.IsVisible = true;
             OkButton.IsVisible = false;
-            CancelButton.Content = new IconLabel { Icon = "check", Text = "Schließen" };
+            CancelButton.Content = new IconLabel { Icon = "check", Text = T("Schließen", "Close") };
             return;
         }
 

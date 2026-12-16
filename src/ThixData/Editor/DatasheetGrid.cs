@@ -456,8 +456,8 @@ public sealed class DatasheetGrid : Control
             if (_source.CanEdit && field.IsReadOnly)
             {
                 Refused?.Invoke(this, new BusinessException(field.IsAutoNumber
-                    ? $"Das Feld „{field.Name}“ ist ein AutoWert und wird von der Datenbank vergeben."
-                    : $"Das Feld „{field.Name}“ kann hier nicht bearbeitet werden.", field.Name));
+                    ? T($"Das Feld „{field.Name}“ ist ein AutoWert und wird von der Datenbank vergeben.", $"The field “{field.Name}” is an AutoNumber and is assigned by the database.")
+                    : T($"Das Feld „{field.Name}“ kann hier nicht bearbeitet werden.", $"The field “{field.Name}” can’t be edited here."), field.Name));
             }
 
             return false;
@@ -1094,7 +1094,7 @@ public sealed class DatasheetGrid : Control
             // the new row shows the AutoWert placeholder like Access ("(Neu)")
             if (field.IsAutoNumber)
             {
-                var placeholder = Text("(Neu)", muted, rect.Width - Padding * 2);
+                var placeholder = Text(T("(Neu)", "(New)"), muted, rect.Width - Padding * 2);
                 context.DrawText(placeholder, new Point(rect.X + Padding, rect.Y + (rect.Height - placeholder.Height) / 2));
             }
 

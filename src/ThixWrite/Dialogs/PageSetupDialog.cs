@@ -18,16 +18,16 @@ public sealed class PageSetupDialog : WriteDialog
     public const int PaperTab = 1;
 
     private const double PointsPerCm = 72 / 2.54;
-    private static readonly NumberFormatInfo German = CultureInfo.GetCultureInfo("de-DE").NumberFormat;
+    private static NumberFormatInfo Numbers => MatDesktop.MatLanguage.Culture.NumberFormat;
 
     private readonly WriteEditor _editor;
-    private readonly RadioButton _portrait = new() { Content = "Hochformat", GroupName = "orientation" };
-    private readonly RadioButton _landscape = new() { Content = "Querformat", GroupName = "orientation" };
+    private readonly RadioButton _portrait = new() { Content = T("Hochformat", "Portrait"), GroupName = "orientation" };
+    private readonly RadioButton _landscape = new() { Content = T("Querformat", "Landscape"), GroupName = "orientation" };
     private readonly ComboBox _paper = new() { MinWidth = 260 };
     private bool _isUpdating;
 
     public PageSetupDialog(WriteEditor editor, int tab = MarginsTab)
-        : base("Seite einrichten", 520)
+        : base(T("Seite einrichten", "Page Setup"), 520)
     {
         _editor = editor;
         var setup = editor.Document.Content.FinalSection;
@@ -40,32 +40,32 @@ public sealed class PageSetupDialog : WriteDialog
         (setup.Orientation == PageOrientation.Landscape ? _landscape : _portrait).IsChecked = true;
         _portrait.IsCheckedChanged += (_, _) => OnOrientationChanged();
 
-        _paper.ItemsSource = WriteCommands.PaperSizes.Select(size => size.Label).Append("Benutzerdefiniert").ToList();
-        AutomationProperties.SetName(_paper, "Papierformat");
+        _paper.ItemsSource = WriteCommands.PaperSizes.Select(size => size.Label).Append(T("Benutzerdefiniert", "Custom size")).ToList();
+        AutomationProperties.SetName(_paper, T("Papierformat", "Paper size"));
         SelectPaperOf(setup.PageWidth, setup.PageHeight);
         _paper.SelectionChanged += (_, _) => OnPaperChosen();
         PaperWidth.ValueChanged += (_, _) => OnPaperSizeTyped();
         PaperHeight.ValueChanged += (_, _) => OnPaperSizeTyped();
 
         var margins = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,24,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
-        Place(margins, Field("Oben (cm)", MarginTop), 0, 0);
-        Place(margins, Field("Unten (cm)", MarginBottom), 0, 2);
-        Place(margins, Field("Links (cm)", MarginLeft), 1, 0);
-        Place(margins, Field("Rechts (cm)", MarginRight), 1, 2);
+        Place(margins, Field(T("Oben (cm)", "Top (cm)"), MarginTop), 0, 0);
+        Place(margins, Field(T("Unten (cm)", "Bottom (cm)"), MarginBottom), 0, 2);
+        Place(margins, Field(T("Links (cm)", "Left (cm)"), MarginLeft), 1, 0);
+        Place(margins, Field(T("Rechts (cm)", "Right (cm)"), MarginRight), 1, 2);
         var orientation = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { _portrait, _landscape } };
-        var marginsPage = new StackPanel { Spacing = 12, Margin = new Thickness(0, 14, 0, 0), Children = { margins, Field("Ausrichtung", orientation) } };
+        var marginsPage = new StackPanel { Spacing = 12, Margin = new Thickness(0, 14, 0, 0), Children = { margins, Field(T("Ausrichtung", "Orientation"), orientation) } };
 
         var size = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,24,Auto") };
-        Place(size, Field("Breite (cm)", PaperWidth), 0, 0);
-        Place(size, Field("Höhe (cm)", PaperHeight), 0, 2);
-        var paperPage = new StackPanel { Spacing = 12, Margin = new Thickness(0, 14, 0, 0), Children = { Field("Papierformat", _paper), size } };
+        Place(size, Field(T("Breite (cm)", "Width (cm)"), PaperWidth), 0, 0);
+        Place(size, Field(T("Höhe (cm)", "Height (cm)"), PaperHeight), 0, 2);
+        var paperPage = new StackPanel { Spacing = 12, Margin = new Thickness(0, 14, 0, 0), Children = { Field(T("Papierformat", "Paper size"), _paper), size } };
 
         Tabs = new TabControl
         {
             Items =
             {
-                new TabItem { Header = "Ränder", Content = marginsPage },
-                new TabItem { Header = "Papier", Content = paperPage },
+                new TabItem { Header = T("Ränder", "Margins"), Content = marginsPage },
+                new TabItem { Header = T("Papier", "Paper"), Content = paperPage },
             },
             SelectedIndex = tab,
         };
@@ -181,7 +181,7 @@ public sealed class PageSetupDialog : WriteDialog
         Maximum = (decimal)maximum,
         Increment = 0.1m,
         FormatString = "0.00",
-        NumberFormat = German,
+        NumberFormat = Numbers,
         Width = 200,
         HorizontalAlignment = HorizontalAlignment.Left,
     };

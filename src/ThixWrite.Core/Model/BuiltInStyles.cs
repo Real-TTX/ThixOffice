@@ -94,12 +94,44 @@ public static class BuiltInStyles
         ["Balloon Text"] = "Sprechblasentext",
     };
 
-    /// <summary>The name the UI shows: the German name of a built-in style, else the name in the file.</summary>
-    public static string DisplayName(Style style) => GermanNames.TryGetValue(style.Name, out var german) ? german : style.Name;
+    /// <summary>English Word's names where they differ from the name in the file (lower-case file names, comments).</summary>
+    private static readonly Dictionary<string, string> EnglishNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["heading 1"] = "Heading 1",
+        ["heading 2"] = "Heading 2",
+        ["heading 3"] = "Heading 3",
+        ["heading 4"] = "Heading 4",
+        ["heading 5"] = "Heading 5",
+        ["heading 6"] = "Heading 6",
+        ["heading 7"] = "Heading 7",
+        ["heading 8"] = "Heading 8",
+        ["heading 9"] = "Heading 9",
+        ["caption"] = "Caption",
+        ["header"] = "Header",
+        ["footer"] = "Footer",
+        ["footnote text"] = "Footnote Text",
+        ["footnote reference"] = "Footnote Reference",
+        ["endnote text"] = "Endnote Text",
+        ["endnote reference"] = "Endnote Reference",
+        ["annotation text"] = "Comment Text",
+        ["annotation reference"] = "Comment Reference",
+        ["toc 1"] = "TOC 1",
+        ["toc 2"] = "TOC 2",
+        ["toc 3"] = "TOC 3",
+    };
 
-    /// <summary>True when <paramref name="name"/> is the name (in the file or in German) of one of Word's built-in styles.</summary>
+    /// <summary>The name the UI shows: the name of a built-in style in the UI language (German or English Word's), else the name in the file.</summary>
+    public static string DisplayName(Style style) => IsGerman
+        ? GermanName(style)
+        : EnglishNames.TryGetValue(style.Name, out var english) ? english : style.Name;
+
+    /// <summary>The German name of a built-in style, else the name in the file – whatever the UI language (written into .odt files as the display name).</summary>
+    public static string GermanName(Style style) => GermanNames.TryGetValue(style.Name, out var german) ? german : style.Name;
+
+    /// <summary>True when <paramref name="name"/> is the name (in the file, in German or in English) of one of Word's built-in styles.</summary>
     public static bool IsBuiltInName(string name) =>
-        GermanNames.ContainsKey(name) || GermanNames.Values.Contains(name, StringComparer.CurrentCultureIgnoreCase);
+        GermanNames.ContainsKey(name) || GermanNames.Values.Contains(name, StringComparer.CurrentCultureIgnoreCase)
+        || EnglishNames.Values.Contains(name, StringComparer.CurrentCultureIgnoreCase);
 
     /// <summary>The styles of a new document, with Word's document defaults (Calibri 11, 8 pt after, 1.08 lines, German).</summary>
     /// <summary>A theme colour as Word writes it in a style: the value for older readers plus the theme name, tint or shade.</summary>

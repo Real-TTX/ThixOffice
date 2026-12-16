@@ -29,7 +29,7 @@ internal abstract class SessionStep(string label)
 }
 
 /// <summary>A cell changed (stored values before and after).</summary>
-internal sealed class CellStep(string table, long rowId, string field, object? before, object? after) : SessionStep("Wert ändern")
+internal sealed class CellStep(string table, long rowId, string field, object? before, object? after) : SessionStep(T("Wert ändern", "Change Value"))
 {
     public override IReadOnlyList<string> Tables => [table];
 

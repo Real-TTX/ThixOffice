@@ -15,24 +15,24 @@ public static class ReviewCommands
         bool OnComment() => Editor()?.Document.Session.CommentAtCaret is not null;
 
         var commands = window.Commands;
-        commands.Add(new OfficeCommand(WriteCommandIds.Spelling, "Rechtschreibung", () => Editor() is { } editor ? CheckSpellingAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.Spelling, T("Rechtschreibung", "Spelling"), () => Editor() is { } editor ? CheckSpellingAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "spell-check", Shortcut = "F7", MacShortcut = "Ctrl+Alt+L",
             CanExecute = () => Editor() is { IsEditingHeaderFooter: false, IsEditingNote: false } editor && editor.Spelling.Checker is not null,
-            Description = "Prüft die Rechtschreibung von der Einfügemarke an – Wort für Wort, mit Vorschlägen.",
-            Keywords = ["rechtschreibung", "rechtschreibprüfung", "korrektur", "tippfehler", "spelling", "prüfen"],
+            Description = T("Prüft die Rechtschreibung von der Einfügemarke an – Wort für Wort, mit Vorschlägen.", "Checks the spelling from the insertion point on – word by word, with suggestions."),
+            Keywords = IsGerman ? ["rechtschreibung", "rechtschreibprüfung", "korrektur", "tippfehler", "spelling", "prüfen"] : ["spelling", "spell check", "proofing", "typo", "check"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.WordCount, "Wörter zählen", () => Editor() is { } editor ? Dialogs.WordCountDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.WordCount, T("Wörter zählen", "Word Count"), () => Editor() is { } editor ? Dialogs.WordCountDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "file-text", CanExecute = () => Editor() is not null,
-            Description = "Zählt Seiten, Wörter, Zeichen und Absätze – des Dokuments oder der Markierung.",
-            Keywords = ["wörter zählen", "wortanzahl", "zeichen", "statistik", "anzahl"],
+            Description = T("Zählt Seiten, Wörter, Zeichen und Absätze – des Dokuments oder der Markierung.", "Counts pages, words, characters and paragraphs – of the document or the selection."),
+            Keywords = IsGerman ? ["wörter zählen", "wortanzahl", "zeichen", "statistik", "anzahl"] : ["word count", "number of words", "characters", "statistics", "count"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.Language, "Sprache", () => { })
+        commands.Add(new OfficeCommand(WriteCommandIds.Language, T("Sprache", "Language"), () => { })
         {
             Icon = "globe", CanExecute = () => Editor() is not null && LanguageChoices().Count > 0,
-            Description = "Legt fest, in welcher Sprache die Rechtschreibung geprüft wird.",
-            Keywords = ["sprache", "korrekturhilfen", "rechtschreibung sprache"],
+            Description = T("Legt fest, in welcher Sprache die Rechtschreibung geprüft wird.", "Sets the language the spelling is checked in."),
+            Keywords = IsGerman ? ["sprache", "korrekturhilfen", "rechtschreibung sprache"] : ["language", "proofing tools", "spelling language"],
         });
         foreach (var tag in LanguageChoices())
         {
@@ -43,37 +43,37 @@ public static class ReviewCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.NewComment, "Neuer Kommentar", () => Editor()?.AddComment())
+        commands.Add(new OfficeCommand(WriteCommandIds.NewComment, T("Neuer Kommentar", "New Comment"), () => Editor()?.AddComment())
         {
             Icon = "comment", Shortcut = "Ctrl+Alt+K", CanExecute = InBody,
-            Description = "Fügt einen Kommentar zum markierten Text (oder zum Wort an der Einfügemarke) hinzu.",
-            Keywords = ["kommentar", "anmerkung", "notiz", "kommentieren", "comment"],
+            Description = T("Fügt einen Kommentar zum markierten Text (oder zum Wort an der Einfügemarke) hinzu.", "Adds a comment to the selected text (or to the word at the insertion point)."),
+            Keywords = IsGerman ? ["kommentar", "anmerkung", "notiz", "kommentieren", "comment"] : ["comment", "annotation", "note", "remark"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.DeleteComment, "Löschen", () => DeleteAtCaret(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.DeleteComment, T("Löschen", "Delete"), () => DeleteAtCaret(Editor()))
         {
             Icon = "trash", CanExecute = HasComments,
-            Description = "Löscht den Kommentar an der Einfügemarke – oder alle Kommentare des Dokuments.",
-            Keywords = ["kommentar löschen", "kommentare entfernen"],
+            Description = T("Löscht den Kommentar an der Einfügemarke – oder alle Kommentare des Dokuments.", "Deletes the comment at the insertion point – or every comment of the document."),
+            Keywords = IsGerman ? ["kommentar löschen", "kommentare entfernen"] : ["delete comment", "remove comments"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.DeleteCommentOne, "Löschen", () => DeleteAtCaret(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.DeleteCommentOne, T("Löschen", "Delete"), () => DeleteAtCaret(Editor()))
         {
             Icon = "trash", CanExecute = OnComment, IsSearchable = false,
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.DeleteAllComments, "Alle Kommentare im Dokument löschen", () => Editor()?.Document.Session.DeleteAllComments())
+        commands.Add(new OfficeCommand(WriteCommandIds.DeleteAllComments, T("Alle Kommentare im Dokument löschen", "Delete All Comments in Document"), () => Editor()?.Document.Session.DeleteAllComments())
         {
             Icon = "trash", CanExecute = HasComments,
-            Description = "Löscht alle Kommentare – der Text bleibt.", Keywords = ["alle kommentare löschen"],
+            Description = T("Löscht alle Kommentare – der Text bleibt.", "Deletes every comment – the text stays."), Keywords = IsGerman ? ["alle kommentare löschen"] : ["delete all comments"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.PreviousComment, "Vorheriger", () => Step(Editor(), forward: false))
+        commands.Add(new OfficeCommand(WriteCommandIds.PreviousComment, T("Vorheriger", "Previous"), () => Step(Editor(), forward: false))
         {
-            Icon = "chevron-left", CanExecute = HasComments, Description = "Springt zum vorherigen Kommentar.", Keywords = ["vorheriger kommentar"],
+            Icon = "chevron-left", CanExecute = HasComments, Description = T("Springt zum vorherigen Kommentar.", "Goes to the previous comment."), Keywords = IsGerman ? ["vorheriger kommentar"] : ["previous comment"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.NextComment, "Weiter", () => Step(Editor(), forward: true))
+        commands.Add(new OfficeCommand(WriteCommandIds.NextComment, T("Weiter", "Next"), () => Step(Editor(), forward: true))
         {
-            Icon = "chevron-right", CanExecute = HasComments, Description = "Springt zum nächsten Kommentar.", Keywords = ["nächster kommentar"],
+            Icon = "chevron-right", CanExecute = HasComments, Description = T("Springt zum nächsten Kommentar.", "Goes to the next comment."), Keywords = IsGerman ? ["nächster kommentar"] : ["next comment"],
         });
         bool HasRevisions() => Editor()?.Document.Session.HasRevisions == true;
-        commands.Add(new OfficeCommand(WriteCommandIds.TrackChanges, "Änderungen nachverfolgen", () =>
+        commands.Add(new OfficeCommand(WriteCommandIds.TrackChanges, T("Änderungen nachverfolgen", "Track Changes"), () =>
         {
             if (Editor() is { } editor)
             {
@@ -83,13 +83,13 @@ public static class ReviewCommands
         })
         {
             Icon = "edit", Shortcut = "Ctrl+Shift+E", CanExecute = () => Editor() is not null, IsChecked = () => Editor()?.Document.Session.TrackChanges == true,
-            Description = "Zeichnet jede Änderung mit Autor und Zeit auf, damit sie angenommen oder abgelehnt werden kann.",
-            Keywords = ["änderungen nachverfolgen", "überarbeiten", "track changes", "markup"],
+            Description = T("Zeichnet jede Änderung mit Autor und Zeit auf, damit sie angenommen oder abgelehnt werden kann.", "Records every change with author and time, so that it can be accepted or rejected."),
+            Keywords = IsGerman ? ["änderungen nachverfolgen", "überarbeiten", "track changes", "markup"] : ["track changes", "revisions", "markup"],
         });
         commands.Add(new OfficeCommand(WriteCommandIds.Markup, "Markup", () => { })
         {
             Icon = "eye", CanExecute = () => Editor() is not null,
-            Description = "Wie Änderungen gezeigt werden: alle Markups, einfaches Markup, keines oder das Original.", Keywords = ["markup", "anzeige für überarbeitungen", "original"],
+            Description = T("Wie Änderungen gezeigt werden: alle Markups, einfaches Markup, keines oder das Original.", "How changes are shown: all markup, simple markup, none or the original."), Keywords = IsGerman ? ["markup", "anzeige für überarbeitungen", "original"] : ["markup", "display for review", "original"],
         });
         foreach (var (id, label, view) in MarkupViews)
         {
@@ -99,38 +99,38 @@ public static class ReviewCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.AcceptRevision, "Annehmen", () => Resolve(Editor(), accept: true))
+        commands.Add(new OfficeCommand(WriteCommandIds.AcceptRevision, T("Annehmen", "Accept"), () => Resolve(Editor(), accept: true))
         {
             Icon = "check", CanExecute = HasRevisions,
-            Description = "Nimmt die Änderung an der Einfügemarke (oder in der Markierung) an und geht zur nächsten.", Keywords = ["annehmen", "änderung annehmen"],
+            Description = T("Nimmt die Änderung an der Einfügemarke (oder in der Markierung) an und geht zur nächsten.", "Accepts the change at the insertion point (or in the selection) and moves to the next one."), Keywords = IsGerman ? ["annehmen", "änderung annehmen"] : ["accept", "accept change"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.RejectRevision, "Ablehnen", () => Resolve(Editor(), accept: false))
+        commands.Add(new OfficeCommand(WriteCommandIds.RejectRevision, T("Ablehnen", "Reject"), () => Resolve(Editor(), accept: false))
         {
             Icon = "x", CanExecute = HasRevisions,
-            Description = "Lehnt die Änderung an der Einfügemarke (oder in der Markierung) ab und geht zur nächsten.", Keywords = ["ablehnen", "änderung ablehnen"],
+            Description = T("Lehnt die Änderung an der Einfügemarke (oder in der Markierung) ab und geht zur nächsten.", "Rejects the change at the insertion point (or in the selection) and moves to the next one."), Keywords = IsGerman ? ["ablehnen", "änderung ablehnen"] : ["reject", "reject change"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.PreviousRevision, "Vorherige", () => Editor()?.Document.Session.NextRevision(forward: false))
+        commands.Add(new OfficeCommand(WriteCommandIds.PreviousRevision, T("Vorherige", "Previous"), () => Editor()?.Document.Session.NextRevision(forward: false))
         {
-            Icon = "chevron-left", CanExecute = HasRevisions, Description = "Springt zur vorherigen Änderung.", Keywords = ["vorherige änderung"],
+            Icon = "chevron-left", CanExecute = HasRevisions, Description = T("Springt zur vorherigen Änderung.", "Goes to the previous change."), Keywords = IsGerman ? ["vorherige änderung"] : ["previous change"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.NextRevision, "Nächste", () => Editor()?.Document.Session.NextRevision(forward: true))
+        commands.Add(new OfficeCommand(WriteCommandIds.NextRevision, T("Nächste", "Next"), () => Editor()?.Document.Session.NextRevision(forward: true))
         {
-            Icon = "chevron-right", CanExecute = HasRevisions, Description = "Springt zur nächsten Änderung.", Keywords = ["nächste änderung"],
+            Icon = "chevron-right", CanExecute = HasRevisions, Description = T("Springt zur nächsten Änderung.", "Goes to the next change."), Keywords = IsGerman ? ["nächste änderung"] : ["next change"],
         });
 
-        commands.Add(new OfficeCommand(WriteCommandIds.ShowComments, "Kommentare anzeigen", () => Toggle(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.ShowComments, T("Kommentare anzeigen", "Show Comments"), () => Toggle(Editor()))
         {
             Icon = "message-square", CanExecute = () => Editor() is not null, IsChecked = () => Editor()?.ShowComments == true,
-            Description = "Zeigt die Kommentare rechts neben den Seiten.", Keywords = ["kommentare anzeigen", "kommentarbereich"],
+            Description = T("Zeigt die Kommentare rechts neben den Seiten.", "Shows the comments to the right of the pages."), Keywords = IsGerman ? ["kommentare anzeigen", "kommentarbereich"] : ["show comments", "comments pane"],
         });
     }
 
     /// <summary>The "Markup" views: id, label, view.</summary>
-    public static readonly IReadOnlyList<(string Id, string Label, Core.Layout.RevisionView View)> MarkupViews =
+    public static IReadOnlyList<(string Id, string Label, Core.Layout.RevisionView View)> MarkupViews =>
     [
-        ("simple", "Einfaches Markup", Core.Layout.RevisionView.SimpleMarkup),
-        ("all", "Alle Markups", Core.Layout.RevisionView.AllMarkup),
-        ("none", "Markup: keine", Core.Layout.RevisionView.NoMarkup),
+        ("simple", T("Einfaches Markup", "Simple Markup"), Core.Layout.RevisionView.SimpleMarkup),
+        ("all", T("Alle Markups", "All Markup"), Core.Layout.RevisionView.AllMarkup),
+        ("none", T("Markup: keine", "No Markup"), Core.Layout.RevisionView.NoMarkup),
         ("original", "Original", Core.Layout.RevisionView.Original),
     ];
 

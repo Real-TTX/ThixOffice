@@ -124,7 +124,7 @@ public static class DataCsv
         var rows = Parse(text, DetectSeparator(text));
         if (rows.Count == 0)
         {
-            throw new BusinessException("Die Datei enthält keine Daten.");
+            throw new BusinessException(T("Die Datei enthält keine Daten.", "The file contains no data."));
         }
 
         var headings = rows[0];
@@ -135,7 +135,7 @@ public static class DataCsv
             var name = column < headings.Length ? Clean(headings[column]) : string.Empty;
             if (name.Length == 0)
             {
-                name = "Feld" + (column + 1).ToString(CultureInfo.InvariantCulture);
+                name = T("Feld", "Field") + (column + 1).ToString(CultureInfo.InvariantCulture);
             }
 
             var unique = name;

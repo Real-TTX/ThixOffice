@@ -12,7 +12,7 @@ public sealed partial class EditingSession
     {
         var id = Presentation.NextSlideId;
         var current = CurrentSlide;
-        Apply("Neue Folie", presentation =>
+        Apply(T("Neue Folie", "New Slide"), presentation =>
         {
             var layout = layoutId is { } chosen ? presentation.FindLayout(chosen) : null;
             if (layout is null && current is not null)
@@ -53,7 +53,7 @@ public sealed partial class EditingSession
     public IReadOnlyList<uint> DuplicateSlides(IReadOnlyList<uint> slideIds)
     {
         var copies = new List<uint>();
-        Apply("Folie duplizieren", presentation =>
+        Apply(T("Folie duplizieren", "Duplicate Slide"), presentation =>
         {
             var next = presentation.NextSlideId;
             var result = presentation;
@@ -98,7 +98,7 @@ public sealed partial class EditingSession
         }
 
         var firstIndex = Presentation.Slides.FindIndex(slide => ids.Contains(slide.Id));
-        Apply(ids.Count == 1 ? "Folie löschen" : "Folien löschen", presentation =>
+        Apply(ids.Count == 1 ? T("Folie löschen", "Delete Slide") : T("Folien löschen", "Delete Slides"), presentation =>
         {
             var slides = presentation.Slides.RemoveAll(slide => ids.Contains(slide.Id));
             slides = new ValueList<Slide>(slides.Select(slide => RemoveLinksTo(slide, ids)));
@@ -141,7 +141,7 @@ public sealed partial class EditingSession
     /// <summary>Moves slides (in their order) so that they start at <paramref name="index"/> of the remaining slides.</summary>
     public void MoveSlides(IReadOnlyList<uint> slideIds, int index)
     {
-        Apply("Folien verschieben", presentation =>
+        Apply(T("Folien verschieben", "Move Slides"), presentation =>
         {
             var moving = presentation.Slides.Where(slide => slideIds.Contains(slide.Id)).ToList();
             if (moving.Count == 0)
@@ -174,7 +174,7 @@ public sealed partial class EditingSession
     }
 
     public void SetSlidesHidden(IReadOnlyList<uint> slideIds, bool hidden) =>
-        Apply(hidden ? "Folie ausblenden" : "Folie einblenden", presentation =>
+        Apply(hidden ? T("Folie ausblenden", "Hide Slide") : T("Folie einblenden", "Unhide Slide"), presentation =>
             slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide => slide.Hidden == hidden ? slide : slide with { Hidden = hidden })));
 
     /// <summary>
@@ -247,7 +247,7 @@ public sealed partial class EditingSession
     /// of the layout come back.
     /// </summary>
     public void ResetSlides(IReadOnlyList<uint> slideIds) =>
-        Apply("Folie zurücksetzen", presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
+        Apply(T("Folie zurücksetzen", "Reset Slide"), presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
         {
             var shapes = slide.Shapes.Select(shape => shape switch
             {
@@ -273,7 +273,7 @@ public sealed partial class EditingSession
     public string AddSection(string name, uint firstSlideId)
     {
         var id = Guid.NewGuid().ToString("B").ToUpperInvariant();
-        Apply("Abschnitt hinzufügen", presentation =>
+        Apply(T("Abschnitt hinzufügen", "Add Section"), presentation =>
         {
             var index = presentation.IndexOf(firstSlideId);
             if (index < 0)
@@ -310,7 +310,7 @@ public sealed partial class EditingSession
     }
 
     public void RenameSection(string sectionId, string name) =>
-        Apply("Abschnitt umbenennen", presentation =>
+        Apply(T("Abschnitt umbenennen", "Rename Section"), presentation =>
         {
             var index = presentation.Sections.FindIndex(section => section.Id == sectionId);
             return index < 0 || presentation.Sections[index].Name == name ? presentation : presentation with { Sections = presentation.Sections.SetItem(index, presentation.Sections[index] with { Name = name }) };
@@ -327,7 +327,7 @@ public sealed partial class EditingSession
 
         if (withSlides && section.SlideIds.Count < Presentation.SlideCount)
         {
-            Group("Abschnitt und Folien entfernen", () =>
+            Group(T("Abschnitt und Folien entfernen", "Remove Section & Slides"), () =>
             {
                 DeleteSlides(section.SlideIds);
                 RemoveSection(sectionId);
@@ -335,7 +335,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Apply("Abschnitt entfernen", presentation =>
+        Apply(T("Abschnitt entfernen", "Remove Section"), presentation =>
         {
             var sections = presentation.Sections.ToList();
             var index = sections.FindIndex(item => item.Id == sectionId);
@@ -360,7 +360,7 @@ public sealed partial class EditingSession
 
     /// <summary>Moves a section (with its slides) to position <paramref name="index"/> among the sections.</summary>
     public void MoveSection(string sectionId, int index) =>
-        Apply("Abschnitt verschieben", presentation =>
+        Apply(T("Abschnitt verschieben", "Move Section"), presentation =>
         {
             var sections = presentation.Sections.ToList();
             var from = sections.FindIndex(section => section.Id == sectionId);
@@ -389,12 +389,12 @@ public sealed partial class EditingSession
 
         var remaining = section.SlideIds.Where(id => !slideIds.Contains(id)).ToList();
         var anchor = remaining.Count > 0 ? remaining[^1] : (uint?)null;
-        Group("In Abschnitt verschieben", () =>
+        Group(T("In Abschnitt verschieben", "Move to Section"), () =>
         {
             var index = anchor is { } last ? Presentation.Slides.Where(slide => !slideIds.Contains(slide.Id)).ToList().FindIndex(slide => slide.Id == last) + 1
                 : Presentation.Sections.TakeWhile(item => item.Id != sectionId).Sum(item => item.SlideIds.Count(id => !slideIds.Contains(id)));
             MoveSlides(slideIds, index);
-            Apply("In Abschnitt verschieben", presentation => presentation with
+            Apply(T("In Abschnitt verschieben", "Move to Section"), presentation => presentation with
             {
                 Sections = presentation.Sections.Select(item => item.Id == sectionId
                     ? item with { SlideIds = item.SlideIds.RemoveAll(slideIds.Contains).AddRange(slideIds.Where(id => presentation.FindSlide(id) is not null)) }

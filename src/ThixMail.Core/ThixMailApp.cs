@@ -26,7 +26,7 @@ public static class ThixMailApp
         "E-Mail mit IMAP und SMTP – offline lesen, schreiben und ordnen.",
         [
             new DocumentType(".eml", "ThixMail.Message", "E-Mail-Nachricht", DocumentTypeSupport.Supported, IsDefault: false,
-                MimeType: "message/rfc822", MacTypeIdentifier: "com.apple.mail.email"),
+                MimeType: "message/rfc822", MacTypeIdentifier: "com.apple.mail.email") { EnglishDescription = "Email Message" },
         ])
     {
         Kind = OfficeAppKind.Workspace,
@@ -35,9 +35,16 @@ public static class ThixMailApp
         // "Anwendung ins Tray minimieren" on by default (and the start at sign-in, installer.json): new mail must arrive – closing the window leaves
         // ThixMail fetching in the tray, it reports new mail and sends what waits in the outbox
         MinimizeToTrayDefault = true,
+        EnglishDescription = "Email with IMAP and SMTP – read, write and organize offline.",
         UntitledBaseName = "E-Mail",
+        EnglishUntitledBaseName = "Email",
         CloudAppId = MatCloud.Contract.CloudApps.Mail,
         CloudPurpose = "Ihren Kalender, Ihre Kontakte und Ihre E-Mail-Einstellungen auf allen Geräten abzugleichen – mit ThixCalendar und ThixContacts",
+        EnglishCloudPurpose = "sync your calendar, your contacts and your email settings on all your devices – with ThixCalendar and ThixContacts",
+        EnglishCloudIntro = "With MatCloud, ThixMail syncs your calendar, your contacts and your email settings (accounts without passwords, signatures, rules, " +
+                            "templates, categories) between your computers – the same appointments as ThixCalendar, the same contacts as ThixContacts. Without signing in, " +
+                            "ThixMail works on this computer only; your emails are never stored in MatCloud.",
+        EnglishCloudSignedInText = "Signed in. Calendar, contacts and settings are being synced now – what was only on this computer so far is added.",
         CloudIntro = "Mit MatCloud gleicht ThixMail Ihren Kalender, Ihre Kontakte und Ihre E-Mail-Einstellungen (Konten ohne Kennwörter, Signaturen, Regeln, " +
                      "Vorlagen, Kategorien) zwischen Ihren Computern ab – dieselben Termine wie ThixCalendar, dieselben Kontakte wie ThixContacts. Ohne Anmeldung " +
                      "arbeitet ThixMail nur auf diesem Computer; Ihre E-Mails liegen nie in der MatCloud.",

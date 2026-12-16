@@ -33,92 +33,92 @@ public static class MailCommands
         bool HasOwnFolder() => Open() && window.Editor is MailEditor { CurrentFolder.Role: FolderRole.None };
         var commands = new OfficeCommandRegistry(); // gathered here, then registered on the window for the view "E-Mail" (see the end)
 
-        commands.Add(new OfficeCommand(MailCommandIds.NewMail, "Neue E-Mail", () => NewMailAsync(window))
+        commands.Add(new OfficeCommand(MailCommandIds.NewMail, T("Neue E-Mail", "New Email"), () => NewMailAsync(window))
         {
             Icon = "mail",
             Shortcut = "Ctrl+N",
-            Description = "Schreibt eine neue E-Mail in einem eigenen Fenster.",
-            Keywords = ["neu", "schreiben", "verfassen", "nachricht", "mail"],
+            Description = T("Schreibt eine neue E-Mail in einem eigenen Fenster.", "Writes a new email in a window of its own."),
+            Keywords = IsGerman ? ["neu", "schreiben", "verfassen", "nachricht", "mail"] : ["new", "write", "compose", "message", "mail"],
             CanExecute = HasAccount,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Reply, "Antworten", () => ReplyAsync(window, DraftOrigin.Reply))
+        commands.Add(new OfficeCommand(MailCommandIds.Reply, T("Antworten", "Reply"), () => ReplyAsync(window, DraftOrigin.Reply))
         {
             Icon = "back",
             Shortcut = "Ctrl+R",
-            Description = "Antwortet dem Absender der ausgewählten Nachricht.",
-            Keywords = ["antwort", "reply", "zurückschreiben"],
+            Description = T("Antwortet dem Absender der ausgewählten Nachricht.", "Replies to the sender of the selected message."),
+            Keywords = IsGerman ? ["antwort", "reply", "zurückschreiben"] : ["reply", "answer", "respond"],
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.ReplyAll, "Allen antworten", () => ReplyAsync(window, DraftOrigin.ReplyAll))
+        commands.Add(new OfficeCommand(MailCommandIds.ReplyAll, T("Allen antworten", "Reply All"), () => ReplyAsync(window, DraftOrigin.ReplyAll))
         {
             Icon = "users",
             Shortcut = "Ctrl+Shift+R",
-            Description = "Antwortet dem Absender und allen anderen Empfängern.",
-            Keywords = ["antwort", "alle", "reply all"],
+            Description = T("Antwortet dem Absender und allen anderen Empfängern.", "Replies to the sender and all other recipients."),
+            Keywords = IsGerman ? ["antwort", "alle", "reply all"] : ["reply", "all", "reply all"],
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Forward, "Weiterleiten", () => ReplyAsync(window, DraftOrigin.Forward))
+        commands.Add(new OfficeCommand(MailCommandIds.Forward, T("Weiterleiten", "Forward"), () => ReplyAsync(window, DraftOrigin.Forward))
         {
             Icon = "arrow-right",
             Shortcut = "Ctrl+F",
             MacShortcut = "Ctrl+J",
-            Description = "Leitet die ausgewählte Nachricht mit ihren Anlagen weiter.",
-            Keywords = ["weiterleiten", "forward", "senden an"],
+            Description = T("Leitet die ausgewählte Nachricht mit ihren Anlagen weiter.", "Forwards the selected message with its attachments."),
+            Keywords = IsGerman ? ["weiterleiten", "forward", "senden an"] : ["forward", "send to", "pass on"],
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Delete, "Löschen", () => DeleteAsync(window, Editor(), Editor().SelectedIds))
+        commands.Add(new OfficeCommand(MailCommandIds.Delete, T("Löschen", "Delete"), () => DeleteAsync(window, Editor(), Editor().SelectedIds))
         {
             Icon = "trash",
             Shortcut = "Delete",
             MacShortcut = "Ctrl+Back",
-            Description = "Verschiebt die ausgewählten Nachrichten nach „Gelöschte Elemente“ – „Rückgängig“ holt sie zurück.",
-            Keywords = ["entfernen", "papierkorb", "weg"],
+            Description = T("Verschiebt die ausgewählten Nachrichten nach „Gelöschte Elemente“ – „Rückgängig“ holt sie zurück.", "Moves the selected messages to “Deleted Items” – “Undo” brings them back."),
+            Keywords = IsGerman ? ["entfernen", "papierkorb", "weg"] : ["remove", "trash", "delete"],
             CanExecute = HasSome,
             YieldsToTextField = true,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Archive, "Archivieren", () => Editor().Run(() =>
+        commands.Add(new OfficeCommand(MailCommandIds.Archive, T("Archivieren", "Archive"), () => Editor().Run(() =>
         {
             var editor = Editor();
             var ids = editor.SelectedIds;
             editor.Session.Archive(ids);
-            window.ShowMessage(ids.Count == 1 ? "1 Element wurde archiviert." : $"{ids.Count} Elemente wurden archiviert.", InfoSeverity.Info, isClosable: true, "Rückgängig", () => window.Document.Undo());
+            window.ShowMessage(ids.Count == 1 ? T("1 Element wurde archiviert.", "1 item was archived.") : F("{0} Elemente wurden archiviert.", "{0} items were archived.", ids.Count), InfoSeverity.Info, isClosable: true, T("Rückgängig", "Undo"), () => window.Document.Undo());
         }))
         {
             Icon = "archive",
             Shortcut = "Back",
-            Description = "Verschiebt die ausgewählten Nachrichten in den Ordner „Archiv“ des Kontos.",
-            Keywords = ["archiv", "ablegen", "aufräumen"],
+            Description = T("Verschiebt die ausgewählten Nachrichten in den Ordner „Archiv“ des Kontos.", "Moves the selected messages to the account’s “Archive” folder."),
+            Keywords = IsGerman ? ["archiv", "ablegen", "aufräumen"] : ["archive", "file", "clean up"],
             CanExecute = HasSome,
             YieldsToTextField = true,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Move, "Verschieben", () => MoveAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.Move, T("Verschieben", "Move"), () => MoveAsync(window, Editor()))
         {
             Icon = "folder",
             Shortcut = "Ctrl+Shift+V",
             MacShortcut = "Ctrl+Shift+M",
-            Description = "Verschiebt die ausgewählten Nachrichten in einen anderen Ordner (auch per Ziehen auf den Ordner).",
-            Keywords = ["verschieben", "ordner", "ablegen"],
+            Description = T("Verschiebt die ausgewählten Nachrichten in einen anderen Ordner (auch per Ziehen auf den Ordner).", "Moves the selected messages to another folder (also by dragging them onto the folder)."),
+            Keywords = IsGerman ? ["verschieben", "ordner", "ablegen"] : ["move", "folder", "file"],
             CanExecute = HasSome,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.MarkRead, "Als gelesen markieren", () => Editor().Run(() => Editor().Session.SetRead(Editor().SelectedIds, true)))
+        commands.Add(new OfficeCommand(MailCommandIds.MarkRead, T("Als gelesen markieren", "Mark as Read"), () => Editor().Run(() => Editor().Session.SetRead(Editor().SelectedIds, true)))
         {
             Icon = "check",
             Shortcut = "Ctrl+Q",
             MacShortcut = "Ctrl+T",
-            Description = "Markiert die ausgewählten Nachrichten als gelesen.",
-            Keywords = ["gelesen", "markieren"],
+            Description = T("Markiert die ausgewählten Nachrichten als gelesen.", "Marks the selected messages as read."),
+            Keywords = IsGerman ? ["gelesen", "markieren"] : ["read", "mark"],
             CanExecute = HasSome,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.MarkUnread, "Als ungelesen markieren", () => Editor().Run(() => Editor().Session.SetRead(Editor().SelectedIds, false)))
+        commands.Add(new OfficeCommand(MailCommandIds.MarkUnread, T("Als ungelesen markieren", "Mark as Unread"), () => Editor().Run(() => Editor().Session.SetRead(Editor().SelectedIds, false)))
         {
             Icon = "mail",
             Shortcut = "Ctrl+U",
             MacShortcut = "Ctrl+Shift+T",
-            Description = "Markiert die ausgewählten Nachrichten als ungelesen.",
-            Keywords = ["ungelesen", "neu", "markieren"],
+            Description = T("Markiert die ausgewählten Nachrichten als ungelesen.", "Marks the selected messages as unread."),
+            Keywords = IsGerman ? ["ungelesen", "neu", "markieren"] : ["unread", "new", "mark"],
             CanExecute = HasSome,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.ToggleRead, "Ungelesen/Gelesen", () => Editor().Run(() =>
+        commands.Add(new OfficeCommand(MailCommandIds.ToggleRead, T("Ungelesen/Gelesen", "Unread/Read"), () => Editor().Run(() =>
         {
             var editor = Editor();
             var headers = editor.Document.Store.Headers(editor.SelectedIds);
@@ -126,11 +126,11 @@ public static class MailCommands
         }))
         {
             Icon = "mail",
-            Description = "Markiert die ausgewählten Nachrichten als gelesen oder ungelesen.",
-            Keywords = ["gelesen", "ungelesen"],
+            Description = T("Markiert die ausgewählten Nachrichten als gelesen oder ungelesen.", "Marks the selected messages as read or unread."),
+            Keywords = IsGerman ? ["gelesen", "ungelesen"] : ["read", "unread"],
             CanExecute = HasSome,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Flag, "Zur Nachverfolgung", () => Editor().Run(() =>
+        commands.Add(new OfficeCommand(MailCommandIds.Flag, T("Zur Nachverfolgung", "Follow Up"), () => Editor().Run(() =>
         {
             var editor = Editor();
             var headers = editor.Document.Store.Headers(editor.SelectedIds);
@@ -140,227 +140,227 @@ public static class MailCommands
             Icon = "pin",
             Shortcut = "Insert",
             MacShortcut = "Ctrl+Shift+G",
-            Description = "Kennzeichnet die ausgewählten Nachrichten zur Nachverfolgung – oder nimmt die Kennzeichnung weg.",
-            Keywords = ["kennzeichnen", "flagge", "markieren", "wichtig", "nachverfolgung"],
+            Description = T("Kennzeichnet die ausgewählten Nachrichten zur Nachverfolgung – oder nimmt die Kennzeichnung weg.", "Flags the selected messages for follow-up – or clears the flag."),
+            Keywords = IsGerman ? ["kennzeichnen", "flagge", "markieren", "wichtig", "nachverfolgung"] : ["flag", "mark", "important", "follow up"],
             CanExecute = HasSome,
             IsChecked = () => window.Editor is MailEditor { Current.IsFlagged: true },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Categorize, "Kategorisieren", () => CategorizeAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.Categorize, T("Kategorisieren", "Categorize"), () => CategorizeAsync(window, Editor()))
         {
             Icon = "tag",
-            Description = "Gibt den ausgewählten Nachrichten eine Kategorie – oder nimmt sie wieder weg.",
-            Keywords = ["kategorie", "farbe", "markieren", "schlagwort"],
+            Description = T("Gibt den ausgewählten Nachrichten eine Kategorie – oder nimmt sie wieder weg.", "Gives the selected messages a category – or takes it away again."),
+            Keywords = IsGerman ? ["kategorie", "farbe", "markieren", "schlagwort"] : ["category", "color", "mark", "tag"],
             CanExecute = HasSome,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Search, "Suchen", () => Editor().FocusSearch())
+        commands.Add(new OfficeCommand(MailCommandIds.Search, T("Suchen", "Search"), () => Editor().FocusSearch())
         {
             Icon = "search",
             Shortcut = "Ctrl+E",
             MacShortcut = "Ctrl+Alt+F",
-            Description = "Sucht in Betreff, Absender, Empfängern und Text – im Ordner oder in allen Ordnern.",
-            Keywords = ["suchen", "finden", "filter"],
+            Description = T("Sucht in Betreff, Absender, Empfängern und Text – im Ordner oder in allen Ordnern.", "Searches subject, sender, recipients and text – in the folder or in all folders."),
+            Keywords = IsGerman ? ["suchen", "finden", "filter"] : ["search", "find", "filter"],
         });
-        commands.Add(new OfficeCommand("mail.searchF3", "Suchen (F3)", () => Editor().FocusSearch()) { Icon = "search", Shortcut = "F3", IsSearchable = false });
-        commands.Add(new OfficeCommand(MailCommandIds.Copy, "Kopieren", () => CopyAsync(window, Editor()))
+        commands.Add(new OfficeCommand("mail.searchF3", T("Suchen (F3)", "Search (F3)"), () => Editor().FocusSearch()) { Icon = "search", Shortcut = "F3", IsSearchable = false });
+        commands.Add(new OfficeCommand(MailCommandIds.Copy, T("Kopieren", "Copy"), () => CopyAsync(window, Editor()))
         {
             Icon = "copy",
             Shortcut = "Ctrl+C",
-            Description = "Kopiert den markierten Text der Nachricht.",
+            Description = T("Kopiert den markierten Text der Nachricht.", "Copies the selected text of the message."),
             YieldsToTextField = true,
             IsSearchable = false,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.SelectAll, "Alle auswählen", () => Editor().List.SelectAll())
+        commands.Add(new OfficeCommand(MailCommandIds.SelectAll, T("Alle auswählen", "Select All"), () => Editor().List.SelectAll())
         {
             Icon = "check-square",
             Shortcut = "Ctrl+A",
             YieldsToTextField = true,
             IsSearchable = false,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.OpenMessage, "Öffnen", () => OpenMessageAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.OpenMessage, T("Öffnen", "Open"), () => OpenMessageAsync(window, Editor()))
         {
             Icon = "external",
             Shortcut = "Ctrl+O",
-            Description = "Öffnet die ausgewählte Nachricht in einem eigenen Fenster (ein Entwurf öffnet sich zum Bearbeiten).",
+            Description = T("Öffnet die ausgewählte Nachricht in einem eigenen Fenster (ein Entwurf öffnet sich zum Bearbeiten).", "Opens the selected message in a window of its own (a draft opens for editing)."),
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.SaveAs, "Speichern unter", () => SaveAsAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.SaveAs, T("Speichern unter", "Save As"), () => SaveAsAsync(window, Editor()))
         {
             Icon = "save-as",
             Shortcut = "F12",
             MacShortcut = "Ctrl+Shift+S",
-            Description = "Speichert die ausgewählte Nachricht als .eml-Datei.",
-            Keywords = ["speichern", "eml", "datei", "exportieren"],
+            Description = T("Speichert die ausgewählte Nachricht als .eml-Datei.", "Saves the selected message as an .eml file."),
+            Keywords = IsGerman ? ["speichern", "eml", "datei", "exportieren"] : ["save", "eml", "file", "export"],
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Print, "Drucken", () => window.ShowBackstage(MailPrintPage.PageId))
+        commands.Add(new OfficeCommand(MailCommandIds.Print, T("Drucken", "Print"), () => window.ShowBackstage(MailPrintPage.PageId))
         {
             Icon = "print",
             Shortcut = "Ctrl+P",
-            Description = "Druckt die ausgewählte Nachricht – in der Ansicht Kalender den Kalender (Tages-, Wochen- oder Monatsformat).",
-            Keywords = ["drucken", "pdf", "papier", "kalender"],
+            Description = T("Druckt die ausgewählte Nachricht – in der Ansicht Kalender den Kalender (Tages-, Wochen- oder Monatsformat).", "Prints the selected message – in the Calendar view the calendar (daily, weekly or monthly style)."),
+            Keywords = IsGerman ? ["drucken", "pdf", "papier", "kalender"] : ["print", "pdf", "paper", "calendar"],
             CanExecute = () => HasOne() || window.Editor is MailEditor { ActiveView: MailArea.Calendar, CalendarView: not null },
         });
 
         // Senden/Empfangen
-        commands.Add(new OfficeCommand(MailCommandIds.SendReceive, "Alle Ordner senden/empfangen", () => Editor().Run(() => Editor().Document.SendReceiveAll()))
+        commands.Add(new OfficeCommand(MailCommandIds.SendReceive, T("Alle Ordner senden/empfangen", "Send/Receive All Folders"), () => Editor().Run(() => Editor().Document.SendReceiveAll()))
         {
             Icon = "refresh",
             Shortcut = "F9",
             MacShortcut = "Ctrl+K",
-            Description = "Sendet den Postausgang und holt neue Nachrichten in allen Ordnern aller Konten.",
-            Keywords = ["senden", "empfangen", "abrufen", "aktualisieren", "synchronisieren"],
+            Description = T("Sendet den Postausgang und holt neue Nachrichten in allen Ordnern aller Konten.", "Sends the Outbox and gets new messages in all folders of all accounts."),
+            Keywords = IsGerman ? ["senden", "empfangen", "abrufen", "aktualisieren", "synchronisieren"] : ["send", "receive", "get", "refresh", "sync"],
             CanExecute = () => HasAccount() && !Editor().Document.IsWorkingOffline,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.WorkOffline, "Offline arbeiten", () => Editor().Document.SetWorkingOfflineAsync(!Editor().Document.IsWorkingOffline))
+        commands.Add(new OfficeCommand(MailCommandIds.WorkOffline, T("Offline arbeiten", "Work Offline"), () => Editor().Document.SetWorkingOfflineAsync(!Editor().Document.IsWorkingOffline))
         {
             Icon = "power",
-            Description = "Trennt alle Verbindungen. Was Sie tun und senden, wartet, bis Sie wieder online arbeiten.",
-            Keywords = ["offline", "online", "verbindung", "trennen"],
+            Description = T("Trennt alle Verbindungen. Was Sie tun und senden, wartet, bis Sie wieder online arbeiten.", "Disconnects all connections. What you do and send waits until you work online again."),
+            Keywords = IsGerman ? ["offline", "online", "verbindung", "trennen"] : ["offline", "online", "connection", "disconnect"],
             IsChecked = () => window.Editor is MailEditor { Document.IsWorkingOffline: true },
         });
 
         // Ordner
-        commands.Add(new OfficeCommand(MailCommandIds.NewFolder, "Neuer Ordner", () => NewFolderAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.NewFolder, T("Neuer Ordner", "New Folder"), () => NewFolderAsync(window, Editor()))
         {
             Icon = "folder-open",
-            Description = "Legt einen Ordner im gewählten Ordner (oder im Konto) an.",
-            Keywords = ["ordner", "neu", "anlegen"],
+            Description = T("Legt einen Ordner im gewählten Ordner (oder im Konto) an.", "Creates a folder in the selected folder (or in the account)."),
+            Keywords = IsGerman ? ["ordner", "neu", "anlegen"] : ["folder", "new", "create"],
             CanExecute = () => Open() && window.Editor is MailEditor { CurrentNode.AccountId: not null },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.RenameFolder, "Ordner umbenennen", () => RenameFolderAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.RenameFolder, T("Ordner umbenennen", "Rename Folder"), () => RenameFolderAsync(window, Editor()))
         {
             Icon = "edit",
-            Description = "Gibt dem gewählten Ordner einen neuen Namen.",
-            Keywords = ["ordner", "umbenennen", "name"],
+            Description = T("Gibt dem gewählten Ordner einen neuen Namen.", "Gives the selected folder a new name."),
+            Keywords = IsGerman ? ["ordner", "umbenennen", "name"] : ["folder", "rename", "name"],
             CanExecute = HasOwnFolder,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.DeleteFolder, "Ordner löschen", () => DeleteFolderAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.DeleteFolder, T("Ordner löschen", "Delete Folder"), () => DeleteFolderAsync(window, Editor()))
         {
             Icon = "trash",
-            Description = "Löscht den gewählten Ordner mit seinen Nachrichten.",
-            Keywords = ["ordner", "löschen", "entfernen"],
+            Description = T("Löscht den gewählten Ordner mit seinen Nachrichten.", "Deletes the selected folder with its messages."),
+            Keywords = IsGerman ? ["ordner", "löschen", "entfernen"] : ["folder", "delete", "remove"],
             CanExecute = HasOwnFolder,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.MarkAllRead, "Alle als gelesen markieren", () => Editor().Run(() => Editor().Session.MarkAllRead(Editor().CurrentFolder!.Id)))
+        commands.Add(new OfficeCommand(MailCommandIds.MarkAllRead, T("Alle als gelesen markieren", "Mark All as Read"), () => Editor().Run(() => Editor().Session.MarkAllRead(Editor().CurrentFolder!.Id)))
         {
             Icon = "check-circle",
-            Description = "Markiert alle Nachrichten des Ordners als gelesen.",
-            Keywords = ["alle", "gelesen", "ordner"],
+            Description = T("Markiert alle Nachrichten des Ordners als gelesen.", "Marks all messages of the folder as read."),
+            Keywords = IsGerman ? ["alle", "gelesen", "ordner"] : ["all", "read", "folder"],
             CanExecute = HasFolder,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.EmptyFolder, "Ordner leeren", () => EmptyFolderAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.EmptyFolder, T("Ordner leeren", "Empty Folder"), () => EmptyFolderAsync(window, Editor()))
         {
             Icon = "broom",
-            Description = "Löscht alle Nachrichten des Ordners endgültig (etwa „Gelöschte Elemente“).",
-            Keywords = ["leeren", "papierkorb", "endgültig"],
+            Description = T("Löscht alle Nachrichten des Ordners endgültig (etwa „Gelöschte Elemente“).", "Permanently deletes all messages of the folder (such as “Deleted Items”)."),
+            Keywords = IsGerman ? ["leeren", "papierkorb", "endgültig"] : ["empty", "trash", "permanently"],
             CanExecute = HasFolder,
         });
 
         // Ansicht
-        commands.Add(new OfficeCommand(MailCommandIds.PaneRight, "Rechts", () => Editor().Pane = ReadingPanePosition.Right)
+        commands.Add(new OfficeCommand(MailCommandIds.PaneRight, T("Rechts", "Right"), () => Editor().Pane = ReadingPanePosition.Right)
         {
             Icon = "columns",
-            Description = "Zeigt den Lesebereich rechts neben der Liste.",
-            Keywords = ["lesebereich", "rechts", "vorschau"],
+            Description = T("Zeigt den Lesebereich rechts neben der Liste.", "Shows the reading pane to the right of the list."),
+            Keywords = IsGerman ? ["lesebereich", "rechts", "vorschau"] : ["reading pane", "right", "preview"],
             IsChecked = () => window.Editor is MailEditor { Pane: ReadingPanePosition.Right },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.PaneBottom, "Unten", () => Editor().Pane = ReadingPanePosition.Bottom)
+        commands.Add(new OfficeCommand(MailCommandIds.PaneBottom, T("Unten", "Bottom"), () => Editor().Pane = ReadingPanePosition.Bottom)
         {
             Icon = "layers",
-            Description = "Zeigt den Lesebereich unter der Liste.",
-            Keywords = ["lesebereich", "unten", "vorschau"],
+            Description = T("Zeigt den Lesebereich unter der Liste.", "Shows the reading pane below the list."),
+            Keywords = IsGerman ? ["lesebereich", "unten", "vorschau"] : ["reading pane", "bottom", "preview"],
             IsChecked = () => window.Editor is MailEditor { Pane: ReadingPanePosition.Bottom },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.PaneOff, "Aus", () => Editor().Pane = ReadingPanePosition.Off)
+        commands.Add(new OfficeCommand(MailCommandIds.PaneOff, T("Aus", "Off"), () => Editor().Pane = ReadingPanePosition.Off)
         {
             Icon = "eye-off",
-            Description = "Blendet den Lesebereich aus (Nachrichten öffnen sich mit Doppelklick).",
-            Keywords = ["lesebereich", "aus", "ausblenden"],
+            Description = T("Blendet den Lesebereich aus (Nachrichten öffnen sich mit Doppelklick).", "Hides the reading pane (messages open with a double-click)."),
+            Keywords = IsGerman ? ["lesebereich", "aus", "ausblenden"] : ["reading pane", "off", "hide"],
             IsChecked = () => window.Editor is MailEditor { Pane: ReadingPanePosition.Off },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.Conversations, "Als Unterhaltungen anzeigen", () => Editor().SetConversations(!Editor().ShowsConversations))
+        commands.Add(new OfficeCommand(MailCommandIds.Conversations, T("Als Unterhaltungen anzeigen", "Show as Conversations"), () => Editor().SetConversations(!Editor().ShowsConversations))
         {
             Icon = "message-square",
-            Description = "Fasst Nachrichten mit demselben Gesprächsverlauf zu einer Zeile zusammen.",
-            Keywords = ["unterhaltung", "konversation", "thread", "gruppieren"],
+            Description = T("Fasst Nachrichten mit demselben Gesprächsverlauf zu einer Zeile zusammen.", "Groups messages of the same conversation into one row."),
+            Keywords = IsGerman ? ["unterhaltung", "konversation", "thread", "gruppieren"] : ["conversation", "thread", "group"],
             IsChecked = () => window.Editor is MailEditor { ShowsConversations: true },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.DensityCompact, "Kompakt", () => Editor().SetCompact(true))
+        commands.Add(new OfficeCommand(MailCommandIds.DensityCompact, T("Kompakt", "Compact"), () => Editor().SetCompact(true))
         {
             Icon = "list",
-            Description = "Zeigt mehr Nachrichten auf einmal (ohne Vorschautext).",
-            Keywords = ["dichte", "kompakt", "eng"],
+            Description = T("Zeigt mehr Nachrichten auf einmal (ohne Vorschautext).", "Shows more messages at once (without preview text)."),
+            Keywords = IsGerman ? ["dichte", "kompakt", "eng"] : ["density", "compact", "tight"],
             IsChecked = () => window.Editor is MailEditor { IsCompact: true },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.DensityComfortable, "Geräumig", () => Editor().SetCompact(false))
+        commands.Add(new OfficeCommand(MailCommandIds.DensityComfortable, T("Geräumig", "Roomy"), () => Editor().SetCompact(false))
         {
             Icon = "list-checks",
-            Description = "Zeigt zu jeder Nachricht die ersten Worte des Textes.",
-            Keywords = ["dichte", "geräumig", "vorschau"],
+            Description = T("Zeigt zu jeder Nachricht die ersten Worte des Textes.", "Shows the first words of the text for every message."),
+            Keywords = IsGerman ? ["dichte", "geräumig", "vorschau"] : ["density", "roomy", "preview"],
             IsChecked = () => window.Editor is MailEditor { IsCompact: false },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.FolderPane, "Ordnerbereich", () => Editor().SetFolderPane(!Editor().ShowsFolderPane))
+        commands.Add(new OfficeCommand(MailCommandIds.FolderPane, T("Ordnerbereich", "Folder Pane"), () => Editor().SetFolderPane(!Editor().ShowsFolderPane))
         {
             Icon = "sidebar",
-            Description = "Blendet den Ordnerbereich ein oder aus.",
-            Keywords = ["ordnerbereich", "navigation", "seitenleiste"],
+            Description = T("Blendet den Ordnerbereich ein oder aus.", "Shows or hides the folder pane."),
+            Keywords = IsGerman ? ["ordnerbereich", "navigation", "seitenleiste"] : ["folder pane", "navigation", "sidebar"],
             IsChecked = () => window.Editor is MailEditor { ShowsFolderPane: true },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.LoadImages, "Bilder laden", () => Editor().LoadImagesAsync(always: false))
+        commands.Add(new OfficeCommand(MailCommandIds.LoadImages, T("Bilder laden", "Download Pictures"), () => Editor().LoadImagesAsync(always: false))
         {
             Icon = "image",
-            Description = "Lädt die blockierten Bilder dieser Nachricht aus dem Internet.",
-            Keywords = ["bilder", "laden", "blockiert", "extern"],
+            Description = T("Lädt die blockierten Bilder dieser Nachricht aus dem Internet.", "Downloads the blocked pictures of this message from the internet."),
+            Keywords = IsGerman ? ["bilder", "laden", "blockiert", "extern"] : ["pictures", "download", "blocked", "external"],
             CanExecute = () => window.Editor is MailEditor { Reader.ShowsImagesBar: true },
         });
-        commands.Add(new OfficeCommand(MailCommandIds.AddSenderToContacts, "Zu Kontakten hinzufügen", () => AddSenderAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.AddSenderToContacts, T("Zu Kontakten hinzufügen", "Add to Contacts"), () => AddSenderAsync(window, Editor()))
         {
             Icon = "user",
-            Description = "Legt den Absender der ausgewählten Nachricht als Kontakt an (Personen in der MatCloud).",
-            Keywords = ["kontakt", "absender", "adressbuch", "person", "speichern"],
+            Description = T("Legt den Absender der ausgewählten Nachricht als Kontakt an (Personen in der MatCloud).", "Adds the sender of the selected message as a contact (People in MatCloud)."),
+            Keywords = IsGerman ? ["kontakt", "absender", "adressbuch", "person", "speichern"] : ["contact", "sender", "address book", "person", "save"],
             CanExecute = () => HasOne() && Editor().Document.Pim.IsAvailable,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.NewFromTemplate, "Neue E-Mail aus Vorlage", () => NewFromTemplateAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.NewFromTemplate, T("Neue E-Mail aus Vorlage", "New Email from Template"), () => NewFromTemplateAsync(window, Editor()))
         {
             Icon = "template",
-            Description = "Beginnt eine neue Nachricht mit Betreff und Text einer Vorlage (Vorlagen speichern Sie im Nachrichtenfenster).",
-            Keywords = ["vorlage", "neu", "muster", "template"],
+            Description = T("Beginnt eine neue Nachricht mit Betreff und Text einer Vorlage (Vorlagen speichern Sie im Nachrichtenfenster).", "Starts a new message with the subject and text of a template (you save templates in the message window)."),
+            Keywords = IsGerman ? ["vorlage", "neu", "muster", "template"] : ["template", "new", "pattern"],
             CanExecute = () => HasAccount() && Editor().Document.Accounts.Templates.Count > 0,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.CreateRule, "Regel erstellen", () => CreateRuleAsync(window, Editor()))
+        commands.Add(new OfficeCommand(MailCommandIds.CreateRule, T("Regel erstellen", "Create Rule"), () => CreateRuleAsync(window, Editor()))
         {
             Icon = "filter",
-            Description = "Legt eine Regel nach dem Absender und dem Betreff der ausgewählten Nachricht an.",
-            Keywords = ["regel", "erstellen", "filter", "automatisch", "sortieren"],
+            Description = T("Legt eine Regel nach dem Absender und dem Betreff der ausgewählten Nachricht an.", "Creates a rule from the sender and subject of the selected message."),
+            Keywords = IsGerman ? ["regel", "erstellen", "filter", "automatisch", "sortieren"] : ["rule", "create", "filter", "automatic", "sort"],
             CanExecute = HasOne,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.ManageRules, "Regeln verwalten", () => window.ShowSettings(MailSettings.RulesTab))
+        commands.Add(new OfficeCommand(MailCommandIds.ManageRules, T("Regeln verwalten", "Manage Rules"), () => window.ShowSettings(MailSettings.RulesTab))
         {
             Icon = "list-checks",
-            Description = "Zeigt die Regeln: anlegen, ändern, ordnen, ein- und ausschalten.",
-            Keywords = ["regeln", "verwalten", "filter", "benachrichtigungen", "automatisch"],
+            Description = T("Zeigt die Regeln: anlegen, ändern, ordnen, ein- und ausschalten.", "Shows the rules: create, change, order, switch on and off."),
+            Keywords = IsGerman ? ["regeln", "verwalten", "filter", "benachrichtigungen", "automatisch"] : ["rules", "manage", "filter", "alerts", "automatic"],
             CanExecute = Open,
         });
-        commands.Add(new OfficeCommand(MailCommandIds.RunRules, "Regeln jetzt anwenden", () => Editor().Run(() =>
+        commands.Add(new OfficeCommand(MailCommandIds.RunRules, T("Regeln jetzt anwenden", "Run Rules Now"), () => Editor().Run(() =>
         {
             // the chosen folder, or – in Alle Posteingänge / a search folder – every Posteingang
             var folders = Editor().CurrentFolder is { } current ? [current.Id]
                 : Editor().Document.Accounts.Accounts.Select(a => Editor().Document.Store.FolderByRole(a.Id, FolderRole.Inbox)?.Id).OfType<long>().ToList();
             var changed = folders.Sum(id => Editor().Session.ApplyRulesNow(id));
-            window.ShowMessage(changed == 0 ? "Keine Nachricht in diesem Ordner passt zu einer Regel." : changed == 1 ? "Eine Nachricht wurde nach den Regeln geändert."
-                : $"{changed} Nachrichten wurden nach den Regeln geändert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage(changed == 0 ? T("Keine Nachricht in diesem Ordner passt zu einer Regel.", "No message in this folder matches a rule.") : changed == 1 ? T("Eine Nachricht wurde nach den Regeln geändert.", "One message was changed by the rules.")
+                : F("{0} Nachrichten wurden nach den Regeln geändert.", "{0} messages were changed by the rules.", changed), InfoSeverity.Success, isClosable: true);
         }))
         {
             Icon = "play",
-            Description = "Wendet die eingeschalteten Regeln auf alle Nachrichten des aktuellen Ordners an (rückgängig zu machen).",
-            Keywords = ["regeln", "anwenden", "ausführen", "jetzt"],
+            Description = T("Wendet die eingeschalteten Regeln auf alle Nachrichten des aktuellen Ordners an (rückgängig zu machen).", "Applies the rules that are on to all messages of the current folder (can be undone)."),
+            Keywords = IsGerman ? ["regeln", "anwenden", "ausführen", "jetzt"] : ["rules", "apply", "run", "now"],
             CanExecute = () => HasAccount() && Editor().Document.Accounts.Rules.Any(r => r.IsEnabled),
         });
-        commands.Add(new OfficeCommand(MailCommandIds.AddAccount, "Konto hinzufügen", () => window.ShowBackstage(AccountsPage.PageId))
+        commands.Add(new OfficeCommand(MailCommandIds.AddAccount, T("Konto hinzufügen", "Add Account"), () => window.ShowBackstage(AccountsPage.PageId))
         {
             Icon = "user",
-            Description = "Richtet ein E-Mail-Konto ein (IMAP und SMTP; die Einstellungen werden meist selbst gefunden).",
-            Keywords = ["konto", "einrichten", "imap", "smtp", "hinzufügen", "postfach"],
+            Description = T("Richtet ein E-Mail-Konto ein (IMAP und SMTP; die Einstellungen werden meist selbst gefunden).", "Sets up an email account (IMAP and SMTP; the settings are usually found by themselves)."),
+            Keywords = IsGerman ? ["konto", "einrichten", "imap", "smtp", "hinzufügen", "postfach"] : ["account", "set up", "imap", "smtp", "add", "mailbox"],
         });
 
         // The mail commands act while the view "E-Mail" is shown (Kalender and Personen have their own Strg+N, Entf, Strg+E …); accounts and offline
@@ -409,7 +409,7 @@ public static class MailCommands
 
         if (await dialog.ShowAsync(window))
         {
-            window.ShowMessage(existing is null ? $"„{header.From.Display}“ ist jetzt in Ihren Kontakten." : "Der Kontakt wurde gespeichert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage(existing is null ? F("„{0}“ ist jetzt in Ihren Kontakten.", "“{0}” is now in your contacts.", header.From.Display) : T("Der Kontakt wurde gespeichert.", "The contact was saved."), InfoSeverity.Success, isClosable: true);
         }
     }
 
@@ -508,7 +508,7 @@ public static class MailCommands
         var raw = await editor.Document.BodyAsync(header.Id, CancellationToken.None);
         if (raw is null)
         {
-            window.ShowMessage("Der Text dieser Nachricht ist nicht auf diesem Computer und der Mailserver ist nicht erreichbar.", InfoSeverity.Warning, isClosable: true);
+            window.ShowMessage(T("Der Text dieser Nachricht ist nicht auf diesem Computer und der Mailserver ist nicht erreichbar.", "The text of this message isn’t on this computer and the mail server can’t be reached."), InfoSeverity.Warning, isClosable: true);
             return;
         }
 
@@ -534,9 +534,9 @@ public static class MailCommands
         }
 
         if (editor.Session.DeletesForGood(ids)
-            && !await QuestionDialog.ConfirmAsync(window, "Endgültig löschen?",
-                ids.Count == 1 ? "Die Nachricht wird endgültig gelöscht und lässt sich nicht wiederherstellen." : $"{ids.Count} Nachrichten werden endgültig gelöscht und lassen sich nicht wiederherstellen.",
-                "Endgültig löschen", isDestructive: true))
+            && !await QuestionDialog.ConfirmAsync(window, T("Endgültig löschen?", "Delete permanently?"),
+                ids.Count == 1 ? T("Die Nachricht wird endgültig gelöscht und lässt sich nicht wiederherstellen.", "The message is deleted permanently and can’t be restored.") : F("{0} Nachrichten werden endgültig gelöscht und lassen sich nicht wiederherstellen.", "{0} messages are deleted permanently and can’t be restored.", ids.Count),
+                T("Endgültig löschen", "Delete permanently"), isDestructive: true))
         {
             return;
         }
@@ -546,7 +546,7 @@ public static class MailCommands
         var moved = ids.Count - forGood;
         if (moved > 0)
         {
-            window.ShowMessage(moved == 1 ? "1 Element wurde gelöscht." : $"{moved} Elemente wurden gelöscht.", InfoSeverity.Info, isClosable: true, "Rückgängig", () => window.Document.Undo());
+            window.ShowMessage(moved == 1 ? T("1 Element wurde gelöscht.", "1 item was deleted.") : F("{0} Elemente wurden gelöscht.", "{0} items were deleted.", moved), InfoSeverity.Info, isClosable: true, T("Rückgängig", "Undo"), () => window.Document.Undo());
         }
     }
 
@@ -598,7 +598,7 @@ public static class MailCommands
         var rules = editor.Document.Accounts.Rules;
         var template = new MailRule
         {
-            Name = $"Von {message.From.Display}",
+            Name = F("Von {0}", "From {0}", message.From.Display),
             AccountId = message.AccountId,
             FromContains = message.From.Address,
             Order = rules.Count == 0 ? 0 : rules.Max(r => r.Order) + 1,
@@ -606,7 +606,7 @@ public static class MailCommands
         var dialog = new RuleDialog(editor.Document, template, isNew: true);
         if (await dialog.ShowAsync(window) && dialog.Saved is { } saved)
         {
-            window.ShowMessage($"Die Regel „{saved.Name}“ gilt ab jetzt für neue Nachrichten.", InfoSeverity.Success, isClosable: true, "Jetzt anwenden",
+            window.ShowMessage(F("Die Regel „{0}“ gilt ab jetzt für neue Nachrichten.", "From now on the rule “{0}” applies to new messages.", saved.Name), InfoSeverity.Success, isClosable: true, T("Jetzt anwenden", "Run now"),
                 () => _ = window.Commands.ExecuteAsync(MailCommandIds.RunRules));
         }
     }
@@ -615,8 +615,8 @@ public static class MailCommands
     {
         var known = editor.Document.Accounts.Categories.Select(c => c.Name)
             .Union(editor.Document.Store.Headers(editor.SelectedIds).SelectMany(h => h.Categories), StringComparer.OrdinalIgnoreCase).ToList();
-        var hint = known.Count > 0 ? $"Vorhanden: {string.Join(", ", known)}" : "z. B. Projekt, Rechnung, Privat";
-        var name = await TextInputDialog.AskAsync(window, "Kategorisieren", $"Kategorie ({hint})", known.FirstOrDefault() ?? "", "Zuweisen/Entfernen");
+        var hint = known.Count > 0 ? F("Vorhanden: {0}", "Existing: {0}", string.Join(", ", known)) : T("z. B. Projekt, Rechnung, Privat", "e.g. Project, Invoice, Personal");
+        var name = await TextInputDialog.AskAsync(window, T("Kategorisieren", "Categorize"), F("Kategorie ({0})", "Category ({0})", hint), known.FirstOrDefault() ?? "", T("Zuweisen/Entfernen", "Assign/Remove"));
         if (string.IsNullOrWhiteSpace(name))
         {
             return;
@@ -650,11 +650,11 @@ public static class MailCommands
         var raw = await editor.Document.BodyAsync(header.Id, CancellationToken.None);
         if (raw is null)
         {
-            window.ShowMessage("Der Text dieser Nachricht ist nicht auf diesem Computer und der Mailserver ist nicht erreichbar.", InfoSeverity.Warning, isClosable: true);
+            window.ShowMessage(T("Der Text dieser Nachricht ist nicht auf diesem Computer und der Mailserver ist nicht erreichbar.", "The text of this message isn’t on this computer and the mail server can’t be reached."), InfoSeverity.Warning, isClosable: true);
             return;
         }
 
-        var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(window, EmlFiles.SuggestedName(header.Subject), SettingsService.SaveFolder, "E-Mail-Nachricht", ".eml");
+        var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(window, EmlFiles.SuggestedName(header.Subject), SettingsService.SaveFolder, T("E-Mail-Nachricht", "Email message"), ".eml");
         if (target is null)
         {
             return;
@@ -663,7 +663,7 @@ public static class MailCommands
         try
         {
             EmlFiles.Save(target, raw);
-            window.ShowMessage($"Die Nachricht wurde als „{Path.GetFileName(target)}“ gespeichert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage(F("Die Nachricht wurde als „{0}“ gespeichert.", "The message was saved as “{0}”.", Path.GetFileName(target)), InfoSeverity.Success, isClosable: true);
         }
         catch (BusinessException exception)
         {
@@ -682,7 +682,7 @@ public static class MailCommands
         string? error = null;
         while (true)
         {
-            var name = await TextInputDialog.AskAsync(window, "Neuer Ordner", "Name des Ordners", "", "Anlegen", error);
+            var name = await TextInputDialog.AskAsync(window, T("Neuer Ordner", "New Folder"), T("Name des Ordners", "Name of the folder"), "", T("Anlegen", "Create"), error);
             if (string.IsNullOrWhiteSpace(name))
             {
                 return;
@@ -711,7 +711,7 @@ public static class MailCommands
         string? error = null;
         while (true)
         {
-            var name = await TextInputDialog.AskAsync(window, "Ordner umbenennen", "Neuer Name", folder.Name, "Umbenennen", error);
+            var name = await TextInputDialog.AskAsync(window, T("Ordner umbenennen", "Rename Folder"), T("Neuer Name", "New name"), folder.Name, T("Umbenennen", "Rename"), error);
             if (string.IsNullOrWhiteSpace(name) || name == folder.Name)
             {
                 return;
@@ -732,7 +732,7 @@ public static class MailCommands
     private static async Task DeleteFolderAsync(OfficeWindow window, MailEditor editor)
     {
         if (editor.CurrentFolder is not { } folder
-            || !await QuestionDialog.ConfirmAsync(window, "Ordner löschen?", $"„{folder.DisplayName}“ wird mit allen Nachrichten und Unterordnern gelöscht – auch auf dem Mailserver.", "Ordner löschen", isDestructive: true))
+            || !await QuestionDialog.ConfirmAsync(window, T("Ordner löschen?", "Delete folder?"), F("„{0}“ wird mit allen Nachrichten und Unterordnern gelöscht – auch auf dem Mailserver.", "“{0}” is deleted with all messages and subfolders – also on the mail server.", folder.DisplayName), T("Ordner löschen", "Delete Folder"), isDestructive: true))
         {
             return;
         }
@@ -744,7 +744,7 @@ public static class MailCommands
     private static async Task EmptyFolderAsync(OfficeWindow window, MailEditor editor)
     {
         if (editor.CurrentFolder is not { } folder
-            || !await QuestionDialog.ConfirmAsync(window, "Ordner leeren?", $"Alle Nachrichten in „{folder.DisplayName}“ werden endgültig gelöscht.", "Ordner leeren", isDestructive: true))
+            || !await QuestionDialog.ConfirmAsync(window, T("Ordner leeren?", "Empty folder?"), F("Alle Nachrichten in „{0}“ werden endgültig gelöscht.", "All messages in “{0}” are deleted permanently.", folder.DisplayName), T("Ordner leeren", "Empty Folder"), isDestructive: true))
         {
             return;
         }
@@ -760,15 +760,15 @@ public sealed class MoveDialog : OfficeDialog
     private readonly Avalonia.Controls.ListBox _list;
 
     public MoveDialog(IReadOnlyList<MailFolder> folders, IReadOnlyDictionary<string, string>? accountNames = null)
-        : base("Elemente verschieben", 420)
+        : base(T("Elemente verschieben", "Move Items"), 420)
     {
         _folders = folders;
         string Label(MailFolder f) => (f.Path.Count(c => c == f.Delimiter) > 0 ? $"  {f.DisplayName}  ({f.Path})" : f.DisplayName)
                                       + (accountNames?.GetValueOrDefault(f.AccountId) is { } account ? $" – {account}" : "");
         _list = new Avalonia.Controls.ListBox { ItemsSource = folders.Select(Label).ToList(), MaxHeight = 320, SelectedIndex = folders.Count > 0 ? 0 : -1 };
-        Avalonia.Automation.AutomationProperties.SetName(_list, "Zielordner");
+        Avalonia.Automation.AutomationProperties.SetName(_list, T("Zielordner", "Destination folder"));
         _list.DoubleTapped += (_, _) => Confirm();
-        SetBody(Field("In den Ordner", _list));
+        SetBody(Field(T("In den Ordner", "To folder"), _list));
     }
 
     public MailFolder? Chosen { get; private set; }

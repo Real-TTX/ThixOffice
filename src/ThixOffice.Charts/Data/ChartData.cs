@@ -28,7 +28,7 @@ public interface IChartValueFormatter
 /// </summary>
 public sealed class SimpleChartFormatter(CultureInfo? culture = null) : IChartValueFormatter
 {
-    private readonly CultureInfo _culture = culture ?? CultureInfo.GetCultureInfo("de-DE");
+    private readonly CultureInfo _culture = culture ?? (IsGerman ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.DefaultThreadCurrentCulture ?? CultureInfo.CurrentCulture);
 
     public string Format(double value, string? formatCode)
     {
@@ -189,7 +189,7 @@ public static class ChartDataResolver
     }
 
     private static string NameOf(ChartSeries series, IChartDataSource? source) =>
-        TextOf(series.Name, source) is { Length: > 0 } name ? name : $"Datenreihe{series.Index + 1}";
+        TextOf(series.Name, source) is { Length: > 0 } name ? name : F("Datenreihe{0}", "Series{0}", series.Index + 1);
 
     private static double? Blank(double? value, ChartPlot plot, Chart chart)
     {

@@ -18,15 +18,15 @@ public static class ShapeCommands
     private const double PointsPerCm = 72 / 2.54;
 
     /// <summary>The shapes Einfügen › Formen offers (preset of the shared geometry, German name), in Word's order.</summary>
-    public static readonly IReadOnlyList<(string Preset, string Label)> Presets =
+    public static IReadOnlyList<(string Preset, string Label)> Presets =>
     [
-        ("rect", "Rechteck"), ("roundRect", "Abgerundetes Rechteck"), ("ellipse", "Ellipse"), ("triangle", "Gleichschenkliges Dreieck"),
-        ("rtTriangle", "Rechtwinkliges Dreieck"), ("diamond", "Raute"), ("pentagon", "Fünfeck"), ("hexagon", "Sechseck"), ("octagon", "Achteck"),
-        ("parallelogram", "Parallelogramm"), ("trapezoid", "Trapez"), ("can", "Zylinder"), ("cube", "Würfel"), ("heart", "Herz"), ("smileyFace", "Smiley"),
-        ("rightArrow", "Pfeil: nach rechts"), ("leftArrow", "Pfeil: nach links"), ("upArrow", "Pfeil: nach oben"), ("downArrow", "Pfeil: nach unten"),
-        ("leftRightArrow", "Pfeil: nach links und rechts"), ("chevron", "Pfeil: Chevron"), ("star5", "Stern: 5 Zacken"), ("star8", "Stern: 8 Zacken"),
-        ("wedgeRectCallout", "Sprechblase: rechteckig"), ("wedgeEllipseCallout", "Sprechblase: oval"),
-        ("flowChartProcess", "Flussdiagramm: Prozess"), ("flowChartDecision", "Flussdiagramm: Verzweigung"), ("flowChartTerminator", "Flussdiagramm: Grenzstelle"),
+        ("rect", T("Rechteck", "Rectangle")), ("roundRect", T("Abgerundetes Rechteck", "Rectangle: Rounded Corners")), ("ellipse", T("Ellipse", "Oval")), ("triangle", T("Gleichschenkliges Dreieck", "Isosceles Triangle")),
+        ("rtTriangle", T("Rechtwinkliges Dreieck", "Right Triangle")), ("diamond", T("Raute", "Diamond")), ("pentagon", T("Fünfeck", "Pentagon")), ("hexagon", T("Sechseck", "Hexagon")), ("octagon", T("Achteck", "Octagon")),
+        ("parallelogram", T("Parallelogramm", "Parallelogram")), ("trapezoid", T("Trapez", "Trapezoid")), ("can", T("Zylinder", "Cylinder")), ("cube", T("Würfel", "Cube")), ("heart", T("Herz", "Heart")), ("smileyFace", T("Smiley", "Smiley Face")),
+        ("rightArrow", T("Pfeil: nach rechts", "Arrow: Right")), ("leftArrow", T("Pfeil: nach links", "Arrow: Left")), ("upArrow", T("Pfeil: nach oben", "Arrow: Up")), ("downArrow", T("Pfeil: nach unten", "Arrow: Down")),
+        ("leftRightArrow", T("Pfeil: nach links und rechts", "Arrow: Left-Right")), ("chevron", T("Pfeil: Chevron", "Arrow: Chevron")), ("star5", T("Stern: 5 Zacken", "Star: 5 Points")), ("star8", T("Stern: 8 Zacken", "Star: 8 Points")),
+        ("wedgeRectCallout", T("Sprechblase: rechteckig", "Speech Bubble: Rectangle")), ("wedgeEllipseCallout", T("Sprechblase: oval", "Speech Bubble: Oval")),
+        ("flowChartProcess", T("Flussdiagramm: Prozess", "Flowchart: Process")), ("flowChartDecision", T("Flussdiagramm: Verzweigung", "Flowchart: Decision")), ("flowChartTerminator", T("Flussdiagramm: Grenzstelle", "Flowchart: Terminator")),
     ];
 
     public static void Add(OfficeWindow window)
@@ -37,7 +37,7 @@ public static class ShapeCommands
         ShapeInline? Shape() => Editor()?.Session.SelectedShape;
         var commands = window.Commands;
 
-        commands.Add(new OfficeValueCommand(WriteCommandIds.InsertShape, "Formen", OfficeValueKind.Choice, () => null, value =>
+        commands.Add(new OfficeValueCommand(WriteCommandIds.InsertShape, T("Formen", "Shapes"), OfficeValueKind.Choice, () => null, value =>
         {
             if (!string.IsNullOrEmpty(value))
             {
@@ -46,7 +46,7 @@ public static class ShapeCommands
         })
         {
             Icon = "shapes", CanExecute = HasEditor, Options = [.. Presets.Select(preset => preset.Preset)],
-            Description = "Zeichnet eine Form (Rechteck, Kreis, Pfeil, Stern …): wählen und auf der Seite aufziehen.", Keywords = ["form", "rechteck", "kreis", "pfeil", "stern", "zeichnen"],
+            Description = T("Zeichnet eine Form (Rechteck, Kreis, Pfeil, Stern …): wählen und auf der Seite aufziehen.", "Draws a shape (rectangle, circle, arrow, star …): choose it and drag it out on the page."), Keywords = IsGerman ? ["form", "rechteck", "kreis", "pfeil", "stern", "zeichnen"] : ["shape", "rectangle", "circle", "arrow", "star", "draw"],
         });
         foreach (var (preset, label) in Presets)
         {
@@ -56,28 +56,28 @@ public static class ShapeCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.InsertTextBox, "Textfeld", () => Editor()?.BeginDrawShape("rect", textBox: true))
+        commands.Add(new OfficeCommand(WriteCommandIds.InsertTextBox, T("Textfeld", "Text Box"), () => Editor()?.BeginDrawShape("rect", textBox: true))
         {
             Icon = "text-box", CanExecute = HasEditor,
-            Description = "Zeichnet ein Textfeld, das frei auf der Seite steht.", Keywords = ["textfeld", "kasten", "textbox"],
+            Description = T("Zeichnet ein Textfeld, das frei auf der Seite steht.", "Draws a text box that stands freely on the page."), Keywords = IsGerman ? ["textfeld", "kasten", "textbox"] : ["text box", "box", "textbox"],
         });
 
-        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeFill, "Fülleffekt", OfficeValueKind.Color,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeFill, T("Fülleffekt", "Shape Fill"), OfficeValueKind.Color,
             () => Shape()?.Shape.Fill?.Color?.Rgb is { } rgb ? "#" + rgb : null,
             value => Editor()?.Session.SetShapeFill(string.IsNullOrEmpty(value) ? null : new DrawingFill(DrawingColor.Of(value.TrimStart('#').ToUpperInvariant()))))
         {
             Icon = "fill", CanExecute = Selected,
-            Description = "Füllt die Form mit einer Farbe – oder lässt sie leer.", Keywords = ["füllfarbe", "farbe", "form"],
+            Description = T("Füllt die Form mit einer Farbe – oder lässt sie leer.", "Fills the shape with a color – or leaves it empty."), Keywords = IsGerman ? ["füllfarbe", "farbe", "form"] : ["fill color", "color", "shape"],
         });
-        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeLine, "Formkontur", OfficeValueKind.Color,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeLine, T("Formkontur", "Shape Outline"), OfficeValueKind.Color,
             () => Shape()?.Shape.Line?.Color.Rgb is { } rgb ? "#" + rgb : null,
             value => Editor()?.Session.SetShapeLine(string.IsNullOrEmpty(value) ? null
                 : new DrawingLine(DrawingColor.Of(value.TrimStart('#').ToUpperInvariant()), Shape()?.Shape.Line?.Width ?? 1)))
         {
             Icon = "edit", CanExecute = Selected,
-            Description = "Die Farbe der Linie um die Form – oder keine Linie.", Keywords = ["kontur", "rahmen", "linie", "form"],
+            Description = T("Die Farbe der Linie um die Form – oder keine Linie.", "The color of the line around the shape – or no line."), Keywords = IsGerman ? ["kontur", "rahmen", "linie", "form"] : ["outline", "border", "line", "shape"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.ShapeEditText, "Text bearbeiten", () =>
+        commands.Add(new OfficeCommand(WriteCommandIds.ShapeEditText, T("Text bearbeiten", "Edit Text"), () =>
         {
             if (Editor() is { } editor && editor.Session.SelectedObject is { } selected)
             {
@@ -86,12 +86,12 @@ public static class ShapeCommands
         })
         {
             Icon = "type", CanExecute = Selected,
-            Description = "Schreibt Text in die Form (auch: Doppelklick auf die Form).", Keywords = ["text", "beschriften", "form"],
+            Description = T("Schreibt Text in die Form (auch: Doppelklick auf die Form).", "Writes text into the shape (also: double-click the shape)."), Keywords = IsGerman ? ["text", "beschriften", "form"] : ["text", "label", "shape"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.ShapeWrap, "Textumbruch", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.ShapeWrap, T("Textumbruch", "Wrap Text"), () => Task.CompletedTask)
         {
             Icon = "wrap-text", CanExecute = Selected,
-            Description = "Legt fest, wie der Text um die Form fließt.", Keywords = ["umbruch", "layoutoptionen", "hinter den text", "vor den text"],
+            Description = T("Legt fest, wie der Text um die Form fließt.", "Sets how the text flows around the shape."), Keywords = IsGerman ? ["umbruch", "layoutoptionen", "hinter den text", "vor den text"] : ["wrap", "layout options", "behind text", "in front of text"],
         });
         foreach (var (choiceId, label, icon, wrap) in PictureCommands.WrapChoices)
         {
@@ -109,13 +109,13 @@ public static class ShapeCommands
             });
         }
 
-        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeHeight, "Höhe", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeHeight, T("Höhe", "Height"), OfficeValueKind.Number,
             () => Shape() is { } shape ? Centimetres(shape.Height) : null,
             value => Resize(Editor(), value, byWidth: false))
         {
             Icon = "", CanExecute = Selected, IsSearchable = false,
         });
-        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeWidth, "Breite", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.ShapeWidth, T("Breite", "Width"), OfficeValueKind.Number,
             () => Shape() is { } shape ? Centimetres(shape.Width) : null,
             value => Resize(Editor(), value, byWidth: true))
         {

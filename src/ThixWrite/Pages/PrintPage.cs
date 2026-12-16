@@ -12,7 +12,7 @@ namespace ThixWrite.Pages;
 public sealed class PrintPage(OfficeWindow window, WriteEditor editor) : OfficePrintPage(window, new WritePrintSource(window, editor))
 {
     /// <summary>The backstage entry of the page (between Speichern unter and Exportieren, like Word).</summary>
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Drucken", "print", () => new PrintPage(window, (WriteEditor)window.Editor), Shortcut: window.Commands.Find(WriteCommandIds.Print)?.CurrentShortcut);
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Drucken", "Print"), "print", () => new PrintPage(window, (WriteEditor)window.Editor), Shortcut: window.Commands.Find(WriteCommandIds.Print)?.CurrentShortcut);
 
     private sealed class WritePrintSource(OfficeWindow window, WriteEditor editor) : IPrintSource
     {

@@ -55,7 +55,7 @@ internal static class AccessSqlTokenizer
                 var end = sql.IndexOf(']', index + 1);
                 if (end < 0)
                 {
-                    throw new AccessSqlException("Syntaxfehler: Eine eckige Klammer wird nicht geschlossen.");
+                    throw new AccessSqlException(T("Syntaxfehler: Eine eckige Klammer wird nicht geschlossen.", "Syntax error: a bracket is not closed."));
                 }
 
                 tokens.Add(new Token(TokenKind.QuotedName, sql[(index + 1)..end], start));
@@ -68,7 +68,7 @@ internal static class AccessSqlTokenizer
                 var end = sql.IndexOf('`', index + 1);
                 if (end < 0)
                 {
-                    throw new AccessSqlException("Syntaxfehler: Ein Akzent (`) wird nicht geschlossen.");
+                    throw new AccessSqlException(T("Syntaxfehler: Ein Akzent (`) wird nicht geschlossen.", "Syntax error: an accent grave (`) is not closed."));
                 }
 
                 tokens.Add(new Token(TokenKind.QuotedName, sql[(index + 1)..end], start));
@@ -84,7 +84,7 @@ internal static class AccessSqlTokenizer
                 {
                     if (index >= sql.Length)
                     {
-                        throw new AccessSqlException("Syntaxfehler: Eine Zeichenfolge wird nicht geschlossen.");
+                        throw new AccessSqlException(T("Syntaxfehler: Eine Zeichenfolge wird nicht geschlossen.", "Syntax error: a string is not closed."));
                     }
 
                     if (sql[index] == ch)
@@ -112,7 +112,7 @@ internal static class AccessSqlTokenizer
                 var end = sql.IndexOf('#', index + 1);
                 if (end < 0)
                 {
-                    throw new AccessSqlException("Syntaxfehler im Datum: Ein # wird nicht geschlossen.");
+                    throw new AccessSqlException(T("Syntaxfehler im Datum: Ein # wird nicht geschlossen.", "Syntax error in date: a # is not closed."));
                 }
 
                 tokens.Add(new Token(TokenKind.Date, sql[(index + 1)..end].Trim(), start));
@@ -179,7 +179,7 @@ internal static class AccessSqlTokenizer
                 continue;
             }
 
-            throw new AccessSqlException($"Syntaxfehler: Unerwartetes Zeichen „{ch}“.");
+            throw new AccessSqlException(T($"Syntaxfehler: Unerwartetes Zeichen „{ch}“.", $"Syntax error: unexpected character “{ch}”."));
         }
 
         tokens.Add(new Token(TokenKind.End, string.Empty, sql.Length));

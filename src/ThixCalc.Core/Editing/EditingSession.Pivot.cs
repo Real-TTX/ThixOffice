@@ -59,7 +59,7 @@ public sealed partial class EditingSession
 
         if (Workbook.FindSheet(sheetName) is null || CellRange.TryParse(reference.Replace("$", string.Empty, StringComparison.Ordinal)) is not { } parsed)
         {
-            throw new BusinessException("Der Bezug der Datenquelle ist ungültig.", "source");
+            throw new BusinessException(T("Der Bezug der Datenquelle ist ungültig.", "The data source reference isn't valid."), "source");
         }
 
         if (parsed.IsWholeColumns || parsed.IsWholeRows)
@@ -82,7 +82,7 @@ public sealed partial class EditingSession
 
         var cache = PivotCache.Build(Workbook, NextPivotCacheId(), sourceSheet, range, table);
         PivotTable? created = null;
-        Execute("PivotTable einfügen", () =>
+        Execute(T("PivotTable einfügen", "Insert PivotTable"), () =>
         {
             Worksheet sheet;
             CellAddress location;
@@ -96,7 +96,7 @@ public sealed partial class EditingSession
             }
             else
             {
-                sheet = (destination.Sheet is { } name ? Workbook.FindSheet(name) : ActiveSheet) ?? throw new BusinessException("Der Zielbezug ist ungültig.", "destination");
+                sheet = (destination.Sheet is { } name ? Workbook.FindSheet(name) : ActiveSheet) ?? throw new BusinessException(T("Der Zielbezug ist ungültig.", "The destination reference isn't valid."), "destination");
                 location = destination.Cell;
             }
 
@@ -111,12 +111,12 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Changes a PivotTable (one undo step labelled <paramref name="label"/>) and draws it anew.</summary>
-    public PivotTable ChangePivot(PivotTable pivot, Func<PivotTable, PivotTable> change, string label = "PivotTable ändern")
+    public PivotTable ChangePivot(PivotTable pivot, Func<PivotTable, PivotTable> change, string? label = null)
     {
-        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException("Die PivotTable gibt es nicht mehr.");
+        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException(T("Die PivotTable gibt es nicht mehr.", "The PivotTable no longer exists."));
         RefuseUnsupported(current);
         var changed = change(current) with { SourceXml = null };
-        Execute(label, () => Place(sheet, current, changed));
+        Execute(label ?? T("PivotTable ändern", "Change PivotTable"), () => Place(sheet, current, changed));
         return FindPivot(pivot.Name)!.Value.Pivot;
     }
 
@@ -129,23 +129,23 @@ public sealed partial class EditingSession
         var numeric = cache.Fields[field].IsNumeric && !cache.Fields[field].IsDate;
         if (asValue || (axis is null && numeric))
         {
-            return ChangePivot(pivot, table => table with { DataFields = Insert(table.DataFields, NewDataField(table, cache, field, numeric), position) }, "Wertfeld hinzufügen");
+            return ChangePivot(pivot, table => table with { DataFields = Insert(table.DataFields, NewDataField(table, cache, field, numeric), position) }, T("Wertfeld hinzufügen", "Add Value Field"));
         }
 
         var target = axis ?? PivotAxis.Row;
-        return ChangePivot(pivot, table => MoveField(table, field, target, position), "Feld hinzufügen");
+        return ChangePivot(pivot, table => MoveField(table, field, target, position), T("Feld hinzufügen", "Add Field"));
     }
 
     /// <summary>Moves a field to an area (or out of the pivot with <see cref="PivotAxis.None"/>) at a position.</summary>
     public PivotTable MovePivotField(PivotTable pivot, int field, PivotAxis axis, int? position = null) =>
-        ChangePivot(pivot, table => MoveField(table, field, axis, position), axis == PivotAxis.None ? "Feld entfernen" : "Feld verschieben");
+        ChangePivot(pivot, table => MoveField(table, field, axis, position), axis == PivotAxis.None ? T("Feld entfernen", "Remove Field") : T("Feld verschieben", "Move Field"));
 
     /// <summary>Unticks a field in the field list: off every area and out of the value fields.</summary>
     public PivotTable RemovePivotField(PivotTable pivot, int field) =>
-        ChangePivot(pivot, table => MoveField(table, field, PivotAxis.None, null) with { DataFields = [.. table.DataFields.Where(data => data.Field != field)] }, "Feld entfernen");
+        ChangePivot(pivot, table => MoveField(table, field, PivotAxis.None, null) with { DataFields = [.. table.DataFields.Where(data => data.Field != field)] }, T("Feld entfernen", "Remove Field"));
 
     public PivotTable ChangePivotDataField(PivotTable pivot, int index, Func<PivotDataField, PivotDataField> change) =>
-        ChangePivot(pivot, table => table with { DataFields = table.DataFields.SetItem(index, change(table.DataFields[index])) }, "Wertfeldeinstellungen");
+        ChangePivot(pivot, table => table with { DataFields = table.DataFields.SetItem(index, change(table.DataFields[index])) }, T("Wertfeldeinstellungen", "Value Field Settings"));
 
     public PivotTable RemovePivotDataField(PivotTable pivot, int index) =>
         ChangePivot(pivot, table =>
@@ -157,7 +157,7 @@ public sealed partial class EditingSession
                 RowFields = [.. table.RowFields.Where(field => field != PivotTable.ValuesField)],
                 ColumnFields = [.. table.ColumnFields.Where(field => field != PivotTable.ValuesField)],
             };
-        }, "Wertfeld entfernen");
+        }, T("Wertfeld entfernen", "Remove Value Field"));
 
     public PivotTable MovePivotDataField(PivotTable pivot, int index, int position) =>
         ChangePivot(pivot, table =>
@@ -165,10 +165,10 @@ public sealed partial class EditingSession
             var field = table.DataFields[index];
             var list = table.DataFields.RemoveAt(index);
             return table with { DataFields = list.Insert(Math.Clamp(position, 0, list.Length), field) };
-        }, "Wertfeld verschieben");
+        }, T("Wertfeld verschieben", "Move Value Field"));
 
-    public PivotTable ChangePivotField(PivotTable pivot, int field, Func<PivotField, PivotField> change, string label = "Feldeinstellungen") =>
-        ChangePivot(pivot, table => table.WithField(field, change), label);
+    public PivotTable ChangePivotField(PivotTable pivot, int field, Func<PivotField, PivotField> change, string? label = null) =>
+        ChangePivot(pivot, table => table.WithField(field, change), label ?? T("Feldeinstellungen", "Field Settings"));
 
     /// <summary>Gruppieren: dates by Jahre/Quartale/Monate/Tage, numbers by Starten/Beenden/Nach.</summary>
     public PivotTable GroupPivotField(PivotTable pivot, int field, PivotDateGroups dates, PivotNumberGroup? numbers = null)
@@ -176,28 +176,28 @@ public sealed partial class EditingSession
         var cache = CacheOf(pivot);
         if (dates != PivotDateGroups.None && !cache.Fields[field].IsDate)
         {
-            throw new BusinessException("Diese Auswahl kann nicht gruppiert werden: das Feld enthält keine Datumswerte.");
+            throw new BusinessException(T("Diese Auswahl kann nicht gruppiert werden: das Feld enthält keine Datumswerte.", "This selection can't be grouped: the field contains no dates."));
         }
 
         if (numbers is not null && (numbers.Interval <= 0 || numbers.End < numbers.Start || !cache.Fields[field].IsNumeric))
         {
-            throw new BusinessException(numbers.Interval <= 0 ? "Die Schrittweite muss größer als 0 sein." : "Diese Auswahl kann nicht gruppiert werden.");
+            throw new BusinessException(numbers.Interval <= 0 ? T("Die Schrittweite muss größer als 0 sein.", "The interval must be greater than 0.") : T("Diese Auswahl kann nicht gruppiert werden.", "This selection can't be grouped."));
         }
 
-        return ChangePivotField(pivot, field, settings => settings with { DateGroups = dates, NumberGroup = numbers, HiddenItems = [] }, "Gruppieren");
+        return ChangePivotField(pivot, field, settings => settings with { DateGroups = dates, NumberGroup = numbers, HiddenItems = [] }, T("Gruppieren", "Group"));
     }
 
     public PivotTable UngroupPivotField(PivotTable pivot, int field) =>
-        ChangePivotField(pivot, field, settings => settings with { DateGroups = PivotDateGroups.None, NumberGroup = null, HiddenItems = [] }, "Gruppierung aufheben");
+        ChangePivotField(pivot, field, settings => settings with { DateGroups = PivotDateGroups.None, NumberGroup = null, HiddenItems = [] }, T("Gruppierung aufheben", "Ungroup"));
 
     /// <summary>Aktualisieren: reads the source again; fields are matched by name (new ones are added, gone ones leave the table).</summary>
     public PivotTable RefreshPivot(PivotTable pivot)
     {
-        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException("Die PivotTable gibt es nicht mehr.");
+        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException(T("Die PivotTable gibt es nicht mehr.", "The PivotTable no longer exists."));
         RefuseUnsupported(current);
         var old = CacheOf(current);
         var fresh = PivotCache.Build(Workbook, old.Id, old.CurrentSheet(Workbook), old.CurrentRange(Workbook), old.SourceTable);
-        Execute("Aktualisieren", () => Rebind(old, fresh));
+        Execute(T("Aktualisieren", "Refresh"), () => Rebind(old, fresh));
         return FindPivot(pivot.Name)!.Value.Pivot;
     }
 
@@ -211,7 +211,7 @@ public sealed partial class EditingSession
         }
 
         var fresh = caches.Select(cache => (cache, PivotCache.Build(Workbook, cache.Id, cache.CurrentSheet(Workbook), cache.CurrentRange(Workbook), cache.SourceTable))).ToList();
-        Execute("Alle aktualisieren", () =>
+        Execute(T("Alle aktualisieren", "Refresh All"), () =>
         {
             foreach (var (old, refreshed) in fresh)
             {
@@ -223,21 +223,21 @@ public sealed partial class EditingSession
     /// <summary>Datenquelle ändern: a new source for the table's cache (other tables on the same cache follow).</summary>
     public PivotTable ChangePivotSource(PivotTable pivot, string source)
     {
-        var (_, current) = FindPivot(pivot.Name) ?? throw new BusinessException("Die PivotTable gibt es nicht mehr.");
+        var (_, current) = FindPivot(pivot.Name) ?? throw new BusinessException(T("Die PivotTable gibt es nicht mehr.", "The PivotTable no longer exists."));
         RefuseUnsupported(current);
         var (sheet, range, table) = ParsePivotSource(source);
         var old = CacheOf(current);
         var fresh = PivotCache.Build(Workbook, old.Id, sheet, range, table);
-        Execute("Datenquelle ändern", () => Rebind(old, fresh));
+        Execute(T("Datenquelle ändern", "Change Data Source"), () => Rebind(old, fresh));
         return FindPivot(pivot.Name)!.Value.Pivot;
     }
 
     /// <summary>Verschieben: to another cell (or sheet).</summary>
     public PivotTable MovePivot(PivotTable pivot, string sheetName, CellAddress cell)
     {
-        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException("Die PivotTable gibt es nicht mehr.");
-        var target = Workbook.FindSheet(sheetName) ?? throw new BusinessException("Der Zielbezug ist ungültig.", "destination");
-        Execute("PivotTable verschieben", () =>
+        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException(T("Die PivotTable gibt es nicht mehr.", "The PivotTable no longer exists."));
+        var target = Workbook.FindSheet(sheetName) ?? throw new BusinessException(T("Der Zielbezug ist ungültig.", "The destination reference isn't valid."), "destination");
+        Execute(T("PivotTable verschieben", "Move PivotTable"), () =>
         {
             Clear(sheet, current);
             ChangeSheetState(sheet, () => sheet.PivotTables.Remove(current));
@@ -250,8 +250,8 @@ public sealed partial class EditingSession
     /// <summary>Löschen: the table and its cells go (the cache too when no other table uses it).</summary>
     public void DeletePivot(PivotTable pivot)
     {
-        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException("Die PivotTable gibt es nicht mehr.");
-        Execute("PivotTable löschen", () =>
+        var (sheet, current) = FindPivot(pivot.Name) ?? throw new BusinessException(T("Die PivotTable gibt es nicht mehr.", "The PivotTable no longer exists."));
+        Execute(T("PivotTable löschen", "Delete PivotTable"), () =>
         {
             Clear(sheet, current);
             ChangeSheetState(sheet, () => sheet.PivotTables.Remove(current));
@@ -270,14 +270,14 @@ public sealed partial class EditingSession
     public Worksheet ShowPivotDetails(CellAddress cell)
     {
         var sheet = ActiveSheet;
-        var pivot = sheet.PivotAt(cell.Row, cell.Column) ?? throw new BusinessException("Die Zelle gehört zu keiner PivotTable.");
-        var output = sheet.OutputOf(pivot) ?? throw new BusinessException("Aktualisieren Sie die PivotTable zuerst (ihre Daten sind nicht gespeichert).");
-        var entry = output.EntryAt(cell) ?? throw new BusinessException("Details gibt es nur zu den Werten einer PivotTable.");
+        var pivot = sheet.PivotAt(cell.Row, cell.Column) ?? throw new BusinessException(T("Die Zelle gehört zu keiner PivotTable.", "The cell isn't part of a PivotTable."));
+        var output = sheet.OutputOf(pivot) ?? throw new BusinessException(T("Aktualisieren Sie die PivotTable zuerst (ihre Daten sind nicht gespeichert).", "Refresh the PivotTable first (its data isn't saved)."));
+        var entry = output.EntryAt(cell) ?? throw new BusinessException(T("Details gibt es nur zu den Werten einer PivotTable.", "Details are only available for the values of a PivotTable."));
         GuardStructure();
         var cache = CacheOf(pivot);
         var records = PivotEngine.RecordsOf(pivot, cache, entry);
         Worksheet? created = null;
-        Execute("Details anzeigen", () =>
+        Execute(T("Details anzeigen", "Show Details"), () =>
         {
             var position = Workbook.ActiveSheetIndex;
             created = Workbook.AddSheet(Workbook.NextSheetName(Locale.SheetBaseName), position);
@@ -308,12 +308,12 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Formatvorlage, Berichtslayout, Teil-/Gesamtergebnisse, Überschriften, gebänderte Zeilen: the table's options.</summary>
-    public PivotTable SetPivotOptions(PivotTable pivot, Func<PivotTable, PivotTable> change, string label = "PivotTable-Optionen") => ChangePivot(pivot, change, label);
+    public PivotTable SetPivotOptions(PivotTable pivot, Func<PivotTable, PivotTable> change, string? label = null) => ChangePivot(pivot, change, label ?? T("PivotTable-Optionen", "PivotTable Options"));
 
     // ---------------------------------------------------------------- helpers
 
     internal PivotCache CacheOf(PivotTable pivot) =>
-        Workbook.FindPivotCache(pivot.CacheId) ?? throw new BusinessException("Der PivotCache der PivotTable fehlt.");
+        Workbook.FindPivotCache(pivot.CacheId) ?? throw new BusinessException(T("Der PivotCache der PivotTable fehlt.", "The PivotCache of the PivotTable is missing."));
 
     /// <summary>The sheet and current record of a PivotTable by name.</summary>
     public (Worksheet Sheet, PivotTable Pivot)? FindPivot(string name)
@@ -333,7 +333,7 @@ public sealed partial class EditingSession
     {
         if (pivot.Unsupported is { } reason)
         {
-            throw new BusinessException($"Diese PivotTable kann ThixCalc nur anzeigen und erhalten, nicht ändern ({reason}).");
+            throw new BusinessException(F("Diese PivotTable kann ThixCalc nur anzeigen und erhalten, nicht ändern ({0}).", "ThixCalc can only show and keep this PivotTable, not change it ({0}).", reason));
         }
     }
 
@@ -455,25 +455,25 @@ public sealed partial class EditingSession
         var range = output?.Range ?? EmptyRange(pivot);
         if (range.LastRow >= SheetLimits.MaxRows || range.LastColumn >= SheetLimits.MaxColumns)
         {
-            throw new BusinessException("Die PivotTable passt nicht mehr auf das Blatt.");
+            throw new BusinessException(T("Die PivotTable passt nicht mehr auf das Blatt.", "The PivotTable no longer fits on the sheet."));
         }
 
         foreach (var other in sheet.PivotTables)
         {
             if (!ReferenceEquals(other, old) && other.Range is { } taken && taken.Intersects(range))
             {
-                throw new BusinessException("Eine PivotTable kann keine andere PivotTable überlappen.");
+                throw new BusinessException(T("Eine PivotTable kann keine andere PivotTable überlappen.", "A PivotTable can't overlap another PivotTable."));
             }
         }
 
         if (sheet.Tables.Any(table => table.Range.Intersects(range)))
         {
-            throw new BusinessException("Eine PivotTable kann keine Tabelle überlappen. Verschieben Sie die PivotTable oder die Tabelle.");
+            throw new BusinessException(T("Eine PivotTable kann keine Tabelle überlappen. Verschieben Sie die PivotTable oder die Tabelle.", "A PivotTable can't overlap a table. Move the PivotTable or the table."));
         }
 
         if (sheet.Merges.Intersecting(range).Any())
         {
-            throw new BusinessException("Eine PivotTable kann keine verbundenen Zellen überlappen.");
+            throw new BusinessException(T("Eine PivotTable kann keine verbundenen Zellen überlappen.", "A PivotTable can't overlap merged cells."));
         }
 
         if (old is not null)
@@ -565,7 +565,7 @@ public sealed partial class EditingSession
 
         if (sheet.PivotAt(row, column) is not null)
         {
-            throw new BusinessException("Diese Änderung ist nicht möglich, weil sie eine PivotTable ändern würde. Ändern Sie die PivotTable über die Feldliste, oder verschieben Sie sie.");
+            throw new BusinessException(T("Diese Änderung ist nicht möglich, weil sie eine PivotTable ändern würde. Ändern Sie die PivotTable über die Feldliste, oder verschieben Sie sie.", "This change isn't possible because it would change a PivotTable. Change the PivotTable through the field list, or move it."));
         }
     }
 

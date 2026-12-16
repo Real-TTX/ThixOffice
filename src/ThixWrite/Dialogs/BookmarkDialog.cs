@@ -17,13 +17,13 @@ public sealed class BookmarkDialog : WriteDialog
     private readonly MatFormField _nameField;
 
     public BookmarkDialog(WriteEditor editor)
-        : base("Textmarke", 440)
+        : base(T("Textmarke", "Bookmark"), 440)
     {
         _editor = editor;
-        NameBox = new TextBox { Watermark = "Name der Textmarke" };
-        AutomationProperties.SetName(NameBox, "Textmarkenname");
+        NameBox = new TextBox { Watermark = T("Name der Textmarke", "Bookmark name") };
+        AutomationProperties.SetName(NameBox, T("Textmarkenname", "Bookmark name"));
         List = new ListBox { Height = 160 };
-        AutomationProperties.SetName(List, "Textmarken");
+        AutomationProperties.SetName(List, T("Textmarken", "Bookmarks"));
         List.SelectionChanged += (_, _) =>
         {
             if (List.SelectedItem is string name)
@@ -31,8 +31,8 @@ public sealed class BookmarkDialog : WriteDialog
                 NameBox.Text = name;
             }
         };
-        var go = new Button { Content = new IconLabel { Icon = "arrow-right", Text = "Gehe zu" } };
-        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = "Löschen" } };
+        var go = new Button { Content = new IconLabel { Icon = "arrow-right", Text = T("Gehe zu", "Go To") } };
+        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") } };
         ActionBar.SetSeparated(delete, true);
         go.Click += (_, _) =>
         {
@@ -49,7 +49,7 @@ public sealed class BookmarkDialog : WriteDialog
                 Fill();
             }
         };
-        _nameField = Field("Textmarkenname", NameBox);
+        _nameField = Field(T("Textmarkenname", "Bookmark name"), NameBox);
         SetBody(new StackPanel { Spacing = 10, Children = { _nameField, List, new ActionBar { Children = { go, delete } } } });
         Fill();
         Opened += (_, _) => NameBox.Focus();

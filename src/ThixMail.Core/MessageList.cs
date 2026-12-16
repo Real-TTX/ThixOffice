@@ -95,42 +95,42 @@ public static class MessageList
     {
         if (day >= today)
         {
-            return day > today ? "Zukünftig" : "Heute";
+            return day > today ? T("Zukünftig", "Upcoming") : T("Heute", "Today");
         }
 
         if (day == today.AddDays(-1))
         {
-            return "Gestern";
+            return T("Gestern", "Yesterday");
         }
 
         var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
         if (day >= weekStart)
         {
-            return German.DateTimeFormat.GetDayName(day.DayOfWeek);
+            return (IsGerman ? German : CultureInfo.CurrentCulture).DateTimeFormat.GetDayName(day.DayOfWeek);
         }
 
         if (day >= weekStart.AddDays(-7))
         {
-            return "Letzte Woche";
+            return T("Letzte Woche", "Last Week");
         }
 
         if (day >= weekStart.AddDays(-14))
         {
-            return "Vor zwei Wochen";
+            return T("Vor zwei Wochen", "Two Weeks Ago");
         }
 
         if (day >= weekStart.AddDays(-21))
         {
-            return "Vor drei Wochen";
+            return T("Vor drei Wochen", "Three Weeks Ago");
         }
 
         var monthStart = new DateTime(today.Year, today.Month, 1);
         if (day >= monthStart)
         {
-            return "Anfang dieses Monats";
+            return T("Anfang dieses Monats", "Earlier this Month");
         }
 
-        return day >= monthStart.AddMonths(-1) ? "Letzter Monat" : "Älter";
+        return day >= monthStart.AddMonths(-1) ? T("Letzter Monat", "Last Month") : T("Älter", "Older");
     }
 
     /// <summary>The time a list row shows: the time today, the weekday this week, else the date.</summary>
@@ -138,6 +138,14 @@ public static class MessageList
     {
         var local = date.ToLocalTime();
         var today = now.ToLocalTime().Date;
+        if (!IsGerman)
+        {
+            var culture = CultureInfo.CurrentCulture;
+            return local.Date == today ? local.ToString("t", culture)
+                : local.Date > today.AddDays(-7) ? $"{local.ToString("ddd", culture)} {local.ToString("t", culture)}"
+                : local.ToString("d", culture);
+        }
+
         if (local.Date == today)
         {
             return local.ToString("HH:mm", German);

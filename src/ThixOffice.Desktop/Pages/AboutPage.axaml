@@ -30,26 +30,26 @@
             </Grid>
           </Border>
           <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-            <TextBlock Text="Kanal" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+            <TextBlock Text="{mat:T Kanal, Channel}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
             <TextBlock Grid.Column="1" x:Name="ChannelText" Margin="0,3" />
             <TextBlock Grid.Row="1" Text="Build" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
             <TextBlock Grid.Row="1" Grid.Column="1" x:Name="BuildText" Margin="0,3" />
-            <TextBlock Grid.Row="2" Text="Dokumenttypen" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+            <TextBlock Grid.Row="2" Text="{mat:T Dokumenttypen, Document types}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
             <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TypesText" Margin="0,3" TextWrapping="Wrap" />
             <TextBlock Grid.Row="3" Text="System" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
             <TextBlock Grid.Row="3" Grid.Column="1" x:Name="SystemText" Margin="0,3" TextWrapping="Wrap" />
-            <TextBlock Grid.Row="4" Text="Daten" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+            <TextBlock Grid.Row="4" Text="{mat:T Daten, Data}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
             <SelectableTextBlock Grid.Row="4" Grid.Column="1" x:Name="DataText" Margin="0,3" TextWrapping="Wrap" />
           </Grid>
-          <TextBlock Text="© Matthias Schmoldt. Teil von ThixOffice. Symbole: MatDesign (Lucide, ISC-Lizenz)." Theme="{StaticResource MatText.Faint}" TextWrapping="Wrap" />
+          <TextBlock Text="{mat:T '© Matthias Schmoldt. Teil von ThixOffice. Symbole: MatDesign (Lucide, ISC-Lizenz).', '© Matthias Schmoldt. Part of ThixOffice. Icons: MatDesign (Lucide, ISC license).'}" Theme="{StaticResource MatText.Faint}" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
       <controls:ActionBar>
         <Button Click="OnBackClick" Theme="{StaticResource MatButton.Primary}">
-          <controls:IconLabel Icon="back" Text="Zurück zum Dokument" />
+          <controls:IconLabel Icon="back" Text="{mat:T Zurück zum Dokument, Back to the document}" />
         </Button>
         <Button Click="OnGitHubClick">
-          <controls:IconLabel Icon="external" Text="Projekt auf GitHub" />
+          <controls:IconLabel Icon="external" Text="{mat:T Projekt auf GitHub, Project on GitHub}" />
         </Button>
       </controls:ActionBar>
     </StackPanel>

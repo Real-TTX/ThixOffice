@@ -14,14 +14,14 @@ public static class HeaderFooterCommands
     public const string Context = "headerFooter";
 
     /// <summary>Einfügen › Seitenzahl: (id suffix, label, top, alignment).</summary>
-    public static IReadOnlyList<(string Id, string Label, bool Top, ParagraphAlignment Alignment)> PageNumberPlaces { get; } =
+    public static IReadOnlyList<(string Id, string Label, bool Top, ParagraphAlignment Alignment)> PageNumberPlaces =>
     [
-        ("top.left", "Seitenanfang, links", true, ParagraphAlignment.Left),
-        ("top.center", "Seitenanfang, zentriert", true, ParagraphAlignment.Center),
-        ("top.right", "Seitenanfang, rechts", true, ParagraphAlignment.Right),
-        ("bottom.left", "Seitenende, links", false, ParagraphAlignment.Left),
-        ("bottom.center", "Seitenende, zentriert", false, ParagraphAlignment.Center),
-        ("bottom.right", "Seitenende, rechts", false, ParagraphAlignment.Right),
+        ("top.left", T("Seitenanfang, links", "Top of Page, Left"), true, ParagraphAlignment.Left),
+        ("top.center", T("Seitenanfang, zentriert", "Top of Page, Center"), true, ParagraphAlignment.Center),
+        ("top.right", T("Seitenanfang, rechts", "Top of Page, Right"), true, ParagraphAlignment.Right),
+        ("bottom.left", T("Seitenende, links", "Bottom of Page, Left"), false, ParagraphAlignment.Left),
+        ("bottom.center", T("Seitenende, zentriert", "Bottom of Page, Center"), false, ParagraphAlignment.Center),
+        ("bottom.right", T("Seitenende, rechts", "Bottom of Page, Right"), false, ParagraphAlignment.Right),
     ];
 
     public static void Add(OfficeWindow window)
@@ -35,27 +35,27 @@ public static class HeaderFooterCommands
         foreach (var footer in new[] { false, true })
         {
             var id = footer ? WriteCommandIds.Footer : WriteCommandIds.Header;
-            var name = footer ? "Fußzeile" : "Kopfzeile";
+            var name = footer ? T("Fußzeile", "Footer") : T("Kopfzeile", "Header");
             commands.Add(new OfficeCommand(id, name, () => Editor()?.EditHeaderFooter(Page(), footer))
             {
                 Icon = footer ? "footer" : "header", CanExecute = HasEditor,
-                Description = footer ? "Bearbeitet die Fußzeile – Text am unteren Rand jeder Seite." : "Bearbeitet die Kopfzeile – Text am oberen Rand jeder Seite.",
-                Keywords = footer ? ["fußzeile", "unten", "seitenende"] : ["kopfzeile", "oben", "seitenanfang"],
+                Description = footer ? T("Bearbeitet die Fußzeile – Text am unteren Rand jeder Seite.", "Edits the footer – text at the bottom of every page.") : T("Bearbeitet die Kopfzeile – Text am oberen Rand jeder Seite.", "Edits the header – text at the top of every page."),
+                Keywords = footer ? (IsGerman ? ["fußzeile", "unten", "seitenende"] : ["footer", "bottom", "page bottom"]) : (IsGerman ? ["kopfzeile", "oben", "seitenanfang"] : ["header", "top", "page top"]),
             });
-            commands.Add(new OfficeCommand($"{id}.edit", $"{name} bearbeiten", () => Editor()?.EditHeaderFooter(Page(), footer))
+            commands.Add(new OfficeCommand($"{id}.edit", F("{0} bearbeiten", "Edit {0}", name), () => Editor()?.EditHeaderFooter(Page(), footer))
             {
                 Icon = footer ? "footer" : "header", CanExecute = HasEditor, IsSearchable = false,
             });
-            commands.Add(new OfficeCommand($"{id}.remove", $"{name} entfernen", () => Remove(Editor(), footer))
+            commands.Add(new OfficeCommand($"{id}.remove", F("{0} entfernen", "Remove {0}", name), () => Remove(Editor(), footer))
             {
                 Icon = "trash", CanExecute = HasEditor, IsSearchable = false,
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.PageNumber, "Seitenzahl", () => Editor()?.Document.Session.InsertPageNumber(top: false, ParagraphAlignment.Center))
+        commands.Add(new OfficeCommand(WriteCommandIds.PageNumber, T("Seitenzahl", "Page Number"), () => Editor()?.Document.Session.InsertPageNumber(top: false, ParagraphAlignment.Center))
         {
             Icon = "page-number", CanExecute = HasEditor,
-            Description = "Nummeriert die Seiten – oben oder unten, links, zentriert oder rechts.", Keywords = ["seitenzahl", "nummerierung", "seiten", "zahl"],
+            Description = T("Nummeriert die Seiten – oben oder unten, links, zentriert oder rechts.", "Numbers the pages – at the top or bottom, left, centered or right."), Keywords = IsGerman ? ["seitenzahl", "nummerierung", "seiten", "zahl"] : ["page number", "numbering", "pages", "number"],
         });
         foreach (var (id, label, top, alignment) in PageNumberPlaces)
         {
@@ -66,33 +66,33 @@ public static class HeaderFooterCommands
         }
 
         // Kopf- und Fußzeile (contextual)
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterPage, "Seitenzahl einfügen", () => Editor()?.Session.InsertField(FieldKind.Page))
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterPage, T("Seitenzahl einfügen", "Insert Page Number"), () => Editor()?.Session.InsertField(FieldKind.Page))
         {
-            Icon = "page-number", CanExecute = Editing, Description = "Fügt an der Einfügemarke die Nummer der Seite ein.",
+            Icon = "page-number", CanExecute = Editing, Description = T("Fügt an der Einfügemarke die Nummer der Seite ein.", "Inserts the number of the page at the insertion point."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterPages, "Seitenanzahl", () => Editor()?.Session.InsertField(FieldKind.NumPages))
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterPages, T("Seitenanzahl", "Number of Pages"), () => Editor()?.Session.InsertField(FieldKind.NumPages))
         {
-            Icon = "file-text", CanExecute = Editing, Description = "Fügt an der Einfügemarke die Anzahl der Seiten ein.",
+            Icon = "file-text", CanExecute = Editing, Description = T("Fügt an der Einfügemarke die Anzahl der Seiten ein.", "Inserts the number of pages at the insertion point."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterDate, "Datum", () => Editor()?.Session.InsertField(FieldKind.Date))
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterDate, T("Datum", "Date"), () => Editor()?.Session.InsertField(FieldKind.Date))
         {
-            Icon = "calendar", CanExecute = Editing, Description = "Fügt das Datum ein – es zeigt immer den heutigen Tag.",
+            Icon = "calendar", CanExecute = Editing, Description = T("Fügt das Datum ein – es zeigt immer den heutigen Tag.", "Inserts the date – it always shows today."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterFirstPage, "Erste Seite anders", () => ToggleFirstPage(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterFirstPage, T("Erste Seite anders", "Different First Page"), () => ToggleFirstPage(Editor()))
         {
             Icon = "file", CanExecute = Editing,
             IsChecked = () => Editor() is { } editor && editor.Document.Content.Sections[editor.Document.Session.CurrentSection].Properties.TitlePage,
-            Description = "Die erste Seite des Abschnitts bekommt eine eigene Kopf- und Fußzeile (z. B. keine).",
+            Description = T("Die erste Seite des Abschnitts bekommt eine eigene Kopf- und Fußzeile (z. B. keine).", "The first page of the section gets its own header and footer (for example none)."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterEvenOdd, "Gerade & ungerade Seiten unterschiedlich", () => ToggleEvenOdd(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterEvenOdd, T("Gerade & ungerade Seiten unterschiedlich", "Different Odd & Even Pages"), () => ToggleEvenOdd(Editor()))
         {
             Icon = "columns", CanExecute = Editing,
             IsChecked = () => Editor()?.Document.Content.Settings.EvenAndOddHeaders == true,
-            Description = "Gerade Seiten bekommen eigene Kopf- und Fußzeilen.",
+            Description = T("Gerade Seiten bekommen eigene Kopf- und Fußzeilen.", "Even pages get their own headers and footers."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterClose, "Kopf- und Fußzeile schließen", () => Editor()?.CloseHeaderFooter())
+        commands.Add(new OfficeCommand(WriteCommandIds.HeaderFooterClose, T("Kopf- und Fußzeile schließen", "Close Header and Footer"), () => Editor()?.CloseHeaderFooter())
         {
-            Icon = "x", CanExecute = Editing, Description = "Zurück zum Text des Dokuments (Esc, Doppelklick in den Text).",
+            Icon = "x", CanExecute = Editing, Description = T("Zurück zum Text des Dokuments (Esc, Doppelklick in den Text).", "Back to the text of the document (Esc, double-click the text)."),
         });
     }
 

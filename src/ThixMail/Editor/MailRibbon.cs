@@ -21,7 +21,7 @@ public static class MailRibbon
 {
     public static MatRibbonDefinition Create(OfficeWindow window)
     {
-        var definition = new MatRibbonDefinition { FileLabel = "Datei" };
+        var definition = new MatRibbonDefinition { FileLabel = T("Datei", "File") };
         definition.Add(HomeTab(), SendReceiveTab(), FolderTab(), ViewTab());
         definition.Add([.. CalendarCommands.Tabs()]);
         definition.Add([.. PeopleTabs()]);
@@ -44,14 +44,14 @@ public static class MailRibbon
 
     /// <summary>Ansicht › Navigation: E-Mail, Kalender, Personen (<paramref name="module"/>: the alias suffix of another module's tab, null for E-Mail).</summary>
     public static MatRibbonGroup NavigationGroup(string? module) =>
-        new MatRibbonGroup(module is null ? "view.navigation" : $"{module}.view.navigation", "Navigation") { Icon = "compass" }.Add(
+        new MatRibbonGroup(module is null ? "view.navigation" : $"{module}.view.navigation", T("Navigation", "Navigation")) { Icon = "compass" }.Add(
             Toggle(Id(CalendarCommandIds.ShowMail, module), "navigation", MatRibbonSize.Large),
             Toggle(Id(CalendarCommandIds.ShowCalendar, module), "navigation", MatRibbonSize.Large),
             Toggle(Id(CalendarCommandIds.ShowPeople, module), "navigation", MatRibbonSize.Large));
 
     /// <summary>Ansicht › Menüband: reduce the ribbon.</summary>
     public static MatRibbonGroup RibbonGroup(string? module) =>
-        new MatRibbonGroup(module is null ? "view.ribbon" : $"{module}.view.ribbon", "Menüband") { Icon = "chevron-up" }.Add(
+        new MatRibbonGroup(module is null ? "view.ribbon" : $"{module}.view.ribbon", T("Menüband", "Ribbon")) { Icon = "chevron-up" }.Add(
             Toggle(Id(CommonCommandIds.ToggleRibbon, module), size: MatRibbonSize.Large));
 
     /// <summary>An item that keeps its label in a narrow window (Outlook's Kategorien: "Ungelesen/Gelesen", "Kategorisieren", "Zur Nachverfolgung").</summary>
@@ -64,65 +64,65 @@ public static class MailRibbon
     private static string Id(string id, string? module) => module is null ? id : $"{id}.{module}";
 
     private static MatRibbonTab HomeTab() =>
-        new MatRibbonTab("home", "Start").Add(
-            new MatRibbonGroup("home.new", "Neu") { Icon = "mail", ShrinkOrder = 9 }.Add(
+        new MatRibbonTab("home", T("Start", "Home")).Add(
+            new MatRibbonGroup("home.new", T("Neu", "New")) { Icon = "mail", ShrinkOrder = 9 }.Add(
                 Button(MailCommandIds.NewMail, MatRibbonSize.Large),
                 MailNewItems.MenuOf(null)),
-            new MatRibbonGroup("home.delete", "Löschen") { Icon = "trash", ShrinkOrder = 5 }.Add(
+            new MatRibbonGroup("home.delete", T("Löschen", "Delete")) { Icon = "trash", ShrinkOrder = 5 }.Add(
                 Button(MailCommandIds.Delete, MatRibbonSize.Large),
                 Button(MailCommandIds.Archive, MatRibbonSize.Large)),
-            new MatRibbonGroup("home.respond", "Antworten") { Icon = "back", ShrinkOrder = 4 }.Add(
+            new MatRibbonGroup("home.respond", T("Antworten", "Respond")) { Icon = "back", ShrinkOrder = 4 }.Add(
                 Button(MailCommandIds.Reply, MatRibbonSize.Large),
                 Button(MailCommandIds.ReplyAll, MatRibbonSize.Large),
                 Button(MailCommandIds.Forward, MatRibbonSize.Large)),
-            new MatRibbonGroup("home.move", "Verschieben") { Icon = "folder", ShrinkOrder = 2 }.Add(
+            new MatRibbonGroup("home.move", T("Verschieben", "Move")) { Icon = "folder", ShrinkOrder = 2 }.Add(
                 Button(MailCommandIds.Move, MatRibbonSize.Large),
-                new MatRibbonMenuButton(MailCommandIds.RulesMenu, "Regeln", "filter",
+                new MatRibbonMenuButton(MailCommandIds.RulesMenu, T("Regeln", "Rules"), "filter",
                     Button(MailCommandIds.CreateRule), Button(MailCommandIds.ManageRules), new MatRibbonSeparator(), Button(MailCommandIds.RunRules))
                 {
                     Size = MatRibbonSize.Large,
-                    ToolTip = "Regeln erstellen, verwalten und jetzt anwenden – sie ordnen neue E-Mails von selbst.",
+                    ToolTip = T("Regeln erstellen, verwalten und jetzt anwenden – sie ordnen neue E-Mails von selbst.", "Create, manage and run rules now – they sort new email by themselves."),
                 }),
-            new MatRibbonGroup("home.tags", "Kategorien") { Icon = "tag", ShrinkOrder = 3 }.Add(
+            new MatRibbonGroup("home.tags", T("Kategorien", "Tags")) { Icon = "tag", ShrinkOrder = 3 }.Add(
                 KeepLabel(Button(MailCommandIds.ToggleRead)),
                 KeepLabel(Button(MailCommandIds.Categorize)),
                 KeepLabel(Toggle(MailCommandIds.Flag))),
-            new MatRibbonGroup("home.find", "Suchen") { Icon = "search", ShrinkOrder = 1 }.Add(
+            new MatRibbonGroup("home.find", T("Suchen", "Find")) { Icon = "search", ShrinkOrder = 1 }.Add(
                 Button(MailCommandIds.Search),
                 Button(MailCommandIds.AddSenderToContacts)));
 
     private static MatRibbonTab SendReceiveTab() =>
-        new MatRibbonTab("sendreceive", "Senden/Empfangen").Add(
-            new MatRibbonGroup("sendreceive.all", "Senden und Empfangen") { Icon = "refresh" }.Add(
+        new MatRibbonTab("sendreceive", T("Senden/Empfangen", "Send / Receive")).Add(
+            new MatRibbonGroup("sendreceive.all", T("Senden und Empfangen", "Send & Receive")) { Icon = "refresh" }.Add(
                 Button(MailCommandIds.SendReceive, MatRibbonSize.Large)),
-            new MatRibbonGroup("sendreceive.preferences", "Einstellungen") { Icon = "power" }.Add(
+            new MatRibbonGroup("sendreceive.preferences", T("Einstellungen", "Preferences")) { Icon = "power" }.Add(
                 Toggle(MailCommandIds.WorkOffline, size: MatRibbonSize.Large)),
-            new MatRibbonGroup("sendreceive.accounts", "Konten") { Icon = "user" }.Add(
+            new MatRibbonGroup("sendreceive.accounts", T("Konten", "Accounts")) { Icon = "user" }.Add(
                 Button(MailCommandIds.AddAccount, MatRibbonSize.Large)));
 
     private static MatRibbonTab FolderTab() =>
-        new MatRibbonTab("folder", "Ordner").Add(
-            new MatRibbonGroup("folder.new", "Neu") { Icon = "folder-open" }.Add(
+        new MatRibbonTab("folder", T("Ordner", "Folder")).Add(
+            new MatRibbonGroup("folder.new", T("Neu", "New")) { Icon = "folder-open" }.Add(
                 Button(MailCommandIds.NewFolder, MatRibbonSize.Large)),
-            new MatRibbonGroup("folder.actions", "Aktionen") { Icon = "edit" }.Add(
+            new MatRibbonGroup("folder.actions", T("Aktionen", "Actions")) { Icon = "edit" }.Add(
                 Button(MailCommandIds.RenameFolder),
                 Button(MailCommandIds.DeleteFolder)),
-            new MatRibbonGroup("folder.clean", "Aufräumen") { Icon = "broom" }.Add(
+            new MatRibbonGroup("folder.clean", T("Aufräumen", "Clean Up")) { Icon = "broom" }.Add(
                 Button(MailCommandIds.MarkAllRead, MatRibbonSize.Large),
                 Button(MailCommandIds.EmptyFolder, MatRibbonSize.Large)));
 
     private static MatRibbonTab ViewTab() =>
-        new MatRibbonTab("view", "Ansicht").Add(
-            new MatRibbonGroup("view.pane", "Lesebereich") { Icon = "columns" }.Add(
+        new MatRibbonTab("view", T("Ansicht", "View")).Add(
+            new MatRibbonGroup("view.pane", T("Lesebereich", "Reading Pane")) { Icon = "columns" }.Add(
                 Toggle(MailCommandIds.PaneRight, "pane", MatRibbonSize.Large),
                 Toggle(MailCommandIds.PaneBottom, "pane", MatRibbonSize.Large),
                 Toggle(MailCommandIds.PaneOff, "pane", MatRibbonSize.Large)),
-            new MatRibbonGroup("view.messages", "Nachrichten") { Icon = "message-square" }.Add(
+            new MatRibbonGroup("view.messages", T("Nachrichten", "Messages")) { Icon = "message-square" }.Add(
                 Toggle(MailCommandIds.Conversations, size: MatRibbonSize.Large)),
-            new MatRibbonGroup("view.density", "Dichte") { Icon = "list" }.Add(
+            new MatRibbonGroup("view.density", T("Dichte", "Density")) { Icon = "list" }.Add(
                 Toggle(MailCommandIds.DensityComfortable, "density"),
                 Toggle(MailCommandIds.DensityCompact, "density")),
-            new MatRibbonGroup("view.layout", "Layout") { Icon = "sidebar" }.Add(
+            new MatRibbonGroup("view.layout", T("Layout", "Layout")) { Icon = "sidebar" }.Add(
                 Toggle(MailCommandIds.FolderPane, size: MatRibbonSize.Large)),
             NavigationGroup(null),
             RibbonGroup(null));

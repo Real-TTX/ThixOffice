@@ -7,7 +7,7 @@ namespace ThixOffice.Core.Formats.OfficeCrypto;
 /// reads again. <see cref="FileName"/> is the name the person knows the file by ("Bericht.docx").
 /// </summary>
 public sealed class PasswordRequiredException(string fileName)
-    : BusinessException($"„{fileName}“ ist mit einem Kennwort geschützt.", OfficeEncryption.PasswordField)
+    : BusinessException(F("„{0}“ ist mit einem Kennwort geschützt.", "“{0}” is protected with a password.", fileName), OfficeEncryption.PasswordField)
 {
     public string FileName { get; } = fileName;
 }

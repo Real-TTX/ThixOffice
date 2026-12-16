@@ -69,30 +69,30 @@ public sealed class PersonCard : UserControl
 
         var c = person.Data;
         _name.Text = person.Name;
-        AutomationProperties.SetName(this, "Kontaktkarte " + person.Name);
+        AutomationProperties.SetName(this, T("Kontaktkarte ", "Contact card ") + person.Name);
         var work = string.Join(" · ", new[] { c.JobTitle, string.Join(", ", new[] { c.Company, c.Department }.Where(p => p.Length > 0)) }.Where(p => p.Length > 0));
         _work.Text = work;
         _work.IsVisible = work.Length > 0;
 
-        Section("E-Mail", "mail", c.Emails.Select<ContactValue, (string, string, Action?)>(e => (ContactLabels.NameOf(e.Label), e.Value, (Action?)(() => Ui.OpenExternal("mailto:" + e.Value)))));
-        Section("Telefon", "smartphone", c.Phones.Select(p => (ContactLabels.NameOf(p.Label), p.Value, (Action?)null)));
-        Section("Adresse", "home", c.Addresses.Select(a => (ContactLabels.NameOf(a.Label), string.Join("\n", Lines(a)), (Action?)null)));
-        Section("Web", "globe", c.Urls.Select<ContactValue, (string, string, Action?)>(u => (ContactLabels.NameOf(u.Label), u.Value, (Action?)(() => Ui.OpenExternal(u.Value)))));
+        Section(T("E-Mail", "Email"), "mail", c.Emails.Select<ContactValue, (string, string, Action?)>(e => (LabelName(e.Label), e.Value, (Action?)(() => Ui.OpenExternal("mailto:" + e.Value)))));
+        Section(T("Telefon", "Phone"), "smartphone", c.Phones.Select(p => (LabelName(p.Label), p.Value, (Action?)null)));
+        Section(T("Adresse", "Address"), "home", c.Addresses.Select(a => (LabelName(a.Label), string.Join("\n", Lines(a)), (Action?)null)));
+        Section(T("Web", "Web"), "globe", c.Urls.Select<ContactValue, (string, string, Action?)>(u => (LabelName(u.Label), u.Value, (Action?)(() => Ui.OpenExternal(u.Value)))));
         var dates = new List<(string, string, Action?)>();
         if (c.Birthday.Length > 0)
         {
-            dates.Add(("Geburtstag", DateText(c.Birthday), null));
+            dates.Add((T("Geburtstag", "Birthday"), DateText(c.Birthday), null));
         }
 
         if (c.Anniversary.Length > 0)
         {
-            dates.Add(("Jahrestag", DateText(c.Anniversary), null));
+            dates.Add((T("Jahrestag", "Anniversary"), DateText(c.Anniversary), null));
         }
 
-        Section("Daten", "calendar", dates);
+        Section(T("Daten", "Dates"), "calendar", dates);
         if (c.Nickname.Length > 0)
         {
-            Section("Spitzname", "user", [("", c.Nickname, null)]);
+            Section(T("Spitzname", "Nickname"), "user", [("", c.Nickname, null)]);
         }
 
         if (c.Categories.Count > 0)
@@ -113,21 +113,51 @@ public sealed class PersonCard : UserControl
                 tags.Children.Add(tag);
             }
 
-            _sections.Children.Add(new StackPanel { Spacing = 6, Children = { Title("Kategorien", "tag"), tags } });
+            _sections.Children.Add(new StackPanel { Spacing = 6, Children = { Title(T("Kategorien", "Categories"), "tag"), tags } });
         }
 
         if (c.Notes.Length > 0)
         {
-            Section("Notizen", "file-text", [("", c.Notes, null)]);
+            Section(T("Notizen", "Notes"), "file-text", [("", c.Notes, null)]);
         }
     }
 
-    /// <summary>"1. Mai 1980" or "1. Mai" for a date of a contact.</summary>
+    /// <summary>The name of a value's label ("Geschäftlich" / "Work"); a label of the user's own is its own name.</summary>
+    public static string LabelName(string? label)
+    {
+        if (IsGerman)
+        {
+            return ContactLabels.NameOf(label);
+        }
+
+        return label switch
+        {
+            ContactLabels.Home => "Home",
+            ContactLabels.Work => "Work",
+            ContactLabels.Other or null or "" => "Other",
+            ContactLabels.Mobile => "Mobile",
+            ContactLabels.Main => "Main",
+            ContactLabels.HomeFax => "Home fax",
+            ContactLabels.WorkFax => "Work fax",
+            ContactLabels.Pager => "Pager",
+            ContactLabels.Blog => "Blog",
+            ContactLabels.Profile => "Profile",
+            _ => label,
+        };
+    }
+
+    /// <summary>"1. Mai 1980" or "1. Mai" for a date of a contact ("May 1, 1980" or "May 1" in English).</summary>
     public static string DateText(string date)
     {
         if (!ContactsContract.TryParseDate(date, out var year, out var month, out var day))
         {
             return date;
+        }
+
+        if (!IsGerman)
+        {
+            var monthName = Culture.DateTimeFormat.GetMonthName(month);
+            return year is null ? $"{monthName} {day}" : $"{monthName} {day}, {year}";
         }
 
         return year is null ? $"{day}. {Months[month - 1]}" : $"{day}. {Months[month - 1]} {year}";
@@ -177,7 +207,7 @@ public sealed class PersonCard : UserControl
             {
                 var link = new Button { Content = value, Padding = new Thickness(0), HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Link");
                 link.Click += (_, _) => open();
-                ToolTip.SetTip(link, title == "E-Mail" ? "E-Mail schreiben" : "Im Browser öffnen");
+                ToolTip.SetTip(link, icon == "mail" ? T("E-Mail schreiben", "Write email") : T("Im Browser öffnen", "Open in browser"));
                 valueControl = link;
             }
             else

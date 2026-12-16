@@ -82,7 +82,7 @@ public sealed class CalendarBook : IDisposable
 
         if (AwaitsFirstSync?.Invoke() == true)
         {
-            throw new BusinessException("Der Kalender Ihres MatCloud-Kontos wird noch zum ersten Mal abgeglichen. Bitte versuchen Sie es gleich noch einmal.");
+            throw new BusinessException(T("Der Kalender Ihres MatCloud-Kontos wird noch zum ersten Mal abgeglichen. Bitte versuchen Sie es gleich noch einmal.", "The calendar of your MatCloud account is still being synced for the first time. Please try again in a moment."));
         }
 
         var accounts = CalendarItems.Accounts(Store);
@@ -108,7 +108,7 @@ public sealed class CalendarBook : IDisposable
         var trimmed = name.Trim();
         if (trimmed.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie dem Kalender einen Namen.", nameof(CalendarEntry.Name));
+            throw new BusinessException(T("Bitte geben Sie dem Kalender einen Namen.", "Please give the calendar a name."), nameof(CalendarEntry.Name));
         }
 
         var accountId = EnsureOwnCalendar().AccountSyncId;
@@ -127,15 +127,15 @@ public sealed class CalendarBook : IDisposable
     /// </summary>
     public CalendarAppointment Save(CalendarAppointment appointment)
     {
-        var calendar = Calendar(appointment.CalendarKey) ?? throw new BusinessException("Bitte wählen Sie einen Kalender.", nameof(CalendarAppointment.CalendarKey));
+        var calendar = Calendar(appointment.CalendarKey) ?? throw new BusinessException(T("Bitte wählen Sie einen Kalender.", "Please choose a calendar."), nameof(CalendarAppointment.CalendarKey));
         if (!calendar.IsOwn)
         {
-            throw new BusinessException("Termine dieses Kalenders ändern Sie in ThixCalendar oder bei seinem Anbieter.", nameof(CalendarAppointment.CalendarKey));
+            throw new BusinessException(T("Termine dieses Kalenders ändern Sie in ThixCalendar oder bei seinem Anbieter.", "Change the appointments of this calendar in ThixCalendar or at its provider."), nameof(CalendarAppointment.CalendarKey));
         }
 
         if (appointment.Key.Length > 0 && Find(appointment.Key) is { IsReadOnly: true })
         {
-            throw new BusinessException("Dieser Termin kann hier nicht geändert werden.");
+            throw new BusinessException(T("Dieser Termin kann hier nicht geändert werden.", "This appointment can’t be changed here."));
         }
 
         var normalized = Normalize(appointment);
@@ -192,7 +192,7 @@ public sealed class CalendarBook : IDisposable
 
         if (appointment.IsReadOnly)
         {
-            throw new BusinessException("Dieser Termin kann hier nicht gelöscht werden – er gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht.");
+            throw new BusinessException(T("Dieser Termin kann hier nicht gelöscht werden – er gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht.", "This appointment can’t be deleted here – it belongs to a calendar ThixCalendar syncs through MatCloud."));
         }
 
         Store.Write([(CalendarContract.Events, key, null)]);
@@ -230,32 +230,32 @@ public sealed class CalendarBook : IDisposable
     {
         if (appointment.Title.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie einen Titel ein.", nameof(CalendarAppointment.Title));
+            throw new BusinessException(T("Bitte geben Sie einen Titel ein.", "Please enter a title."), nameof(CalendarAppointment.Title));
         }
 
         if (appointment.Title.Length > 255)
         {
-            throw new BusinessException("Der Titel ist zu lang (höchstens 255 Zeichen).", nameof(CalendarAppointment.Title));
+            throw new BusinessException(T("Der Titel ist zu lang (höchstens 255 Zeichen).", "The title is too long (at most 255 characters)."), nameof(CalendarAppointment.Title));
         }
 
         if (appointment.IsAllDay ? appointment.End <= appointment.Start : appointment.End < appointment.Start)
         {
-            throw new BusinessException(appointment.IsAllDay ? "Der letzte Tag liegt vor dem ersten." : "Das Ende liegt vor dem Beginn.", nameof(CalendarAppointment.End));
+            throw new BusinessException(appointment.IsAllDay ? T("Der letzte Tag liegt vor dem ersten.", "The last day is before the first.") : T("Das Ende liegt vor dem Beginn.", "The end is before the start."), nameof(CalendarAppointment.End));
         }
 
         if (appointment.End - appointment.Start > TimeSpan.FromDays(366))
         {
-            throw new BusinessException("Ein Termin dauert höchstens ein Jahr.", nameof(CalendarAppointment.End));
+            throw new BusinessException(T("Ein Termin dauert höchstens ein Jahr.", "An appointment lasts at most a year."), nameof(CalendarAppointment.End));
         }
 
         if (appointment.ReminderMinutes is < 0 or > 60 * 24 * 28)
         {
-            throw new BusinessException("Die Erinnerung liegt höchstens vier Wochen vor dem Termin.", nameof(CalendarAppointment.ReminderMinutes));
+            throw new BusinessException(T("Die Erinnerung liegt höchstens vier Wochen vor dem Termin.", "The reminder is at most four weeks before the appointment."), nameof(CalendarAppointment.ReminderMinutes));
         }
 
         if (appointment.MeetingUrl.Length > 0 && !MeetingLinks.IsWebAddress(appointment.MeetingUrl))
         {
-            throw new BusinessException("Der Besprechungslink muss eine Webadresse sein (https://…).", nameof(CalendarAppointment.MeetingUrl));
+            throw new BusinessException(T("Der Besprechungslink muss eine Webadresse sein (https://…).", "The meeting link must be a web address (https://…)."), nameof(CalendarAppointment.MeetingUrl));
         }
     }
 

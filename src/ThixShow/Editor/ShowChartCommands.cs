@@ -24,11 +24,11 @@ internal static class ShowChartCommands
     public const string EditData = "show.chart.data";
 
     /// <summary>The types of Einfügen › Diagramm and Diagrammtyp ändern (PowerPoint's main ones).</summary>
-    public static IReadOnlyList<(string Id, string Label, string Icon)> Types { get; } =
+    public static IReadOnlyList<(string Id, string Label, string Icon)> Types =>
     [
-        ("column", "Säule", "chart-column"), ("column-stacked", "Gestapelte Säulen", "chart-column"), ("bar", "Balken", "chart-bar"),
-        ("line-markers", "Linie", "chart-line"), ("pie", "Kreis", "chart-pie"), ("doughnut", "Ring", "chart-pie"), ("area", "Fläche", "chart-line"),
-        ("scatter", "Punkt (XY)", "bar-chart"), ("combo", "Verbund", "chart-column"),
+        ("column", T("Säule", "Column"), "chart-column"), ("column-stacked", T("Gestapelte Säulen", "Stacked Column"), "chart-column"), ("bar", T("Balken", "Bar"), "chart-bar"),
+        ("line-markers", T("Linie", "Line"), "chart-line"), ("pie", T("Kreis", "Pie"), "chart-pie"), ("doughnut", T("Ring", "Doughnut"), "chart-pie"), ("area", T("Fläche", "Area"), "chart-line"),
+        ("scatter", T("Punkt (XY)", "X Y (Scatter)"), "bar-chart"), ("combo", T("Verbund", "Combo"), "chart-column"),
     ];
 
     /// <summary>PowerPoint's sample data of a new chart.</summary>
@@ -49,21 +49,21 @@ internal static class ShowChartCommands
         bool HasSlide() => editorOf()?.Session.CurrentSlide is not null;
         bool ChartSelected() => SelectedChart(editorOf()) is not null;
 
-        commands.Add(new OfficeCommand(Insert, "Diagramm", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(Insert, T("Diagramm", "Chart"), () => Task.CompletedTask)
         {
-            Icon = "chart-column", CanExecute = HasSlide, IsSearchable = false, Description = "Fügt ein Diagramm mit Beispieldaten ein (ändern Sie sie mit „Daten bearbeiten“).",
+            Icon = "chart-column", CanExecute = HasSlide, IsSearchable = false, Description = T("Fügt ein Diagramm mit Beispieldaten ein (ändern Sie sie mit „Daten bearbeiten“).", "Inserts a chart with sample data (change it with “Edit Data”)."),
         });
         foreach (var (id, label, icon) in Types)
         {
-            commands.Add(new OfficeCommand($"{Insert}.{id}", label, () => run("Diagramm einfügen", editor =>
+            commands.Add(new OfficeCommand($"{Insert}.{id}", label, () => run(T("Diagramm einfügen", "Insert Chart"), editor =>
             {
                 var template = ChartTemplates.Find(id)!;
                 editor.Session.InsertChart(ChartFactory.Create(template, SampleData()));
             }))
             {
-                Icon = icon, CanExecute = HasSlide, Description = $"Fügt ein Diagramm „{label}“ mit Beispieldaten ein.", Keywords = ["diagramm", "chart"],
+                Icon = icon, CanExecute = HasSlide, Description = F("Fügt ein Diagramm „{0}“ mit Beispieldaten ein.", "Inserts a “{0}” chart with sample data.", label), Keywords = IsGerman ? ["diagramm", "chart"] : ["chart", "graph"],
             });
-            commands.Add(new OfficeCommand($"{ChangeType}.{id}", label, () => run("Diagrammtyp ändern", editor =>
+            commands.Add(new OfficeCommand($"{ChangeType}.{id}", label, () => run(T("Diagrammtyp ändern", "Change Chart Type"), editor =>
             {
                 if (SelectedChart(editor) is { } selected)
                 {
@@ -71,17 +71,17 @@ internal static class ShowChartCommands
                 }
             }))
             {
-                Icon = icon, CanExecute = ChartSelected, IsSearchable = false, Description = $"Macht das Diagramm zu „{label}“.",
+                Icon = icon, CanExecute = ChartSelected, IsSearchable = false, Description = F("Macht das Diagramm zu „{0}“.", "Makes the chart a “{0}” chart.", label),
             });
         }
 
-        commands.Add(new OfficeCommand(ChangeType, "Diagrammtyp ändern", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(ChangeType, T("Diagrammtyp ändern", "Change Chart Type"), () => Task.CompletedTask)
         {
-            Icon = "chart-column", CanExecute = ChartSelected, Description = "Zeigt die Daten des Diagramms als anderen Diagrammtyp.",
+            Icon = "chart-column", CanExecute = ChartSelected, Description = T("Zeigt die Daten des Diagramms als anderen Diagrammtyp.", "Shows the data of the chart as another chart type."),
         });
-        commands.Add(new OfficeCommand(EditData, "Daten bearbeiten", () => ChartDataDialog.ShowAsync(window, editorOf()))
+        commands.Add(new OfficeCommand(EditData, T("Daten bearbeiten", "Edit Data"), () => ChartDataDialog.ShowAsync(window, editorOf()))
         {
-            Icon = "table", CanExecute = ChartSelected, Description = "Ändert die Zahlen, Kategorien und Datenreihen des Diagramms.",
+            Icon = "table", CanExecute = ChartSelected, Description = T("Ändert die Zahlen, Kategorien und Datenreihen des Diagramms.", "Changes the numbers, categories and series of the chart."),
         });
     }
 
@@ -105,13 +105,13 @@ internal static class ShowChartCommands
 /// </summary>
 internal sealed class ChartDataDialog : OfficeDialog
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+    private static CultureInfo German => IsGerman ? CultureInfo.GetCultureInfo("de-DE") : MatDesktop.MatLanguage.Culture;
     private readonly ShowEditor _editor;
     private readonly GraphicFrame _frame;
     private readonly Chart _chart;
 
     private ChartDataDialog(ShowEditor editor, GraphicFrame frame, Chart chart)
-        : base("Daten bearbeiten", 620)
+        : base(T("Daten bearbeiten", "Edit Data"), 620)
     {
         _editor = editor;
         _frame = frame;
@@ -124,10 +124,10 @@ internal sealed class ChartDataDialog : OfficeDialog
             FontFamily = new FontFamily("Consolas, Menlo, monospace"),
             Text = ToTable(chart),
         };
-        Avalonia.Automation.AutomationProperties.SetName(Table, "Diagrammdaten");
-        var hint = new TextBlock { Text = "Erste Zeile: Namen der Datenreihen · erste Spalte: Kategorien · Spalten durch Tabulator getrennt.", TextWrapping = TextWrapping.Wrap, Margin = new Avalonia.Thickness(0, 6, 0, 0) };
+        Avalonia.Automation.AutomationProperties.SetName(Table, T("Diagrammdaten", "Chart data"));
+        var hint = new TextBlock { Text = T("Erste Zeile: Namen der Datenreihen · erste Spalte: Kategorien · Spalten durch Tabulator getrennt.", "First row: names of the series · first column: categories · columns separated by tabs."), TextWrapping = TextWrapping.Wrap, Margin = new Avalonia.Thickness(0, 6, 0, 0) };
         hint.Classes.Add("muted");
-        SetBody(new StackPanel { Children = { Field("Daten", Table), hint } });
+        SetBody(new StackPanel { Children = { Field(T("Daten", "Data"), Table), hint } });
     }
 
     public TextBox Table { get; }
@@ -186,7 +186,7 @@ internal sealed class ChartDataDialog : OfficeDialog
 
         var template = ChartTemplates.Of(_chart) ?? ChartTemplates.Find("column")!;
         var chart = ChartFactory.Create(template, specs) with { Title = _chart.Title };
-        _ = _editor.RunAsync("Daten bearbeiten", () => _editor.Session.SetChart(_frame.Id, chart));
+        _ = _editor.RunAsync(T("Daten bearbeiten", "Edit Data"), () => _editor.Session.SetChart(_frame.Id, chart));
         return true;
     }
 }

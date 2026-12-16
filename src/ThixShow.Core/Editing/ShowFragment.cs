@@ -157,7 +157,7 @@ public sealed partial class EditingSession
             case FragmentKind.Text when Selection.Text is { } selection:
                 {
                     var paragraphs = fragment.Content.Slides.SelectMany(item => item.Shapes).OfType<AutoShape>().SelectMany(shape => shape.Text?.Paragraphs ?? []).ToList();
-                    Apply("Einfügen", presentation => WithText(presentation, slide.Id, selection.Target, body =>
+                    Apply(T("Einfügen", "Paste"), presentation => WithText(presentation, slide.Id, selection.Target, body =>
                             TextEdits.InsertParagraphs(TextEdits.Delete(body, selection.Start, selection.End), selection.Start, paragraphs).Body),
                         after =>
                         {
@@ -195,7 +195,7 @@ public sealed partial class EditingSession
     private void PasteShapes(Slide slide, List<SlideElement> shapes)
     {
         var pasted = new List<int>();
-        Apply("Einfügen", presentation => WithSlide(presentation, slide.Id, current =>
+        Apply(T("Einfügen", "Paste"), presentation => WithSlide(presentation, slide.Id, current =>
         {
             var next = NextShapeId(current);
             var existing = current.Shapes.Select(shape => shape.Transform).Where(transform => transform is not null).ToHashSet();
@@ -216,7 +216,7 @@ public sealed partial class EditingSession
     {
         var current = CurrentSlide!;
         var ids = new List<uint>();
-        Apply("Einfügen", presentation =>
+        Apply(T("Einfügen", "Paste"), presentation =>
         {
             var next = presentation.NextSlideId;
             var index = presentation.IndexOf(current.Id) + 1;

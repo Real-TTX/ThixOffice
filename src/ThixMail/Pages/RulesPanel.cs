@@ -29,26 +29,28 @@ public sealed class RulesPanel : UserControl
     {
         _owner = owner;
         _document = document;
-        AutomationProperties.SetName(_list, "Regeln");
+        AutomationProperties.SetName(_list, T("Regeln", "Rules"));
         _list.DoubleTapped += async (_, _) => await EditAsync();
-        NewButton = new Button { Content = new IconLabel { Icon = "plus", Text = "Neue Regel" } }.Themed("MatButton.Primary");
+        NewButton = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neue Regel", "New rule") } }.Themed("MatButton.Primary");
         NewButton.Click += async (_, _) => await NewAsync();
-        EditButton = new Button { Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" } };
+        EditButton = new Button { Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") } };
         EditButton.Click += async (_, _) => await EditAsync();
-        UpButton = new Button { Content = new IconLabel { Icon = "arrow-up", Text = "Nach oben" } };
+        UpButton = new Button { Content = new IconLabel { Icon = "arrow-up", Text = T("Nach oben", "Move up") } };
         UpButton.Click += (_, _) => MoveSelected(-1);
-        DownButton = new Button { Content = new IconLabel { Icon = "arrow-down", Text = "Nach unten" } };
+        DownButton = new Button { Content = new IconLabel { Icon = "arrow-down", Text = T("Nach unten", "Move down") } };
         DownButton.Click += (_, _) => MoveSelected(1);
-        RunButton = new Button { Content = new IconLabel { Icon = "play", Text = "Regeln jetzt anwenden" } };
+        RunButton = new Button { Content = new IconLabel { Icon = "play", Text = T("Regeln jetzt anwenden", "Run rules now") } };
         RunButton.Click += (_, _) => RunNow();
-        DeleteButton = new Button { Content = new IconLabel { Icon = "trash", Text = "Löschen" } }.Themed("MatButton.Danger");
+        DeleteButton = new Button { Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") } }.Themed("MatButton.Danger");
         ActionBar.SetSeparated(DeleteButton, true);
         DeleteButton.Click += async (_, _) => await DeleteAsync();
         _list.SelectionChanged += (_, _) => UpdateButtons();
         var hint = new TextBlock
         {
-            Text = "Regeln laufen auf diesem Computer, sobald neue Nachrichten im Posteingang ankommen – in der Reihenfolge der Liste. " +
+            Text = T("Regeln laufen auf diesem Computer, sobald neue Nachrichten im Posteingang ankommen – in der Reihenfolge der Liste. " +
                    "Verschiebt oder löscht eine Regel eine Nachricht, laufen danach keine weiteren.",
+                   "Rules run on this computer as soon as new messages arrive in the Inbox – in the order of the list. " +
+                   "When a rule moves or deletes a message, no further rules run."),
             TextWrapping = TextWrapping.Wrap,
             FontSize = MatTokens.Type.FsSm,
         };
@@ -168,13 +170,13 @@ public sealed class RulesPanel : UserControl
             }
         }
 
-        _message.Show(changed == 0 ? "Keine Nachricht im Posteingang passt zu einer Regel." : changed == 1 ? "Eine Nachricht wurde nach den Regeln geändert (Rückgängig: Strg+Z)."
-            : $"{changed} Nachrichten wurden nach den Regeln geändert (Rückgängig: Strg+Z).", InfoSeverity.Success, isClosable: true);
+        _message.Show(changed == 0 ? T("Keine Nachricht im Posteingang passt zu einer Regel.", "No message in the Inbox matches a rule.") : changed == 1 ? T("Eine Nachricht wurde nach den Regeln geändert (Rückgängig: Strg+Z).", "One message was changed by the rules (Undo: Ctrl+Z).")
+            : F("{0} Nachrichten wurden nach den Regeln geändert (Rückgängig: Strg+Z).", "{0} messages were changed by the rules (Undo: Ctrl+Z).", changed), InfoSeverity.Success, isClosable: true);
     }
 
     private async Task DeleteAsync()
     {
-        if (Selected is { } rule && await QuestionDialog.ConfirmAsync(_owner, "Regel löschen?", $"Die Regel „{rule.Name}“ wird gelöscht. Nachrichten, die sie schon geändert hat, bleiben, wie sie sind.", "Löschen", isDestructive: true))
+        if (Selected is { } rule && await QuestionDialog.ConfirmAsync(_owner, T("Regel löschen?", "Delete rule?"), F("Die Regel „{0}“ wird gelöscht. Nachrichten, die sie schon geändert hat, bleiben, wie sie sind.", "The rule “{0}” is deleted. Messages it has already changed stay as they are.", rule.Name), T("Löschen", "Delete"), isDestructive: true))
         {
             _document.Accounts.RemoveRule(rule.Id);
             Load();
@@ -186,7 +188,7 @@ public sealed class RulesPanel : UserControl
         public RuleRow(MailRule rule, MailDocument document)
         {
             Margin = new Thickness(0, 3);
-            var name = new TextBlock { Text = rule.IsEnabled ? rule.Name : $"{rule.Name} (ausgeschaltet)", FontWeight = FontWeight.SemiBold };
+            var name = new TextBlock { Text = rule.IsEnabled ? rule.Name : F("{0} (ausgeschaltet)", "{0} (off)", rule.Name), FontWeight = FontWeight.SemiBold };
             var detail = new TextBlock { Text = Describe(rule, document), FontSize = MatTokens.Type.FsSm, TextTrimming = TextTrimming.CharacterEllipsis };
             detail.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             if (!rule.IsEnabled)
@@ -206,53 +208,53 @@ public sealed class RulesPanel : UserControl
         var conditions = new List<string>();
         if (rule.FromContains is { } from)
         {
-            conditions.Add($"Absender enthält „{from}“");
+            conditions.Add(F("Absender enthält „{0}“", "sender contains “{0}”", from));
         }
 
         if (rule.ToContains is { } to)
         {
-            conditions.Add($"Empfänger enthält „{to}“");
+            conditions.Add(F("Empfänger enthält „{0}“", "recipient contains “{0}”", to));
         }
 
         if (rule.SubjectContains is { } subject)
         {
-            conditions.Add($"Betreff enthält „{subject}“");
+            conditions.Add(F("Betreff enthält „{0}“", "subject contains “{0}”", subject));
         }
 
         if (rule.HasAttachment)
         {
-            conditions.Add("mit Anlage");
+            conditions.Add(T("mit Anlage", "has an attachment"));
         }
 
         var actions = new List<string>();
         if (rule.MoveToFolder is { } path && rule.AccountId is { } accountId)
         {
             var folder = document.Store.Folders(accountId).FirstOrDefault(f => f.Path == path);
-            actions.Add(folder is null ? $"In „{path}“ verschieben (Ordner fehlt)" : $"In „{folder.DisplayName}“ verschieben");
+            actions.Add(folder is null ? F("In „{0}“ verschieben (Ordner fehlt)", "Move to “{0}” (folder missing)", path) : F("In „{0}“ verschieben", "Move to “{0}”", folder.DisplayName));
         }
 
         if (rule.Delete)
         {
-            actions.Add("löschen");
+            actions.Add(T("löschen", "delete"));
         }
 
         if (rule.MarkRead)
         {
-            actions.Add("als gelesen markieren");
+            actions.Add(T("als gelesen markieren", "mark as read"));
         }
 
         if (rule.Category is { } category)
         {
-            actions.Add($"Kategorie „{category}“");
+            actions.Add(F("Kategorie „{0}“", "category “{0}”", category));
         }
 
         if (rule.Flag)
         {
-            actions.Add("kennzeichnen");
+            actions.Add(T("kennzeichnen", "flag"));
         }
 
-        var account = rule.AccountId is null ? "Alle Konten" : document.Accounts.Account(rule.AccountId)?.DisplayName ?? "Konto fehlt";
-        return $"{account} · Wenn {string.Join(" und ", conditions)} → {string.Join(", ", actions)}";
+        var account = rule.AccountId is null ? T("Alle Konten", "All accounts") : document.Accounts.Account(rule.AccountId)?.DisplayName ?? T("Konto fehlt", "Account missing");
+        return F("{0} · Wenn {1} → {2}", "{0} · If {1} → {2}", account, string.Join(T(" und ", " and "), conditions), string.Join(", ", actions));
     }
 }
 
@@ -271,36 +273,36 @@ public sealed class RuleDialog : OfficeDialog
     private IReadOnlyList<MailFolder> _folders = [];
 
     public RuleDialog(MailDocument document, MailRule rule, bool isNew)
-        : base(isNew ? "Neue Regel" : "Regel bearbeiten", 520)
+        : base(isNew ? T("Neue Regel", "New Rule") : T("Regel bearbeiten", "Edit Rule"), 520)
     {
         _document = document;
         _rule = rule;
         _accounts = document.Accounts.Accounts;
-        NameBox = Box("Name der Regel", rule.Name);
-        AccountBox = new ComboBox { ItemsSource = new[] { "Alle Konten" }.Concat(_accounts.Select(a => a.DisplayName)).ToList(), MinWidth = 240 };
+        NameBox = Box(T("Name der Regel", "Name of the rule"), rule.Name);
+        AccountBox = new ComboBox { ItemsSource = new[] { T("Alle Konten", "All accounts") }.Concat(_accounts.Select(a => a.DisplayName)).ToList(), MinWidth = 240 };
         AccountBox.SelectedIndex = rule.AccountId is null ? 0 : Math.Max(0, _accounts.ToList().FindIndex(a => a.Id == rule.AccountId) + 1);
-        AutomationProperties.SetName(AccountBox, "Konto");
-        FromBox = Box("Absender enthält", rule.FromContains ?? "");
-        ToBox = Box("Empfänger enthält", rule.ToContains ?? "");
-        SubjectBox = Box("Betreff enthält", rule.SubjectContains ?? "");
-        AttachmentBox = new CheckBox { Content = "Die Nachricht hat eine Anlage", IsChecked = rule.HasAttachment };
-        MoveBox = new CheckBox { Content = "In Ordner verschieben", IsChecked = rule.MoveToFolder is not null };
+        AutomationProperties.SetName(AccountBox, T("Konto", "Account"));
+        FromBox = Box(T("Absender enthält", "Sender contains"), rule.FromContains ?? "");
+        ToBox = Box(T("Empfänger enthält", "Recipient contains"), rule.ToContains ?? "");
+        SubjectBox = Box(T("Betreff enthält", "Subject contains"), rule.SubjectContains ?? "");
+        AttachmentBox = new CheckBox { Content = T("Die Nachricht hat eine Anlage", "The message has an attachment"), IsChecked = rule.HasAttachment };
+        MoveBox = new CheckBox { Content = T("In Ordner verschieben", "Move to folder"), IsChecked = rule.MoveToFolder is not null };
         FolderBox = new ComboBox { MinWidth = 240 };
-        AutomationProperties.SetName(FolderBox, "Zielordner");
-        ReadBox = new CheckBox { Content = "Als gelesen markieren", IsChecked = rule.MarkRead };
-        CategorizeBox = new CheckBox { Content = "Kategorisieren", IsChecked = rule.Category is not null };
-        CategoryBox = Box("Kategorie", rule.Category ?? document.Accounts.Categories.FirstOrDefault()?.Name ?? "");
-        FlagBox = new CheckBox { Content = "Zur Nachverfolgung kennzeichnen", IsChecked = rule.Flag };
-        DeleteBox = new CheckBox { Content = "Löschen (in „Gelöschte Elemente“)", IsChecked = rule.Delete };
-        StopBox = new CheckBox { Content = "Keine weiteren Regeln anwenden", IsChecked = rule.StopProcessing };
-        EnabledBox = new CheckBox { Content = "Regel ist eingeschaltet", IsChecked = rule.IsEnabled };
+        AutomationProperties.SetName(FolderBox, T("Zielordner", "Destination folder"));
+        ReadBox = new CheckBox { Content = T("Als gelesen markieren", "Mark as read"), IsChecked = rule.MarkRead };
+        CategorizeBox = new CheckBox { Content = T("Kategorisieren", "Categorize"), IsChecked = rule.Category is not null };
+        CategoryBox = Box(T("Kategorie", "Category"), rule.Category ?? document.Accounts.Categories.FirstOrDefault()?.Name ?? "");
+        FlagBox = new CheckBox { Content = T("Zur Nachverfolgung kennzeichnen", "Flag for follow-up"), IsChecked = rule.Flag };
+        DeleteBox = new CheckBox { Content = T("Löschen (in „Gelöschte Elemente“)", "Delete (to “Deleted Items”)"), IsChecked = rule.Delete };
+        StopBox = new CheckBox { Content = T("Keine weiteren Regeln anwenden", "Stop processing more rules"), IsChecked = rule.StopProcessing };
+        EnabledBox = new CheckBox { Content = T("Regel ist eingeschaltet", "Rule is on"), IsChecked = rule.IsEnabled };
 
-        _nameField = Field("Name", NameBox);
-        _accountField = Field("Gilt für", AccountBox);
-        _folderField = Field("Zielordner", FolderBox);
-        _categoryField = Field("Kategorie", CategoryBox);
-        _conditionsField = Field("Wenn", new StackPanel { Spacing = 8, Children = { Field("Absender enthält", FromBox), Field("Empfänger (An oder Cc) enthält", ToBox), Field("Betreff enthält", SubjectBox), AttachmentBox } });
-        _actionsField = Field("Dann", new StackPanel { Spacing = 6, Children = { MoveBox, _folderField, ReadBox, CategorizeBox, _categoryField, FlagBox, DeleteBox, StopBox } });
+        _nameField = Field(T("Name", "Name"), NameBox);
+        _accountField = Field(T("Gilt für", "Applies to"), AccountBox);
+        _folderField = Field(T("Zielordner", "Destination folder"), FolderBox);
+        _categoryField = Field(T("Kategorie", "Category"), CategoryBox);
+        _conditionsField = Field(T("Wenn", "If"), new StackPanel { Spacing = 8, Children = { Field(T("Absender enthält", "Sender contains"), FromBox), Field(T("Empfänger (An oder Cc) enthält", "Recipient (To or Cc) contains"), ToBox), Field(T("Betreff enthält", "Subject contains"), SubjectBox), AttachmentBox } });
+        _actionsField = Field(T("Dann", "Then"), new StackPanel { Spacing = 6, Children = { MoveBox, _folderField, ReadBox, CategorizeBox, _categoryField, FlagBox, DeleteBox, StopBox } });
         AccountBox.SelectionChanged += (_, _) => FillFolders(null);
         MoveBox.IsCheckedChanged += (_, _) => UpdateVisibility();
         CategorizeBox.IsCheckedChanged += (_, _) => UpdateVisibility();
@@ -351,7 +353,7 @@ public sealed class RuleDialog : OfficeDialog
         FolderBox.ItemsSource = _folders.Select(f => f.Role == FolderRole.None ? f.Path.Replace(f.Delimiter, '/') : f.DisplayName).ToList();
         FolderBox.SelectedIndex = _folders.ToList().FindIndex(f => f.Path == current);
         FolderBox.IsEnabled = _folders.Count > 0;
-        FolderBox.PlaceholderText = _folders.Count == 0 ? "Erst ein Konto wählen" : "Ordner wählen";
+        FolderBox.PlaceholderText = _folders.Count == 0 ? T("Erst ein Konto wählen", "Choose an account first") : T("Ordner wählen", "Choose a folder");
     }
 
     private void UpdateVisibility()
@@ -386,8 +388,8 @@ public sealed class RuleDialog : OfficeDialog
         if (MoveBox.IsChecked == true && rule.MoveToFolder is "")
         {
             (AccountId is null ? _accountField : _folderField).Error = AccountId is null
-                ? "Eine Regel, die verschiebt, gilt für ein Konto: Bitte wählen Sie das Konto."
-                : "Bitte wählen Sie den Zielordner.";
+                ? T("Eine Regel, die verschiebt, gilt für ein Konto: Bitte wählen Sie das Konto.", "A rule that moves applies to one account: please choose the account.")
+                : T("Bitte wählen Sie den Zielordner.", "Please choose the destination folder.");
             return false;
         }
 

@@ -19,7 +19,7 @@ public static class PptxReader
         stream.CopyTo(buffer);
         var bytes = buffer.ToArray();
         using var package = PresentationDocument.Open(new MemoryStream(bytes), false);
-        var presentationPart = package.PresentationPart ?? throw new InvalidDataException("Die Datei enthält keine Präsentation.");
+        var presentationPart = package.PresentationPart ?? throw new InvalidDataException(T("Die Datei enthält keine Präsentation.", "The file contains no presentation."));
         var context = new ReadContext(package);
         var root = Load(presentationPart);
 

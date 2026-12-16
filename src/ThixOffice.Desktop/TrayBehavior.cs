@@ -15,7 +15,7 @@ namespace ThixOffice.Desktop;
 public static class TrayBehavior
 {
     /// <summary>The words of the option – the same in Einstellungen, the setup and MatLauncher's install dialog.</summary>
-    public const string Title = "Anwendung ins Tray minimieren";
+    public static string Title => T("Anwendung ins Tray minimieren", "Minimize to tray");
 
     private static bool? _inDock;
 
@@ -27,8 +27,8 @@ public static class TrayBehavior
 
     /// <summary>What the option does for <paramref name="appName"/> on macOS or on Windows.</summary>
     public static string DescriptionFor(string appName, bool isMacOS) => isMacOS
-        ? $"Beim Schließen läuft {appName} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {appName}"
-        : $"Beim Schließen läuft {appName} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {appName}";
+        ? F("Beim Schließen läuft {0} in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet {0}", "When closed, {0} keeps running in the menu bar, without an icon in the Dock – off: closing quits {0}", appName)
+        : F("Beim Schließen läuft {0} im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet {0}", "When closed, {0} keeps running in the notification area of the taskbar – off: no icon there, closing quits {0}", appName);
 
     /// <summary>Shows or hides the tray icon as the setting says (at start and after every change in Einstellungen).</summary>
     public static void ApplyTrayIcon()

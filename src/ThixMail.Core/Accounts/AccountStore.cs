@@ -181,7 +181,7 @@ public sealed class AccountStore : IDisposable
         var clean = name.Trim();
         if (clean.Length == 0)
         {
-            throw new ThixOffice.Core.Models.BusinessException("Bitte geben Sie der Vorlage einen Namen.", "Name");
+            throw new ThixOffice.Core.Models.BusinessException(T("Bitte geben Sie der Vorlage einen Namen.", "Please give the template a name."), "Name");
         }
 
         var id = Templates.FirstOrDefault(t => t.Name.Equals(clean, StringComparison.CurrentCultureIgnoreCase))?.Id ?? Guid.NewGuid().ToString("N");

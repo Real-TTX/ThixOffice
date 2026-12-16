@@ -27,8 +27,8 @@ public sealed class ConditionalRuleDialog : CalcDialog
     {
         _editor = editor;
         _rule = rule;
-        AutomationProperties.SetName(_first, "Wert");
-        AutomationProperties.SetName(_look, "Format");
+        AutomationProperties.SetName(_first, T("Wert", "Value"));
+        AutomationProperties.SetName(_look, T("Format", "Format"));
         _first.Text = rule is HighlightRule.Top10 or HighlightRule.Bottom10 ? "10" : null;
         var body = new StackPanel { Spacing = 12 };
         body.Children.Add(new TextBlock { Text = Prompt(rule), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
@@ -37,14 +37,14 @@ public sealed class ConditionalRuleDialog : CalcDialog
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _first } };
             if (values == 2)
             {
-                row.Children.Add(new TextBlock { Text = "und", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = T("und", "and"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
                 row.Children.Add(_second);
             }
 
             body.Children.Add(row);
         }
 
-        body.Children.Add(Field("mit", _look));
+        body.Children.Add(Field(T("mit", "with"), _look));
         SetBody(body);
         Opened += (_, _) => _first.Focus();
     }
@@ -56,16 +56,16 @@ public sealed class ConditionalRuleDialog : CalcDialog
 
     private static string Prompt(HighlightRule rule) => rule switch
     {
-        HighlightRule.GreaterThan => "Zellen formatieren, die GRÖSSER SIND ALS:",
-        HighlightRule.LessThan => "Zellen formatieren, die KLEINER SIND ALS:",
-        HighlightRule.Between => "Zellen formatieren, die ZWISCHEN folgenden Werten liegen:",
-        HighlightRule.EqualTo => "Zellen formatieren, die GLEICH folgendem Wert sind:",
-        HighlightRule.TextContains => "Zellen formatieren, die folgenden Text enthalten:",
-        HighlightRule.Duplicates => "Zellen formatieren, die doppelte Werte enthalten.",
-        HighlightRule.Top10 => "Die obersten Elemente formatieren (Anzahl):",
-        HighlightRule.Bottom10 => "Die untersten Elemente formatieren (Anzahl):",
-        HighlightRule.AboveAverage => "Zellen formatieren, die ÜBER DEM DURCHSCHNITT liegen.",
-        _ => "Zellen formatieren, die UNTER DEM DURCHSCHNITT liegen.",
+        HighlightRule.GreaterThan => T("Zellen formatieren, die GRÖSSER SIND ALS:", "Format cells that are GREATER THAN:"),
+        HighlightRule.LessThan => T("Zellen formatieren, die KLEINER SIND ALS:", "Format cells that are LESS THAN:"),
+        HighlightRule.Between => T("Zellen formatieren, die ZWISCHEN folgenden Werten liegen:", "Format cells that are BETWEEN:"),
+        HighlightRule.EqualTo => T("Zellen formatieren, die GLEICH folgendem Wert sind:", "Format cells that are EQUAL TO:"),
+        HighlightRule.TextContains => T("Zellen formatieren, die folgenden Text enthalten:", "Format cells that contain the text:"),
+        HighlightRule.Duplicates => T("Zellen formatieren, die doppelte Werte enthalten.", "Format cells that contain duplicate values."),
+        HighlightRule.Top10 => T("Die obersten Elemente formatieren (Anzahl):", "Format cells that rank in the TOP (count):"),
+        HighlightRule.Bottom10 => T("Die untersten Elemente formatieren (Anzahl):", "Format cells that rank in the BOTTOM (count):"),
+        HighlightRule.AboveAverage => T("Zellen formatieren, die ÜBER DEM DURCHSCHNITT liegen.", "Format cells that are ABOVE AVERAGE."),
+        _ => T("Zellen formatieren, die UNTER DEM DURCHSCHNITT liegen.", "Format cells that are BELOW AVERAGE."),
     };
 
     protected override bool Apply()
@@ -82,11 +82,11 @@ public sealed class RulesManagerDialog : CalcDialog
     private readonly ListBox _rules = new() { Height = 220 };
 
     private RulesManagerDialog(CalcEditor editor)
-        : base("Manager für Regeln zur bedingten Formatierung", 600)
+        : base(T("Manager für Regeln zur bedingten Formatierung", "Conditional Formatting Rules Manager"), 600)
     {
         _editor = editor;
-        AutomationProperties.SetName(_rules, "Regeln");
-        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = "Regel löschen" } }.Themed("MatButton.Danger");
+        AutomationProperties.SetName(_rules, T("Regeln", "Rules"));
+        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = T("Regel löschen", "Delete Rule") } }.Themed("MatButton.Danger");
         delete.Click += (_, _) =>
         {
             if (_rules.SelectedIndex >= 0)
@@ -96,7 +96,7 @@ public sealed class RulesManagerDialog : CalcDialog
             }
         };
         SetBody(new StackPanel { Spacing = 10, Children = { _rules, new ActionBar { Children = { delete } } } });
-        OkButton.Content = new IconLabel { Icon = "check", Text = "Schließen" };
+        OkButton.Content = new IconLabel { Icon = "check", Text = T("Schließen", "Close") };
         CancelButton.IsVisible = false;
         Refresh();
     }
@@ -109,9 +109,9 @@ public sealed class RulesManagerDialog : CalcDialog
     {
         var session = _editor.Session;
         var entries = session.ActiveSheet.ConditionalFormats
-            .Select(format => $"{string.Join(", ", format.Rules.Select(session.DescribeRule))}    gilt für {CellRange.FormatList(format.Ranges)}")
+            .Select(format => F("{0}    gilt für {1}", "{0}    applies to {1}", string.Join(", ", format.Rules.Select(session.DescribeRule)), CellRange.FormatList(format.Ranges)))
             .ToList();
-        _rules.ItemsSource = entries.Count > 0 ? entries : ["Dieses Blatt hat keine Regeln."];
+        _rules.ItemsSource = entries.Count > 0 ? entries : [T("Dieses Blatt hat keine Regeln.", "This sheet has no rules.")];
         _rules.IsEnabled = entries.Count > 0;
     }
 

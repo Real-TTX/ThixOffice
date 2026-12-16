@@ -19,24 +19,24 @@ public sealed class HyperlinkDialog : CalcDialog
 {
     private readonly CalcEditor _editor;
     private readonly TextBox _display = new();
-    private readonly TextBox _address = new() { Watermark = "https://… oder Tabelle2!A1" };
+    private readonly TextBox _address = new() { Watermark = T("https://… oder Tabelle2!A1", "https://… or Tabelle2!A1") };
     private readonly MatDesktop.MatFormField _addressField;
 
     private HyperlinkDialog(CalcEditor editor)
-        : base("Link einfügen", 480)
+        : base(T("Link einfügen", "Insert Hyperlink"), 480)
     {
         _editor = editor;
         var session = editor.Session;
         var existing = session.ActiveSheet.Hyperlinks.FirstOrDefault(link => link.Range.Contains(session.ActiveCell));
         _display.Text = existing?.Display ?? (session.ActiveSheet.GetValue(session.ActiveCell) is { IsText: true } value ? value.Text : string.Empty);
         _address.Text = existing?.Target ?? existing?.Location;
-        AutomationProperties.SetName(_address, "Adresse");
-        AutomationProperties.SetName(_display, "Anzuzeigender Text");
-        _addressField = Field("Adresse", _address);
-        var body = new StackPanel { Spacing = 12, Children = { Field("Anzuzeigender Text", _display), _addressField } };
+        AutomationProperties.SetName(_address, T("Adresse", "Address"));
+        AutomationProperties.SetName(_display, T("Anzuzeigender Text", "Text to display"));
+        _addressField = Field(T("Adresse", "Address"), _address);
+        var body = new StackPanel { Spacing = 12, Children = { Field(T("Anzuzeigender Text", "Text to display"), _display), _addressField } };
         if (existing is not null)
         {
-            var remove = new Button { Content = new IconLabel { Icon = "trash", Text = "Link entfernen" } };
+            var remove = new Button { Content = new IconLabel { Icon = "trash", Text = T("Link entfernen", "Remove Link") } };
             remove.Click += (_, _) =>
             {
                 Run(() => session.SetHyperlink(existing.Range, null));
@@ -104,13 +104,13 @@ public sealed class CommentDialog : CalcDialog
     private readonly TextBox _text = new() { AcceptsReturn = true, Height = 120, TextWrapping = TextWrapping.Wrap };
 
     private CommentDialog(CalcEditor editor)
-        : base("Notiz", 440)
+        : base(T("Notiz", "Note"), 440)
     {
         _editor = editor;
         var session = editor.Session;
         _text.Text = session.ActiveSheet.Comments.TryGetValue(session.ActiveCell, out var comment) ? comment.Text : string.Empty;
-        AutomationProperties.SetName(_text, "Notiz");
-        SetBody(Field($"Notiz zu {session.ActiveCell}", _text));
+        AutomationProperties.SetName(_text, T("Notiz", "Note"));
+        SetBody(Field(F("Notiz zu {0}", "Note on {0}", session.ActiveCell), _text));
         Opened += (_, _) => _text.Focus();
     }
 
@@ -136,26 +136,26 @@ public sealed class NameManagerDialog : CalcDialog
     private readonly ListBox _names = new() { Height = 220 };
 
     private NameManagerDialog(CalcEditor editor)
-        : base("Namens-Manager", 560)
+        : base(T("Namens-Manager", "Name Manager"), 560)
     {
         _editor = editor;
-        AutomationProperties.SetName(_names, "Namen");
-        var add = new Button { Content = new IconLabel { Icon = "plus", Text = "Neu …" } }.Themed("MatButton.Primary");
+        AutomationProperties.SetName(_names, T("Namen", "Names"));
+        var add = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neu …", "New …") } }.Themed("MatButton.Primary");
         add.Click += async (_, _) => await EditAsync(null);
-        var edit = new Button { Content = new IconLabel { Icon = "edit", Text = "Bearbeiten …" } };
+        var edit = new Button { Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten …", "Edit …") } };
         edit.Click += async (_, _) => await EditAsync(Selected());
-        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = "Löschen" } }.Themed("MatButton.Danger");
+        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") } }.Themed("MatButton.Danger");
         ActionBar.SetSeparated(delete, true);
         delete.Click += async (_, _) =>
         {
-            if (Selected() is { } name && await QuestionDialog.ConfirmAsync(this, "Namen löschen", $"Möchten Sie den Namen „{name.Name}“ löschen?", "Löschen", isDestructive: true))
+            if (Selected() is { } name && await QuestionDialog.ConfirmAsync(this, T("Namen löschen", "Delete Name"), F("Möchten Sie den Namen „{0}“ löschen?", "Do you want to delete the name “{0}”?", name.Name), T("Löschen", "Delete"), isDestructive: true))
             {
                 Run(() => _editor.Session.DeleteName(name.Name, ScopeOf(name)));
                 Refresh();
             }
         };
         SetBody(new StackPanel { Spacing = 10, Children = { _names, new ActionBar { Children = { add, edit, delete } } } });
-        OkButton.Content = new IconLabel { Icon = "check", Text = "Schließen" };
+        OkButton.Content = new IconLabel { Icon = "check", Text = T("Schließen", "Close") };
         CancelButton.IsVisible = false;
         Refresh();
     }
@@ -170,7 +170,7 @@ public sealed class NameManagerDialog : CalcDialog
         var session = editor.Session;
         var reference = "=" + Core.Formulas.FormulaTokens.QuoteSheet(session.ActiveSheet.Name) + "!" + Absolute(session.Selection);
         string? error = null;
-        while (await TextInputDialog.AskAsync(owner, "Neuer Name", $"Name für {reference[1..]}", string.Empty, "Definieren", error) is { } name)
+        while (await TextInputDialog.AskAsync(owner, T("Neuer Name", "New Name"), F("Name für {0}", "Name for {0}", reference[1..]), string.Empty, T("Definieren", "Define"), error) is { } name)
         {
             try
             {
@@ -205,14 +205,14 @@ public sealed class NameManagerDialog : CalcDialog
     private async Task EditAsync(DefinedName? existing)
     {
         var session = _editor.Session;
-        var name = await TextInputDialog.AskAsync(this, existing is null ? "Neuer Name" : "Name bearbeiten", "Name", existing?.Name ?? string.Empty);
+        var name = await TextInputDialog.AskAsync(this, existing is null ? T("Neuer Name", "New Name") : T("Name bearbeiten", "Edit Name"), T("Name", "Name"), existing?.Name ?? string.Empty);
         if (string.IsNullOrWhiteSpace(name))
         {
             return;
         }
 
         var current = existing is null ? "=" + Core.Formulas.FormulaTokens.QuoteSheet(session.ActiveSheet.Name) + "!" + Absolute(session.Selection) : session.NameFormulaText(existing);
-        var refersTo = await TextInputDialog.AskAsync(this, "Bezieht sich auf", "Bezieht sich auf", current);
+        var refersTo = await TextInputDialog.AskAsync(this, T("Bezieht sich auf", "Refers to"), T("Bezieht sich auf", "Refers to"), current);
         if (string.IsNullOrWhiteSpace(refersTo))
         {
             return;

@@ -76,7 +76,7 @@ public sealed class DataStore : IDisposable
             var result = store.Scalar("PRAGMA quick_check") as string;
             if (!string.Equals(result, "ok", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidDataException("Die SQLite-Datenbank ist beschädigt.");
+                throw new InvalidDataException(T("Die SQLite-Datenbank ist beschädigt.", "The SQLite database is damaged."));
             }
 
             // a working copy never keeps a write-ahead log
@@ -86,7 +86,7 @@ public sealed class DataStore : IDisposable
         catch (SqliteException exception)
         {
             store?.Dispose();
-            throw new InvalidDataException(exception.SqliteErrorCode == 26 ? "Die Datei ist keine SQLite-Datenbank." : "Die SQLite-Datenbank kann nicht gelesen werden: " + exception.Message, exception);
+            throw new InvalidDataException(exception.SqliteErrorCode == 26 ? T("Die Datei ist keine SQLite-Datenbank.", "The file is not a SQLite database.") : T("Die SQLite-Datenbank kann nicht gelesen werden: ", "The SQLite database can’t be read: ") + exception.Message, exception);
         }
         catch
         {

@@ -28,17 +28,17 @@ internal sealed class NavigationPane : Border
         BorderThickness = new Thickness(0, 0, 1, 0);
         this.Use(BorderBrushProperty, "Mat.Border").Use(BackgroundProperty, "Mat.Surface");
         var title = new TextBlock { Text = "Navigation", FontSize = 15, FontWeight = FontWeight.SemiBold, Margin = new Thickness(14, 12, 14, 8) };
-        var caption = new TextBlock { Text = "Überschriften", FontSize = 12, Margin = new Thickness(14, 0, 14, 6) }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        var caption = new TextBlock { Text = T("Überschriften", "Headings"), FontSize = 12, Margin = new Thickness(14, 0, 14, 6) }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         _empty = new TextBlock
         {
-            Text = "Dieses Dokument hat keine Überschriften. Formatieren Sie Text mit „Überschrift 1“ oder „Überschrift 2“, damit er hier erscheint.",
+            Text = T("Dieses Dokument hat keine Überschriften. Formatieren Sie Text mit „Überschrift 1“ oder „Überschrift 2“, damit er hier erscheint.", "This document has no headings. Format text with “Heading 1” or “Heading 2” so that it appears here."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(14, 4, 14, 0),
             FontSize = 12,
         }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         _list = new ListBox { BorderThickness = default }.Use(BackgroundProperty, "Mat.Surface");
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
-        Avalonia.Automation.AutomationProperties.SetName(_list, "Überschriften");
+        Avalonia.Automation.AutomationProperties.SetName(_list, T("Überschriften", "Headings"));
         _list.SelectionChanged += (_, _) => GoToSelected();
         var panel = new DockPanel();
         DockPanel.SetDock(title, Dock.Top);

@@ -53,116 +53,116 @@ public static class CalendarCommands
 
         foreach (var (id, label, icon, shortcut, view) in new[]
                  {
-                     (CalendarCommandIds.ShowMail, "E-Mail", "mail", "Ctrl+D1", MailArea.Mail),
-                     (CalendarCommandIds.ShowCalendar, "Kalender", "calendar", "Ctrl+D2", MailArea.Calendar),
-                     (CalendarCommandIds.ShowPeople, "Personen", "users", "Ctrl+D3", MailArea.People),
+                     (CalendarCommandIds.ShowMail, T("E-Mail", "Mail"), "mail", "Ctrl+D1", MailArea.Mail),
+                     (CalendarCommandIds.ShowCalendar, T("Kalender", "Calendar"), "calendar", "Ctrl+D2", MailArea.Calendar),
+                     (CalendarCommandIds.ShowPeople, T("Personen", "People"), "users", "Ctrl+D3", MailArea.People),
                  })
         {
             commands.Add(new OfficeCommand(id, label, () => Editor()?.ShowView(view))
             {
                 Icon = icon,
                 Shortcut = shortcut,
-                Description = $"Wechselt zur Ansicht „{label}“.",
-                Keywords = ["ansicht", "wechseln", label.ToLowerInvariant()],
+                Description = F("Wechselt zur Ansicht „{0}“.", "Switches to the “{0}” view.", label),
+                Keywords = IsGerman ? ["ansicht", "wechseln", label.ToLowerInvariant()] : ["view", "switch", label.ToLowerInvariant()],
                 IsChecked = () => Editor()?.ActiveView == view,
             });
         }
 
-        commands.Add(new OfficeCommand(CalendarCommandIds.New, "Neuer Termin", () => NewAsync(window, Editor()!, View()!.NewStart(), allDay: false, meeting: false))
+        commands.Add(new OfficeCommand(CalendarCommandIds.New, T("Neuer Termin", "New Appointment"), () => NewAsync(window, Editor()!, View()!.NewStart(), allDay: false, meeting: false))
         {
             Icon = "plus",
             Shortcut = "Ctrl+N",
-            Description = "Trägt einen neuen Termin in den Kalender ein.",
-            Keywords = ["termin", "neu", "eintragen", "kalender"],
+            Description = T("Trägt einen neuen Termin in den Kalender ein.", "Adds a new appointment to the calendar."),
+            Keywords = IsGerman ? ["termin", "neu", "eintragen", "kalender"] : ["appointment", "new", "add", "calendar"],
             CanExecute = InCalendar,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.NewMeeting, "Neue Besprechung", () => NewAsync(window, Editor()!, View()!.NewStart(), allDay: false, meeting: true))
+        commands.Add(new OfficeCommand(CalendarCommandIds.NewMeeting, T("Neue Besprechung", "New Meeting"), () => NewAsync(window, Editor()!, View()!.NewStart(), allDay: false, meeting: true))
         {
             Icon = "users",
-            Description = "Lädt zu einer Besprechung ein: der Termin kommt in Ihren Kalender, die Teilnehmer bekommen eine Einladung per E-Mail.",
-            Keywords = ["besprechung", "einladung", "meeting", "teilnehmer"],
+            Description = T("Lädt zu einer Besprechung ein: der Termin kommt in Ihren Kalender, die Teilnehmer bekommen eine Einladung per E-Mail.", "Invites to a meeting: the appointment goes into your calendar, the attendees get an invitation by email."),
+            Keywords = IsGerman ? ["besprechung", "einladung", "meeting", "teilnehmer"] : ["meeting", "invitation", "invite", "attendees"],
             CanExecute = () => InCalendar() && Editor()!.Document.Accounts.Accounts.Count > 0,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Open, "Öffnen", () => OpenAsync(window, Editor()!, View()!.Selected!))
+        commands.Add(new OfficeCommand(CalendarCommandIds.Open, T("Öffnen", "Open"), () => OpenAsync(window, Editor()!, View()!.Selected!))
         {
             Icon = "edit",
             Shortcut = "Ctrl+O",
-            Description = "Öffnet den gewählten Termin.",
-            Keywords = ["öffnen", "bearbeiten", "termin"],
+            Description = T("Öffnet den gewählten Termin.", "Opens the selected appointment."),
+            Keywords = IsGerman ? ["öffnen", "bearbeiten", "termin"] : ["open", "edit", "appointment"],
             CanExecute = () => View() is { Selected: not null },
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Delete, "Löschen", () => DeleteAsync(window, Editor()!, View()!.Selected!))
+        commands.Add(new OfficeCommand(CalendarCommandIds.Delete, T("Löschen", "Delete"), () => DeleteAsync(window, Editor()!, View()!.Selected!))
         {
             Icon = "trash",
             Shortcut = "Delete",
-            Description = "Löscht den gewählten Termin (eine Besprechung, zu der Sie eingeladen haben, wird den Teilnehmern abgesagt).",
-            Keywords = ["löschen", "termin", "entfernen", "absagen"],
+            Description = T("Löscht den gewählten Termin (eine Besprechung, zu der Sie eingeladen haben, wird den Teilnehmern abgesagt).", "Deletes the selected appointment (a meeting you invited to is canceled for the attendees)."),
+            Keywords = IsGerman ? ["löschen", "termin", "entfernen", "absagen"] : ["delete", "appointment", "remove", "cancel"],
             CanExecute = () => View() is { Selected.IsReadOnly: false },
             YieldsToTextField = true,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Today, "Heute", () => View()!.GoToday())
+        commands.Add(new OfficeCommand(CalendarCommandIds.Today, T("Heute", "Today"), () => View()!.GoToday())
         {
             Icon = "calendar",
-            Description = "Zeigt den heutigen Tag.",
-            Keywords = ["heute", "jetzt", "gehe zu"],
+            Description = T("Zeigt den heutigen Tag.", "Shows today."),
+            Keywords = IsGerman ? ["heute", "jetzt", "gehe zu"] : ["today", "now", "go to"],
             CanExecute = InCalendar,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Previous, "Zurück", () => View()!.Previous())
+        commands.Add(new OfficeCommand(CalendarCommandIds.Previous, T("Zurück", "Back"), () => View()!.Previous())
         {
             Icon = "chevron-left",
             Shortcut = "Alt+Left",
-            Description = "Zeigt den vorigen Zeitraum.",
-            Keywords = ["zurück", "vorher"],
+            Description = T("Zeigt den vorigen Zeitraum.", "Shows the previous period."),
+            Keywords = IsGerman ? ["zurück", "vorher"] : ["back", "previous"],
             CanExecute = InCalendar,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Next, "Weiter", () => View()!.Next())
+        commands.Add(new OfficeCommand(CalendarCommandIds.Next, T("Weiter", "Forward"), () => View()!.Next())
         {
             Icon = "chevron-right",
             Shortcut = "Alt+Right",
-            Description = "Zeigt den nächsten Zeitraum.",
-            Keywords = ["weiter", "vor", "nächste"],
+            Description = T("Zeigt den nächsten Zeitraum.", "Shows the next period."),
+            Keywords = IsGerman ? ["weiter", "vor", "nächste"] : ["forward", "next"],
             CanExecute = InCalendar,
         });
         foreach (var (id, label, mode, key) in new[]
                  {
-                     (CalendarCommandIds.Day, "Tag", CalendarMode.Day, "Ctrl+Alt+D1"),
-                     (CalendarCommandIds.WorkWeek, "Arbeitswoche", CalendarMode.WorkWeek, "Ctrl+Alt+D2"),
-                     (CalendarCommandIds.Week, "Woche", CalendarMode.Week, "Ctrl+Alt+D3"),
-                     (CalendarCommandIds.Month, "Monat", CalendarMode.Month, "Ctrl+Alt+D4"),
+                     (CalendarCommandIds.Day, T("Tag", "Day"), CalendarMode.Day, "Ctrl+Alt+D1"),
+                     (CalendarCommandIds.WorkWeek, T("Arbeitswoche", "Work Week"), CalendarMode.WorkWeek, "Ctrl+Alt+D2"),
+                     (CalendarCommandIds.Week, T("Woche", "Week"), CalendarMode.Week, "Ctrl+Alt+D3"),
+                     (CalendarCommandIds.Month, T("Monat", "Month"), CalendarMode.Month, "Ctrl+Alt+D4"),
                  })
         {
             commands.Add(new OfficeCommand(id, label, () => View()!.SetMode(mode))
             {
                 Icon = mode == CalendarMode.Month ? "grid" : "columns",
                 Shortcut = key,
-                Description = $"Zeigt den Kalender als {label}.",
-                Keywords = ["ansicht", "anordnen", label.ToLowerInvariant()],
+                Description = F("Zeigt den Kalender als {0}.", "Shows the calendar as {0}.", label),
+                Keywords = IsGerman ? ["ansicht", "anordnen", label.ToLowerInvariant()] : ["view", "arrange", label.ToLowerInvariant()],
                 CanExecute = InCalendar,
                 IsChecked = () => View()?.Mode == mode,
             });
         }
 
-        commands.Add(new OfficeCommand(CalendarCommandIds.Sync, "Jetzt synchronisieren", () => SyncAsync(window, Editor()!))
+        commands.Add(new OfficeCommand(CalendarCommandIds.Sync, T("Jetzt synchronisieren", "Sync Now"), () => SyncAsync(window, Editor()!))
         {
             Icon = "refresh",
             Shortcut = "F9",
-            Description = "Gleicht den Kalender und die Personen jetzt mit der MatCloud ab.",
-            Keywords = ["synchronisieren", "sync", "cloud", "abgleichen", "aktualisieren"],
+            Description = T("Gleicht den Kalender und die Personen jetzt mit der MatCloud ab.", "Syncs the calendar and the people with MatCloud now."),
+            Keywords = IsGerman ? ["synchronisieren", "sync", "cloud", "abgleichen", "aktualisieren"] : ["synchronize", "sync", "cloud", "refresh", "update"],
             CanExecute = () => InCalendar() && Editor()!.Document.Pim.IsSyncing,
         });
 
-        commands.Add(new OfficeCommand(CalendarCommandIds.Import, "Importieren …", () => ImportAsync(window, Editor()!))
+        commands.Add(new OfficeCommand(CalendarCommandIds.Import, T("Importieren …", "Import …"), () => ImportAsync(window, Editor()!))
         {
             Icon = "download",
-            Description = "Übernimmt Termine aus einer iCalendar-Datei (.ics) – etwa aus ThixCalendar, Outlook oder Google – in Ihren Kalender.",
-            Keywords = ["importieren", "ics", "icalendar", "übernehmen", "termine"],
+            Description = T("Übernimmt Termine aus einer iCalendar-Datei (.ics) – etwa aus ThixCalendar, Outlook oder Google – in Ihren Kalender.", "Brings appointments from an iCalendar file (.ics) – from ThixCalendar, Outlook or Google, say – into your calendar."),
+            Keywords = IsGerman ? ["importieren", "ics", "icalendar", "übernehmen", "termine"] : ["import", "ics", "icalendar", "take over", "appointments"],
             CanExecute = InCalendar,
         });
-        commands.Add(new OfficeCommand(CalendarCommandIds.Export, "Exportieren …", () => ExportAsync(window, Editor()!))
+        commands.Add(new OfficeCommand(CalendarCommandIds.Export, T("Exportieren …", "Export …"), () => ExportAsync(window, Editor()!))
         {
             Icon = "upload",
-            Description = "Speichert die Termine Ihrer eigenen Kalender als iCalendar-Datei (.ics) – für ThixCalendar, Outlook oder Google.",
-            Keywords = ["exportieren", "ics", "icalendar", "speichern", "sichern"],
+            Description = T("Speichert die Termine Ihrer eigenen Kalender als iCalendar-Datei (.ics) – für ThixCalendar, Outlook oder Google.", "Saves the appointments of your own calendars as an iCalendar file (.ics) – for ThixCalendar, Outlook or Google."),
+            Keywords = IsGerman ? ["exportieren", "ics", "icalendar", "speichern", "sichern"] : ["export", "ics", "icalendar", "save", "back up"],
             CanExecute = () => InCalendar() && Editor()!.Document.Pim.Calendar!.WritableCalendars.Count > 0,
         });
 
@@ -180,29 +180,29 @@ public static class CalendarCommands
     /// </summary>
     public static IReadOnlyList<MatRibbonTab> Tabs() =>
     [
-        new MatRibbonTab("calendar.home", "Start").Add(
-            new MatRibbonGroup("calendar.home.new", "Neu") { Icon = "plus", ShrinkOrder = 9 }.Add(
+        new MatRibbonTab("calendar.home", T("Start", "Home")).Add(
+            new MatRibbonGroup("calendar.home.new", T("Neu", "New")) { Icon = "plus", ShrinkOrder = 9 }.Add(
                 Button(CalendarCommandIds.New, MatRibbonSize.Large),
                 Button(CalendarCommandIds.NewMeeting, MatRibbonSize.Large),
                 MailNewItems.MenuOf("calendar")),
-            new MatRibbonGroup("calendar.home.goto", "Gehe zu") { Icon = "calendar", ShrinkOrder = 4 }.Add(
+            new MatRibbonGroup("calendar.home.goto", T("Gehe zu", "Go To")) { Icon = "calendar", ShrinkOrder = 4 }.Add(
                 Button(CalendarCommandIds.Today, MatRibbonSize.Large),
                 Button(CalendarCommandIds.Previous),
                 Button(CalendarCommandIds.Next)),
-            new MatRibbonGroup("calendar.home.arrange", "Anordnen") { Icon = "columns", ShrinkOrder = 3 }.Add(
+            new MatRibbonGroup("calendar.home.arrange", T("Anordnen", "Arrange")) { Icon = "columns", ShrinkOrder = 3 }.Add(
                 Toggle(CalendarCommandIds.Day, "arrange", MatRibbonSize.Large),
                 Toggle(CalendarCommandIds.WorkWeek, "arrange", MatRibbonSize.Large),
                 Toggle(CalendarCommandIds.Week, "arrange", MatRibbonSize.Large),
                 Toggle(CalendarCommandIds.Month, "arrange", MatRibbonSize.Large)),
-            new MatRibbonGroup("calendar.home.actions", "Aktionen") { Icon = "edit", ShrinkOrder = 2 }.Add(
+            new MatRibbonGroup("calendar.home.actions", T("Aktionen", "Actions")) { Icon = "edit", ShrinkOrder = 2 }.Add(
                 Button(CalendarCommandIds.Open, MatRibbonSize.Large),
                 Button(CalendarCommandIds.Delete, MatRibbonSize.Large)),
-            new MatRibbonGroup("calendar.home.manage", "Kalender verwalten") { Icon = "calendar", ShrinkOrder = 1 }.Add(
+            new MatRibbonGroup("calendar.home.manage", T("Kalender verwalten", "Manage Calendars")) { Icon = "calendar", ShrinkOrder = 1 }.Add(
                 Button(CalendarCommandIds.Import),
                 Button(CalendarCommandIds.Export),
                 Button(MailCommandIds.Print + ".calendar"))),
-        new MatRibbonTab("calendar.view", "Ansicht").Add(
-            new MatRibbonGroup("calendar.view.arrange", "Anordnung") { Icon = "columns" }.Add(
+        new MatRibbonTab("calendar.view", T("Ansicht", "View")).Add(
+            new MatRibbonGroup("calendar.view.arrange", T("Anordnung", "Arrangement")) { Icon = "columns" }.Add(
                 Toggle(CalendarCommandIds.Day + ".view", "arrange.view", MatRibbonSize.Large),
                 Toggle(CalendarCommandIds.WorkWeek + ".view", "arrange.view", MatRibbonSize.Large),
                 Toggle(CalendarCommandIds.Week + ".view", "arrange.view", MatRibbonSize.Large),
@@ -245,7 +245,7 @@ public static class CalendarCommands
     public static async Task ImportAsync(OfficeWindow window, MailEditor editor)
     {
         if (editor.Document.Pim.Calendar is not { } book
-            || await OfficeApplication.FileDialogs.PickFileAsync(window, "Termine importieren", SettingsService.SaveFolder, "iCalendar-Datei", [".ics", ".ical", ".ifb", ".icalendar"]) is not { } path)
+            || await OfficeApplication.FileDialogs.PickFileAsync(window, T("Termine importieren", "Import appointments"), SettingsService.SaveFolder, T("iCalendar-Datei", "iCalendar file"), [".ics", ".ical", ".ifb", ".icalendar"]) is not { } path)
         {
             return;
         }
@@ -257,7 +257,7 @@ public static class CalendarCommands
             var found = CalendarIcs.Import(text, target.Key);
             if (found.Appointments.Count == 0)
             {
-                await QuestionDialog.ShowMessageAsync(window, "Termine importieren", "Die Datei enthält keine Termine, die ThixMail übernehmen kann.");
+                await QuestionDialog.ShowMessageAsync(window, T("Termine importieren", "Import appointments"), T("Die Datei enthält keine Termine, die ThixMail übernehmen kann.", "The file contains no appointments ThixMail can take over."));
                 return;
             }
 
@@ -268,13 +268,13 @@ public static class CalendarCommands
                 editor.CalendarView?.GoTo(saved.Min(a => a.StartLocal).Date);
             }
 
-            var series = found.Series > 0 ? $" {found.Series} Serien kamen mit ihrem ersten Termin (Serien kennt ThixMail noch nicht)." : "";
-            window.ShowMessage((saved.Count == 1 ? "1 Termin wurde" : $"{saved.Count} Termine wurden") + $" in „{target.Name}“ übernommen.{series}", InfoSeverity.Success, isClosable: true,
-                "Rückgängig", () => window.Document.Undo());
+            var series = found.Series > 0 ? F(" {0} Serien kamen mit ihrem ersten Termin (Serien kennt ThixMail noch nicht).", " {0} series came with their first appointment (ThixMail doesn’t know series yet).", found.Series) : "";
+            window.ShowMessage((saved.Count == 1 ? T("1 Termin wurde", "1 appointment was") : F("{0} Termine wurden", "{0} appointments were", saved.Count)) + F(" in „{0}“ übernommen.", " taken over into “{0}”.", target.Name) + series, InfoSeverity.Success, isClosable: true,
+                T("Rückgängig", "Undo"), () => window.Document.Undo());
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            await QuestionDialog.ShowMessageAsync(window, "Termine importieren", $"Die Datei konnte nicht gelesen werden: {exception.Message}");
+            await QuestionDialog.ShowMessageAsync(window, T("Termine importieren", "Import appointments"), F("Die Datei konnte nicht gelesen werden: {0}", "The file couldn’t be read: {0}", exception.Message));
         }
     }
 
@@ -282,7 +282,7 @@ public static class CalendarCommands
     public static async Task ExportAsync(OfficeWindow window, MailEditor editor)
     {
         if (editor.Document.Pim.Calendar is not { } book
-            || await OfficeApplication.FileDialogs.PickExportTargetAsync(window, "Kalender.ics", SettingsService.SaveFolder, "iCalendar-Datei", ".ics") is not { } path)
+            || await OfficeApplication.FileDialogs.PickExportTargetAsync(window, T("Kalender.ics", "Calendar.ics"), SettingsService.SaveFolder, T("iCalendar-Datei", "iCalendar file"), ".ics") is not { } path)
         {
             return;
         }
@@ -293,11 +293,11 @@ public static class CalendarCommands
         {
             var text = new System.Text.UTF8Encoding(false).GetBytes(CalendarIcs.Export(appointments, book.WritableCalendars.FirstOrDefault()?.Name ?? "Kalender"));
             DocumentFiles.SaveAtomic(path, stream => stream.Write(text));
-            window.ShowMessage((appointments.Count == 1 ? "1 Termin wurde" : $"{appointments.Count} Termine wurden") + $" als „{Path.GetFileName(path)}“ gespeichert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage((appointments.Count == 1 ? T("1 Termin wurde", "1 appointment was") : F("{0} Termine wurden", "{0} appointments were", appointments.Count)) + F(" als „{0}“ gespeichert.", " saved as “{0}”.", Path.GetFileName(path)), InfoSeverity.Success, isClosable: true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            await QuestionDialog.ShowMessageAsync(window, "Kalender exportieren", $"Die Datei konnte nicht gespeichert werden: {exception.Message}");
+            await QuestionDialog.ShowMessageAsync(window, T("Kalender exportieren", "Export calendar"), F("Die Datei konnte nicht gespeichert werden: {0}", "The file couldn’t be saved: {0}", exception.Message));
         }
     }
 
@@ -348,9 +348,9 @@ public static class CalendarCommands
     {
         var meeting = editor.Document.Pim.Calendar?.MeetingOf(appointment.Key);
         var question = meeting is { Attendees.Count: > 0 }
-            ? $"„{appointment.Title}“ löschen? Die {meeting.Attendees.Count} Teilnehmer bekommen eine Absage."
-            : $"„{appointment.Title}“ löschen?";
-        if (!await QuestionDialog.ConfirmAsync(window, "Termin löschen", question, "Löschen", isDestructive: true))
+            ? F("„{0}“ löschen? Die {1} Teilnehmer bekommen eine Absage.", "Delete “{0}”? The {1} attendees get a cancellation.", appointment.Title, meeting.Attendees.Count)
+            : F("„{0}“ löschen?", "Delete “{0}”?", appointment.Title);
+        if (!await QuestionDialog.ConfirmAsync(window, T("Termin löschen", "Delete appointment"), question, T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -358,7 +358,7 @@ public static class CalendarCommands
         MailInvitations.DeleteAppointment(editor.Document, appointment.Key, editor.Document.Accounts.Accounts.FirstOrDefault(a => a.Address.Equals(meeting?.Organizer.Email, StringComparison.OrdinalIgnoreCase)) ?? editor.Document.Accounts.Accounts.FirstOrDefault());
         editor.CalendarView?.Select(null);
         editor.CalendarView?.Refresh();
-        window.ShowMessage($"„{appointment.Title}“ wurde gelöscht.", InfoSeverity.Info, isClosable: true);
+        window.ShowMessage(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", appointment.Title), InfoSeverity.Info, isClosable: true);
     }
 
     private static async Task SyncAsync(OfficeWindow window, MailEditor editor)

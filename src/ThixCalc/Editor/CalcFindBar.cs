@@ -15,16 +15,16 @@ internal sealed class CalcFindBar : FindBarBase
 
     public CalcFindBar(CalcEditor editor)
         : this(editor,
-            new ComboBox { ItemsSource = new[] { "Blatt", "Arbeitsmappe" }, SelectedIndex = 0, MinWidth = 130 },
-            new ComboBox { ItemsSource = new[] { "Formeln", "Werte" }, SelectedIndex = 0, MinWidth = 110 },
-            new CheckBox { Content = "Groß-/Kleinschreibung" },
-            new CheckBox { Content = "Gesamten Zellinhalt vergleichen" },
-            new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "list", Text = "Alle suchen" } })
+            new ComboBox { ItemsSource = new[] { T("Blatt", "Sheet"), T("Arbeitsmappe", "Workbook") }, SelectedIndex = 0, MinWidth = 130 },
+            new ComboBox { ItemsSource = new[] { T("Formeln", "Formulas"), T("Werte", "Values") }, SelectedIndex = 0, MinWidth = 110 },
+            new CheckBox { Content = T("Groß-/Kleinschreibung", "Match case") },
+            new CheckBox { Content = T("Gesamten Zellinhalt vergleichen", "Match entire cell contents") },
+            new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "list", Text = T("Alle suchen", "Find All") } })
     {
     }
 
     private CalcFindBar(CalcEditor editor, ComboBox within, ComboBox lookIn, CheckBox matchCase, CheckBox wholeCell, Button findAll)
-        : base("Suchen nach", Labelled("Innerhalb:", within), Labelled("Suchen in:", lookIn), matchCase, wholeCell, findAll)
+        : base(T("Suchen nach", "Find what"), Labelled(T("Innerhalb:", "Within:"), within), Labelled(T("Suchen in:", "Look in:"), lookIn), matchCase, wholeCell, findAll)
     {
         _editor = editor;
         FindAllButton = findAll;
@@ -33,8 +33,8 @@ internal sealed class CalcFindBar : FindBarBase
         LookIn = lookIn;
         MatchCase = matchCase;
         WholeCell = wholeCell;
-        Avalonia.Automation.AutomationProperties.SetName(within, "Innerhalb");
-        Avalonia.Automation.AutomationProperties.SetName(lookIn, "Suchen in");
+        Avalonia.Automation.AutomationProperties.SetName(within, T("Innerhalb", "Within"));
+        Avalonia.Automation.AutomationProperties.SetName(lookIn, T("Suchen in", "Look in"));
         within.SelectionChanged += (_, _) => SearchChanged();
         lookIn.SelectionChanged += (_, _) => SearchChanged();
         matchCase.IsCheckedChanged += (_, _) => SearchChanged();
@@ -75,7 +75,7 @@ internal sealed class CalcFindBar : FindBarBase
         Results.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<FindHit>((hit, _) => new TextBlock { Text = hit?.Text });
         Results.SelectionChanged -= OnResultChosen;
         Results.SelectionChanged += OnResultChosen;
-        SetCount(hits.Count == 1 ? "1 Zelle gefunden" : $"{hits.Count} Zellen gefunden");
+        SetCount(hits.Count == 1 ? T("1 Zelle gefunden", "1 cell found") : F("{0} Zellen gefunden", "{0} cells found", hits.Count));
         if (Results.Parent is null)
         {
             FindAllButton.Flyout = new Flyout { Content = Results, Placement = PlacementMode.BottomEdgeAlignedRight };
@@ -133,7 +133,7 @@ internal sealed class CalcFindBar : FindBarBase
             return;
         }
 
-        _ = _editor.RunAsync("Ersetzen", () => _editor.Session.Replace(text, ReplacementText, Options()));
+        _ = _editor.RunAsync(T("Ersetzen", "Replace"), () => _editor.Session.Replace(text, ReplacementText, Options()));
         _editor.ScrollIntoView();
         UpdateCount();
     }
@@ -146,7 +146,7 @@ internal sealed class CalcFindBar : FindBarBase
         }
 
         var count = 0;
-        _ = _editor.RunAsync("Alle ersetzen", () => count = _editor.Session.ReplaceAll(text, ReplacementText, Options()));
+        _ = _editor.RunAsync(T("Alle ersetzen", "Replace All"), () => count = _editor.Session.ReplaceAll(text, ReplacementText, Options()));
         return count;
     }
 

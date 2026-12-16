@@ -364,13 +364,13 @@ public static class SlideRenderer
         {
             prompt = placeholder.Type switch
             {
-                PlaceholderType.Title or PlaceholderType.CenteredTitle => "Titel durch Klicken hinzufügen",
-                PlaceholderType.Subtitle => "Untertitel durch Klicken hinzufügen",
-                PlaceholderType.Picture => "Bild durch Klicken auf Symbol hinzufügen",
-                PlaceholderType.Chart => "Diagramm durch Klicken auf Symbol hinzufügen",
-                PlaceholderType.Table => "Tabelle durch Klicken auf Symbol hinzufügen",
+                PlaceholderType.Title or PlaceholderType.CenteredTitle => T("Titel durch Klicken hinzufügen", "Click to add title"),
+                PlaceholderType.Subtitle => T("Untertitel durch Klicken hinzufügen", "Click to add subtitle"),
+                PlaceholderType.Picture => T("Bild durch Klicken auf Symbol hinzufügen", "Click icon to add picture"),
+                PlaceholderType.Chart => T("Diagramm durch Klicken auf Symbol hinzufügen", "Click icon to add chart"),
+                PlaceholderType.Table => T("Tabelle durch Klicken auf Symbol hinzufügen", "Click icon to add table"),
                 PlaceholderType.DateAndTime or PlaceholderType.Footer or PlaceholderType.SlideNumber or PlaceholderType.Header => "",
-                _ => "Text durch Klicken hinzufügen",
+                _ => T("Text durch Klicken hinzufügen", "Click to add text"),
             };
             if (context.Kind != SlideKind.Slide && shape is AutoShape { Text: { IsEmpty: false } own })
             {
@@ -398,7 +398,7 @@ public static class SlideRenderer
         }
         else
         {
-            AddPlaceholderBox(items, width, height, picture.Picture.Image is null ? "Verknüpftes Bild" : "Bild");
+            AddPlaceholderBox(items, width, height, picture.Picture.Image is null ? T("Verknüpftes Bild", "Linked picture") : T("Bild", "Picture"));
             if (stroke is not null)
             {
                 items.Add(new VectorPathItem(path, null, stroke));

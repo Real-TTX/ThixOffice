@@ -36,11 +36,11 @@ internal static class ShowGalleries
     /// <summary>The ribbon's own controls of ThixShow by item id, or null.</summary>
     public static Control? Create(OfficeWindow window, string id) => id switch
     {
-        ShapesGallery + ".change" => new RibbonFlyoutButton(window, ShowCommandIds.ChangeShape, "Form ändern", "shapes", button => Shapes(window, button, ShowCommandIds.ChangeShape), tooltip: "Form ändern – gibt den markierten Formen eine andere Form"),
+        ShapesGallery + ".change" => new RibbonFlyoutButton(window, ShowCommandIds.ChangeShape, T("Form ändern", "Change Shape"), "shapes", button => Shapes(window, button, ShowCommandIds.ChangeShape), tooltip: T("Form ändern – gibt den markierten Formen eine andere Form", "Change Shape – gives the selected shapes another shape")),
         _ when id.EndsWith(".insert", StringComparison.Ordinal) || id.EndsWith(".format", StringComparison.Ordinal) => Create(window, id[..id.LastIndexOf('.')]),
-        NewSlideGallery => new RibbonFlyoutButton(window, ShowCommandIds.NewSlide, "Neue Folie", "slide-add", button => Layouts(window, button, newSlide: true), tooltip: "Neue Folie – mit einem Layout Ihrer Wahl"),
+        NewSlideGallery => new RibbonFlyoutButton(window, ShowCommandIds.NewSlide, T("Neue Folie", "New Slide"), "slide-add", button => Layouts(window, button, newSlide: true), tooltip: T("Neue Folie – mit einem Layout Ihrer Wahl", "New Slide – with a layout of your choice")),
         LayoutGallery => new RibbonFlyoutButton(window, ShowCommandIds.Layout, "Layout", "template", button => Layouts(window, button, newSlide: false), large: false),
-        ShapesGallery => new RibbonFlyoutButton(window, ShowCommandIds.Shapes, "Formen", "shapes", button => Shapes(window, button, ShowCommandIds.Shapes), tooltip: "Formen – wählen Sie eine Form und ziehen Sie sie auf der Folie auf"),
+        ShapesGallery => new RibbonFlyoutButton(window, ShowCommandIds.Shapes, T("Formen", "Shapes"), "shapes", button => Shapes(window, button, ShowCommandIds.Shapes), tooltip: T("Formen – wählen Sie eine Form und ziehen Sie sie auf der Folie auf", "Shapes – choose a shape and drag it out on the slide")),
         DesignGallery => new DesignStrip(window),
         ScreenChoice => ScreenButton(window),
         TablePicker => new TablePicker(window, ShowCommandIds.InsertTable, (rows, columns) => Apply(window, ShowCommandIds.InsertTable, $"{rows.ToString(CultureInfo.InvariantCulture)}x{columns.ToString(CultureInfo.InvariantCulture)}")),
@@ -63,23 +63,23 @@ internal static class ShowGalleries
     private static RibbonFlyoutButton ScreenButton(OfficeWindow window)
     {
         var button = new RibbonFlyoutButton(window, ShowCommandIds.ChooseScreen, ScreenButtonLabel(window), "tv", flyout => Screens(window, flyout), large: false,
-            tooltip: "Bildschirm – wählt, wo die Präsentation läuft. " + Show.ShowScreens.AutomaticRule);
+            tooltip: T("Bildschirm – wählt, wo die Präsentation läuft. ", "Monitor – chooses where the presentation runs. ") + Show.ShowScreens.AutomaticRule);
         window.Commands.StateChanged += (_, _) => Ui.Post(() => button.Label = ScreenButtonLabel(window));
         return button;
     }
 
     private static string ScreenButtonLabel(OfficeWindow window) =>
-        Show.ShowScreens.Chosen(Show.ShowScreens.All(window)) is { } screen ? $"Bildschirm: {(screen.Index + 1).ToString(CultureInfo.CurrentCulture)}" : "Bildschirm: Automatisch";
+        Show.ShowScreens.Chosen(Show.ShowScreens.All(window)) is { } screen ? F("Bildschirm: {0}", "Monitor: {0}", screen.Index + 1) : T("Bildschirm: Automatisch", "Monitor: Automatic");
 
     /// <summary>The list of the screen choice, read now.</summary>
     internal static Control Screens(OfficeWindow window, RibbonFlyoutButton? button)
     {
         var screens = Show.ShowScreens.All(window);
         var chosen = Show.ShowScreens.Chosen(screens);
-        var heading = new TextBlock { Text = "Präsentation zeigen auf", FontWeight = FontWeight.SemiBold, Margin = new Thickness(8, 4, 8, 6) };
+        var heading = new TextBlock { Text = T("Präsentation zeigen auf", "Show presentation on"), FontWeight = FontWeight.SemiBold, Margin = new Thickness(8, 4, 8, 6) };
         var list = new StackPanel { Spacing = 2, Width = 360, Children = { heading } };
         list.Children.Add(ScreenEntry(window, button, Show.ShowScreens.Automatic,
-            "Mit zwei Bildschirmen der, der nicht der Hauptbildschirm ist (die Referentenansicht auf dem anderen), sonst der Bildschirm des Fensters.",
+            T("Mit zwei Bildschirmen der, der nicht der Hauptbildschirm ist (die Referentenansicht auf dem anderen), sonst der Bildschirm des Fensters.", "With two monitors the one that is not the primary monitor (Presenter View on the other), else the monitor of the window."),
             chosen is null, Show.ShowScreens.Automatic));
         foreach (var screen in screens)
         {
@@ -90,7 +90,7 @@ internal static class ShowGalleries
         {
             var hint = new TextBlock
             {
-                Text = "Nur ein Bildschirm ist angeschlossen: Die Präsentation füllt ihn. Die Referentenansicht können Sie mit „Referentenansicht testen“ (Alt+F5) in einem Fenster ausprobieren.",
+                Text = T("Nur ein Bildschirm ist angeschlossen: Die Präsentation füllt ihn. Die Referentenansicht können Sie mit „Referentenansicht testen“ (Alt+F5) in einem Fenster ausprobieren.", "Only one monitor is connected: the presentation fills it. You can try Presenter View in a window with “Test Presenter View” (Alt+F5)."),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(8, 8, 8, 4),
             }.Themed("MatText.Muted");
@@ -134,7 +134,7 @@ internal static class ShowGalleries
     {
         if (window.Editor is not ShowEditor editor || editor.Session.Presentation.Masters.Count == 0)
         {
-            return new TextBlock { Text = "Keine Layouts" };
+            return new TextBlock { Text = T("Keine Layouts", "No layouts") };
         }
 
         var presentation = editor.Session.Presentation;
@@ -158,7 +158,7 @@ internal static class ShowGalleries
         var panel = new StackPanel { Children = { Heading(master.Theme.Name), grid } };
         if (newSlide)
         {
-            var duplicate = new Button { Content = new IconLabel { Icon = "copy", Text = "Ausgewählte Folien duplizieren" }, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(8, 0, 8, 8) };
+            var duplicate = new Button { Content = new IconLabel { Icon = "copy", Text = T("Ausgewählte Folien duplizieren", "Duplicate Selected Slides") }, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(8, 0, 8, 8) };
             duplicate.Click += async (_, _) =>
             {
                 button.Close();
@@ -388,7 +388,7 @@ internal sealed class DesignStrip : StackPanel
             var frame = new Border { Child = new PictureView(picture, size.WidthPoints) { Width = 96, Height = 54 }, BorderThickness = new Thickness(2) };
             var tile = new Button { Content = frame, Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Top }.Themed("MatRibbon.Item");
             AutomationProperties.SetName(tile, design.Name);
-            ToolTip.SetTip(tile, $"Design „{design.Name}“");
+            ToolTip.SetTip(tile, F("Design „{0}“", "Design “{0}”", design.Name));
             var id = design.Id;
             tile.Click += (_, _) => ShowGalleries.ApplyValue(window, ShowCommandIds.Design, id);
             _tiles.Add((id, frame));

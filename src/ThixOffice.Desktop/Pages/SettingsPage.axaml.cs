@@ -37,11 +37,11 @@ public partial class SettingsPage : UserControl
         _window = window;
         RecoverChoice.ItemsSource = SettingsService.AutoRecoverChoices.Select(minutes => minutes switch
         {
-            0 => "Nie",
-            1 => "Jede Minute",
-            _ => $"Alle {minutes} Minuten",
+            0 => T("Nie", "Never"),
+            1 => T("Jede Minute", "Every minute"),
+            _ => F("Alle {0} Minuten", "Every {0} minutes", minutes),
         }).ToList();
-        RecentChoice.ItemsSource = SettingsService.RecentListSizeChoices.Select(count => $"{count} Dokumente").ToList();
+        RecentChoice.ItemsSource = SettingsService.RecentListSizeChoices.Select(count => F("{0} Dokumente", "{0} documents", count)).ToList();
 
         ThemeChoice.SelectionChanged += (_, _) => Change(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) });
         LanguageRow.LanguageChanged += (_, language) => Change(settings => settings with { Language = language });
@@ -111,7 +111,7 @@ public partial class SettingsPage : UserControl
 
         if (locked)
         {
-            PolicyNote.Show("Von Ihrer Organisation festgelegt: die Einstellungen sind gesperrt (Richtlinie LockConfiguration).", InfoSeverity.Warning);
+            PolicyNote.Show(T("Von Ihrer Organisation festgelegt: die Einstellungen sind gesperrt (Richtlinie LockConfiguration).", "Set by your organization: the settings are locked (policy LockConfiguration)."), InfoSeverity.Warning);
         }
         else
         {
@@ -144,8 +144,8 @@ public partial class SettingsPage : UserControl
         FileTypesRow.IsVisible = OperatingSystem.IsWindows() && !AccessPolicy.AreFileAssociationsDisabled && definition.SupportedTypes.Count > 0;
         var types = string.Join(", ", definition.SupportedTypes.Select(type => type.Extension));
         FileTypesRow.Description = FileAssociations.IsRegisteredForThisApp
-            ? $"{definition.Name} steht unter „Öffnen mit“ für {types}. Welches Programm ein Typ standardmäßig öffnet, legen Sie in den Standard-Apps von Windows fest."
-            : $"{definition.Name} ist für {types} noch nicht eingetragen (es wurde nicht installiert). „Erneut eintragen“ holt das nach.";
+            ? F("{0} steht unter „Öffnen mit“ für {1}. Welches Programm ein Typ standardmäßig öffnet, legen Sie in den Standard-Apps von Windows fest.", "{0} is listed under “Open with” for {1}. Which program opens a type by default is set in the Default apps of Windows.", definition.Name, types)
+            : F("{0} ist für {1} noch nicht eingetragen (es wurde nicht installiert). „Erneut eintragen“ holt das nach.", "{0} is not registered for {1} yet (it was not installed). “Register again” does that.", definition.Name, types);
 
         foreach (var control in new Control[] { ThemeChoice, LanguageRow, UserNameBox, UserInitialsBox, SpellingSwitch, AutostartSwitch, TraySwitch, ChooseFolderButton, ResetFolderButton, BackupSwitch, RecoverChoice, RecentChoice, CheckUpdatesSwitch, AutoInstallSwitch })
         {
@@ -159,7 +159,7 @@ public partial class SettingsPage : UserControl
         ChannelText.Text = ChannelName(AppInfo.Channel);
 
         DataFolderRow.Description = AppPaths.DataDirectory;
-        PoliciesRow.Description = $"{AccessPolicy.Location} – {string.Join(", ", AccessPolicy.Names)} (1 = an).";
+        PoliciesRow.Description = F("{0} – {1} (1 = an).", "{0} – {1} (1 = on).", AccessPolicy.Location, string.Join(", ", AccessPolicy.Names));
         LoadCloud();
         RefreshUpdate();
         _isLoading = false;
@@ -170,16 +170,16 @@ public partial class SettingsPage : UserControl
 
     /// <summary>What a start at sign-in shows: with "Anwendung ins Tray minimieren" no window (the tray), else the app's window.</summary>
     internal static string AutostartDescription(string appName, bool minimizeToTray, bool isMacOS) => !minimizeToTray
-        ? $"{appName} startet beim Anmelden am Computer und öffnet sein Fenster."
+        ? F("{0} startet beim Anmelden am Computer und öffnet sein Fenster.", "{0} starts when you sign in to the computer and opens its window.", appName)
         : isMacOS
-            ? $"{appName} startet beim Anmelden am Computer ohne Fenster in der Menüleiste."
-            : $"{appName} startet beim Anmelden am Computer ohne Fenster im Infobereich der Taskleiste.";
+            ? F("{0} startet beim Anmelden am Computer ohne Fenster in der Menüleiste.", "{0} starts when you sign in to the computer, without a window, in the menu bar.", appName)
+            : F("{0} startet beim Anmelden am Computer ohne Fenster im Infobereich der Taskleiste.", "{0} starts when you sign in to the computer, without a window, in the notification area of the taskbar.", appName);
 
     internal static string ChannelName(string channel) => channel switch
     {
         "release" => "Release",
         "nightly" => "Nightly",
-        _ => "Lokaler Build",
+        _ => T("Lokaler Build", "Local build"),
     };
 
     private void Change(Func<AppSettings, AppSettings> change)
@@ -285,7 +285,7 @@ public partial class SettingsPage : UserControl
         try
         {
             FileAssociations.RepairForThisApp(OfficeApplication.Instance.ExecutablePath);
-            Message.Show("Die Dateitypen wurden erneut eingetragen.", InfoSeverity.Success);
+            Message.Show(T("Die Dateitypen wurden erneut eingetragen.", "The file types were registered again."), InfoSeverity.Success);
             Load();
         }
         catch (BusinessException exception)
@@ -309,16 +309,16 @@ public partial class SettingsPage : UserControl
         CheckUpdateButton.IsVisible = UpdateService.CanUpdate;
         if (AppInfo.IsLocalBuild)
         {
-            UpdateMessage.Show("Lokaler Build – er bekommt keine Updates. Installierte Versionen aus GitHub aktualisieren sich selbst.", InfoSeverity.Info);
+            UpdateMessage.Show(T("Lokaler Build – er bekommt keine Updates. Installierte Versionen aus GitHub aktualisieren sich selbst.", "Local build – it gets no updates. Installed versions from GitHub update themselves."), InfoSeverity.Info);
         }
         else if (AccessPolicy.AreUpdatesDisabled)
         {
-            UpdateMessage.Show("Von Ihrer Organisation festgelegt: Updates sind deaktiviert (Richtlinie DisableUpdates).", InfoSeverity.Warning);
+            UpdateMessage.Show(T("Von Ihrer Organisation festgelegt: Updates sind deaktiviert (Richtlinie DisableUpdates).", "Set by your organization: updates are turned off (policy DisableUpdates)."), InfoSeverity.Warning);
         }
         else if (result is not null)
         {
             UpdateMessage.Show(UpdateService.Downloaded is { } downloaded && result.IsUpdateAvailable
-                ? $"Version {downloaded.Manifest.Version} ist geladen und wird beim Schließen installiert."
+                ? F("Version {0} ist geladen und wird beim Schließen installiert.", "Version {0} is downloaded and will be installed when you close the app.", downloaded.Manifest.Version)
                 : result.Message, result.IsUpdateAvailable ? InfoSeverity.Success : InfoSeverity.Info);
         }
         else

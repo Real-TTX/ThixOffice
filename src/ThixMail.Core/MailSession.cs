@@ -80,17 +80,17 @@ public sealed class MailSession
 
     /// <summary>Gelesen / Ungelesen (Strg+Q / Strg+U).</summary>
     public void SetRead(IReadOnlyCollection<long> ids, bool read) =>
-        ChangeFlags(ids, read ? MessageFlags.Seen : MessageFlags.None, read ? MessageFlags.None : MessageFlags.Seen, read ? "Als gelesen markieren" : "Als ungelesen markieren");
+        ChangeFlags(ids, read ? MessageFlags.Seen : MessageFlags.None, read ? MessageFlags.None : MessageFlags.Seen, read ? T("Als gelesen markieren", "Mark as read") : T("Als ungelesen markieren", "Mark as unread"));
 
     /// <summary>Zur Nachverfolgung (Einfg): flagged or not.</summary>
     public void SetFlagged(IReadOnlyCollection<long> ids, bool flagged) =>
-        ChangeFlags(ids, flagged ? MessageFlags.Flagged : MessageFlags.None, flagged ? MessageFlags.None : MessageFlags.Flagged, flagged ? "Kennzeichnen" : "Kennzeichnung löschen");
+        ChangeFlags(ids, flagged ? MessageFlags.Flagged : MessageFlags.None, flagged ? MessageFlags.None : MessageFlags.Flagged, flagged ? T("Kennzeichnen", "Flag") : T("Kennzeichnung löschen", "Clear flag"));
 
     /// <summary>Marks every message of a folder read ("Alle als gelesen markieren").</summary>
     public void MarkAllRead(long folderId)
     {
         var ids = _store.List(new MessageQuery([folderId], ListFilter.Unread)).Select(e => e.Id).ToList();
-        ChangeFlags(ids, MessageFlags.Seen, MessageFlags.None, "Alle als gelesen markieren");
+        ChangeFlags(ids, MessageFlags.Seen, MessageFlags.None, T("Alle als gelesen markieren", "Mark all as read"));
     }
 
     /// <summary>Kategorisieren: adds the category to every message that lacks it, else removes it from all.</summary>
@@ -99,13 +99,13 @@ public sealed class MailSession
         var name = category.Trim();
         if (name.Length == 0 || name.Any(char.IsWhiteSpace) || name.StartsWith('$') || name.StartsWith('\\'))
         {
-            throw new BusinessException("Ein Kategoriename darf keine Leerzeichen enthalten und nicht mit $ oder \\ beginnen.", "Category");
+            throw new BusinessException(T("Ein Kategoriename darf keine Leerzeichen enthalten und nicht mit $ oder \\ beginnen.", "A category name can’t contain spaces or start with $ or \\."), "Category");
         }
 
         var headers = _store.Headers(ids);
         var add = headers.Any(h => !h.Categories.Contains(name, StringComparer.OrdinalIgnoreCase));
         ApplyCategory(ids, name, add);
-        Record("Kategorisieren", () => ApplyCategory(ids, name, !add), () => ApplyCategory(ids, name, add));
+        Record(T("Kategorisieren", "Categorize"), () => ApplyCategory(ids, name, !add), () => ApplyCategory(ids, name, add));
     }
 
     private void ApplyCategory(IReadOnlyCollection<long> ids, string name, bool add)
@@ -185,7 +185,7 @@ public sealed class MailSession
 
         if (moves.Count > 0)
         {
-            MoveRecorded(moves, moves.Count == 1 ? "Löschen" : $"{moves.Count} Elemente löschen");
+            MoveRecorded(moves, moves.Count == 1 ? T("Löschen", "Delete") : F("{0} Elemente löschen", "Delete {0} items", moves.Count));
         }
 
         if (permanent.Count > 0)
@@ -203,17 +203,17 @@ public sealed class MailSession
     /// <summary>Verschieben (Strg+Umschalt+V, drag onto a folder): within the account of each message (another account's folder is refused).</summary>
     public void Move(IReadOnlyCollection<long> ids, long targetFolderId)
     {
-        var target = _store.Folder(targetFolderId) ?? throw new BusinessException("Diesen Ordner gibt es nicht mehr.");
+        var target = _store.Folder(targetFolderId) ?? throw new BusinessException(T("Diesen Ordner gibt es nicht mehr.", "This folder no longer exists."));
         var headers = _store.Headers(ids);
         if (headers.Any(h => h.AccountId != target.AccountId))
         {
-            throw new BusinessException("Nachrichten lassen sich nur innerhalb ihres Kontos verschieben.");
+            throw new BusinessException(T("Nachrichten lassen sich nur innerhalb ihres Kontos verschieben.", "Messages can only be moved within their account."));
         }
 
         var moves = headers.Where(h => h.FolderId != targetFolderId).Select(h => (h.Id, targetFolderId)).ToList();
         if (moves.Count > 0)
         {
-            MoveRecorded(moves, $"In „{target.DisplayName}“ verschieben");
+            MoveRecorded(moves, F("In „{0}“ verschieben", "Move to “{0}”", target.DisplayName));
         }
     }
 
@@ -224,13 +224,13 @@ public sealed class MailSession
     /// </summary>
     public async Task<int> MoveToAccountAsync(IReadOnlyCollection<long> ids, long targetFolderId, Func<long, CancellationToken, Task<byte[]?>> body, CancellationToken cancellationToken)
     {
-        var target = _store.Folder(targetFolderId) ?? throw new BusinessException("Diesen Ordner gibt es nicht mehr.");
+        var target = _store.Folder(targetFolderId) ?? throw new BusinessException(T("Diesen Ordner gibt es nicht mehr.", "This folder no longer exists."));
         var headers = _store.Headers(ids).Where(h => h.AccountId != target.AccountId).ToList();
         var copies = new List<(MessageHeader Header, byte[] Raw)>();
         foreach (var header in headers)
         {
             var raw = await body(header.Id, cancellationToken)
-                      ?? throw new BusinessException($"„{header.Subject}“ ist nicht auf diesem Computer gespeichert und der Mailserver ist nicht erreichbar. Verschieben Sie die Nachricht, wenn ThixMail online ist.");
+                      ?? throw new BusinessException(F("„{0}“ ist nicht auf diesem Computer gespeichert und der Mailserver ist nicht erreichbar. Verschieben Sie die Nachricht, wenn ThixMail online ist.", "“{0}” is not stored on this computer and the mail server can’t be reached. Move the message when ThixMail is online.", header.Subject));
             copies.Add((header, raw));
         }
 
@@ -275,7 +275,7 @@ public sealed class MailSession
         foreach (var header in _store.Headers(ids))
         {
             var archive = _store.FolderByRole(header.AccountId, FolderRole.Archive)
-                          ?? throw new BusinessException("Dieses Konto hat keinen Ordner „Archiv“. Legen Sie einen an (Ordner › Neuer Ordner) oder verschieben Sie die Nachricht.");
+                          ?? throw new BusinessException(T("Dieses Konto hat keinen Ordner „Archiv“. Legen Sie einen an (Ordner › Neuer Ordner) oder verschieben Sie die Nachricht.", "This account has no “Archive” folder. Create one (Folder › New Folder) or move the message."));
             if (archive.Id != header.FolderId)
             {
                 moves.Add((header.Id, archive.Id));
@@ -284,7 +284,7 @@ public sealed class MailSession
 
         if (moves.Count > 0)
         {
-            MoveRecorded(moves, "Archivieren");
+            MoveRecorded(moves, T("Archivieren", "Archive"));
         }
     }
 
@@ -376,7 +376,7 @@ public sealed class MailSession
 
         if (undoable && steps.Count > 0)
         {
-            Record("Regeln anwenden", () =>
+            Record(T("Regeln anwenden", "Run rules"), () =>
             {
                 for (var index = steps.Count - 1; index >= 0; index--)
                 {
@@ -460,7 +460,7 @@ public sealed class MailSession
         var path = parent is null ? clean : parent.Path + delimiter + clean;
         if (_store.FolderByPath(accountId, path) is not null)
         {
-            throw new BusinessException($"Den Ordner „{clean}“ gibt es hier schon.", "Name");
+            throw new BusinessException(F("Den Ordner „{0}“ gibt es hier schon.", "The folder “{0}” already exists here.", clean), "Name");
         }
 
         var created = _store.AddFolder(accountId, path, clean, parent?.Path, delimiter);
@@ -471,17 +471,17 @@ public sealed class MailSession
 
     public void RenameFolder(long folderId, string name)
     {
-        var folder = _store.Folder(folderId) ?? throw new BusinessException("Diesen Ordner gibt es nicht mehr.");
+        var folder = _store.Folder(folderId) ?? throw new BusinessException(T("Diesen Ordner gibt es nicht mehr.", "This folder no longer exists."));
         if (folder.Role != FolderRole.None)
         {
-            throw new BusinessException($"„{folder.DisplayName}“ ist ein Standardordner und lässt sich nicht umbenennen.");
+            throw new BusinessException(F("„{0}“ ist ein Standardordner und lässt sich nicht umbenennen.", "“{0}” is a default folder and can’t be renamed.", folder.DisplayName));
         }
 
         var clean = CheckFolderName(name);
         var newPath = folder.ParentPath is null ? clean : folder.ParentPath + folder.Delimiter + clean;
         if (_store.FolderByPath(folder.AccountId, newPath) is not null)
         {
-            throw new BusinessException($"Den Ordner „{clean}“ gibt es hier schon.", "Name");
+            throw new BusinessException(F("Den Ordner „{0}“ gibt es hier schon.", "The folder “{0}” already exists here.", clean), "Name");
         }
 
         Queue(folder.AccountId, OperationKind.RenameFolder, new OperationData { Folder = folder.Path, Name = clean });
@@ -492,10 +492,10 @@ public sealed class MailSession
     /// <summary>Deletes a folder with its messages and subfolders (the UI asks first; standard folders are refused).</summary>
     public void DeleteFolder(long folderId)
     {
-        var folder = _store.Folder(folderId) ?? throw new BusinessException("Diesen Ordner gibt es nicht mehr.");
+        var folder = _store.Folder(folderId) ?? throw new BusinessException(T("Diesen Ordner gibt es nicht mehr.", "This folder no longer exists."));
         if (folder.Role != FolderRole.None)
         {
-            throw new BusinessException($"„{folder.DisplayName}“ ist ein Standardordner und lässt sich nicht löschen.");
+            throw new BusinessException(F("„{0}“ ist ein Standardordner und lässt sich nicht löschen.", "“{0}” is a default folder and can’t be deleted.", folder.DisplayName));
         }
 
         Queue(folder.AccountId, OperationKind.DeleteFolder, new OperationData { Folder = folder.Path });
@@ -508,12 +508,12 @@ public sealed class MailSession
         var clean = name.Trim();
         if (clean.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie einen Namen für den Ordner an.", "Name");
+            throw new BusinessException(T("Bitte geben Sie einen Namen für den Ordner an.", "Please enter a name for the folder."), "Name");
         }
 
         if (clean.IndexOfAny(['/', '\\', '*', '%', '"']) >= 0 || clean.Length > 100)
         {
-            throw new BusinessException("Ein Ordnername darf / \\ * % \" nicht enthalten und höchstens 100 Zeichen lang sein.", "Name");
+            throw new BusinessException(T("Ein Ordnername darf / \\ * % \" nicht enthalten und höchstens 100 Zeichen lang sein.", "A folder name can’t contain / \\ * % \" and can be at most 100 characters long."), "Name");
         }
 
         return clean;
@@ -529,20 +529,20 @@ public sealed class MailSession
     /// <summary>Checks a draft before sending: an account, at least one recipient, every address plausible, not too large.</summary>
     public MailAccount ValidateForSending(Draft draft)
     {
-        var account = _accounts.Account(draft.AccountId) ?? throw new BusinessException("Bitte wählen Sie das Konto, von dem gesendet wird.", "From");
+        var account = _accounts.Account(draft.AccountId) ?? throw new BusinessException(T("Bitte wählen Sie das Konto, von dem gesendet wird.", "Please choose the account to send from."), "From");
         if (!draft.Recipients.Any())
         {
-            throw new BusinessException("Bitte geben Sie mindestens einen Empfänger an.", "To");
+            throw new BusinessException(T("Bitte geben Sie mindestens einen Empfänger an.", "Please enter at least one recipient."), "To");
         }
 
         if (draft.Recipients.FirstOrDefault(r => !AccountService.IsAddress(r.Address)) is { } wrong)
         {
-            throw new BusinessException($"„{wrong.Full}“ ist keine gültige E-Mail-Adresse.", draft.To.Contains(wrong) ? "To" : draft.Cc.Contains(wrong) ? "Cc" : "Bcc");
+            throw new BusinessException(F("„{0}“ ist keine gültige E-Mail-Adresse.", "“{0}” is not a valid email address.", wrong.Full), draft.To.Contains(wrong) ? "To" : draft.Cc.Contains(wrong) ? "Cc" : "Bcc");
         }
 
         if (draft.AttachmentSize > MaximumMessageSize)
         {
-            throw new BusinessException("Die Anlagen sind zusammen größer als 25 MB – das nehmen die meisten Mailserver nicht an.", "Attachments");
+            throw new BusinessException(T("Die Anlagen sind zusammen größer als 25 MB – das nehmen die meisten Mailserver nicht an.", "The attachments together are larger than 25 MB – most mail servers don’t accept that."), "Attachments");
         }
 
         return account;
@@ -557,7 +557,7 @@ public sealed class MailSession
         var account = ValidateForSending(draft);
         if (sendAt is { } at && at <= DateTimeOffset.Now.AddMinutes(1))
         {
-            throw new BusinessException("Der Zeitpunkt zum Senden muss in der Zukunft liegen.", "SendAt");
+            throw new BusinessException(T("Der Zeitpunkt zum Senden muss in der Zukunft liegen.", "The time to send must be in the future."), "SendAt");
         }
 
         var sending = draft with { From = account.Sender };
@@ -578,9 +578,9 @@ public sealed class MailSession
     /// <summary>Saves the draft into Entwürfe (replacing its previous copy); answers the draft with its new copy's id. Works offline.</summary>
     public Draft SaveDraft(Draft draft)
     {
-        var account = _accounts.Account(draft.AccountId) ?? throw new BusinessException("Bitte wählen Sie ein Konto.", "From");
+        var account = _accounts.Account(draft.AccountId) ?? throw new BusinessException(T("Bitte wählen Sie ein Konto.", "Please choose an account."), "From");
         var drafts = _store.FolderByRole(account.Id, FolderRole.Drafts)
-                     ?? throw new BusinessException("Dieses Konto hat keinen Ordner „Entwürfe“ – der Entwurf kann nicht auf dem Server gespeichert werden.");
+                     ?? throw new BusinessException(T("Dieses Konto hat keinen Ordner „Entwürfe“ – der Entwurf kann nicht auf dem Server gespeichert werden.", "This account has no “Drafts” folder – the draft can’t be saved on the server."));
         if (draft.SavedDraft is { } previous)
         {
             RemoveDraft(previous);

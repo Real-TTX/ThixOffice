@@ -18,13 +18,13 @@ public enum PrintRange
 public sealed record PaperSize(string Id, string Label, double Width, double Height, short WindowsCode, string CupsName)
 {
     /// <summary>The paper sizes of the apps (Layout › Format) and of printing.</summary>
-    public static IReadOnlyList<PaperSize> All { get; } =
+    public static IReadOnlyList<PaperSize> All =>
     [
-        new("a4", "A4 (21 × 29,7 cm)", 595.3, 841.9, 9, "A4"),
-        new("a5", "A5 (14,8 × 21 cm)", 419.55, 595.3, 11, "A5"),
-        new("a3", "A3 (29,7 × 42 cm)", 841.9, 1190.55, 8, "A3"),
-        new("letter", "Letter (21,59 × 27,94 cm)", 612, 792, 1, "Letter"),
-        new("legal", "Legal (21,59 × 35,56 cm)", 612, 1008, 5, "Legal"),
+        new("a4", T("A4 (21 × 29,7 cm)", "A4 (21 × 29.7 cm)"), 595.3, 841.9, 9, "A4"),
+        new("a5", T("A5 (14,8 × 21 cm)", "A5 (14.8 × 21 cm)"), 419.55, 595.3, 11, "A5"),
+        new("a3", T("A3 (29,7 × 42 cm)", "A3 (29.7 × 42 cm)"), 841.9, 1190.55, 8, "A3"),
+        new("letter", T("Letter (21,59 × 27,94 cm)", "Letter (8.5 × 11 in)"), 612, 792, 1, "Letter"),
+        new("legal", T("Legal (21,59 × 35,56 cm)", "Legal (8.5 × 14 in)"), 612, 1008, 5, "Legal"),
     ];
 
     /// <summary>The named size of a page of <paramref name="width"/> × <paramref name="height"/> points in either orientation, or null.</summary>
@@ -54,9 +54,9 @@ public sealed record PaperSize(string Id, string Label, double Width, double Hei
             return size.Label;
         }
 
-        var culture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        var culture = IsGerman ? System.Globalization.CultureInfo.GetCultureInfo("de-DE") : System.Globalization.CultureInfo.CurrentCulture;
         static double Centimetres(double points) => Math.Round(points / 72 * 2.54, 2);
-        return $"Benutzerdefiniert ({Centimetres(Math.Min(width, height)).ToString(culture)} × {Centimetres(Math.Max(width, height)).ToString(culture)} cm)";
+        return string.Format(culture, T("Benutzerdefiniert ({0} × {1} cm)", "Custom ({0} × {1} cm)"), Centimetres(Math.Min(width, height)), Centimetres(Math.Max(width, height)));
     }
 }
 

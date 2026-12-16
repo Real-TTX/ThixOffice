@@ -26,7 +26,7 @@ public sealed partial class EditingSession
     public DocumentPosition AddComment(string author, string initials, string text = "", DateTime? date = null)
     {
         var reference = _selection.End;
-        Run("Neuer Kommentar", EditKind.Other, null, () =>
+        Run(T("Neuer Kommentar", "New Comment"), EditKind.Other, null, () =>
         {
             EnsureStyle(BuiltInStyles.CommentText);
             var range = _selection.Range;
@@ -67,7 +67,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Kommentar bearbeiten", EditKind.Other, null, () => ReplaceComment(reference, comment.WithText(text)));
+        Run(T("Kommentar bearbeiten", "Edit Comment"), EditKind.Other, null, () => ReplaceComment(reference, comment.WithText(text)));
     }
 
     /// <summary>Marks the comment as done (Word's "Thread auflösen") or open again.</summary>
@@ -78,7 +78,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(done ? "Kommentar erledigt" : "Kommentar wieder öffnen", EditKind.Other, null, () => ReplaceComment(reference, comment with { Done = done }));
+        Run(done ? T("Kommentar erledigt", "Resolve Comment") : T("Kommentar wieder öffnen", "Reopen Comment"), EditKind.Other, null, () => ReplaceComment(reference, comment with { Done = done }));
     }
 
     /// <summary>Löschen: the comment at <paramref name="reference"/> (its anchor too; replies to it stay as they are in Word: they go with it).</summary>
@@ -90,7 +90,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Kommentar löschen", EditKind.Other, null, () => RemoveComments([placed, .. RepliesTo(placed.Comment)]));
+        Run(T("Kommentar löschen", "Delete Comment"), EditKind.Other, null, () => RemoveComments([placed, .. RepliesTo(placed.Comment)]));
     }
 
     /// <summary>Alle Kommentare im Dokument löschen.</summary>
@@ -102,7 +102,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Alle Kommentare löschen", EditKind.Other, null, () => RemoveComments(all));
+        Run(T("Alle Kommentare löschen", "Delete All Comments"), EditKind.Other, null, () => RemoveComments(all));
     }
 
     /// <summary>Vorheriger / Nächster: selects the text of the comment before / after the caret; returns it (null: none).</summary>

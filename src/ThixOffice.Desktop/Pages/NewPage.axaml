@@ -19,7 +19,7 @@
   </UserControl.Styles>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,26,32,26" Spacing="18" HorizontalAlignment="Left">
-      <TextBlock Text="Neu" Theme="{StaticResource MatText.PageTitle}" />
+      <TextBlock Text="{mat:T Neu, New}" Theme="{StaticResource MatText.PageTitle}" />
       <WrapPanel x:Name="Tiles" ItemSpacing="16" LineSpacing="16">
         <Button x:Name="BlankButton" Classes="tile" Theme="{StaticResource MatButton.Ghost}" Click="OnBlankClick">
           <StackPanel Spacing="10">

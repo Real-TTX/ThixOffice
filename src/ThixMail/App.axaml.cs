@@ -90,19 +90,21 @@ public partial class App : OfficeApplication
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
-            await QuestionDialog.ShowMessageAsync(owner, "Abmelden nicht möglich", $"Die Kopie von Kalender und Kontakten konnte nicht angelegt werden: {exception.Message}");
+            await QuestionDialog.ShowMessageAsync(owner, T("Abmelden nicht möglich", "Can’t sign out"), F("Die Kopie von Kalender und Kontakten konnte nicht angelegt werden: {0}", "The copy of the calendar and contacts couldn’t be made: {0}", exception.Message));
             return false;
         }
 
         return true;
     }
 
-    private static Task<int> AskSignOutAsync(Window owner) => QuestionDialog.AskAsync(owner, "Von der MatCloud abmelden?",
-        $"ThixMail zeigt danach den Kalender und die Kontakte dieses Computers statt der des Kontos {CloudService.Settings.AccountText}; Ihre E-Mails bleiben, " +
+    private static Task<int> AskSignOutAsync(Window owner) => QuestionDialog.AskAsync(owner, T("Von der MatCloud abmelden?", "Sign out of MatCloud?"),
+        F("ThixMail zeigt danach den Kalender und die Kontakte dieses Computers statt der des Kontos {0}; Ihre E-Mails bleiben, " +
         "wie sie sind. Möchten Sie eine Kopie von Kalender und Kontakten des Kontos auf diesem Computer behalten?",
-        new DialogChoice("Kopie behalten", "save", "MatButton.Primary", IsDefault: true),
-        new DialogChoice("Abbrechen", "x", IsCancel: true),
-        new DialogChoice("Ohne Kopie abmelden", "logout", "MatButton.Danger", IsSeparated: true));
+        "Afterwards ThixMail shows the calendar and contacts of this computer instead of those of the account {0}; your email stays " +
+        "as it is. Do you want to keep a copy of the account’s calendar and contacts on this computer?", CloudService.Settings.AccountText),
+        new DialogChoice(T("Kopie behalten", "Keep a copy"), "save", "MatButton.Primary", IsDefault: true),
+        new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true),
+        new DialogChoice(T("Ohne Kopie abmelden", "Sign out without a copy"), "logout", "MatButton.Danger", IsSeparated: true));
 
     public override MatRibbonDefinition CreateRibbon(OfficeWindow window) => MailRibbon.Create(window);
 
@@ -112,7 +114,7 @@ public partial class App : OfficeApplication
         base.Initialize();
     }
 
-    public override OfficeDocument CreateDocument(string untitledName) => new MailDocument("E-Mail");
+    public override OfficeDocument CreateDocument(string untitledName) => new MailDocument(T("E-Mail", "Mail"));
 
     public override OfficeEditor CreateEditor(OfficeWindow window, OfficeDocument document)
     {
@@ -159,7 +161,7 @@ public partial class App : OfficeApplication
             }
             catch (BusinessException exception)
             {
-                await QuestionDialog.ShowMessageAsync(window, "Öffnen nicht möglich", exception.Message);
+                await QuestionDialog.ShowMessageAsync(window, T("Öffnen nicht möglich", "Can’t open"), exception.Message);
             }
         }
     }
@@ -179,7 +181,7 @@ public partial class App : OfficeApplication
         }
 
         var first = e.Messages[0];
-        var title = e.Messages.Count == 1 ? first.From.Display : $"{e.Messages.Count} neue Nachrichten";
+        var title = e.Messages.Count == 1 ? first.From.Display : F("{0} neue Nachrichten", "{0} new messages", e.Messages.Count);
         var text = e.Messages.Count == 1 ? first.Subject : string.Join(" · ", e.Messages.Take(3).Select(m => m.From.Display));
         MailNotifications.LinkActivated ??= link => Ui.Post(() => OpenLink(window, link));
         MailNotifications.Notifier.Show(new MailNotice(title, text, MailLinks.Message(first.Id), () => OpenMessage(window, editor, first.Id)));
@@ -295,7 +297,7 @@ public partial class App : OfficeApplication
                 Dispatcher.UIThread.RunJobs();
                 editor.Document.Session.Send(new Draft { AccountId = editor.Document.Accounts.Accounts[0].Id, To = [new MailAddress("Lena Koch", "lena.koch@beispiel.de")], Subject = "Rückmeldung", Html = "<p>Danke!</p>" });
                 editor.UpdateStatus(window.StatusBar);
-                window.ShowMessage("ThixMail arbeitet offline. Gesendete Nachrichten warten im Postausgang, bis Sie wieder online arbeiten.", InfoSeverity.Warning, isClosable: true, "Online arbeiten", () => { });
+                window.ShowMessage(T("ThixMail arbeitet offline. Gesendete Nachrichten warten im Postausgang, bis Sie wieder online arbeiten.", "ThixMail is working offline. Sent messages wait in the Outbox until you work online again."), InfoSeverity.Warning, isClosable: true, T("Online arbeiten", "Work Online"), () => { });
                 return window;
             case SignaturesScene:
                 window.ShowSettings(MailSettings.SignaturesTab);

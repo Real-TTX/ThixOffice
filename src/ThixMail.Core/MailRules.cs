@@ -79,7 +79,7 @@ public static class MailRules
         var name = rule.Name.Trim();
         if (name.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie der Regel einen Namen.", nameof(MailRule.Name));
+            throw new BusinessException(T("Bitte geben Sie der Regel einen Namen.", "Please give the rule a name."), nameof(MailRule.Name));
         }
 
         var normalized = rule with
@@ -93,35 +93,35 @@ public static class MailRules
         };
         if (!normalized.HasCondition)
         {
-            throw new BusinessException("Bitte wählen Sie mindestens eine Bedingung (Absender, Empfänger, Betreff oder Anlage).", "Conditions");
+            throw new BusinessException(T("Bitte wählen Sie mindestens eine Bedingung (Absender, Empfänger, Betreff oder Anlage).", "Please choose at least one condition (sender, recipient, subject or attachment)."), "Conditions");
         }
 
         if (!normalized.HasAction)
         {
-            throw new BusinessException("Bitte wählen Sie mindestens eine Aktion.", "Actions");
+            throw new BusinessException(T("Bitte wählen Sie mindestens eine Aktion.", "Please choose at least one action."), "Actions");
         }
 
         if (normalized.MoveToFolder is not null && normalized.Delete)
         {
-            throw new BusinessException("Eine Regel kann eine Nachricht verschieben oder löschen, nicht beides.", "Actions");
+            throw new BusinessException(T("Eine Regel kann eine Nachricht verschieben oder löschen, nicht beides.", "A rule can move or delete a message, not both."), "Actions");
         }
 
         if (normalized.MoveToFolder is { } path)
         {
             if (normalized.AccountId is null)
             {
-                throw new BusinessException("Eine Regel, die verschiebt, gilt für ein Konto: Bitte wählen Sie das Konto.", nameof(MailRule.AccountId));
+                throw new BusinessException(T("Eine Regel, die verschiebt, gilt für ein Konto: Bitte wählen Sie das Konto.", "A rule that moves applies to one account: please choose the account."), nameof(MailRule.AccountId));
             }
 
             if (store.Folders(normalized.AccountId).All(f => f.Path != path))
             {
-                throw new BusinessException("Diesen Ordner gibt es in dem Konto nicht.", nameof(MailRule.MoveToFolder));
+                throw new BusinessException(T("Diesen Ordner gibt es in dem Konto nicht.", "This folder does not exist in the account."), nameof(MailRule.MoveToFolder));
             }
         }
 
         if (normalized.Category is { } category && (category.Any(char.IsWhiteSpace) || category.StartsWith('$') || category.StartsWith('\\')))
         {
-            throw new BusinessException("Ein Kategoriename darf keine Leerzeichen enthalten und nicht mit $ oder \\ beginnen.", nameof(MailRule.Category));
+            throw new BusinessException(T("Ein Kategoriename darf keine Leerzeichen enthalten und nicht mit $ oder \\ beginnen.", "A category name can’t contain spaces or start with $ or \\."), nameof(MailRule.Category));
         }
 
         return normalized;

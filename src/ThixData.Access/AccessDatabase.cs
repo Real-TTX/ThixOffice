@@ -128,12 +128,12 @@ public sealed class AccessDatabase
         var file = new AccessFile(bytes);
         if (file.IsJet3)
         {
-            throw new InvalidDataException("Access-97-Datenbanken (Jet 3) öffnet ThixData noch nicht. Speichern Sie sie in Access als Access-2000-Datenbank oder neuer.");
+            throw new InvalidDataException(T("Access-97-Datenbanken (Jet 3) öffnet ThixData noch nicht. Speichern Sie sie in Access als Access-2000-Datenbank oder neuer.", "ThixData doesn’t open Access 97 databases (Jet 3) yet. Save them in Access as an Access 2000 database or newer."));
         }
 
         if (file.PageType(CatalogPage) != 0x02)
         {
-            throw new InvalidDataException("Diese Access-Datenbank ist mit einem Kennwort verschlüsselt. Verschlüsselte .accdb-Dateien öffnet ThixData noch nicht – entfernen Sie das Kennwort in Access (Datei › Informationen › Datenbank entschlüsseln).");
+            throw new InvalidDataException(T("Diese Access-Datenbank ist mit einem Kennwort verschlüsselt. Verschlüsselte .accdb-Dateien öffnet ThixData noch nicht – entfernen Sie das Kennwort in Access (Datei › Informationen › Datenbank entschlüsseln).", "This Access database is encrypted with a password. ThixData doesn’t open encrypted .accdb files yet – remove the password in Access (File › Info › Decrypt Database)."));
         }
 
         if (file.Password() is { } stored && !file.IsAce && !string.Equals(stored, password, StringComparison.Ordinal))
@@ -318,7 +318,7 @@ public sealed class AccessDatabase
 
 /// <summary>The database has a password (Jet 4 "Datenbankkennwort"): <see cref="IsMissing"/> when none was given, else a wrong one.</summary>
 public sealed class AccessPasswordException(bool missing)
-    : Exception(missing ? "Die Access-Datenbank ist durch ein Kennwort geschützt." : "Das Kennwort der Access-Datenbank ist falsch.")
+    : Exception(missing ? T("Die Access-Datenbank ist durch ein Kennwort geschützt.", "The Access database is protected by a password.") : T("Das Kennwort der Access-Datenbank ist falsch.", "The password of the Access database is wrong."))
 {
     public bool IsMissing { get; } = missing;
 }

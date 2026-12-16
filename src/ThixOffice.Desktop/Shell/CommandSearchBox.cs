@@ -41,7 +41,7 @@ public sealed class ContentSearch
 /// </summary>
 public sealed class CommandSearchBox : Grid
 {
-    public const string Placeholder = "Was möchten Sie tun?";
+    public static string Placeholder => T("Was möchten Sie tun?", "Tell me what you want to do");
 
     /// <summary>At most this many commands below a content search.</summary>
     private const int ContentCommandCount = 6;
@@ -67,14 +67,14 @@ public sealed class CommandSearchBox : Grid
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(_box, Placeholder);
-        _commandTip = $"Befehle suchen ({(OperatingSystem.IsMacOS() ? "⌥Q" : "Alt+Q")})";
+        _commandTip = F("Befehle suchen ({0})", "Search commands ({0})", OperatingSystem.IsMacOS() ? "⌥Q" : "Alt+Q");
         ToolTip.SetTip(_box, _commandTip);
-        _actionsTitle = new TextBlock { Text = "Aktionen", FontSize = MatTokens.Type.FsSm, Margin = new Thickness(10, 4, 10, 4), IsVisible = false }
+        _actionsTitle = new TextBlock { Text = T("Aktionen", "Actions"), FontSize = MatTokens.Type.FsSm, Margin = new Thickness(10, 4, 10, 4), IsVisible = false }
             .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
 
         _list = new ListBox { Theme = Ui.Theme("MatList"), MaxHeight = 380, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<OfficeCommand?>((command, _) => command is null ? new TextBlock() : Row(command)) };
         _list.DoubleTapped += async (_, _) => await RunSelectedAsync();
-        _empty = new TextBlock { Text = "Kein Befehl gefunden.", Margin = new Thickness(14, 10), IsVisible = false }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
+        _empty = new TextBlock { Text = T("Kein Befehl gefunden.", "No command found."), Margin = new Thickness(14, 10), IsVisible = false }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
 
         var card = new Border
         {

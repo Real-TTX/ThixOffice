@@ -32,18 +32,18 @@ public abstract class FindBarBase : Border
         _count.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
 
         SearchBox = new TextBox { Watermark = watermark, MinWidth = 200 };
-        AutomationProperties.SetName(SearchBox, "Suchen nach");
+        AutomationProperties.SetName(SearchBox, T("Suchen nach", "Find what"));
         SearchBox.TextChanged += (_, _) => SearchChanged();
-        ReplacementBox = new TextBox { Watermark = "Ersetzen durch", MinWidth = 200 };
-        AutomationProperties.SetName(ReplacementBox, "Ersetzen durch");
+        ReplacementBox = new TextBox { Watermark = T("Ersetzen durch", "Replace with"), MinWidth = 200 };
+        AutomationProperties.SetName(ReplacementBox, T("Ersetzen durch", "Replace with"));
 
-        var previous = IconButton("chevron-up", "Vorheriges Ergebnis (Umschalt+Eingabe)", () => FindNext(forward: false));
-        var next = IconButton("chevron-down", "Nächstes Ergebnis (Eingabe)", () => FindNext(forward: true));
-        var close = IconButton("x", "Schließen (Esc)", Close);
+        var previous = IconButton("chevron-up", T("Vorheriges Ergebnis (Umschalt+Eingabe)", "Previous result (Shift+Enter)"), () => FindNext(forward: false));
+        var next = IconButton("chevron-down", T("Nächstes Ergebnis (Eingabe)", "Next result (Enter)"), () => FindNext(forward: true));
+        var close = IconButton("x", T("Schließen (Esc)", "Close (Esc)"), Close);
         var searchRow = Row(SearchBox, previous, next, _count, close);
 
-        var replace = TextButton("Ersetzen", ReplaceOne);
-        var replaceAll = TextButton("Alle ersetzen", () => ReplaceAll());
+        var replace = TextButton(T("Ersetzen", "Replace"), ReplaceOne);
+        var replaceAll = TextButton(T("Alle ersetzen", "Replace All"), () => ReplaceAll());
         _replaceRow = Row(ReplacementBox, replace, replaceAll);
         _replaceRow.Margin = new Thickness(0, 8, 0, 0);
 
@@ -108,7 +108,7 @@ public abstract class FindBarBase : Border
         var replaced = ReplaceEverything();
         if (replaced >= 0)
         {
-            SetCount(replaced == 1 ? "1 ersetzt" : $"{replaced} ersetzt");
+            SetCount(replaced == 1 ? T("1 ersetzt", "1 replaced") : F("{0} ersetzt", "{0} replaced", replaced));
         }
 
         return Math.Max(0, replaced);
@@ -132,7 +132,7 @@ public abstract class FindBarBase : Border
 
     /// <summary>"Treffer 2 von 5", "1 Treffer", "Keine Treffer".</summary>
     protected static string CountOf(int hits, int current) =>
-        hits == 0 ? "Keine Treffer" : current >= 0 ? $"Treffer {current + 1} von {hits}" : hits == 1 ? "1 Treffer" : $"{hits} Treffer";
+        hits == 0 ? T("Keine Treffer", "No results") : current >= 0 ? F("Treffer {0} von {1}", "Result {0} of {1}", current + 1, hits) : hits == 1 ? T("1 Treffer", "1 result") : F("{0} Treffer", "{0} results", hits);
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {

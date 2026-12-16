@@ -72,7 +72,7 @@ public static partial class MailReader
         }
         catch (Exception exception) when (exception is FormatException or ArgumentException or NotSupportedException)
         {
-            problems.Add("Ein Teil der Nachricht konnte nicht gelesen werden.");
+            problems.Add(T("Ein Teil der Nachricht konnte nicht gelesen werden.", "Part of the message could not be read."));
         }
 
         var inline = new Dictionary<string, (string, byte[])>(StringComparer.OrdinalIgnoreCase);
@@ -103,7 +103,7 @@ public static partial class MailReader
                     using (var stream = new MemoryStream())
                     {
                         nested.Message?.WriteTo(stream);
-                        var name = (nested.Message?.Subject is { Length: > 0 } subject ? Sanitize(subject) : "Nachricht") + ".eml";
+                        var name = (nested.Message?.Subject is { Length: > 0 } subject ? Sanitize(subject) : T("Nachricht", "Message")) + ".eml";
                         attachments.Add(new MailAttachment(index, name, "message/rfc822", stream.ToArray()));
                     }
 
@@ -119,7 +119,7 @@ public static partial class MailReader
             foreach (var unused in inline.Keys.Where(cid => !html.Contains(cid, StringComparison.OrdinalIgnoreCase)).ToList())
             {
                 var (type, bytes) = inline[unused];
-                attachments.Add(new MailAttachment(index++, $"Bild {attachments.Count + 1}{ExtensionOf(type)}", type, bytes));
+                attachments.Add(new MailAttachment(index++, F("Bild {0}{1}", "Picture {0}{1}", attachments.Count + 1, ExtensionOf(type)), type, bytes));
                 inline.Remove(unused);
             }
         }
@@ -237,7 +237,7 @@ public static partial class MailReader
         var name = part.FileName;
         if (string.IsNullOrWhiteSpace(name))
         {
-            name = $"Anlage {index + 1}{(fallbackExtension.Length > 0 ? fallbackExtension : ExtensionOf(part.ContentType.MimeType))}";
+            name = F("Anlage {0}{1}", "Attachment {0}{1}", index + 1, fallbackExtension.Length > 0 ? fallbackExtension : ExtensionOf(part.ContentType.MimeType));
         }
 
         return Sanitize(name);
@@ -249,7 +249,7 @@ public static partial class MailReader
         var leaf = name.Replace('\\', '/').Split('/').Last().Trim();
         var invalid = Path.GetInvalidFileNameChars().Concat([':', '*', '?', '"', '<', '>', '|']).ToHashSet();
         var clean = new string([.. leaf.Select(character => invalid.Contains(character) || char.IsControl(character) ? '_' : character)]).Trim('.', ' ');
-        return clean.Length == 0 ? "Anlage" : clean.Length > 120 ? clean[..120] : clean;
+        return clean.Length == 0 ? T("Anlage", "Attachment") : clean.Length > 120 ? clean[..120] : clean;
     }
 
     private static string ExtensionOf(string contentType) => contentType.ToLowerInvariant() switch

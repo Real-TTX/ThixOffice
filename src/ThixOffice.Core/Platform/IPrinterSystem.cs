@@ -24,5 +24,5 @@ internal sealed class NoPrinterSystem : IPrinterSystem
 {
     public IReadOnlyList<PrinterInfo> GetPrinters() => [];
 
-    public void Print(PrintJob job) => throw new PrintFailedException("Dieses System bietet kein Drucken an.");
+    public void Print(PrintJob job) => throw new PrintFailedException(T("Dieses System bietet kein Drucken an.", "This system doesn’t offer printing."));
 }

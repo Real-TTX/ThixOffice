@@ -28,15 +28,15 @@ public class OfficeExportPage : UserControl
     private readonly SkiaTextMeasurer _measurer;
     private readonly StackPanel _panel;
 
-    public OfficeExportPage(OfficeWindow window, Func<IReadOnlyList<PageDisplayList>> pages, SkiaTextMeasurer measurer, string description = "Die Seiten genau wie im Dokument – Schriften eingebettet, Text bleibt durchsuchbar")
+    public OfficeExportPage(OfficeWindow window, Func<IReadOnlyList<PageDisplayList>> pages, SkiaTextMeasurer measurer, string? description = null)
     {
         _window = window;
         _pages = pages;
         _measurer = measurer;
-        var title = new TextBlock { Text = "Exportieren" }.Themed("MatText.PageTitle");
-        ExportButton = Tile("export", "Als PDF exportieren", description);
+        var title = new TextBlock { Text = T("Exportieren", "Export") }.Themed("MatText.PageTitle");
+        ExportButton = Tile("export", T("Als PDF exportieren", "Export as PDF"), description ?? T("Die Seiten genau wie im Dokument – Schriften eingebettet, Text bleibt durchsuchbar", "The pages exactly as in the document – fonts embedded, text stays searchable"));
         ExportButton.Click += async (_, _) => await ExportPdfAsync();
-        AutomationProperties.SetName(ExportButton, "Als PDF exportieren");
+        AutomationProperties.SetName(ExportButton, T("Als PDF exportieren", "Export as PDF"));
 
         _panel = new StackPanel
         {
@@ -62,7 +62,7 @@ public class OfficeExportPage : UserControl
     public async Task<bool> ExportPdfAsync()
     {
         var name = Path.ChangeExtension(DocumentService.SuggestedFileName(_window.Document), ".pdf");
-        var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(_window, name, DocumentService.SuggestedFolder(_window.Document), "PDF-Dokument", ".pdf");
+        var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(_window, name, DocumentService.SuggestedFolder(_window.Document), T("PDF-Dokument", "PDF document"), ".pdf");
         if (target is null)
         {
             return false;
@@ -72,7 +72,7 @@ public class OfficeExportPage : UserControl
         {
             var metadata = new PdfMetadata(Title: Path.GetFileNameWithoutExtension(_window.Document.Title));
             var written = DocumentService.Export(target, ".pdf", stream => PdfExport.Export(_pages(), stream, metadata, _measurer));
-            _message.Show($"Exportiert: {written}", InfoSeverity.Success);
+            _message.Show(F("Exportiert: {0}", "Exported: {0}", written), InfoSeverity.Success);
             return true;
         }
         catch (BusinessException exception)

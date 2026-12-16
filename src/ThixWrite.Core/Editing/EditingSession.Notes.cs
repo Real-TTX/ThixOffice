@@ -13,7 +13,7 @@ public sealed partial class EditingSession
     public DocumentPosition InsertNote(NoteKind kind)
     {
         var reference = _selection.End;
-        Run(NoteNumbering.Label(kind) + " einfügen", EditKind.Other, null, () =>
+        Run(kind == NoteKind.Endnote ? T("Endnote einfügen", "Insert Endnote") : T("Fußnote einfügen", "Insert Footnote"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             EnsureStyle(NoteNumbering.TextStyle(kind));

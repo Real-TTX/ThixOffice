@@ -14,12 +14,12 @@ internal sealed class ShowFindBar : FindBarBase
     private readonly ShowEditor _editor;
 
     public ShowFindBar(ShowEditor editor)
-        : this(editor, new CheckBox { Content = "Groß-/Kleinschreibung" }, new CheckBox { Content = "Nur ganzes Wort suchen" }, new CheckBox { Content = "Notizen durchsuchen" })
+        : this(editor, new CheckBox { Content = T("Groß-/Kleinschreibung", "Match case") }, new CheckBox { Content = T("Nur ganzes Wort suchen", "Find whole words only") }, new CheckBox { Content = T("Notizen durchsuchen", "Search notes") })
     {
     }
 
     private ShowFindBar(ShowEditor editor, CheckBox matchCase, CheckBox wholeWords, CheckBox notes)
-        : base("Suchen nach", matchCase, wholeWords, notes)
+        : base(T("Suchen nach", "Find what"), matchCase, wholeWords, notes)
     {
         _editor = editor;
         MatchCase = matchCase;
@@ -56,7 +56,7 @@ internal sealed class ShowFindBar : FindBarBase
     {
         if (Options() is { } options)
         {
-            _ = _editor.RunAsync("Ersetzen", () => _editor.Session.Replace(options, ReplacementText));
+            _ = _editor.RunAsync(T("Ersetzen", "Replace"), () => _editor.Session.Replace(options, ReplacementText));
             UpdateCount();
         }
     }
@@ -69,7 +69,7 @@ internal sealed class ShowFindBar : FindBarBase
         }
 
         var count = 0;
-        _ = _editor.RunAsync("Alle ersetzen", () => count = _editor.Session.ReplaceAll(options, ReplacementText));
+        _ = _editor.RunAsync(T("Alle ersetzen", "Replace All"), () => count = _editor.Session.ReplaceAll(options, ReplacementText));
         return count;
     }
 
@@ -96,7 +96,7 @@ internal sealed class ShowFindBar : FindBarBase
         }
 
         var hits = _editor.Session.CountMatches(options);
-        SetCount(hits == 0 ? "Keine Treffer" : hits == 1 ? "1 Treffer" : $"{hits} Treffer");
+        SetCount(hits == 0 ? T("Keine Treffer", "No matches") : hits == 1 ? T("1 Treffer", "1 match") : F("{0} Treffer", "{0} matches", hits));
     }
 
     protected override void FocusDocument() => _editor.FocusDocument();

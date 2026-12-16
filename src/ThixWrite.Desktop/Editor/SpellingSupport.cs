@@ -180,12 +180,12 @@ internal sealed class SpellingSupport : IDisposable
 
         if (suggestions.Count == 0)
         {
-            items.Add(new MenuItem { Header = "(Keine Vorschläge)", IsEnabled = false });
+            items.Add(new MenuItem { Header = T("(Keine Vorschläge)", "(No suggestions)"), IsEnabled = false });
         }
 
-        var ignore = new MenuItem { Header = "Alle ignorieren", Icon = new MatDesktop.MatIcon { Icon = "eye-off", Size = 16 } };
+        var ignore = new MenuItem { Header = T("Alle ignorieren", "Ignore All"), Icon = new MatDesktop.MatIcon { Icon = "eye-off", Size = 16 } };
         ignore.Click += (_, _) => SpellingService.Ignore(error.Word);
-        var add = new MenuItem { Header = "Zum Wörterbuch hinzufügen", Icon = new MatDesktop.MatIcon { Icon = "book", Size = 16 } };
+        var add = new MenuItem { Header = T("Zum Wörterbuch hinzufügen", "Add to Dictionary"), Icon = new MatDesktop.MatIcon { Icon = "book", Size = 16 } };
         add.Click += (_, _) => SpellingService.AddToDictionary(checker, error.Word);
         items.Add(ignore);
         items.Add(add);

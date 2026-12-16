@@ -181,7 +181,7 @@ public sealed partial class DataSession : IDisposable
 
     /// <summary>The table called <paramref name="name"/>, or a <see cref="BusinessException"/>.</summary>
     public TableSchema TableOf(string name) =>
-        Schema.Table(name) ?? throw new BusinessException($"Die Tabelle „{name}“ gibt es nicht.");
+        Schema.Table(name) ?? throw new BusinessException(T($"Die Tabelle „{name}“ gibt es nicht.", $"The table “{name}” doesn’t exist."));
 
     // ---------------------------------------------------------------- rows
 
@@ -246,7 +246,7 @@ public sealed partial class DataSession : IDisposable
     public IReadOnlyList<object?> DistinctValues(string table, string field, int limit = 1000)
     {
         var schema = TableOf(table);
-        var definition = schema.Field(field) ?? throw new BusinessException($"Das Feld „{field}“ gibt es nicht.");
+        var definition = schema.Field(field) ?? throw new BusinessException(T($"Das Feld „{field}“ gibt es nicht.", $"The field “{field}” doesn’t exist."));
         var column = SqliteSchema.Quote(definition.Name);
         var collate = FieldTypes.IsText(definition.Type) ? " COLLATE THIX" : string.Empty;
         return Store.Rows($"SELECT DISTINCT {column} FROM main.{SqliteSchema.Quote(schema.Name)} ORDER BY {column}{collate} LIMIT {limit.ToString(CultureInfo.InvariantCulture)}")
@@ -261,12 +261,12 @@ public sealed partial class DataSession : IDisposable
     {
         var schema = TableOf(table);
         RefuseReadOnly(schema);
-        var definition = schema.Field(field) ?? throw new BusinessException($"Das Feld „{field}“ gibt es nicht.");
+        var definition = schema.Field(field) ?? throw new BusinessException(T($"Das Feld „{field}“ gibt es nicht.", $"The field “{field}” doesn’t exist."));
         if (definition.IsReadOnly)
         {
             throw new BusinessException(definition.IsAutoNumber
-                ? $"Das Feld „{definition.Name}“ ist ein AutoWert und wird von der Datenbank vergeben."
-                : $"Das Feld „{definition.Name}“ kann nicht bearbeitet werden.", definition.Name);
+                ? T($"Das Feld „{definition.Name}“ ist ein AutoWert und wird von der Datenbank vergeben.", $"The field “{definition.Name}” is an AutoNumber and is assigned by the database.")
+                : T($"Das Feld „{definition.Name}“ kann nicht bearbeitet werden.", $"The field “{definition.Name}” can’t be edited."), definition.Name);
         }
 
         CheckValue(schema, definition, value);
@@ -280,7 +280,7 @@ public sealed partial class DataSession : IDisposable
         var cascade = CascadeTargets(schema.Name, updates: true, field: definition.Name);
         if (cascade.Count > 0)
         {
-            RunSnapshotted($"Wert ändern", [schema.Name, .. cascade], () =>
+            RunSnapshotted(T($"Wert ändern", "Change Value"), [schema.Name, .. cascade], () =>
                 Translate(() => Store.Execute($"UPDATE main.{SqliteSchema.Quote(schema.Name)} SET {SqliteSchema.Quote(definition.Name)} = $1 WHERE rowid = $2", stored, rowId)));
             return;
         }
@@ -345,7 +345,7 @@ public sealed partial class DataSession : IDisposable
         Translate(() => Store.Execute(sql, [.. stored]));
         var rowId = Convert.ToInt64(Store.Scalar("SELECT last_insert_rowid()"), CultureInfo.InvariantCulture);
         var row = Store.Rows($"SELECT {StoredColumnList(schema)} FROM main.{SqliteSchema.Quote(schema.Name)} WHERE rowid = $1", rowId)[0];
-        Record(new RowsStep("Neuer Datensatz", schema.Name, StoredColumns(schema), [(rowId, row)], Inserted: true));
+        Record(new RowsStep(T("Neuer Datensatz", "New Record"), schema.Name, StoredColumns(schema), [(rowId, row)], Inserted: true));
         return rowId;
     }
 
@@ -362,7 +362,7 @@ public sealed partial class DataSession : IDisposable
 
         var schema = TableOf(table);
         RefuseReadOnly(schema);
-        var label = rowIds.Count == 1 ? "Datensatz löschen" : $"{rowIds.Count} Datensätze löschen";
+        var label = rowIds.Count == 1 ? T("Datensatz löschen", "Delete Record") : T($"{rowIds.Count} Datensätze löschen", $"Delete {rowIds.Count} Records");
         var cascade = CascadeTargets(schema.Name, updates: false, field: null);
         if (cascade.Count > 0)
         {
@@ -444,7 +444,7 @@ public sealed partial class DataSession : IDisposable
         var isKey = schema.PrimaryKeyFields.Contains(field.Name, StringComparer.OrdinalIgnoreCase);
         if (value is null && isKey && !field.IsAutoNumber)
         {
-            throw new BusinessException($"Das Feld „{field.Name}“ gehört zum Primärschlüssel und darf nicht leer sein.", field.Name);
+            throw new BusinessException(T($"Das Feld „{field.Name}“ gehört zum Primärschlüssel und darf nicht leer sein.", $"The field “{field.Name}” is part of the primary key and can’t be empty."), field.Name);
         }
 
         if (IsSqliteFile)
@@ -454,23 +454,23 @@ public sealed partial class DataSession : IDisposable
 
         if (value is null && field.Required)
         {
-            throw new BusinessException($"Sie müssen in das Feld „{field.Name}“ einen Wert eingeben.", field.Name);
+            throw new BusinessException(T($"Sie müssen in das Feld „{field.Name}“ einen Wert eingeben.", $"You must enter a value in the field “{field.Name}”."), field.Name);
         }
 
         if (value is string { Length: 0 } && !field.AllowZeroLength)
         {
-            throw new BusinessException($"Das Feld „{field.Name}“ darf keine leere Zeichenfolge enthalten.", field.Name);
+            throw new BusinessException(T($"Das Feld „{field.Name}“ darf keine leere Zeichenfolge enthalten.", $"The field “{field.Name}” can’t contain a zero-length string."), field.Name);
         }
 
         if (value is string text && field.Type == FieldType.ShortText && text.Length > field.Size)
         {
-            throw new BusinessException($"Der Text ist zu lang für das Feld „{field.Name}“: höchstens {field.Size} Zeichen.", field.Name);
+            throw new BusinessException(T($"Der Text ist zu lang für das Feld „{field.Name}“: höchstens {field.Size} Zeichen.", $"The text is too long for the field “{field.Name}”: at most {field.Size} characters."), field.Name);
         }
 
         if (value is not null && !string.IsNullOrWhiteSpace(field.ValidationRule) && !SatisfiesRule(field, value))
         {
             throw new BusinessException(string.IsNullOrWhiteSpace(field.ValidationText)
-                ? $"Der Wert verletzt die Gültigkeitsregel des Feldes „{field.Name}“: {field.ValidationRule}"
+                ? T($"Der Wert verletzt die Gültigkeitsregel des Feldes „{field.Name}“: {field.ValidationRule}", $"The value violates the validation rule of the field “{field.Name}”: {field.ValidationRule}")
                 : field.ValidationText!, field.Name);
         }
     }
@@ -499,7 +499,7 @@ public sealed partial class DataSession : IDisposable
     {
         if (schema.IsReadOnly)
         {
-            throw new BusinessException($"Die Tabelle „{schema.Name}“ kann in ThixData nur gelesen werden.");
+            throw new BusinessException(T($"Die Tabelle „{schema.Name}“ kann in ThixData nur gelesen werden.", $"ThixData can only read the table “{schema.Name}”."));
         }
     }
 
@@ -667,29 +667,31 @@ public sealed partial class DataSession : IDisposable
         {
             if (message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase) || message.Contains("PRIMARY KEY", StringComparison.OrdinalIgnoreCase))
             {
-                return new BusinessException("Die Änderung wurde nicht übernommen: Der Primärschlüssel oder ein eindeutiger Index enthielte denselben Wert zweimal. " +
-                                             "Ändern Sie den Wert, damit er eindeutig ist.");
+                return new BusinessException(T("Die Änderung wurde nicht übernommen: Der Primärschlüssel oder ein eindeutiger Index enthielte denselben Wert zweimal. " +
+                                               "Ändern Sie den Wert, damit er eindeutig ist.",
+                                               "The change was not made: the primary key or a unique index would contain the same value twice. Change the value so it is unique."));
             }
 
             if (message.Contains("FOREIGN KEY", StringComparison.OrdinalIgnoreCase))
             {
-                return new BusinessException("Der Datensatz kann nicht hinzugefügt, geändert oder gelöscht werden: Eine Beziehung mit referentieller Integrität " +
-                                             "verlangt einen passenden Datensatz in der verknüpften Tabelle.");
+                return new BusinessException(T("Der Datensatz kann nicht hinzugefügt, geändert oder gelöscht werden: Eine Beziehung mit referentieller Integrität " +
+                                               "verlangt einen passenden Datensatz in der verknüpften Tabelle.",
+                                               "The record can’t be added, changed or deleted: a relationship with referential integrity requires a matching record in the related table."));
             }
 
             if (message.Contains("NOT NULL", StringComparison.OrdinalIgnoreCase))
             {
                 var field = message[(message.LastIndexOf('.') + 1)..].Trim();
-                return new BusinessException($"Sie müssen in das Feld „{field}“ einen Wert eingeben.", field);
+                return new BusinessException(T($"Sie müssen in das Feld „{field}“ einen Wert eingeben.", $"You must enter a value in the field “{field}”."), field);
             }
 
             if (message.Contains("CHECK", StringComparison.OrdinalIgnoreCase))
             {
-                return new BusinessException("Der Wert verletzt eine Gültigkeitsregel der Tabelle.");
+                return new BusinessException(T("Der Wert verletzt eine Gültigkeitsregel der Tabelle.", "The value violates a validation rule of the table."));
             }
         }
 
-        return new BusinessException("Die Datenbank hat die Änderung abgelehnt: " + message.Replace("SQLite Error " + exception.SqliteErrorCode + ": ", string.Empty, StringComparison.Ordinal));
+        return new BusinessException(T("Die Datenbank hat die Änderung abgelehnt: ", "The database refused the change: ") + message.Replace("SQLite Error " + exception.SqliteErrorCode + ": ", string.Empty, StringComparison.Ordinal));
     }
 
     public void Dispose()

@@ -18,24 +18,24 @@
     </Style>
   </UserControl.Styles>
   <DockPanel Margin="32,26,32,22">
-    <TextBlock DockPanel.Dock="Top" Text="Öffnen" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,14" />
+    <TextBlock DockPanel.Dock="Top" Text="{mat:T Öffnen, Open}" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,14" />
 
     <!-- The places -->
     <ListBox x:Name="Places" DockPanel.Dock="Top" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatChoiceRow}"
-             AutomationProperties.Name="Orte" HorizontalAlignment="Left" Margin="0,0,0,14">
+             AutomationProperties.Name="{mat:T Orte, Places}" HorizontalAlignment="Left" Margin="0,0,0,14">
       <ListBox.ItemsPanel>
         <ItemsPanelTemplate>
           <StackPanel Orientation="Horizontal" Spacing="8" />
         </ItemsPanelTemplate>
       </ListBox.ItemsPanel>
-      <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="Zuletzt verwendet">
-        <controls:IconLabel Icon="clock" Text="Zuletzt verwendet" />
+      <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="{mat:T Zuletzt verwendet, Recent}">
+        <controls:IconLabel Icon="clock" Text="{mat:T Zuletzt verwendet, Recent}" />
       </ListBoxItem>
       <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="MatDrive">
         <controls:IconLabel Icon="cloud" Text="MatDrive" />
       </ListBoxItem>
-      <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="Dieser PC">
-        <controls:IconLabel Icon="monitor" Text="Dieser PC" />
+      <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="{mat:T Dieser PC, This PC}">
+        <controls:IconLabel Icon="monitor" Text="{mat:T Dieser PC, This PC}" />
       </ListBoxItem>
     </ListBox>
 
@@ -44,12 +44,12 @@
       <DockPanel x:Name="RecentPlace">
         <!-- Toolbar above the list: search and sort -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10" MaxWidth="900" HorizontalAlignment="Stretch">
-          <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="Zuletzt verwendete Dokumente durchsuchen"
-                   AutomationProperties.Name="Zuletzt verwendete Dokumente durchsuchen" MaxWidth="420" HorizontalAlignment="Left" />
+          <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" Watermark="{mat:T Zuletzt verwendete Dokumente durchsuchen, Search recent documents}"
+                   AutomationProperties.Name="{mat:T Zuletzt verwendete Dokumente durchsuchen, Search recent documents}" MaxWidth="420" HorizontalAlignment="Left" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
             <mat:MatIcon Icon="sort" Size="16" Foreground="{DynamicResource Mat.TextMuted}" VerticalAlignment="Center" />
-            <ComboBox x:Name="SortChoice" MinWidth="170" AutomationProperties.Name="Sortieren">
-              <ComboBoxItem Content="Zuletzt geöffnet" />
+            <ComboBox x:Name="SortChoice" MinWidth="170" AutomationProperties.Name="{mat:T Sortieren, Sort}">
+              <ComboBoxItem Content="{mat:T Zuletzt geöffnet, Last opened}" />
               <ComboBoxItem Content="Name" />
             </ComboBox>
           </StackPanel>
@@ -60,26 +60,26 @@
           <controls:InfoBar x:Name="Message" />
           <controls:ActionBar>
             <Button x:Name="OpenButton" Theme="{StaticResource MatButton.Primary}" Click="OnOpenClick">
-              <controls:IconLabel Icon="file-text" Text="Öffnen" />
+              <controls:IconLabel Icon="file-text" Text="{mat:T Öffnen, Open}" />
             </Button>
             <Button x:Name="PinButton" Click="OnPinClick">
-              <controls:IconLabel x:Name="PinLabel" Icon="pin" Text="Anheften" />
+              <controls:IconLabel x:Name="PinLabel" Icon="pin" Text="{mat:T Anheften, Pin}" />
             </Button>
             <Button x:Name="RevealButton" Click="OnRevealClick">
-              <controls:IconLabel Icon="folder" Text="Im Ordner anzeigen" />
+              <controls:IconLabel Icon="folder" Text="{mat:T Im Ordner anzeigen, Show in folder}" />
             </Button>
             <Button x:Name="RemoveButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnRemoveClick">
-              <controls:IconLabel Icon="x" Text="Aus Liste entfernen" />
+              <controls:IconLabel Icon="x" Text="{mat:T Aus Liste entfernen, Remove from list}" />
             </Button>
             <Button x:Name="RemoveMissingButton" Click="OnRemoveMissingClick">
-              <controls:IconLabel Icon="trash" Text="Nicht gefundene entfernen" />
+              <controls:IconLabel Icon="trash" Text="{mat:T Nicht gefundene entfernen, Remove missing}" />
             </Button>
           </controls:ActionBar>
         </StackPanel>
 
         <Panel MaxWidth="900" HorizontalAlignment="Stretch">
           <TextBlock x:Name="EmptyText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" Margin="4,8" IsVisible="False" />
-          <ListBox x:Name="List" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatCardRow}" AutomationProperties.Name="Zuletzt verwendet">
+          <ListBox x:Name="List" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatCardRow}" AutomationProperties.Name="{mat:T Zuletzt verwendet, Recent}">
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,2">
@@ -90,7 +90,7 @@
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="14,0,4,0">
                     <TextBlock Text="{Binding State}" Theme="{StaticResource MatText.Muted}" VerticalAlignment="Center" />
-                    <mat:MatIcon Icon="pin" Size="16" IsFilled="True" Foreground="{DynamicResource Mat.Accent}" IsVisible="{Binding IsPinned}" ToolTip.Tip="Angeheftet" />
+                    <mat:MatIcon Icon="pin" Size="16" IsFilled="True" Foreground="{DynamicResource Mat.Accent}" IsVisible="{Binding IsPinned}" ToolTip.Tip="{mat:T Angeheftet, Pinned}" />
                   </StackPanel>
                 </Grid>
               </DataTemplate>
@@ -105,17 +105,17 @@
       <!-- Dieser PC -->
       <ScrollViewer x:Name="ComputerPlace" IsVisible="False" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="16" HorizontalAlignment="Left" MaxWidth="900">
-          <Button x:Name="BrowseButton" Classes="tile" Click="OnBrowseClick" AutomationProperties.Name="Durchsuchen" HorizontalAlignment="Left">
+          <Button x:Name="BrowseButton" Classes="tile" Click="OnBrowseClick" AutomationProperties.Name="{mat:T Durchsuchen, Browse}" HorizontalAlignment="Left">
             <Grid ColumnDefinitions="Auto,*">
               <mat:MatIcon Icon="folder-open" Size="28" Foreground="{DynamicResource Mat.Accent}" Margin="0,0,14,0" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Durchsuchen" FontWeight="SemiBold" />
-                <TextBlock Text="Ein Dokument auf diesem Computer auswählen" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="{mat:T Durchsuchen, Browse}" FontWeight="SemiBold" />
+                <TextBlock Text="{mat:T Ein Dokument auf diesem Computer auswählen, Choose a document on this computer}" Theme="{StaticResource MatText.Muted}" />
               </StackPanel>
             </Grid>
           </Button>
           <StackPanel x:Name="FoldersSection" Spacing="8">
-            <TextBlock Text="Zuletzt verwendete Ordner" Theme="{StaticResource MatText.SectionTitle}" Margin="0,8,0,2" />
+            <TextBlock Text="{mat:T Zuletzt verwendete Ordner, Recent folders}" Theme="{StaticResource MatText.SectionTitle}" Margin="0,8,0,2" />
             <ItemsControl x:Name="Folders">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>

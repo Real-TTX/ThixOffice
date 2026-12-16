@@ -16,14 +16,14 @@ namespace ThixData.Editor;
 public sealed record NavigationItem(DataObjectKind Kind, string Name, bool IsHeading = false, string? Detail = null);
 
 /// <summary>
-/// Access's Navigationsbereich ("Alle Access-Objekte"): a search box, then the objects grouped – Tabellen, Abfragen, then what ThixData lists but
+/// Access's Navigationsbereich (T("Alle Access-Objekte", "All Access Objects")): a search box, then the objects grouped – Tabellen, Abfragen, then what ThixData lists but
 /// does not open (Formulare, Berichte, Makros, Module, verknüpfte Tabellen). Double click or Enter opens, F2 renames, Entf deletes; the context menu
 /// has Öffnen, Entwurfsansicht, Umbenennen, Löschen.
 /// </summary>
 public sealed class NavigationPane : Border
 {
     private readonly DataEditor _editor;
-    private readonly TextBox _search = new() { Watermark = "Suchen …", Margin = new Thickness(10, 4, 10, 8), MinHeight = 0 };
+    private readonly TextBox _search = new() { Watermark = T("Suchen …", "Search …"), Margin = new Thickness(10, 4, 10, 8), MinHeight = 0 };
     private readonly ListBox _list = new() { SelectionMode = SelectionMode.Single };
 
     public NavigationPane(DataEditor editor)
@@ -32,10 +32,10 @@ public sealed class NavigationPane : Border
         this.Use(BackgroundProperty, "Mat.NavBg");
         this.Use(BorderBrushProperty, "Mat.Border");
         BorderThickness = new Thickness(0, 0, 1, 0);
-        AutomationProperties.SetName(_search, "Navigationsbereich durchsuchen");
+        AutomationProperties.SetName(_search, T("Navigationsbereich durchsuchen", "Search the Navigation Pane"));
         _search.InnerLeftContent = new MatIcon { Icon = "search", Size = 14, Margin = new Thickness(8, 0, 0, 0) };
         _search.TextChanged += (_, _) => Refresh();
-        AutomationProperties.SetName(_list, "Alle Access-Objekte");
+        AutomationProperties.SetName(_list, T("Alle Access-Objekte", "All Access Objects"));
         _list.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<ListBoxItem>(x))
         {
             Setters =
@@ -73,7 +73,7 @@ public sealed class NavigationPane : Border
         [
             DataCommandIds.NavigationOpen, DataCommandIds.NavigationDesign, null, DataCommandIds.NavigationRename, DataCommandIds.NavigationDelete,
         ]);
-        var title = new TextBlock { Text = "Alle Access-Objekte", Margin = new Thickness(12, 12, 12, 4) }.Themed("MatText.SectionTitle");
+        var title = new TextBlock { Text = T("Alle Access-Objekte", "All Access Objects"), Margin = new Thickness(12, 12, 12, 4) }.Themed("MatText.SectionTitle");
         var panel = new DockPanel();
         DockPanel.SetDock(title, Dock.Top);
         DockPanel.SetDock(_search, Dock.Top);
@@ -127,17 +127,17 @@ public sealed class NavigationPane : Border
             items.AddRange(list.Select(o => new NavigationItem(kind, o.Name, Detail: o.Detail)));
         }
 
-        Group("Tabellen", DataObjectKind.Table, schema.Tables.Select(t => (t.Name, t.IsReadOnly ? "nur lesen" : (string?)null)));
-        Group("Abfragen", DataObjectKind.Query, schema.Queries.Select(q => (q.Name, KindLabel(q.Kind))));
+        Group(T("Tabellen", "Tables"), DataObjectKind.Table, schema.Tables.Select(t => (t.Name, t.IsReadOnly ? T("nur lesen", "read-only") : (string?)null)));
+        Group(T("Abfragen", "Queries"), DataObjectKind.Query, schema.Queries.Select(q => (q.Name, KindLabel(q.Kind))));
         foreach (var kind in schema.Objects.GroupBy(o => o.Kind))
         {
             var heading = kind.Key switch
             {
-                DatabaseObjectKind.Form => "Formulare",
-                DatabaseObjectKind.Report => "Berichte",
-                DatabaseObjectKind.Macro => "Makros",
-                DatabaseObjectKind.Module => "Module",
-                _ => "Verknüpfte Tabellen",
+                DatabaseObjectKind.Form => T("Formulare", "Forms"),
+                DatabaseObjectKind.Report => T("Berichte", "Reports"),
+                DatabaseObjectKind.Macro => T("Makros", "Macros"),
+                DatabaseObjectKind.Module => T("Module", "Modules"),
+                _ => T("Verknüpfte Tabellen", "Linked Tables"),
             };
             Group(heading, DataObjectKind.Other, kind.Select(o => (o.Name, (string?)null)));
         }
@@ -151,14 +151,14 @@ public sealed class NavigationPane : Border
 
     private static string? KindLabel(QueryKind kind) => kind switch
     {
-        QueryKind.Crosstab => "Kreuztabelle",
-        QueryKind.MakeTable => "Tabellenerstellung",
-        QueryKind.Append => "Anfügen",
-        QueryKind.Update => "Aktualisieren",
-        QueryKind.Delete => "Löschen",
+        QueryKind.Crosstab => T("Kreuztabelle", "Crosstab"),
+        QueryKind.MakeTable => T("Tabellenerstellung", "Make Table"),
+        QueryKind.Append => T("Anfügen", "Append"),
+        QueryKind.Update => T("Aktualisieren", "Update"),
+        QueryKind.Delete => T("Löschen", "Delete"),
         QueryKind.Union => "Union",
         QueryKind.PassThrough => "Pass-Through",
-        QueryKind.DataDefinition => "Datendefinition",
+        QueryKind.DataDefinition => T("Datendefinition", "Data Definition"),
         _ => null,
     };
 

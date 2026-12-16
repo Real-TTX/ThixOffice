@@ -9,5 +9,5 @@ public sealed class ExportPage(OfficeWindow window)
     : OfficeExportPage(window, () => [.. ((WriteEditor)window.Editor).Layout.GetDisplayLists()], WriteFonts.Measurer)
 {
     /// <summary>The backstage entry of the page.</summary>
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Exportieren", "export", () => new ExportPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Exportieren", "Export"), "export", () => new ExportPage(window));
 }

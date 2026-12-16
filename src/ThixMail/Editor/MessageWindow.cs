@@ -29,7 +29,7 @@ public sealed class MessageWindow : MatWindow
         _owner = owner;
         _mail = mail;
         _header = header;
-        Title = $"{(mail.Subject.Length > 0 ? mail.Subject : "(Kein Betreff)")} – Nachricht";
+        Title = $"{(mail.Subject.Length > 0 ? mail.Subject : T("(Kein Betreff)", "(No subject)"))} – {T("Nachricht", "Message")}";
         Width = 860;
         Height = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -44,7 +44,7 @@ public sealed class MessageWindow : MatWindow
         };
         View.LinkRequested += async (_, address) =>
         {
-            if (MailHtml.DescribeLink(address) is { } target && await QuestionDialog.ConfirmAsync(this, "Link öffnen?", $"Der Link führt zu:\n{target}", "Öffnen"))
+            if (MailHtml.DescribeLink(address) is { } target && await QuestionDialog.ConfirmAsync(this, T("Link öffnen?", "Open link?"), F("Der Link führt zu:\n{0}", "The link leads to:\n{0}", target), T("Öffnen", "Open")))
             {
                 LinkService.Open(address, Ui.OpenExternal);
             }
@@ -53,7 +53,7 @@ public sealed class MessageWindow : MatWindow
         {
             if (!request.Open)
             {
-                if (await OfficeApplication.FileDialogs.PickExportTargetAsync(this, request.Attachment.FileName, SettingsService.SaveFolder, "Anlage", Path.GetExtension(request.Attachment.FileName)) is { } target)
+                if (await OfficeApplication.FileDialogs.PickExportTargetAsync(this, request.Attachment.FileName, SettingsService.SaveFolder, T("Anlage", "Attachment"), Path.GetExtension(request.Attachment.FileName)) is { } target)
                 {
                     EmlFiles.Save(target, request.Attachment.Content);
                 }
@@ -62,18 +62,18 @@ public sealed class MessageWindow : MatWindow
             }
 
             if (!AttachmentSafety.IsExecutable(request.Attachment.FileName)
-                || await QuestionDialog.ConfirmAsync(this, "Anlage öffnen?", $"„{request.Attachment.FileName}“ kann ein Programm starten. Nur öffnen, wenn Sie dem Absender vertrauen.", "Trotzdem öffnen", isDestructive: true))
+                || await QuestionDialog.ConfirmAsync(this, T("Anlage öffnen?", "Open attachment?"), F("„{0}“ kann ein Programm starten. Nur öffnen, wenn Sie dem Absender vertrauen.", "“{0}” can start a program. Open it only if you trust the sender.", request.Attachment.FileName), T("Trotzdem öffnen", "Open anyway"), isDestructive: true))
             {
                 Ui.OpenExternal(EmlFiles.ForOpening(request.Attachment));
             }
         };
 
-        ReplyButton = Action("back", "Antworten", () => Respond(DraftOrigin.Reply));
-        ReplyAllButton = Action("users", "Allen antworten", () => Respond(DraftOrigin.ReplyAll));
-        ForwardButton = Action("arrow-right", "Weiterleiten", () => Respond(DraftOrigin.Forward));
-        var save = Action("save-as", "Speichern unter", async () =>
+        ReplyButton = Action("back", T("Antworten", "Reply"), () => Respond(DraftOrigin.Reply));
+        ReplyAllButton = Action("users", T("Allen antworten", "Reply All"), () => Respond(DraftOrigin.ReplyAll));
+        ForwardButton = Action("arrow-right", T("Weiterleiten", "Forward"), () => Respond(DraftOrigin.Forward));
+        var save = Action("save-as", T("Speichern unter", "Save As"), async () =>
         {
-            if (raw is not null && await OfficeApplication.FileDialogs.PickExportTargetAsync(this, EmlFiles.SuggestedName(mail.Subject), SettingsService.SaveFolder, "E-Mail-Nachricht", ".eml") is { } target)
+            if (raw is not null && await OfficeApplication.FileDialogs.PickExportTargetAsync(this, EmlFiles.SuggestedName(mail.Subject), SettingsService.SaveFolder, T("E-Mail-Nachricht", "Email message"), ".eml") is { } target)
             {
                 EmlFiles.Save(target, raw);
             }

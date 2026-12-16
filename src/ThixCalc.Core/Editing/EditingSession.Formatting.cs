@@ -37,14 +37,14 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         var thin = new BorderEdge(BorderStyle.Thin, color);
         var none = default(BorderEdge);
-        Execute("Rahmen", () =>
+        Execute(T("Rahmen", "Borders"), () =>
         {
             foreach (var range in SelectedRanges)
             {
                 var bounded = BoundToData(range);
                 if (bounded.CellCount > 1_000_000)
                 {
-                    throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                    throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
                 }
 
                 for (var row = bounded.FirstRow; row <= bounded.LastRow; row++)
@@ -74,14 +74,14 @@ public sealed partial class EditingSession
     public void SetBorderEdges(BorderEdge? top, BorderEdge? bottom, BorderEdge? left, BorderEdge? right, BorderEdge? insideHorizontal, BorderEdge? insideVertical)
     {
         var sheet = ActiveSheet;
-        Execute("Rahmen", () =>
+        Execute(T("Rahmen", "Borders"), () =>
         {
             foreach (var range in SelectedRanges)
             {
                 var bounded = BoundToData(range);
                 if (bounded.CellCount > 1_000_000)
                 {
-                    throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                    throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
                 }
 
                 for (var row = bounded.FirstRow; row <= bounded.LastRow; row++)
@@ -173,7 +173,7 @@ public sealed partial class EditingSession
             ? HorizontalAlignment.Left
             : style.Alignment.Horizontal;
         return style with { Alignment = style.Alignment with { Indent = indent, Horizontal = horizontal } };
-    }, delta > 0 ? "Einzug vergrößern" : "Einzug verkleinern");
+    }, delta > 0 ? T("Einzug vergrößern", "Increase Indent") : T("Einzug verkleinern", "Decrease Indent"));
 
     /// <summary>Schriftgrad vergrößern / verkleinern: the next of <see cref="FontSizeSteps"/> from the active cell's size.</summary>
     public void ChangeFontSize(bool grow)
@@ -182,10 +182,10 @@ public sealed partial class EditingSession
         var next = grow
             ? FontSizeSteps.FirstOrDefault(step => step > size, Math.Min(409, size + 10))
             : FontSizeSteps.LastOrDefault(step => step < size, Math.Max(1, size - 1));
-        ApplyStyle(style => style with { Font = style.Font with { Size = next } }, grow ? "Schriftgrad vergrößern" : "Schriftgrad verkleinern");
+        ApplyStyle(style => style with { Font = style.Font with { Size = next } }, grow ? T("Schriftgrad vergrößern", "Increase Font Size") : T("Schriftgrad verkleinern", "Decrease Font Size"));
     }
 
-    public void SetStrikethrough(bool on) => ApplyStyle(style => style with { Font = style.Font with { Strikethrough = on } }, "Durchgestrichen");
+    public void SetStrikethrough(bool on) => ApplyStyle(style => style with { Font = style.Font with { Strikethrough = on } }, T("Durchgestrichen", "Strikethrough"));
 
     /// <summary>Dezimalstelle hinzufügen / löschen on the active cell's format (General first shows as many as the value has).</summary>
     public void ChangeDecimals(int delta)
@@ -242,7 +242,7 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         var range = Selection;
         var name = Locale.FunctionName(function);
-        Execute("AutoSumme", () =>
+        Execute(T("AutoSumme", "AutoSum"), () =>
         {
             if (range.RowCount == 1)
             {
@@ -292,7 +292,7 @@ public sealed partial class EditingSession
         }
 
         var rows = keep.Select(row => Enumerable.Range(range.FirstColumn, range.ColumnCount).Select(column => sheet.GetCell(row, column)).ToList()).ToList();
-        Execute("Duplikate entfernen", () =>
+        Execute(T("Duplikate entfernen", "Remove Duplicates"), () =>
         {
             GuardArrays(sheet, range);
             for (var index = 0; index <= range.LastRow - first; index++)
@@ -315,12 +315,12 @@ public sealed partial class EditingSession
     {
         if (separators.Count == 0)
         {
-            throw new BusinessException("Wählen Sie mindestens ein Trennzeichen.", "separators");
+            throw new BusinessException(T("Wählen Sie mindestens ein Trennzeichen.", "Choose at least one delimiter."), "separators");
         }
 
         var sheet = ActiveSheet;
         var column = range.FirstColumn;
-        Execute("Text in Spalten", () =>
+        Execute(T("Text in Spalten", "Text to Columns"), () =>
         {
             for (var row = range.FirstRow; row <= range.LastRow; row++)
             {
@@ -402,7 +402,7 @@ public sealed partial class EditingSession
             heights[row] = Math.Min(409, tallest);
         }
 
-        Execute("Optimale Höhe", () =>
+        Execute(T("Optimale Höhe", "AutoFit Row Height"), () =>
         {
             var axis = sheet.Rows;
             var before = axis.Snapshot();

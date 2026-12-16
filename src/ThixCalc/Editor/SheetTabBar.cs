@@ -36,12 +36,12 @@ internal sealed class SheetTabBar : Border
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
         };
 
-        var left = ArrowButton("chevron-left", "Vorheriges Blatt");
+        var left = ArrowButton("chevron-left", T("Vorheriges Blatt", "Previous Sheet"));
         left.Click += (_, _) => _scroller.Offset = _scroller.Offset.WithX(Math.Max(0, _scroller.Offset.X - 120));
-        var right = ArrowButton("chevron-right", "Nächstes Blatt");
+        var right = ArrowButton("chevron-right", T("Nächstes Blatt", "Next Sheet"));
         right.Click += (_, _) => _scroller.Offset = _scroller.Offset.WithX(_scroller.Offset.X + 120);
-        AddButton = ArrowButton("plus", "Neues Blatt (Umschalt+F11)");
-        AddButton.Click += (_, _) => _ = _editor.RunAsync("Blatt einfügen", () => _editor.Session.AddSheet(index: _editor.Session.Workbook.ActiveSheetIndex + 1));
+        AddButton = ArrowButton("plus", T("Neues Blatt (Umschalt+F11)", "New Sheet (Shift+F11)"));
+        AddButton.Click += (_, _) => _ = _editor.RunAsync(T("Blatt einfügen", "Insert Sheet"), () => _editor.Session.AddSheet(index: _editor.Session.Workbook.ActiveSheetIndex + 1));
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto") };
         Grid.SetColumn(right, 1);
@@ -199,7 +199,7 @@ internal sealed class SheetTabBar : Border
         var target = TabIndexAt(position.X);
         if (target is { } to && to != from)
         {
-            _ = _editor.RunAsync("Blatt verschieben", () => _editor.Session.MoveSheet(from, to));
+            _ = _editor.RunAsync(T("Blatt verschieben", "Move Sheet"), () => _editor.Session.MoveSheet(from, to));
         }
     }
 
@@ -244,7 +244,7 @@ internal sealed class SheetTabBar : Border
     {
         var sheet = _editor.Session.Workbook.Sheets[index];
         var box = new TextBox { Text = sheet.Name, MinWidth = Math.Max(80, tab.Bounds.Width), Height = 26, Padding = new Thickness(6, 2), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        AutomationProperties.SetName(box, "Blattname");
+        AutomationProperties.SetName(box, T("Blattname", "Sheet name"));
         var position = _tabs.Children.IndexOf(tab);
         _tabs.Children[position] = box;
         box.AttachedToVisualTree += (_, _) =>
@@ -263,7 +263,7 @@ internal sealed class SheetTabBar : Border
             done = true;
             if (take && box.Text is { } name && name != sheet.Name)
             {
-                await _editor.RunAsync("Umbenennen", () => _editor.Session.RenameSheet(index, name.Trim()));
+                await _editor.RunAsync(T("Umbenennen", "Rename"), () => _editor.Session.RenameSheet(index, name.Trim()));
             }
 
             Refresh();
@@ -303,35 +303,35 @@ internal sealed class SheetTabBar : Border
 
         var session = _editor.Session;
         var visibleCount = session.Workbook.Sheets.Count(sheet => sheet.Visibility == SheetVisibility.Visible);
-        Add("Einfügen", "plus", () => _editor.RunAsync("Blatt einfügen", () => session.AddSheet(index: index)));
-        Add("Löschen", "trash", () => _editor.DeleteSheetAsync(index), visibleCount > 1);
-        Add("Umbenennen", "edit", () =>
+        Add(T("Einfügen", "Insert"), "plus", () => _editor.RunAsync(T("Blatt einfügen", "Insert Sheet"), () => session.AddSheet(index: index)));
+        Add(T("Löschen", "Delete"), "trash", () => _editor.DeleteSheetAsync(index), visibleCount > 1);
+        Add(T("Umbenennen", "Rename"), "edit", () =>
         {
             RenameActive();
             return Task.CompletedTask;
         });
-        Add("Verschieben oder kopieren …", "copy", () => _editor.MoveOrCopySheetAsync(index));
-        var colors = new MenuItem { Header = "Registerfarbe", Icon = new MatIcon { Icon = "palette", Size = 16 } };
-        var none = new MenuItem { Header = "Keine Farbe" };
-        none.Click += (_, _) => _ = _editor.RunAsync("Registerfarbe", () => session.SetTabColor(index, null));
+        Add(T("Verschieben oder kopieren …", "Move or Copy …"), "copy", () => _editor.MoveOrCopySheetAsync(index));
+        var colors = new MenuItem { Header = T("Registerfarbe", "Tab Color"), Icon = new MatIcon { Icon = "palette", Size = 16 } };
+        var none = new MenuItem { Header = T("Keine Farbe", "No Color") };
+        none.Click += (_, _) => _ = _editor.RunAsync(T("Registerfarbe", "Tab Color"), () => session.SetTabColor(index, null));
         colors.Items.Add(none);
         foreach (var hex in GridPalette.StandardColors)
         {
             var swatch = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(3), Background = GridPalette.Brush(hex) };
             var item = new MenuItem { Header = GridPalette.ColorName(hex), Icon = swatch };
-            item.Click += (_, _) => _ = _editor.RunAsync("Registerfarbe", () => session.SetTabColor(index, CalcColor.FromHex(hex)));
+            item.Click += (_, _) => _ = _editor.RunAsync(T("Registerfarbe", "Tab Color"), () => session.SetTabColor(index, CalcColor.FromHex(hex)));
             colors.Items.Add(item);
         }
 
         menu.Items.Add(colors);
         menu.Items.Add(new Separator());
-        Add("Ausblenden", "eye-off", () => _editor.RunAsync("Ausblenden", () => session.SetSheetVisibility(index, SheetVisibility.Hidden)), visibleCount > 1);
+        Add(T("Ausblenden", "Hide"), "eye-off", () => _editor.RunAsync(T("Ausblenden", "Hide"), () => session.SetSheetVisibility(index, SheetVisibility.Hidden)), visibleCount > 1);
         var hidden = session.Workbook.Sheets.Select((sheet, position) => (sheet, position)).Where(entry => entry.sheet.Visibility == SheetVisibility.Hidden).ToList();
-        var unhide = new MenuItem { Header = "Einblenden", Icon = new MatIcon { Icon = "eye", Size = 16 }, IsEnabled = hidden.Count > 0 };
+        var unhide = new MenuItem { Header = T("Einblenden", "Unhide"), Icon = new MatIcon { Icon = "eye", Size = 16 }, IsEnabled = hidden.Count > 0 };
         foreach (var (sheet, position) in hidden)
         {
             var item = new MenuItem { Header = sheet.Name };
-            item.Click += (_, _) => _ = _editor.RunAsync("Einblenden", () => session.SetSheetVisibility(position, SheetVisibility.Visible));
+            item.Click += (_, _) => _ = _editor.RunAsync(T("Einblenden", "Unhide"), () => session.SetSheetVisibility(position, SheetVisibility.Visible));
             unhide.Items.Add(item);
         }
 

@@ -23,7 +23,7 @@ namespace ThixWrite.Core.Formats.Docx;
 public static class DocxReader
 {
     /// <summary>The message when a file is not a Word document.</summary>
-    public const string NotADocxMessage = "Die Datei ist kein gültiges Word-Dokument (.docx).";
+    public static string NotADocxMessage => T("Die Datei ist kein gültiges Word-Dokument (.docx).", "The file is not a valid Word document (.docx).");
 
     public static Document Read(Stream stream)
     {

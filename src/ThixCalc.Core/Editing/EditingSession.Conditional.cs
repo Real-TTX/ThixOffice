@@ -60,7 +60,7 @@ public sealed partial class EditingSession
         };
 
         var format = new DifferentialFormat { FillColor = fill, FontColor = font };
-        AddRule(rule, format, "Bedingte Formatierung");
+        AddRule(rule, format, T("Bedingte Formatierung", "Conditional Formatting"));
     }
 
     private static int ParseRank(string? text) => int.TryParse(text, out var rank) && rank is > 0 and <= 1000 ? rank : 10;
@@ -71,7 +71,7 @@ public sealed partial class EditingSession
         Type = ConditionalFormatType.DataBar,
         Thresholds = [new ConditionalValue(ConditionalValueType.Min), new ConditionalValue(ConditionalValueType.Max)],
         Colors = [color],
-    }, null, "Datenbalken");
+    }, null, T("Datenbalken", "Data Bars"));
 
     /// <summary>Farbskala of two or three colours (low, middle at the 50th percentile, high).</summary>
     public void AddColorScale(CalcColor low, CalcColor? middle, CalcColor high) => AddRule(new ConditionalFormatRule
@@ -81,13 +81,13 @@ public sealed partial class EditingSession
             ? [new ConditionalValue(ConditionalValueType.Min), new ConditionalValue(ConditionalValueType.Max)]
             : [new ConditionalValue(ConditionalValueType.Min), new ConditionalValue(ConditionalValueType.Percentile, "50"), new ConditionalValue(ConditionalValueType.Max)],
         Colors = middle is { } center ? [low, center, high] : [low, high],
-    }, null, "Farbskala");
+    }, null, T("Farbskala", "Color Scale"));
 
     /// <summary>The Symbolsätze of the menu (Excel's names: 3Arrows, 3TrafficLights1, 4Arrows, 5Arrows, 3Symbols …) with German labels.</summary>
-    public static IReadOnlyList<(string Set, string Label)> IconSets { get; } =
+    public static IReadOnlyList<(string Set, string Label)> IconSets =>
     [
-        ("3Arrows", "3 Pfeile (farbig)"), ("3ArrowsGray", "3 Pfeile (grau)"), ("4Arrows", "4 Pfeile (farbig)"), ("5Arrows", "5 Pfeile (farbig)"),
-        ("3TrafficLights1", "3 Ampeln"), ("4TrafficLights", "4 Ampeln"), ("3Symbols", "3 Symbole"), ("5Quarters", "5 Viertel"),
+        ("3Arrows", T("3 Pfeile (farbig)", "3 Arrows (Colored)")), ("3ArrowsGray", T("3 Pfeile (grau)", "3 Arrows (Gray)")), ("4Arrows", T("4 Pfeile (farbig)", "4 Arrows (Colored)")), ("5Arrows", T("5 Pfeile (farbig)", "5 Arrows (Colored)")),
+        ("3TrafficLights1", T("3 Ampeln", "3 Traffic Lights")), ("4TrafficLights", T("4 Ampeln", "4 Traffic Lights")), ("3Symbols", T("3 Symbole", "3 Symbols")), ("5Quarters", T("5 Viertel", "5 Quarters")),
     ];
 
     /// <summary>Symbolsatz over the selection (thresholds at equal percent steps, as Excel's presets).</summary>
@@ -99,7 +99,7 @@ public sealed partial class EditingSession
             Type = ConditionalFormatType.IconSet,
             IconSet = set,
             Thresholds = [.. Enumerable.Range(0, count).Select(index => new ConditionalValue(ConditionalValueType.Percent, (index * 100 / count).ToString(System.Globalization.CultureInfo.InvariantCulture)))],
-        }, null, "Symbolsatz");
+        }, null, T("Symbolsatz", "Icon Set"));
     }
 
     private void AddRule(ConditionalFormatRule rule, DifferentialFormat? format, string label)
@@ -132,7 +132,7 @@ public sealed partial class EditingSession
     {
         var sheet = ActiveSheet;
         var ranges = SelectedRanges.ToList();
-        Execute("Regeln löschen", () => ChangeSheetState(sheet, () =>
+        Execute(T("Regeln löschen", "Clear Rules"), () => ChangeSheetState(sheet, () =>
         {
             if (wholeSheet)
             {
@@ -153,7 +153,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Execute("Regel löschen", () => ChangeSheetState(sheet, () => sheet.ConditionalFormats.RemoveAt(index)));
+        Execute(T("Regel löschen", "Delete Rule"), () => ChangeSheetState(sheet, () => sheet.ConditionalFormats.RemoveAt(index)));
     }
 
     /// <summary>A rule as the rules manager lists it ("Zellwert > 100", "Datenbalken", "Doppelte Werte" …).</summary>
@@ -164,30 +164,30 @@ public sealed partial class EditingSession
         {
             ConditionalFormatType.CellIs => rule.Operator switch
             {
-                ComparisonOperator.GreaterThan => $"Zellwert > {Value(0)}",
-                ComparisonOperator.LessThan => $"Zellwert < {Value(0)}",
-                ComparisonOperator.Equal => $"Zellwert = {Value(0)}",
-                ComparisonOperator.NotEqual => $"Zellwert <> {Value(0)}",
-                ComparisonOperator.GreaterThanOrEqual => $"Zellwert >= {Value(0)}",
-                ComparisonOperator.LessThanOrEqual => $"Zellwert <= {Value(0)}",
-                ComparisonOperator.NotBetween => $"Zellwert nicht zwischen {Value(0)} und {Value(1)}",
-                _ => $"Zellwert zwischen {Value(0)} und {Value(1)}",
+                ComparisonOperator.GreaterThan => F("Zellwert > {0}", "Cell Value > {0}", Value(0)),
+                ComparisonOperator.LessThan => F("Zellwert < {0}", "Cell Value < {0}", Value(0)),
+                ComparisonOperator.Equal => F("Zellwert = {0}", "Cell Value = {0}", Value(0)),
+                ComparisonOperator.NotEqual => F("Zellwert <> {0}", "Cell Value <> {0}", Value(0)),
+                ComparisonOperator.GreaterThanOrEqual => F("Zellwert >= {0}", "Cell Value >= {0}", Value(0)),
+                ComparisonOperator.LessThanOrEqual => F("Zellwert <= {0}", "Cell Value <= {0}", Value(0)),
+                ComparisonOperator.NotBetween => F("Zellwert nicht zwischen {0} und {1}", "Cell Value not between {0} and {1}", Value(0), Value(1)),
+                _ => F("Zellwert zwischen {0} und {1}", "Cell Value between {0} and {1}", Value(0), Value(1)),
             },
-            ConditionalFormatType.Expression => $"Formel: {Value(0)}",
-            ConditionalFormatType.ColorScale => rule.Colors.Count == 3 ? "Farbskala (3 Farben)" : "Farbskala (2 Farben)",
-            ConditionalFormatType.DataBar => "Datenbalken",
-            ConditionalFormatType.IconSet => "Symbolsatz",
-            ConditionalFormatType.Top10 => $"{(rule.Bottom ? "Untere" : "Obere")} {rule.Rank}{(rule.Percent ? " %" : string.Empty)}",
-            ConditionalFormatType.DuplicateValues => "Doppelte Werte",
-            ConditionalFormatType.UniqueValues => "Eindeutige Werte",
-            ConditionalFormatType.ContainsText => $"Zelle enthält „{rule.Text}“",
-            ConditionalFormatType.NotContainsText => $"Zelle enthält nicht „{rule.Text}“",
-            ConditionalFormatType.BeginsWith => $"Beginnt mit „{rule.Text}“",
-            ConditionalFormatType.EndsWith => $"Endet mit „{rule.Text}“",
-            ConditionalFormatType.AboveAverage => rule.AboveAverage ? "Über dem Durchschnitt" : "Unter dem Durchschnitt",
-            ConditionalFormatType.ContainsBlanks => "Leere Zellen",
-            ConditionalFormatType.ContainsErrors => "Fehler",
-            ConditionalFormatType.TimePeriod => "Datum",
+            ConditionalFormatType.Expression => F("Formel: {0}", "Formula: {0}", Value(0)),
+            ConditionalFormatType.ColorScale => rule.Colors.Count == 3 ? T("Farbskala (3 Farben)", "Color Scale (3 colors)") : T("Farbskala (2 Farben)", "Color Scale (2 colors)"),
+            ConditionalFormatType.DataBar => T("Datenbalken", "Data Bars"),
+            ConditionalFormatType.IconSet => T("Symbolsatz", "Icon Set"),
+            ConditionalFormatType.Top10 => $"{(rule.Bottom ? T("Untere", "Bottom") : T("Obere", "Top"))} {rule.Rank}{(rule.Percent ? " %" : string.Empty)}",
+            ConditionalFormatType.DuplicateValues => T("Doppelte Werte", "Duplicate Values"),
+            ConditionalFormatType.UniqueValues => T("Eindeutige Werte", "Unique Values"),
+            ConditionalFormatType.ContainsText => F("Zelle enthält „{0}“", "Cell contains “{0}”", rule.Text),
+            ConditionalFormatType.NotContainsText => F("Zelle enthält nicht „{0}“", "Cell does not contain “{0}”", rule.Text),
+            ConditionalFormatType.BeginsWith => F("Beginnt mit „{0}“", "Begins with “{0}”", rule.Text),
+            ConditionalFormatType.EndsWith => F("Endet mit „{0}“", "Ends with “{0}”", rule.Text),
+            ConditionalFormatType.AboveAverage => rule.AboveAverage ? T("Über dem Durchschnitt", "Above Average") : T("Unter dem Durchschnitt", "Below Average"),
+            ConditionalFormatType.ContainsBlanks => T("Leere Zellen", "Blanks"),
+            ConditionalFormatType.ContainsErrors => T("Fehler", "Errors"),
+            ConditionalFormatType.TimePeriod => T("Datum", "Date"),
             _ => rule.Type.ToString(),
         };
     }

@@ -11,7 +11,7 @@ public sealed class AltTextDialog : WriteDialog
     private readonly WriteEditor _editor;
 
     public AltTextDialog(WriteEditor editor)
-        : base("Alternativtext", 460)
+        : base(T("Alternativtext", "Alt Text"), 460)
     {
         _editor = editor;
         Text = new TextBox
@@ -20,10 +20,10 @@ public sealed class AltTextDialog : WriteDialog
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
             Height = 96,
-            Watermark = "Wie würden Sie dieses Bild jemandem beschreiben, der es nicht sieht?",
+            Watermark = T("Wie würden Sie dieses Bild jemandem beschreiben, der es nicht sieht?", "How would you describe this picture to someone who cannot see it?"),
         };
-        AutomationProperties.SetName(Text, "Alternativtext");
-        SetBody(Field("Beschreibung", Text));
+        AutomationProperties.SetName(Text, T("Alternativtext", "Alt Text"));
+        SetBody(Field(T("Beschreibung", "Description"), Text));
     }
 
     public TextBox Text { get; }

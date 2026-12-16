@@ -65,7 +65,7 @@ public sealed partial class EditingSession
 
         var slideId = RequireSlide();
         var pending = PendingFormat;
-        Apply("Eingabe", presentation =>
+        Apply(T("Eingabe", "Typing"), presentation =>
         {
             var result = presentation;
             result = WithText(result, slideId, selection.Target, body =>
@@ -101,7 +101,7 @@ public sealed partial class EditingSession
         }
 
         var slideId = RequireSlide();
-        Apply("Eingabe", presentation => WithText(presentation, slideId, selection.Target, body =>
+        Apply(T("Eingabe", "Typing"), presentation => WithText(presentation, slideId, selection.Target, body =>
                 TextEdits.Split(TextEdits.Delete(body, selection.Start, selection.End), selection.Start)),
             _ => Selection with { Text = TextSelection.Caret(selection.Target, new TextPosition(selection.Start.Paragraph + 1, 0)) }, EditKind.Typing);
     }
@@ -155,7 +155,7 @@ public sealed partial class EditingSession
     private void DeleteRange(TextTarget target, TextPosition start, TextPosition end, EditKind kind)
     {
         var slideId = RequireSlide();
-        Apply("Löschen", presentation => WithText(presentation, slideId, target, body => TextEdits.Delete(body, start, end)),
+        Apply(T("Löschen", "Delete"), presentation => WithText(presentation, slideId, target, body => TextEdits.Delete(body, start, end)),
             _ => Selection with { Text = TextSelection.Caret(target, start) }, kind);
     }
 
@@ -266,17 +266,17 @@ public sealed partial class EditingSession
 
     public void ToggleItalic() => SetItalic(!GetFormatting().Italic.Is(true));
 
-    public void ToggleUnderline() => FormatRuns("Unterstrichen", run => run with { Underline = GetFormatting().Underline.Is(true) ? "none" : "sng" });
+    public void ToggleUnderline() => FormatRuns(T("Unterstrichen", "Underline"), run => run with { Underline = GetFormatting().Underline.Is(true) ? "none" : "sng" });
 
-    public void ToggleStrikethrough() => FormatRuns("Durchgestrichen", run => run with { Strike = GetFormatting().Strikethrough.Is(true) ? "noStrike" : "sngStrike" });
+    public void ToggleStrikethrough() => FormatRuns(T("Durchgestrichen", "Strikethrough"), run => run with { Strike = GetFormatting().Strikethrough.Is(true) ? "noStrike" : "sngStrike" });
 
-    public void SetBold(bool bold) => FormatRuns("Fett", run => run with { Bold = bold });
+    public void SetBold(bool bold) => FormatRuns(T("Fett", "Bold"), run => run with { Bold = bold });
 
-    public void SetItalic(bool italic) => FormatRuns("Kursiv", run => run with { Italic = italic });
+    public void SetItalic(bool italic) => FormatRuns(T("Kursiv", "Italic"), run => run with { Italic = italic });
 
-    public void SetFontFamily(string family) => FormatRuns("Schriftart", run => run with { Latin = new TextFont(family), EastAsian = run.EastAsian is null ? null : new TextFont(family), ComplexScript = run.ComplexScript is null ? null : new TextFont(family) });
+    public void SetFontFamily(string family) => FormatRuns(T("Schriftart", "Font"), run => run with { Latin = new TextFont(family), EastAsian = run.EastAsian is null ? null : new TextFont(family), ComplexScript = run.ComplexScript is null ? null : new TextFont(family) });
 
-    public void SetFontSize(double points) => FormatRuns("Schriftgrad", run => run with { Size = (int)Math.Round(Math.Clamp(points, 1, 4000) * 100) });
+    public void SetFontSize(double points) => FormatRuns(T("Schriftgrad", "Font Size"), run => run with { Size = (int)Math.Round(Math.Clamp(points, 1, 4000) * 100) });
 
     /// <summary>Schrift vergrößern / verkleinern: to the next size of the list (by every run's own effective size).</summary>
     public void GrowFont(bool grow = true)
@@ -292,16 +292,16 @@ public sealed partial class EditingSession
         SetFontSize(next);
     }
 
-    public void SetTextColor(ColorSpec? color) => FormatRuns("Schriftfarbe", run => run with { Fill = color is null ? null : new SolidFill(color) });
+    public void SetTextColor(ColorSpec? color) => FormatRuns(T("Schriftfarbe", "Font Color"), run => run with { Fill = color is null ? null : new SolidFill(color) });
 
-    public void SetHighlight(ColorSpec? color) => FormatRuns("Texthervorhebungsfarbe", run => run with { Highlight = color });
+    public void SetHighlight(ColorSpec? color) => FormatRuns(T("Texthervorhebungsfarbe", "Text Highlight Color"), run => run with { Highlight = color });
 
-    public void SetBaseline(int baseline) => FormatRuns(baseline > 0 ? "Hochgestellt" : baseline < 0 ? "Tiefgestellt" : "Grundlinie", run => run with { Baseline = baseline == 0 ? null : baseline });
+    public void SetBaseline(int baseline) => FormatRuns(baseline > 0 ? T("Hochgestellt", "Superscript") : baseline < 0 ? T("Tiefgestellt", "Subscript") : T("Grundlinie", "Baseline"), run => run with { Baseline = baseline == 0 ? null : baseline });
 
-    public void SetCharacterSpacing(double points) => FormatRuns("Zeichenabstand", run => run with { Spacing = (int)Math.Round(points * 100) });
+    public void SetCharacterSpacing(double points) => FormatRuns(T("Zeichenabstand", "Character Spacing"), run => run with { Spacing = (int)Math.Round(points * 100) });
 
     /// <summary>Formatierung löschen: the runs keep only their language and links.</summary>
-    public void ClearCharacterFormatting() => FormatRuns("Formatierung löschen", run => new RunProperties(Language: run.Language, Click: run.Click, Hover: run.Hover));
+    public void ClearCharacterFormatting() => FormatRuns(T("Formatierung löschen", "Clear Formatting"), run => new RunProperties(Language: run.Language, Click: run.Click, Hover: run.Hover));
 
     /// <summary>Sets a link on the selected text (or the shapes' click action when shapes are selected).</summary>
     public void SetTextLink(Hyperlink? link)
@@ -312,7 +312,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        FormatRuns(link is null ? "Link entfernen" : "Link", run => run with { Click = link });
+        FormatRuns(link is null ? T("Link entfernen", "Remove Link") : "Link", run => run with { Click = link });
     }
 
     /// <summary>
@@ -385,18 +385,18 @@ public sealed partial class EditingSession
 
     // ------------------------------------------------------------ paragraph formatting
 
-    public void SetAlignment(TextAlignment alignment) => FormatParagraphs("Ausrichtung", paragraph => paragraph with { Alignment = alignment });
+    public void SetAlignment(TextAlignment alignment) => FormatParagraphs(T("Ausrichtung", "Alignment"), paragraph => paragraph with { Alignment = alignment });
 
-    public void SetLineSpacing(TextSpacing spacing) => FormatParagraphs("Zeilenabstand", paragraph => paragraph with { LineSpacing = spacing });
+    public void SetLineSpacing(TextSpacing spacing) => FormatParagraphs(T("Zeilenabstand", "Line Spacing"), paragraph => paragraph with { LineSpacing = spacing });
 
     public void SetParagraphSpacing(TextSpacing? before, TextSpacing? after) =>
-        FormatParagraphs("Absatzabstand", paragraph => paragraph with { SpaceBefore = before ?? paragraph.SpaceBefore, SpaceAfter = after ?? paragraph.SpaceAfter });
+        FormatParagraphs(T("Absatzabstand", "Paragraph Spacing"), paragraph => paragraph with { SpaceBefore = before ?? paragraph.SpaceBefore, SpaceAfter = after ?? paragraph.SpaceAfter });
 
     /// <summary>Listenebene erhöhen (Tab at a paragraph start): one level deeper, up to level 9.</summary>
-    public void IncreaseLevel() => FormatParagraphs("Listenebene erhöhen", paragraph => paragraph with { Level = Math.Min(8, (paragraph.Level ?? 0) + 1) });
+    public void IncreaseLevel() => FormatParagraphs(T("Listenebene erhöhen", "Increase List Level"), paragraph => paragraph with { Level = Math.Min(8, (paragraph.Level ?? 0) + 1) });
 
     /// <summary>Listenebene verringern (Umschalt+Tab).</summary>
-    public void DecreaseLevel() => FormatParagraphs("Listenebene verringern", paragraph =>
+    public void DecreaseLevel() => FormatParagraphs(T("Listenebene verringern", "Decrease List Level"), paragraph =>
     {
         var level = Math.Max(0, (paragraph.Level ?? 0) - 1);
         return paragraph with { Level = level == 0 ? null : level };
@@ -434,7 +434,7 @@ public sealed partial class EditingSession
     public void ToggleBullets()
     {
         var on = GetFormatting().BulletKind.Is("bullet");
-        FormatParagraphs("Aufzählungszeichen", paragraph => on
+        FormatParagraphs(T("Aufzählungszeichen", "Bullets"), paragraph => on
             ? paragraph with { Bullet = NoBullet.Instance, Indent = null, LeftMargin = null }
             : paragraph with { Bullet = new CharacterBullet("•"), BulletFont = new TextFont("Arial", PitchFamily: "34", CharacterSet: "0"), LeftMargin = paragraph.LeftMargin ?? (228600 + ((paragraph.Level ?? 0) * 457200)), Indent = paragraph.Indent ?? -228600 });
     }
@@ -443,7 +443,7 @@ public sealed partial class EditingSession
     public void ToggleNumbering(string scheme = "arabicPeriod")
     {
         var on = GetFormatting().BulletKind.Is("number");
-        FormatParagraphs("Nummerierung", paragraph => on
+        FormatParagraphs(T("Nummerierung", "Numbering"), paragraph => on
             ? paragraph with { Bullet = NoBullet.Instance, Indent = null, LeftMargin = null }
             : paragraph with { Bullet = new AutoNumberBullet(scheme), BulletFont = null, LeftMargin = paragraph.LeftMargin ?? (342900 + ((paragraph.Level ?? 0) * 457200)), Indent = paragraph.Indent ?? -342900 });
     }
@@ -613,7 +613,7 @@ public sealed partial class EditingSession
             return 0;
         }
 
-        Apply("Alle ersetzen", presentation =>
+        Apply(T("Alle ersetzen", "Replace All"), presentation =>
         {
             var result = presentation;
             foreach (var match in Enumerable.Reverse(matches))

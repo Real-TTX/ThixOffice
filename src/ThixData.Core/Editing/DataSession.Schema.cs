@@ -20,22 +20,22 @@ public sealed partial class DataSession
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new BusinessException($"Geben Sie einen Namen für {what} ein.", field);
+            throw new BusinessException(T($"Geben Sie einen Namen für {what} ein.", $"Enter a name for {what}."), field);
         }
 
         if (name.Length > MaxNameLength)
         {
-            throw new BusinessException($"Der Name ist zu lang: höchstens {MaxNameLength} Zeichen.", field);
+            throw new BusinessException(T($"Der Name ist zu lang: höchstens {MaxNameLength} Zeichen.", $"The name is too long: at most {MaxNameLength} characters."), field);
         }
 
         if (name.StartsWith(' '))
         {
-            throw new BusinessException("Ein Name darf nicht mit einem Leerzeichen beginnen.", field);
+            throw new BusinessException(T("Ein Name darf nicht mit einem Leerzeichen beginnen.", "A name can’t begin with a space."), field);
         }
 
         if (name.IndexOfAny(['.', '!', '`', '[', ']']) >= 0 || name.Any(char.IsControl))
         {
-            throw new BusinessException("Ein Name darf keine Punkte (.), Ausrufezeichen (!), Akzente (`) und eckigen Klammern ([ ]) enthalten.", field);
+            throw new BusinessException(T("Ein Name darf keine Punkte (.), Ausrufezeichen (!), Akzente (`) und eckigen Klammern ([ ]) enthalten.", "A name can’t contain periods (.), exclamation points (!), accent graves (`) or brackets ([ ])."), field);
         }
     }
 
@@ -49,7 +49,7 @@ public sealed partial class DataSession
 
         if (Schema.HasObjectNamed(name) || name.StartsWith("sqlite_", StringComparison.OrdinalIgnoreCase))
         {
-            throw new BusinessException($"Es gibt bereits ein Objekt namens „{name}“. Wählen Sie einen anderen Namen.", "Name");
+            throw new BusinessException(T($"Es gibt bereits ein Objekt namens „{name}“. Wählen Sie einen anderen Namen.", $"There is already an object named “{name}”. Choose another name."), "Name");
         }
     }
 
@@ -68,35 +68,35 @@ public sealed partial class DataSession
 
     private void CheckTable(TableSchema table)
     {
-        CheckName(table.Name, "die Tabelle");
+        CheckName(table.Name, T("die Tabelle", "the table"));
         if (table.Fields.Count == 0)
         {
-            throw new BusinessException("Eine Tabelle braucht mindestens ein Feld.");
+            throw new BusinessException(T("Eine Tabelle braucht mindestens ein Feld.", "A table needs at least one field."));
         }
 
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var field in table.Fields)
         {
-            CheckName(field.Name, "das Feld", field.Name);
+            CheckName(field.Name, T("das Feld", "the field"), field.Name);
             if (!names.Add(field.Name))
             {
-                throw new BusinessException($"Der Feldname „{field.Name}“ kommt zweimal vor.", field.Name);
+                throw new BusinessException(T($"Der Feldname „{field.Name}“ kommt zweimal vor.", $"The field name “{field.Name}” appears twice."), field.Name);
             }
 
             if (field.Type == FieldType.ShortText && field.Size is < 1 or > 255)
             {
-                throw new BusinessException($"Die Feldgröße von „{field.Name}“ muss zwischen 1 und 255 liegen.", field.Name);
+                throw new BusinessException(T($"Die Feldgröße von „{field.Name}“ muss zwischen 1 und 255 liegen.", $"The field size of “{field.Name}” must be between 1 and 255."), field.Name);
             }
 
             if (field.Type == FieldType.Decimal && (field.Precision is < 1 or > 28 || field.Scale < 0 || field.Scale > field.Precision))
             {
-                throw new BusinessException($"Genauigkeit (1–28) und Dezimalstellen (bis zur Genauigkeit) von „{field.Name}“ passen nicht.", field.Name);
+                throw new BusinessException(T($"Genauigkeit (1–28) und Dezimalstellen (bis zur Genauigkeit) von „{field.Name}“ passen nicht.", $"The precision (1–28) and decimal places (up to the precision) of “{field.Name}” don’t match."), field.Name);
             }
         }
 
         if (table.Fields.Count(field => field.IsAutoNumber) > 1)
         {
-            throw new BusinessException("Eine Tabelle kann nur ein AutoWert-Feld haben.");
+            throw new BusinessException(T("Eine Tabelle kann nur ein AutoWert-Feld haben.", "A table can have only one AutoNumber field."));
         }
 
         foreach (var index in table.Indexes)
@@ -105,13 +105,13 @@ public sealed partial class DataSession
             {
                 if (table.Field(column.Field) is null)
                 {
-                    throw new BusinessException($"Der Index „{index.Name}“ nennt das Feld „{column.Field}“, das es nicht gibt.");
+                    throw new BusinessException(T($"Der Index „{index.Name}“ nennt das Feld „{column.Field}“, das es nicht gibt.", $"The index “{index.Name}” names the field “{column.Field}”, which doesn’t exist."));
                 }
             }
 
             if (index.IsPrimary && index.Columns.Any(column => table.Field(column.Field) is { Type: FieldType.LongText or FieldType.OleObject or FieldType.Attachment or FieldType.Hyperlink }))
             {
-                throw new BusinessException("Felder vom Typ Langer Text, Link, OLE-Objekt oder Anlage können nicht Teil des Primärschlüssels sein.");
+                throw new BusinessException(T("Felder vom Typ Langer Text, Link, OLE-Objekt oder Anlage können nicht Teil des Primärschlüssels sein.", "Fields of the type Long Text, Hyperlink, OLE Object or Attachment can’t be part of the primary key."));
             }
         }
     }
@@ -124,7 +124,7 @@ public sealed partial class DataSession
         CheckTable(table);
         CheckFreeName(table.Name);
         var after = Schema with { Tables = [.. Schema.Tables, table] };
-        RunSnapshotted("Tabelle erstellen", [], () => BuildTable(table, after.Relationships), after, changedTables: [table.Name]);
+        RunSnapshotted(T("Tabelle erstellen", "Create Table"), [], () => BuildTable(table, after.Relationships), after, changedTables: [table.Name]);
     }
 
     /// <summary>Creates a table with rows (Externe Daten › Importieren) as ONE step; <paramref name="rows"/> are CLR values in the order of its fields.</summary>
@@ -133,7 +133,7 @@ public sealed partial class DataSession
         CheckTable(table);
         CheckFreeName(table.Name);
         var after = Schema with { Tables = [.. Schema.Tables, table] };
-        RunSnapshotted("Importieren", [], () =>
+        RunSnapshotted(T("Importieren", "Import"), [], () =>
         {
             BuildTable(table, after.Relationships);
             var columns = table.Fields.Where(f => f.Expression is null).ToList();
@@ -172,8 +172,9 @@ public sealed partial class DataSession
             {
                 if (!sources.Values.Contains(needed, StringComparer.OrdinalIgnoreCase))
                 {
-                    throw new BusinessException($"Das Feld „{needed}“ kann nicht gelöscht werden: Es gehört zur Beziehung zwischen „{relationship.PrimaryTable}“ und „{relationship.ForeignTable}“. " +
-                                                "Löschen Sie zuerst die Beziehung.", needed);
+                    throw new BusinessException(T($"Das Feld „{needed}“ kann nicht gelöscht werden: Es gehört zur Beziehung zwischen „{relationship.PrimaryTable}“ und „{relationship.ForeignTable}“. " +
+                                                  "Löschen Sie zuerst die Beziehung.",
+                                                  $"The field “{needed}” can’t be deleted: it is part of the relationship between “{relationship.PrimaryTable}” and “{relationship.ForeignTable}”. Delete the relationship first."), needed);
                 }
             }
         }
@@ -181,7 +182,7 @@ public sealed partial class DataSession
         var relationships = Schema.Relationships.Select(relationship => Renamed(relationship, name, table.Name, sources)).ToList();
         var tables = Schema.Tables.Select(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase) ? table : t).ToList();
         var after = Schema with { Tables = tables, Relationships = relationships };
-        RunSnapshotted("Tabellenentwurf ändern", [name], () =>
+        RunSnapshotted(T("Tabellenentwurf ändern", "Change Table Design"), [name], () =>
         {
             var rows = Store.Rows($"SELECT rowid, {ColumnList(old)} FROM main.{SqliteSchema.Quote(old.Name)}");
             Store.Execute($"DROP TABLE main.{SqliteSchema.Quote(old.Name)}");
@@ -219,7 +220,7 @@ public sealed partial class DataSession
     public void RenameTable(string name, string newName)
     {
         var table = TableOf(name);
-        CheckName(newName, "die Tabelle");
+        CheckName(newName, T("die Tabelle", "the table"));
         if (string.Equals(name, newName, StringComparison.Ordinal))
         {
             return;
@@ -236,7 +237,7 @@ public sealed partial class DataSession
             _changedTables.Add(newName);
         }
 
-        var step = new SchemaStep("Tabelle umbenennen", Schema, after, (session, _, to) =>
+        var step = new SchemaStep(T("Tabelle umbenennen", "Rename Table"), Schema, after, (session, _, to) =>
         {
             var (oldName, target) = ReferenceEquals(to, after) ? (table.Name, newName) : (newName, table.Name);
             session.Store.Execute("PRAGMA legacy_alter_table = ON");
@@ -268,7 +269,7 @@ public sealed partial class DataSession
             .SelectMany(r => new[] { r.PrimaryTable, r.ForeignTable })
             .Where(t => !string.Equals(t, name, StringComparison.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        RunSnapshotted("Tabelle löschen", [name, .. related], () =>
+        RunSnapshotted(T("Tabelle löschen", "Delete Table"), [name, .. related], () =>
         {
             Store.Execute($"DROP TABLE main.{SqliteSchema.Quote(name)}");
             foreach (var other in related)
@@ -296,22 +297,22 @@ public sealed partial class DataSession
             var foreign = TableOf(relationship.ForeignTable);
             if (relationship.PrimaryFields.Count == 0 || relationship.PrimaryFields.Count != relationship.ForeignFields.Count)
             {
-                throw new BusinessException("Eine Beziehung verbindet gleich viele Felder beider Tabellen.");
+                throw new BusinessException(T("Eine Beziehung verbindet gleich viele Felder beider Tabellen.", "A relationship joins the same number of fields of both tables."));
             }
 
             foreach (var field in relationship.PrimaryFields)
             {
-                _ = primary.Field(field) ?? throw new BusinessException($"Das Feld „{field}“ gibt es in „{primary.Name}“ nicht.");
+                _ = primary.Field(field) ?? throw new BusinessException(T($"Das Feld „{field}“ gibt es in „{primary.Name}“ nicht.", $"The field “{field}” doesn’t exist in “{primary.Name}”."));
             }
 
             foreach (var field in relationship.ForeignFields)
             {
-                _ = foreign.Field(field) ?? throw new BusinessException($"Das Feld „{field}“ gibt es in „{foreign.Name}“ nicht.");
+                _ = foreign.Field(field) ?? throw new BusinessException(T($"Das Feld „{field}“ gibt es in „{foreign.Name}“ nicht.", $"The field “{field}” doesn’t exist in “{foreign.Name}”."));
             }
 
             if (relationship.EnforceIntegrity && !HasUniqueKey(primary, relationship.PrimaryFields))
             {
-                throw new BusinessException($"Referentielle Integrität braucht einen Primärschlüssel oder eindeutigen Index auf {string.Join(", ", relationship.PrimaryFields)} in „{primary.Name}“.");
+                throw new BusinessException(T($"Referentielle Integrität braucht einen Primärschlüssel oder eindeutigen Index auf {string.Join(", ", relationship.PrimaryFields)} in „{primary.Name}“.", $"Referential integrity needs a primary key or unique index on {string.Join(", ", relationship.PrimaryFields)} in “{primary.Name}”."));
             }
         }
 
@@ -321,7 +322,7 @@ public sealed partial class DataSession
             .Select(r => r.ForeignTable)
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var after = Schema with { Relationships = relationships };
-        RunSnapshotted("Beziehungen ändern", changed, () =>
+        RunSnapshotted(T("Beziehungen ändern", "Change Relationships"), changed, () =>
         {
             foreach (var name in changed)
             {
@@ -335,7 +336,7 @@ public sealed partial class DataSession
             var violations = Store.Rows("PRAGMA foreign_key_check");
             if (violations.Count > 0)
             {
-                throw new BusinessException($"Die referentielle Integrität kann nicht erzwungen werden: Die Tabelle „{violations[0][0]}“ enthält Datensätze ohne passenden Datensatz in „{violations[0][2]}“.");
+                throw new BusinessException(T($"Die referentielle Integrität kann nicht erzwungen werden: Die Tabelle „{violations[0][0]}“ enthält Datensätze ohne passenden Datensatz in „{violations[0][2]}“.", $"Referential integrity can’t be enforced: the table “{violations[0][0]}” contains records without a matching record in “{violations[0][2]}”."));
             }
         }, after, changedTables: changed, changesRelationships: true);
     }
@@ -590,11 +591,11 @@ public sealed partial class DataSession
     /// </summary>
     public void SaveQuery(QuerySchema query, string? oldName = null)
     {
-        CheckName(query.Name, "die Abfrage");
+        CheckName(query.Name, T("die Abfrage", "the query"));
         CheckFreeName(query.Name, except: oldName);
         if (string.IsNullOrWhiteSpace(query.Sql))
         {
-            throw new BusinessException("Die Abfrage hat keine SQL-Anweisung.", "Sql");
+            throw new BusinessException(T("Die Abfrage hat keine SQL-Anweisung.", "The query has no SQL statement."), "Sql");
         }
 
         var queries = Schema.Queries.Where(q => oldName is null || !string.Equals(q.Name, oldName, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -609,7 +610,7 @@ public sealed partial class DataSession
         }
 
         var after = Schema with { Queries = queries };
-        var step = new SchemaStep(oldName is null ? "Abfrage speichern" : "Abfrage ändern", Schema, after, ApplyQueries, [], changesQueries: true);
+        var step = new SchemaStep(oldName is null ? T("Abfrage speichern", "Save Query") : T("Abfrage ändern", "Change Query"), Schema, after, ApplyQueries, [], changesQueries: true);
         step.Redo(this);
         Record(step);
     }
@@ -618,7 +619,7 @@ public sealed partial class DataSession
     public void DeleteQuery(string name)
     {
         var after = Schema with { Queries = Schema.Queries.Where(q => !string.Equals(q.Name, name, StringComparison.OrdinalIgnoreCase)).ToList() };
-        var step = new SchemaStep("Abfrage löschen", Schema, after, ApplyQueries, [], changesQueries: true);
+        var step = new SchemaStep(T("Abfrage löschen", "Delete Query"), Schema, after, ApplyQueries, [], changesQueries: true);
         step.Redo(this);
         Record(step);
     }
@@ -626,7 +627,7 @@ public sealed partial class DataSession
     /// <summary>Renames a saved query.</summary>
     public void RenameQuery(string name, string newName)
     {
-        var query = Schema.Query(name) ?? throw new BusinessException($"Die Abfrage „{name}“ gibt es nicht.");
+        var query = Schema.Query(name) ?? throw new BusinessException(T($"Die Abfrage „{name}“ gibt es nicht.", $"The query “{name}” doesn’t exist."));
         SaveQuery(query with { Name = newName }, name);
     }
 
@@ -659,7 +660,7 @@ public sealed partial class DataSession
                         session.Store.Execute($"CREATE VIEW main.{SqliteSchema.Quote(removed.Name)} AS {removed.Sql.Trim().TrimEnd(';')}");
                     }
 
-                    throw new BusinessException("Die Abfrage enthält einen Fehler: " + exception.Message.Replace("SQLite Error 1: ", string.Empty, StringComparison.Ordinal), "Sql");
+                    throw new BusinessException(T("Die Abfrage enthält einen Fehler: ", "The query contains an error: ") + exception.Message.Replace("SQLite Error 1: ", string.Empty, StringComparison.Ordinal), "Sql");
                 }
             }
         }

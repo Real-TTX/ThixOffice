@@ -83,7 +83,7 @@ public sealed partial class EditingSession
     public void InsertShape(ShapeInline shape, DocumentPosition at)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        Run(shape.IsTextBox ? "Textfeld einfügen" : "Form einfügen", EditKind.Other, null, () =>
+        Run(shape.IsTextBox ? T("Textfeld einfügen", "Insert Text Box") : T("Form einfügen", "Insert Shape"), EditKind.Other, null, () =>
         {
             var position = CaretStops.Snap(Document, at);
             var properties = Document.ParagraphAt(position.Block)?.TypingPropertiesAt(position.Offset) ?? CharacterProperties.Empty;
@@ -98,7 +98,7 @@ public sealed partial class EditingSession
     {
         width = Math.Clamp(width, 1, 22 * 72);
         height = Math.Clamp(height, 1, 22 * 72);
-        ChangeObject("Größe", inline => inline switch
+        ChangeObject(T("Größe", "Size"), inline => inline switch
         {
             ImageInline image => image.WithSize(width, height),
             ShapeInline shape => shape with { Width = width, Height = height },
@@ -108,7 +108,7 @@ public sealed partial class EditingSession
 
     /// <summary>Puts the selected floating object at new offsets from its frames (an alignment becomes an offset).</summary>
     public void MoveObject(double offsetX, double offsetY) =>
-        ChangeObject("Verschieben", inline =>
+        ChangeObject(T("Verschieben", "Move"), inline =>
         {
             var anchor = Frame(inline).Anchor;
             if (anchor is null)
@@ -127,7 +127,7 @@ public sealed partial class EditingSession
 
     /// <summary>"Textumbruch" of the selected object (see <see cref="SetImageWrap"/>).</summary>
     public void SetObjectWrap(PictureWrap wrap, (double X, double Y)? at = null) =>
-        ChangeObject("Textumbruch", inline =>
+        ChangeObject(T("Textumbruch", "Wrap Text"), inline =>
         {
             var anchor = Wrapped(Frame(inline).Anchor, wrap, at);
             return inline switch
@@ -140,17 +140,17 @@ public sealed partial class EditingSession
 
     /// <summary>"Fülleffekt" of the selected shape (null: Keine Füllung).</summary>
     public void SetShapeFill(DrawingFill? fill) =>
-        ChangeObject("Fülleffekt", inline => inline is ShapeInline shape ? shape with { Shape = shape.Shape with { Fill = fill } } : inline);
+        ChangeObject(T("Fülleffekt", "Shape Fill"), inline => inline is ShapeInline shape ? shape with { Shape = shape.Shape with { Fill = fill } } : inline);
 
     /// <summary>"Formkontur" of the selected shape (null: Keine Kontur).</summary>
     public void SetShapeLine(DrawingLine? line) =>
-        ChangeObject("Formkontur", inline => inline is ShapeInline shape ? shape with { Shape = shape.Shape with { Line = line } } : inline);
+        ChangeObject(T("Formkontur", "Shape Outline"), inline => inline is ShapeInline shape ? shape with { Shape = shape.Shape with { Line = line } } : inline);
 
     /// <summary>The text of the shape at <paramref name="position"/> (its text edited in place); one step.</summary>
     public void SetShapeText(DocumentPosition position, Story text)
     {
         var selection = _selection;
-        Run("Text in Form", EditKind.Other, null, () =>
+        Run(T("Text in Form", "Shape Text"), EditKind.Other, null, () =>
         {
             ReplaceObject(position, inline => inline is ShapeInline shape ? shape with { Shape = shape.Shape with { Text = text } } : inline);
             SetSelectionQuiet(selection);

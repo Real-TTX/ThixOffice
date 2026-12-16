@@ -32,7 +32,7 @@ public sealed class FunctionArgumentsDialog : OfficeDialog
     private readonly TextBlock _result = new() { FontWeight = FontWeight.SemiBold };
 
     private FunctionArgumentsDialog(EditingSession session, FunctionInfo function, IReadOnlyList<string> arguments)
-        : base("Funktionsargumente", 700)
+        : base(T("Funktionsargumente", "Function Arguments"), 700)
     {
         _session = session;
         _function = function;
@@ -135,7 +135,7 @@ public sealed class FunctionArgumentsDialog : OfficeDialog
     }
 
     private void ShowArgument(int index) =>
-        _argument.Text = _function.ArgumentName(index) is { } name ? $"{name.Trim('[', ']')}{(name.StartsWith('[') ? " (optional)" : " (erforderlich)")}" : string.Empty;
+        _argument.Text = _function.ArgumentName(index) is { } name ? $"{name.Trim('[', ']')}{(name.StartsWith('[') ? T(" (optional)", " (optional)") : T(" (erforderlich)", " (required)"))}" : string.Empty;
 
     private void Update()
     {
@@ -148,7 +148,7 @@ public sealed class FunctionArgumentsDialog : OfficeDialog
         }
 
         var call = "=" + FunctionCallText.Join(_function.Name, _boxes.Select(box => box.Text ?? string.Empty), _session.Locale);
-        _result.Text = "Formelergebnis = " + (_session.PreviewFormula(call) ?? string.Empty);
+        _result.Text = T("Formelergebnis = ", "Formula result = ") + (_session.PreviewFormula(call) ?? string.Empty);
     }
 
     protected override bool Apply()

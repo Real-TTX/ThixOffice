@@ -16,16 +16,16 @@ namespace ThixCalc.Dialogs;
 /// </summary>
 public sealed class CsvImportDialog : CalcDialog
 {
-    private static readonly (string Label, char Delimiter)[] Delimiters = [("Semikolon", ';'), ("Komma", ','), ("Tabstopp", '\t'), ("Senkrechter Strich", '|')];
+    private static (string Label, char Delimiter)[] Delimiters => [(T("Semikolon", "Semicolon"), ';'), (T("Komma", "Comma"), ','), (T("Tabstopp", "Tab"), '\t'), (T("Senkrechter Strich", "Vertical bar"), '|')];
 
     private readonly CalcDocument _document;
     private readonly Encoding[] _encodings;
     private readonly ComboBox _delimiter = new() { ItemsSource = Delimiters.Select(entry => entry.Label).ToList(), MinWidth = 220 };
-    private readonly ComboBox _encoding = new() { ItemsSource = new[] { "Unicode (UTF-8)", "Westeuropäisch (Windows-1252)", "Unicode (UTF-16)" }, MinWidth = 260 };
+    private readonly ComboBox _encoding = new() { ItemsSource = new[] { "Unicode (UTF-8)", T("Westeuropäisch (Windows-1252)", "Western European (Windows-1252)"), "Unicode (UTF-16)" }, MinWidth = 260 };
     private readonly UniformGrid _preview = new();
 
     private CsvImportDialog(CalcDocument document)
-        : base("Textimport", 620)
+        : base(T("Textimport", "Text Import"), 620)
     {
         _document = document;
         _encodings = [new UTF8Encoding(false), Encoding.Latin1, Encoding.Unicode];
@@ -41,8 +41,8 @@ public sealed class CsvImportDialog : CalcDialog
         var detection = document.CsvDetection;
         _delimiter.SelectedIndex = Math.Max(0, Array.FindIndex(Delimiters, entry => entry.Delimiter == detection?.Delimiter));
         _encoding.SelectedIndex = detection?.Encoding is UTF8Encoding or null ? 0 : detection.Encoding.CodePage == 1200 ? 2 : 1;
-        AutomationProperties.SetName(_delimiter, "Trennzeichen");
-        AutomationProperties.SetName(_encoding, "Dateiursprung");
+        AutomationProperties.SetName(_delimiter, T("Trennzeichen", "Delimiter"));
+        AutomationProperties.SetName(_encoding, T("Dateiursprung", "File origin"));
         _delimiter.SelectionChanged += (_, _) => ShowPreview();
         _encoding.SelectionChanged += (_, _) => ShowPreview();
         var frame = new Border { Child = new ScrollViewer { Content = _preview, MaxHeight = 200, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto }, BorderThickness = new Thickness(1), Padding = new Thickness(6) };
@@ -52,10 +52,10 @@ public sealed class CsvImportDialog : CalcDialog
             Spacing = 12,
             Children =
             {
-                new TextBlock { Text = "Trennzeichen oder Zeichensatz dieser Datei sind nicht eindeutig. Prüfen Sie die Vorschau.", TextWrapping = TextWrapping.Wrap },
-                Field("Trennzeichen", _delimiter),
-                Field("Dateiursprung", _encoding),
-                Field("Vorschau", frame),
+                new TextBlock { Text = T("Trennzeichen oder Zeichensatz dieser Datei sind nicht eindeutig. Prüfen Sie die Vorschau.", "The delimiter or the character set of this file is not clear. Check the preview."), TextWrapping = TextWrapping.Wrap },
+                Field(T("Trennzeichen", "Delimiter"), _delimiter),
+                Field(T("Dateiursprung", "File origin"), _encoding),
+                Field(T("Vorschau", "Preview"), frame),
             },
         });
         ShowPreview();

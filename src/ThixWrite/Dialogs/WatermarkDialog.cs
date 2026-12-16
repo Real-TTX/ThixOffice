@@ -19,30 +19,30 @@ namespace ThixWrite.Dialogs;
 /// </summary>
 public sealed class WatermarkDialog : WriteDialog
 {
-    private static readonly (string Label, double Scale)[] Scales = [("Automatisch", 0), ("50 %", 0.5), ("100 %", 1), ("150 %", 1.5), ("200 %", 2), ("500 %", 5)];
+    private static (string Label, double Scale)[] Scales => [(T("Automatisch", "Auto"), 0), ("50 %", 0.5), ("100 %", 1), ("150 %", 1.5), ("200 %", 2), ("500 %", 5)];
 
     private readonly WriteEditor _editor;
     private readonly Window _owner;
     private readonly TextBlock _pictureName;
 
     public WatermarkDialog(Window owner, WriteEditor editor)
-        : base("Gedrucktes Wasserzeichen", 500)
+        : base(T("Gedrucktes Wasserzeichen", "Printed Watermark"), 500)
     {
         _owner = owner;
         _editor = editor;
         var current = editor.Session.CurrentWatermark;
         Picture = current?.Picture;
-        None = new RadioButton { Content = "Kein Wasserzeichen", GroupName = "watermark", IsChecked = current is null };
-        PictureChoice = new RadioButton { Content = "Bildwasserzeichen", GroupName = "watermark", IsChecked = current?.Picture is not null };
-        TextChoice = new RadioButton { Content = "Textwasserzeichen", GroupName = "watermark", IsChecked = current is { Picture: null } };
+        None = new RadioButton { Content = T("Kein Wasserzeichen", "No watermark"), GroupName = "watermark", IsChecked = current is null };
+        PictureChoice = new RadioButton { Content = T("Bildwasserzeichen", "Picture watermark"), GroupName = "watermark", IsChecked = current?.Picture is not null };
+        TextChoice = new RadioButton { Content = T("Textwasserzeichen", "Text watermark"), GroupName = "watermark", IsChecked = current is { Picture: null } };
 
-        var choose = new Button { Content = "Bild auswählen …" };
+        var choose = new Button { Content = T("Bild auswählen …", "Select Picture …") };
         choose.Click += async (_, _) => await ChoosePictureAsync();
-        _pictureName = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Text = Picture is null ? "Kein Bild" : $"{Picture.PixelWidth} × {Picture.PixelHeight} Pixel" }
+        _pictureName = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Text = Picture is null ? T("Kein Bild", "No picture") : F("{0} × {1} Pixel", "{0} × {1} pixels", Picture.PixelWidth, Picture.PixelHeight) }
             .Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         Scale = new ComboBox { ItemsSource = Scales.Select(scale => scale.Label).ToList(), Width = 140 };
         Scale.SelectedIndex = Math.Max(0, Array.FindIndex(Scales, scale => Math.Abs(scale.Scale - (current?.Scale ?? 0)) < 0.01));
-        Washout = new CheckBox { Content = "Auswaschen", IsChecked = current?.Washout ?? true };
+        Washout = new CheckBox { Content = T("Auswaschen", "Washout"), IsChecked = current?.Washout ?? true };
 
         var theme = editor.Session.Document.Theme;
         WatermarkText = new ComboBox { ItemsSource = Watermark.Texts, IsEditable = true, Width = 260, Text = current?.Text ?? Watermark.Texts[1] };
@@ -55,13 +55,13 @@ public sealed class WatermarkDialog : WriteDialog
         var colors = new[] { DocumentPalette.WatermarkSilver }.Concat(DocumentPalette.FontColors(theme)).Distinct().ToList();
         Color = new ComboBox { ItemsSource = colors, Width = 160, ItemTemplate = BordersDialog.Swatches() };
         Color.SelectedItem = current?.Color is { Length: 6 } hex && colors.Contains("#" + hex.ToUpperInvariant()) ? "#" + hex.ToUpperInvariant() : DocumentPalette.WatermarkSilver;
-        SemiTransparent = new CheckBox { Content = "Halbtransparent", IsChecked = current?.SemiTransparent ?? true };
+        SemiTransparent = new CheckBox { Content = T("Halbtransparent", "Semitransparent"), IsChecked = current?.SemiTransparent ?? true };
         Diagonal = new RadioButton { Content = "Diagonal", GroupName = "layout", IsChecked = current?.Diagonal ?? true };
         var horizontal = new RadioButton { Content = "Horizontal", GroupName = "layout", IsChecked = !(current?.Diagonal ?? true) };
         AutomationProperties.SetName(WatermarkText, "Text");
-        AutomationProperties.SetName(WatermarkFont, "Schriftart");
-        AutomationProperties.SetName(Color, "Farbe");
-        AutomationProperties.SetName(Scale, "Skalieren");
+        AutomationProperties.SetName(WatermarkFont, T("Schriftart", "Font"));
+        AutomationProperties.SetName(Color, T("Farbe", "Color"));
+        AutomationProperties.SetName(Scale, T("Skalieren", "Scale"));
 
         var pictureOptions = new StackPanel
         {
@@ -70,7 +70,7 @@ public sealed class WatermarkDialog : WriteDialog
             Children =
             {
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { choose, _pictureName } },
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Skalieren", Scale), Washout } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Skalieren", "Scale"), Scale), Washout } },
             },
         };
         var textOptions = new StackPanel
@@ -80,7 +80,7 @@ public sealed class WatermarkDialog : WriteDialog
             Children =
             {
                 Field("Text", WatermarkText),
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Schriftart", WatermarkFont), Field("Farbe", Color) } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Schriftart", "Font"), WatermarkFont), Field(T("Farbe", "Color"), Color) } },
                 SemiTransparent,
                 new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { new TextBlock { Text = "Layout:", VerticalAlignment = VerticalAlignment.Center }, Diagonal, horizontal } },
             },
@@ -156,7 +156,7 @@ public sealed class WatermarkDialog : WriteDialog
         {
             if (Picture is null)
             {
-                _pictureName.Text = "Bitte wählen Sie ein Bild aus.";
+                _pictureName.Text = T("Bitte wählen Sie ein Bild aus.", "Please select a picture.");
                 return false;
             }
 

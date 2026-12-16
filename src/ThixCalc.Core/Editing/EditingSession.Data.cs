@@ -36,7 +36,7 @@ public sealed partial class EditingSession
         range = sheet.UsedRange?.Intersect(range) ?? range;
         if (sheet.Merges.Intersecting(range).Any(merge => !range.Contains(merge) || merge.RowCount > 1 && !options.ByColumns))
         {
-            throw new BusinessException("Dazu müssen alle verbundenen Zellen dieselbe Größe haben.");
+            throw new BusinessException(T("Dazu müssen alle verbundenen Zellen dieselbe Größe haben.", "To do this, all merged cells need to be the same size."));
         }
 
         var body = options.ByColumns
@@ -83,7 +83,7 @@ public sealed partial class EditingSession
             return 0;
         })).ToList();
 
-        Execute("Sortieren", () =>
+        Execute(T("Sortieren", "Sort"), () =>
         {
             GuardArrays(sheet, body);
             // Lines move by position (never by remembered cell objects: undo may have recreated them).
@@ -146,11 +146,11 @@ public sealed partial class EditingSession
         if (range is null && ActiveTable is { } table)
         {
             // In a table, Filtern switches its arrows.
-            SetTableOptions(table.Name, current => current with { ShowFilterButton = !current.ShowFilterButton }, "Filtern");
+            SetTableOptions(table.Name, current => current with { ShowFilterButton = !current.ShowFilterButton }, T("Filtern", "Filter"));
             return;
         }
 
-        Execute("Filtern", () =>
+        Execute(T("Filtern", "Filter"), () =>
         {
             if (sheet.AutoFilter is { } existing)
             {
@@ -170,11 +170,11 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         if (FilterTarget() is not { } target)
         {
-            throw new BusinessException("Auf diesem Blatt ist kein Filter aktiv.");
+            throw new BusinessException(T("Auf diesem Blatt ist kein Filter aktiv.", "No filter is active on this sheet."));
         }
 
         var autoFilter = target.Filter;
-        Execute("Filtern", () =>
+        Execute(T("Filtern", "Filter"), () =>
         {
             var columns = autoFilter.Columns.Where(column => column.ColumnOffset != columnOffset).ToList();
             if (filter is not null)
@@ -198,7 +198,7 @@ public sealed partial class EditingSession
         }
 
         var autoFilter = target.Filter;
-        Execute("Filter löschen", () =>
+        Execute(T("Filter löschen", "Clear Filter"), () =>
         {
             ChangeSheetState(sheet, () => target.Set(autoFilter with { Columns = [] }));
             ShowAllRows(sheet, autoFilter.Range);
@@ -415,7 +415,7 @@ public sealed partial class EditingSession
         options ??= new FindOptions();
         var matches = FindAll(text, options);
         var count = 0;
-        Execute("Ersetzen", () =>
+        Execute(T("Ersetzen", "Replace"), () =>
         {
             foreach (var (sheet, cell) in matches)
             {
@@ -437,7 +437,7 @@ public sealed partial class EditingSession
         var replaced = false;
         if (Matches(SearchText(sheet, new CellEntry(cell.Row, cell.Column, sheet.GetCell(cell)), options), text, options))
         {
-            Execute("Ersetzen", () => replaced = ReplaceIn(sheet, cell, text, replacement, options));
+            Execute(T("Ersetzen", "Replace"), () => replaced = ReplaceIn(sheet, cell, text, replacement, options));
         }
 
         FindNext(text, options);
@@ -536,7 +536,7 @@ public sealed partial class EditingSession
     public void SetComment(CellAddress cell, CellComment? comment)
     {
         var sheet = ActiveSheet;
-        Execute(comment is null ? "Notiz löschen" : "Notiz", () => ChangeSheetState(sheet, () =>
+        Execute(comment is null ? T("Notiz löschen", "Delete Note") : T("Notiz", "Note"), () => ChangeSheetState(sheet, () =>
         {
             if (comment is null)
             {
@@ -552,7 +552,7 @@ public sealed partial class EditingSession
     public void SetHyperlink(CellRange range, Hyperlink? hyperlink)
     {
         var sheet = ActiveSheet;
-        Execute(hyperlink is null ? "Link entfernen" : "Link", () => ChangeSheetState(sheet, () =>
+        Execute(hyperlink is null ? T("Link entfernen", "Remove Link") : "Link", () => ChangeSheetState(sheet, () =>
         {
             sheet.Hyperlinks.RemoveAll(existing => existing.Range.Intersects(range));
             if (hyperlink is not null)
@@ -565,7 +565,7 @@ public sealed partial class EditingSession
     public void AddValidation(DataValidation validation)
     {
         var sheet = ActiveSheet;
-        Execute("Datenüberprüfung", () => ChangeSheetState(sheet, () =>
+        Execute(T("Datenüberprüfung", "Data Validation"), () => ChangeSheetState(sheet, () =>
         {
             foreach (var range in validation.Ranges)
             {
@@ -585,6 +585,6 @@ public sealed partial class EditingSession
     public void AddConditionalFormat(ConditionalFormat format)
     {
         var sheet = ActiveSheet;
-        Execute("Bedingte Formatierung", () => ChangeSheetState(sheet, () => sheet.ConditionalFormats.Add(format)));
+        Execute(T("Bedingte Formatierung", "Conditional Formatting"), () => ChangeSheetState(sheet, () => sheet.ConditionalFormats.Add(format)));
     }
 }

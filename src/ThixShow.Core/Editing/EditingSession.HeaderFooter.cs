@@ -42,7 +42,7 @@ public sealed partial class EditingSession
     /// One undo step.
     /// </summary>
     public void SetHeaderFooter(HeaderFooterSettings settings, IReadOnlyList<uint> slideIds) =>
-        Apply("Kopf- und Fußzeile", presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
+        Apply(T("Kopf- und Fußzeile", "Header & Footer"), presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
         {
             var layout = current.LayoutOf(slide);
             var master = current.MasterOf(slide);

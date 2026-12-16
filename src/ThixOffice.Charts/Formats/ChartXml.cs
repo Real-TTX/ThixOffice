@@ -28,18 +28,18 @@ public static class ChartXml
     private static readonly XNamespace C = ChartNamespaces.C;
     private static readonly XNamespace A = ChartNamespaces.A;
 
-    private static readonly Dictionary<string, string> UnsupportedNames = new(StringComparer.Ordinal)
+    private static Dictionary<string, string> UnsupportedNames => new(StringComparer.Ordinal)
     {
-        ["bar3DChart"] = "3D-Säulen oder -Balken",
-        ["line3DChart"] = "3D-Linie",
-        ["pie3DChart"] = "3D-Kreis",
-        ["area3DChart"] = "3D-Fläche",
-        ["radarChart"] = "Netz",
-        ["stockChart"] = "Kurs",
-        ["surfaceChart"] = "Oberfläche",
-        ["surface3DChart"] = "3D-Oberfläche",
-        ["bubbleChart"] = "Blase",
-        ["ofPieChart"] = "Kreis aus Kreis",
+        ["bar3DChart"] = T("3D-Säulen oder -Balken", "3-D Column or Bar"),
+        ["line3DChart"] = T("3D-Linie", "3-D Line"),
+        ["pie3DChart"] = T("3D-Kreis", "3-D Pie"),
+        ["area3DChart"] = T("3D-Fläche", "3-D Area"),
+        ["radarChart"] = T("Netz", "Radar"),
+        ["stockChart"] = T("Kurs", "Stock"),
+        ["surfaceChart"] = T("Oberfläche", "Surface"),
+        ["surface3DChart"] = T("3D-Oberfläche", "3-D Surface"),
+        ["bubbleChart"] = T("Blase", "Bubble"),
+        ["ofPieChart"] = T("Kreis aus Kreis", "Pie of Pie"),
     };
 
     /// <summary>Reads chart XML; a document that is no chart becomes an unsupported chart that keeps it.</summary>
@@ -52,7 +52,7 @@ public static class ChartXml
         }
         catch (System.Xml.XmlException)
         {
-            return new Chart { UnsupportedType = "Unbekannt", SourceXml = xml, Legend = null };
+            return new Chart { UnsupportedType = T("Unbekannt", "Unknown"), SourceXml = xml, Legend = null };
         }
 
         var space = document.Root;
@@ -60,7 +60,7 @@ public static class ChartXml
         var plotArea = chartElement?.Element(C + "plotArea");
         if (space is null || space.Name != C + "chartSpace" || chartElement is null || plotArea is null)
         {
-            return new Chart { UnsupportedType = "Unbekannt", SourceXml = xml, Legend = null };
+            return new Chart { UnsupportedType = T("Unbekannt", "Unknown"), SourceXml = xml, Legend = null };
         }
 
         var plots = new List<ChartPlot>();
@@ -89,7 +89,7 @@ public static class ChartXml
             .Select(ReadAxis).Where(axis => axis is not null).Select(axis => axis!).ToList();
         if (plotArea.Element(C + "serAx") is not null)
         {
-            unsupported ??= "3D-Diagramm";
+            unsupported ??= T("3D-Diagramm", "3-D chart");
         }
 
         var title = chartElement.Element(C + "title") is { } titleElement ? ReadTitle(titleElement) : null;
@@ -109,7 +109,7 @@ public static class ChartXml
                 _ => BlankCells.Gap,
             },
             RoundedCorners = Bool(space.Element(C + "roundedCorners"), false),
-            UnsupportedType = unsupported ?? (plots.Count == 0 ? "Unbekannt" : null),
+            UnsupportedType = unsupported ?? (plots.Count == 0 ? T("Unbekannt", "Unknown") : null),
             SourceXml = xml,
         };
     }

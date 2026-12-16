@@ -12,17 +12,17 @@
     <StackPanel x:Name="Heading" Spacing="4" Margin="0,0,0,14">
       <StackPanel Orientation="Horizontal" Spacing="10">
         <mat:MatIcon Icon="cloud" Size="22" Foreground="{DynamicResource Mat.Accent}" VerticalAlignment="Center" />
-        <TextBlock Text="Bei MatCloud anmelden" Theme="{StaticResource MatText.SectionTitle}" VerticalAlignment="Center" />
+        <TextBlock Text="{mat:T Bei MatCloud anmelden, Sign in to MatCloud}" Theme="{StaticResource MatText.SectionTitle}" VerticalAlignment="Center" />
       </StackPanel>
       <TextBlock x:Name="HeadingText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
     </StackPanel>
     <controls:InfoBar x:Name="Message" />
 
-    <mat:MatFormField Label="Adresse der MatCloud" controls:FormErrors.Field="ServerUrl" Hint="z. B. https://cloud.example.com – MatLauncher meldet die App beim Installieren schon an.">
-      <TextBox x:Name="ServerUrlBox" Watermark="https://" AutomationProperties.Name="Adresse der MatCloud" />
+    <mat:MatFormField Label="{mat:T Adresse der MatCloud, MatCloud address}" controls:FormErrors.Field="ServerUrl" Hint="{mat:T 'z. B. https://cloud.example.com – MatLauncher meldet die App beim Installieren schon an.', 'e.g. https://cloud.example.com – MatLauncher already signs the app in when it installs it.'}">
+      <TextBox x:Name="ServerUrlBox" Watermark="https://" AutomationProperties.Name="{mat:T Adresse der MatCloud, MatCloud address}" />
     </mat:MatFormField>
-    <mat:MatFormField x:Name="DeviceNameField" Label="Name dieses Geräts" controls:FormErrors.Field="DeviceName" Hint="So erscheint dieser Computer in der MatCloud unter „Geräte“.">
-      <TextBox x:Name="DeviceNameBox" AutomationProperties.Name="Name dieses Geräts" />
+    <mat:MatFormField x:Name="DeviceNameField" Label="{mat:T Name dieses Geräts, Name of this device}" controls:FormErrors.Field="DeviceName" Hint="{mat:T 'So erscheint dieser Computer in der MatCloud unter „Geräte“.', 'How this computer appears in MatCloud under “Devices”.'}">
+      <TextBox x:Name="DeviceNameBox" AutomationProperties.Name="{mat:T Name dieses Geräts, Name of this device}" />
     </mat:MatFormField>
 
     <!-- The first way: in the browser -->
@@ -30,10 +30,10 @@
       <TextBlock x:Name="BrowserText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" Margin="0,0,0,12" />
       <controls:ActionBar>
         <Button x:Name="BrowserConnectButton" Theme="{StaticResource MatButton.Primary}" Click="OnBrowserConnectClick">
-          <controls:IconLabel Icon="globe" Text="Im Browser anmelden" />
+          <controls:IconLabel Icon="globe" Text="{mat:T Im Browser anmelden, Sign in in the browser}" />
         </Button>
         <Button x:Name="ShowPasswordSignInButton" Click="OnShowPasswordSignInClick">
-          <controls:IconLabel Icon="key" Text="Mit Benutzername und Passwort" />
+          <controls:IconLabel Icon="key" Text="{mat:T Mit Benutzername und Passwort, With user name and password}" />
         </Button>
       </controls:ActionBar>
     </StackPanel>
@@ -41,17 +41,17 @@
     <!-- Waiting for the browser: the code to compare -->
     <Border x:Name="BrowserCode" Theme="{StaticResource MatCard}" IsVisible="False" Margin="0,6,0,0">
       <StackPanel Spacing="10">
-        <TextBlock Text="Ihr Code" Theme="{StaticResource MatText.Muted}" />
+        <TextBlock Text="{mat:T Ihr Code, Your code}" Theme="{StaticResource MatText.Muted}" />
         <SelectableTextBlock x:Name="BrowserCodeText" FontFamily="{DynamicResource Mat.Mono}" FontSize="{DynamicResource Mat.FontSize3xl}"
                              FontWeight="SemiBold" LetterSpacing="3" Foreground="{DynamicResource Mat.AccentText}" AutomationProperties.Name="Code" />
-        <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="Bestätigen Sie den Code im Browser." />
+        <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Text="{mat:T Bestätigen Sie den Code im Browser., Confirm the code in the browser.}" />
         <TextBlock x:Name="BrowserCodeHint" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" />
         <controls:ActionBar Margin="0,4,0,0">
           <Button x:Name="OpenLinkButton" Click="OnOpenLinkClick">
-            <controls:IconLabel Icon="external" Text="Seite erneut öffnen" />
+            <controls:IconLabel Icon="external" Text="{mat:T Seite erneut öffnen, Open the page again}" />
           </Button>
           <Button x:Name="CancelLinkButton" Click="OnCancelLinkClick">
-            <controls:IconLabel Icon="x" Text="Abbrechen" />
+            <controls:IconLabel Icon="x" Text="{mat:T Abbrechen, Cancel}" />
           </Button>
         </controls:ActionBar>
       </StackPanel>
@@ -59,18 +59,18 @@
 
     <!-- The second way: user name and password of a local account -->
     <StackPanel x:Name="PasswordSignIn" IsVisible="False" Margin="0,6,0,0">
-      <mat:MatFormField Label="Benutzername" controls:FormErrors.Field="UserName">
-        <TextBox x:Name="UserNameBox" AutomationProperties.Name="Benutzername" />
+      <mat:MatFormField Label="{mat:T Benutzername, User name}" controls:FormErrors.Field="UserName">
+        <TextBox x:Name="UserNameBox" AutomationProperties.Name="{mat:T Benutzername, User name}" />
       </mat:MatFormField>
-      <mat:MatFormField Label="Passwort" controls:FormErrors.Field="Password" Hint="Wird nur für die Anmeldung gebraucht und nicht gespeichert.">
-        <TextBox x:Name="PasswordBox" PasswordChar="●" AutomationProperties.Name="Passwort" />
+      <mat:MatFormField Label="{mat:T Passwort, Password}" controls:FormErrors.Field="Password" Hint="{mat:T Wird nur für die Anmeldung gebraucht und nicht gespeichert., Only needed for the sign-in and not stored.}">
+        <TextBox x:Name="PasswordBox" PasswordChar="●" AutomationProperties.Name="{mat:T Passwort, Password}" />
       </mat:MatFormField>
       <controls:ActionBar Margin="0,6,0,0">
         <Button x:Name="ConnectButton" Theme="{StaticResource MatButton.Primary}" Click="OnConnectClick">
-          <controls:IconLabel Icon="login" Text="Anmelden" />
+          <controls:IconLabel Icon="login" Text="{mat:T Anmelden, Sign in}" />
         </Button>
         <Button Click="OnShowBrowserSignInClick">
-          <controls:IconLabel Icon="globe" Text="Im Browser anmelden" />
+          <controls:IconLabel Icon="globe" Text="{mat:T Im Browser anmelden, Sign in in the browser}" />
         </Button>
       </controls:ActionBar>
     </StackPanel>

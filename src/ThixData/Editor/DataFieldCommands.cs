@@ -26,66 +26,67 @@ public static class DataFieldCommands
         void AddField(string id, string label, string icon, FieldSchema template) => commands.Add(new OfficeCommand(id, label, () => AddFieldTo(window, TableSheet(), template))
         {
             Icon = icon,
-            Description = $"Fügt rechts vom aktuellen Feld ein Feld vom Typ {FieldTypes.DataTypeName(template)} ein.",
+            Description = T($"Fügt rechts vom aktuellen Feld ein Feld vom Typ {FieldTypes.DataTypeName(template)} ein.", $"Inserts a field of the type {FieldTypes.DataTypeName(template)} to the right of the current field."),
             CanExecute = () => TableSheet() is not null,
-            Keywords = ["Feld hinzufügen", "Spalte"],
+            Keywords = IsGerman ? ["Feld hinzufügen", "Spalte"] : ["Add field", "Column"],
         });
 
-        AddField(DataCommandIds.AddTextField, "Kurzer Text", "type", new FieldSchema("Feld", FieldType.ShortText));
-        AddField(DataCommandIds.AddNumberField, "Zahl", "decimals-more", new FieldSchema("Feld", FieldType.Long));
-        AddField(DataCommandIds.AddCurrencyField, "Währung", "currency", new FieldSchema("Feld", FieldType.Currency));
-        AddField(DataCommandIds.AddDateField, "Datum und Uhrzeit", "calendar", new FieldSchema("Feld", FieldType.DateTime) { Format = "Short Date" });
-        AddField(DataCommandIds.AddYesNoField, "Ja/Nein", "check-square", new FieldSchema("Feld", FieldType.YesNo));
-        AddField(DataCommandIds.AddLongTextField, "Langer Text", "file-text", new FieldSchema("Feld", FieldType.LongText));
+        var stem = T("Feld", "Field");
+        AddField(DataCommandIds.AddTextField, T("Kurzer Text", "Short Text"), "type", new FieldSchema(stem, FieldType.ShortText));
+        AddField(DataCommandIds.AddNumberField, T("Zahl", "Number"), "decimals-more", new FieldSchema(stem, FieldType.Long));
+        AddField(DataCommandIds.AddCurrencyField, T("Währung", "Currency"), "currency", new FieldSchema(stem, FieldType.Currency));
+        AddField(DataCommandIds.AddDateField, T("Datum und Uhrzeit", "Date & Time"), "calendar", new FieldSchema(stem, FieldType.DateTime) { Format = "Short Date" });
+        AddField(DataCommandIds.AddYesNoField, T("Ja/Nein", "Yes/No"), "check-square", new FieldSchema(stem, FieldType.YesNo));
+        AddField(DataCommandIds.AddLongTextField, T("Langer Text", "Long Text"), "file-text", new FieldSchema(stem, FieldType.LongText));
 
-        commands.Add(new OfficeCommand(DataCommandIds.DeleteField, "Löschen", async () => await DeleteFieldAsync(window, TableSheet()))
+        commands.Add(new OfficeCommand(DataCommandIds.DeleteField, T("Löschen", "Delete"), async () => await DeleteFieldAsync(window, TableSheet()))
         {
             Icon = "trash",
-            Description = "Löscht das aktuelle Feld mit seinen Werten.",
+            Description = T("Löscht das aktuelle Feld mit seinen Werten.", "Deletes the current field with its values."),
             CanExecute = () => TableSheet() is { Source.Fields.Count: > 1 },
-            Keywords = ["Feld löschen", "Spalte löschen"],
+            Keywords = IsGerman ? ["Feld löschen", "Spalte löschen"] : ["Delete field", "Delete column"],
         });
-        commands.Add(new OfficeCommand(DataCommandIds.RenameField, "Name und Beschriftung", async () => await RenameFieldAsync(window, TableSheet()))
+        commands.Add(new OfficeCommand(DataCommandIds.RenameField, T("Name und Beschriftung", "Name & Caption"), async () => await RenameFieldAsync(window, TableSheet()))
         {
             Icon = "edit",
-            Description = "Benennt das aktuelle Feld um.",
+            Description = T("Benennt das aktuelle Feld um.", "Renames the current field."),
             CanExecute = () => TableSheet() is { Source.Fields.Count: > 0 },
-            Keywords = ["Feld umbenennen"],
+            Keywords = IsGerman ? ["Feld umbenennen"] : ["Rename field"],
         });
-        commands.Add(new OfficeCommand(DataCommandIds.FieldRequired, "Erforderlich", () => SetRequired(window, TableSheet()))
+        commands.Add(new OfficeCommand(DataCommandIds.FieldRequired, T("Erforderlich", "Required"), () => SetRequired(window, TableSheet()))
         {
             Icon = "alert",
-            Description = "Eingabe erforderlich: Das Feld darf nicht leer bleiben.",
+            Description = T("Eingabe erforderlich: Das Feld darf nicht leer bleiben.", "Required: the field can’t be left empty."),
             CanExecute = () => CurrentField() is { IsReadOnly: false },
             IsChecked = () => CurrentField() is { Required: true },
         });
-        commands.Add(new OfficeCommand(DataCommandIds.FieldUnique, "Eindeutig", () => SetUnique(window, TableSheet()))
+        commands.Add(new OfficeCommand(DataCommandIds.FieldUnique, T("Eindeutig", "Unique"), () => SetUnique(window, TableSheet()))
         {
             Icon = "key",
-            Description = "Ein Wert darf in diesem Feld nur einmal vorkommen (Index ohne Duplikate).",
+            Description = T("Ein Wert darf in diesem Feld nur einmal vorkommen (Index ohne Duplikate).", "A value can appear in this field only once (index without duplicates)."),
             CanExecute = () => CurrentField() is { Type: not (FieldType.LongText or FieldType.OleObject or FieldType.Attachment or FieldType.Binary) },
             IsChecked = () => TableSheet() is { Source: TableDatasheetSource source } && CurrentField() is { } field && source.Schema.IndexingOf(field.Name) == FieldIndexing.Unique,
         });
 
-        commands.Add(new OfficeCommand(DataCommandIds.PrimaryKey, "Primärschlüssel", () => Design()?.TogglePrimaryKey())
+        commands.Add(new OfficeCommand(DataCommandIds.PrimaryKey, T("Primärschlüssel", "Primary Key"), () => Design()?.TogglePrimaryKey())
         {
             Icon = "key",
-            Description = "Macht das gewählte Feld zum Primärschlüssel der Tabelle.",
+            Description = T("Macht das gewählte Feld zum Primärschlüssel der Tabelle.", "Makes the selected field the primary key of the table."),
             CanExecute = () => Design() is { HasCurrentField: true },
             IsChecked = () => Design() is { CurrentIsKey: true },
         });
-        commands.Add(new OfficeCommand(DataCommandIds.InsertRows, "Zeilen einfügen", () => Design()?.InsertRow())
+        commands.Add(new OfficeCommand(DataCommandIds.InsertRows, T("Zeilen einfügen", "Insert Rows"), () => Design()?.InsertRow())
         {
             Icon = "row-insert",
             CanExecute = () => Design() is not null,
         });
-        commands.Add(new OfficeCommand(DataCommandIds.DeleteRows, "Zeilen löschen", () => Design()?.DeleteRow())
+        commands.Add(new OfficeCommand(DataCommandIds.DeleteRows, T("Zeilen löschen", "Delete Rows"), () => Design()?.DeleteRow())
         {
             Icon = "trash",
             CanExecute = () => Design() is { HasCurrentField: true },
         });
 
-        commands.Add(new OfficeCommand(DataCommandIds.RunQuery, "Ausführen", async () =>
+        commands.Add(new OfficeCommand(DataCommandIds.RunQuery, T("Ausführen", "Run"), async () =>
         {
             if (Editor()?.Current is QueryView query)
             {
@@ -95,11 +96,11 @@ public static class DataFieldCommands
         {
             Icon = "play",
             Shortcut = "F5",
-            Description = "Führt die Abfrage aus: eine Auswahlabfrage zeigt ihre Datensätze, eine Aktionsabfrage ändert die Daten.",
+            Description = T("Führt die Abfrage aus: eine Auswahlabfrage zeigt ihre Datensätze, eine Aktionsabfrage ändert die Daten.", "Runs the query: a select query shows its records, an action query changes the data."),
             CanExecute = () => Editor()?.Current is QueryView,
         });
 
-        commands.Add(new OfficeCommand(DataCommandIds.AddRelationship, "Neue Beziehung", async () =>
+        commands.Add(new OfficeCommand(DataCommandIds.AddRelationship, T("Neue Beziehung", "New Relationship"), async () =>
         {
             if (Editor()?.Current is RelationshipsView view)
             {
@@ -110,7 +111,7 @@ public static class DataFieldCommands
             Icon = "plus",
             CanExecute = () => Editor()?.Current is RelationshipsView && Editor()!.Session.Schema.Tables.Count > 0,
         });
-        commands.Add(new OfficeCommand(DataCommandIds.EditRelationship, "Beziehung bearbeiten", async () =>
+        commands.Add(new OfficeCommand(DataCommandIds.EditRelationship, T("Beziehung bearbeiten", "Edit Relationship"), async () =>
         {
             if (Editor()?.Current is RelationshipsView view)
             {
@@ -121,7 +122,7 @@ public static class DataFieldCommands
             Icon = "edit",
             CanExecute = () => Editor()?.Current is RelationshipsView { Selected: not null },
         });
-        commands.Add(new OfficeCommand(DataCommandIds.DeleteRelationship, "Beziehung löschen", async () =>
+        commands.Add(new OfficeCommand(DataCommandIds.DeleteRelationship, T("Beziehung löschen", "Delete Relationship"), async () =>
         {
             if (Editor()?.Current is RelationshipsView view)
             {
@@ -186,7 +187,9 @@ public static class DataFieldCommands
         }
 
         var field = sheet.Source.Fields[sheet.Grid.CurrentColumn];
-        if (!await QuestionDialog.ConfirmAsync(window, "Feld löschen", $"Möchten Sie das Feld „{field.Name}“ mit all seinen Werten löschen? Rückgängig (Strg+Z) holt es zurück.", "Löschen", isDestructive: true))
+        if (!await QuestionDialog.ConfirmAsync(window, T("Feld löschen", "Delete Field"),
+                T($"Möchten Sie das Feld „{field.Name}“ mit all seinen Werten löschen? Rückgängig (Strg+Z) holt es zurück.", $"Do you want to delete the field “{field.Name}” with all its values? Undo (Ctrl+Z) brings it back."),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -215,7 +218,7 @@ public static class DataFieldCommands
         var text = field.Name;
         while (true)
         {
-            var answer = await TextInputDialog.AskAsync(window, "Feld umbenennen", "Feldname", text, "Umbenennen", error);
+            var answer = await TextInputDialog.AskAsync(window, T("Feld umbenennen", "Rename Field"), T("Feldname", "Field name"), text, T("Umbenennen", "Rename"), error);
             if (answer is null || answer == field.Name)
             {
                 return;
@@ -223,7 +226,7 @@ public static class DataFieldCommands
 
             try
             {
-                DataSession.CheckName(answer, "das Feld");
+                DataSession.CheckName(answer, T("das Feld", "the field"));
             }
             catch (BusinessException exception)
             {
@@ -258,7 +261,7 @@ public static class DataFieldCommands
         var editor = (DataEditor)window.Editor;
         if (!field.Required && editor.Session.CountRows(source.Table, new RowQuery { Filters = [new RowFilter(field.Name, FilterOperator.IsNull)] }) > 0)
         {
-            window.ShowMessage($"Im Feld „{field.Name}“ sind noch leere Werte. Füllen Sie sie aus, bevor Sie „Erforderlich“ einschalten.", InfoSeverity.Warning, isClosable: true);
+            window.ShowMessage(T($"Im Feld „{field.Name}“ sind noch leere Werte. Füllen Sie sie aus, bevor Sie „Erforderlich“ einschalten.", $"The field “{field.Name}” still has empty values. Fill them in before you turn on “Required”."), InfoSeverity.Warning, isClosable: true);
             return;
         }
 

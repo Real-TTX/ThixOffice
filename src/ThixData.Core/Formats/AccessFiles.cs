@@ -30,7 +30,7 @@ public static partial class AccessFiles
         }
         catch (AccessPasswordException exception)
         {
-            throw exception.IsMissing ? new PasswordRequiredException("die Access-Datenbank") : new WrongPasswordException();
+            throw exception.IsMissing ? new PasswordRequiredException(T("die Access-Datenbank", "the Access database")) : new WrongPasswordException();
         }
 
         var format = database.Format switch
@@ -236,17 +236,17 @@ public static partial class AccessFiles
         var queries = schema.Queries.Where(q => !(q.Kind is QueryKind.Select or QueryKind.Union) || SqliteView(q) is null).Select(q => q.Name).ToList();
         if (queries.Count > 0)
         {
-            losses.Add($"{queries.Count} Abfragen (Aktionsabfragen oder mit Access-Funktionen): {string.Join(", ", queries.Take(5))}{(queries.Count > 5 ? " …" : string.Empty)}");
+            losses.Add(T($"{queries.Count} Abfragen (Aktionsabfragen oder mit Access-Funktionen): {string.Join(", ", queries.Take(5))}{(queries.Count > 5 ? " …" : string.Empty)}", $"{queries.Count} queries (action queries or with Access functions): {string.Join(", ", queries.Take(5))}{(queries.Count > 5 ? " …" : string.Empty)}"));
         }
 
         if (schema.Objects.Count > 0)
         {
-            losses.Add($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module");
+            losses.Add(T($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module", $"{schema.Objects.Count} forms, reports, macros or modules"));
         }
 
         if (schema.Tables.SelectMany(t => t.Fields).Any(f => f.Caption is not null || f.Description is not null || f.Format is not null || f.ValidationRule is not null))
         {
-            losses.Add("Feldeigenschaften wie Beschriftung, Beschreibung, Format und Gültigkeitsregeln");
+            losses.Add(T("Feldeigenschaften wie Beschriftung, Beschreibung, Format und Gültigkeitsregeln", "Field properties such as caption, description, format and validation rules"));
         }
 
         return losses;

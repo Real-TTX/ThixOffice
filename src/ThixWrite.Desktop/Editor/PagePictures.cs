@@ -119,7 +119,7 @@ internal static class FormattingMarks
 
     private static void DrawPageBreak(SKCanvas canvas, PlacedLine placed, float x, float baseline, SKFont font, SKPaint paint, SKPaint line)
     {
-        const string label = "Seitenumbruch";
+        var label = T("Seitenumbruch", "Page Break");
         var right = (float)(placed.Left + placed.Paragraph.Width);
         var width = Measure(font, label);
         var middle = (x + right) / 2;

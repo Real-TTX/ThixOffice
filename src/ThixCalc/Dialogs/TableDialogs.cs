@@ -20,16 +20,16 @@ public sealed class CreateTableDialog : OfficeDialog
     private readonly MatFormField _rangeField;
 
     private CreateTableDialog(CalcEditor editor, string? style)
-        : base("Tabelle erstellen", 420)
+        : base(T("Tabelle erstellen", "Create Table"), 420)
     {
         _editor = editor;
         _style = style;
         var session = editor.Session;
         var range = session.ProposedTableRange();
         RangeBox = new TextBox { Text = "=" + ChartReferences.Of(session.ActiveSheet, range), MinWidth = 260 };
-        AutomationProperties.SetName(RangeBox, "Bereich der Tabelle");
-        HeaderBox = new CheckBox { Content = "Tabelle hat Überschriften", IsChecked = LooksLikeHeaders(session.ActiveSheet, range) };
-        _rangeField = Field("Wo befinden sich die Daten für die Tabelle?", RangeBox);
+        AutomationProperties.SetName(RangeBox, T("Bereich der Tabelle", "Table range"));
+        HeaderBox = new CheckBox { Content = T("Tabelle hat Überschriften", "My table has headers"), IsChecked = LooksLikeHeaders(session.ActiveSheet, range) };
+        _rangeField = Field(T("Wo befinden sich die Daten für die Tabelle?", "Where is the data for your table?"), RangeBox);
         SetBody(new StackPanel { Spacing = 12, Children = { _rangeField, HeaderBox } });
     }
 
@@ -81,7 +81,7 @@ public sealed class CreateTableDialog : OfficeDialog
             var sheetName = trimmed[..bang].Trim('\'');
             if (!string.Equals(sheetName, session.ActiveSheet.Name, StringComparison.OrdinalIgnoreCase))
             {
-                throw new BusinessException("Eine Tabelle entsteht auf dem aktiven Blatt.", "range");
+                throw new BusinessException(T("Eine Tabelle entsteht auf dem aktiven Blatt.", "A table is created on the active sheet."), "range");
             }
 
             trimmed = trimmed[(bang + 1)..];
@@ -89,7 +89,7 @@ public sealed class CreateTableDialog : OfficeDialog
 
         return CellRange.TryParse(trimmed.Replace("$", string.Empty, StringComparison.Ordinal)) is { } range
             ? range
-            : throw new BusinessException("Geben Sie einen Bereich ein, z. B. =$A$1:$C$10.", "range");
+            : throw new BusinessException(T("Geben Sie einen Bereich ein, z. B. =$A$1:$C$10.", "Enter a range, for example =$A$1:$C$10."), "range");
     }
 }
 
@@ -101,14 +101,14 @@ public sealed class ResizeTableDialog : OfficeDialog
     private readonly MatFormField _rangeField;
 
     private ResizeTableDialog(CalcEditor editor, TableDefinition table)
-        : base("Tabellengröße ändern", 420)
+        : base(T("Tabellengröße ändern", "Resize Table"), 420)
     {
         _editor = editor;
         _table = table;
         RangeBox = new TextBox { Text = "=" + ChartReferences.Of(editor.Session.ActiveSheet, table.Range), MinWidth = 260 };
-        AutomationProperties.SetName(RangeBox, "Neuer Datenbereich");
-        _rangeField = Field("Wählen Sie den neuen Datenbereich für die Tabelle aus", RangeBox);
-        SetBody(new StackPanel { Spacing = 8, Children = { _rangeField, new TextBlock { Text = "Die Überschriften müssen in derselben Zeile bleiben.", TextWrapping = Avalonia.Media.TextWrapping.Wrap } } });
+        AutomationProperties.SetName(RangeBox, T("Neuer Datenbereich", "New data range"));
+        _rangeField = Field(T("Wählen Sie den neuen Datenbereich für die Tabelle aus", "Select the new data range for your table"), RangeBox);
+        SetBody(new StackPanel { Spacing = 8, Children = { _rangeField, new TextBlock { Text = T("Die Überschriften müssen in derselben Zeile bleiben.", "The headers must remain in the same row."), TextWrapping = Avalonia.Media.TextWrapping.Wrap } } });
     }
 
     public TextBox RangeBox { get; }

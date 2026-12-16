@@ -22,7 +22,7 @@ public static class ImageFiles
     {
         if (string.IsNullOrWhiteSpace(path) || !IsPicture(path))
         {
-            throw new BusinessException("Dieses Bildformat wird nicht unterstützt. Möglich sind PNG, JPEG, GIF und BMP.");
+            throw new BusinessException(T("Dieses Bildformat wird nicht unterstützt. Möglich sind PNG, JPEG, GIF und BMP.", "This picture format is not supported. Possible are PNG, JPEG, GIF and BMP."));
         }
 
         try
@@ -30,12 +30,12 @@ public static class ImageFiles
             var info = new FileInfo(path);
             if (!info.Exists)
             {
-                throw new BusinessException($"Das Bild „{Path.GetFileName(path)}“ wurde nicht gefunden.");
+                throw new BusinessException(F("Das Bild „{0}“ wurde nicht gefunden.", "The picture “{0}” was not found.", Path.GetFileName(path)));
             }
 
             if (info.Length > MaxBytes)
             {
-                throw new BusinessException($"Das Bild „{info.Name}“ ist größer als {MaxBytes / 1024 / 1024} MB.");
+                throw new BusinessException(F("Das Bild „{0}“ ist größer als {1} MB.", "The picture “{0}” is larger than {1} MB.", info.Name, MaxBytes / 1024 / 1024));
             }
 
             return File.ReadAllBytes(path);
@@ -43,7 +43,7 @@ public static class ImageFiles
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Log.Warning($"A picture could not be read: {exception.Message}");
-            throw new BusinessException($"Das Bild „{Path.GetFileName(path)}“ konnte nicht gelesen werden: {exception.Message}");
+            throw new BusinessException(F("Das Bild „{0}“ konnte nicht gelesen werden: {1}", "The picture “{0}” could not be read: {1}", Path.GetFileName(path), exception.Message));
         }
     }
 }

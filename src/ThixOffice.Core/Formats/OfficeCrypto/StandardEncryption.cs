@@ -36,7 +36,7 @@ internal static class StandardEncryption
         var keyBits = (int)BinaryPrimitives.ReadUInt32LittleEndian(header[16..]);
         if ((flags & FlagAes) == 0 || (flags & FlagExternal) != 0 || hashAlgorithm is not (0 or 0x8004))
         {
-            throw new Models.BusinessException(OfficeEncryption.UnsupportedText, OfficeEncryption.PasswordField);
+            throw new Models.BusinessException(OfficeEncryption.UnsupportedMessage, OfficeEncryption.PasswordField);
         }
 
         var expectedBits = algorithm switch
@@ -44,7 +44,7 @@ internal static class StandardEncryption
             0 or 0x660E => 128,
             0x660F => 192,
             0x6610 => 256,
-            _ => throw new Models.BusinessException(OfficeEncryption.UnsupportedText, OfficeEncryption.PasswordField),
+            _ => throw new Models.BusinessException(OfficeEncryption.UnsupportedMessage, OfficeEncryption.PasswordField),
         };
         if (keyBits == 0)
         {
@@ -127,5 +127,5 @@ internal static class StandardEncryption
         return derived[..keyLength];
     }
 
-    private static InvalidDataException Invalid() => new("Die verschlüsselte Datei ist beschädigt.");
+    private static InvalidDataException Invalid() => new(T("Die verschlüsselte Datei ist beschädigt.", "The encrypted file is damaged."));
 }

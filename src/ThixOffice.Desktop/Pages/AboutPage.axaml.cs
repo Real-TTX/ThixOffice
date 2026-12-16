@@ -24,14 +24,14 @@ public partial class AboutPage : UserControl
     {
         _window = window;
         var definition = AppInfo.Definition;
-        TitleText.Text = $"Über {definition.Name}";
+        TitleText.Text = F("Über {0}", "About {0}", definition.Name);
         LogoImage.Source = OfficeApplication.Instance.Logo;
         WordMarkHost.Content = Ui.WordMark(definition.Suffix, 28);
         TaglineText.Text = definition.Description;
         VersionText.Text = MatVersion.Format(AppInfo.Version, AppInfo.Channel);
         ChannelText.Text = SettingsPage.ChannelName(AppInfo.Channel);
         BuildText.Text = AppInfo.BuildNumber > 0 ? $"#{AppInfo.BuildNumber}" : "–";
-        TypesText.Text = string.Join(", ", definition.DocumentTypes.Select(type => type.IsSupported ? $"{type.Extension}" : $"{type.Extension} (geplant)"));
+        TypesText.Text = string.Join(", ", definition.DocumentTypes.Select(type => type.IsSupported ? $"{type.Extension}" : F("{0} (geplant)", "{0} (planned)", type.Extension)));
         SystemText.Text = $"{RuntimeInformation.OSDescription} ({UpdateService.PlatformKey}), .NET {Environment.Version}";
         DataText.Text = AppPaths.DataDirectory;
         UpdateCoordinator.Changed += OnUpdateChanged;
@@ -53,15 +53,15 @@ public partial class AboutPage : UserControl
     {
         var result = UpdateService.LastResult;
         var available = result is { IsUpdateAvailable: true, Manifest: not null };
-        UpdateTitle.Text = available ? $"Version {result!.Manifest!.Version} ist verfügbar" : AppInfo.IsLocalBuild ? "Lokaler Build" : "Updates";
+        UpdateTitle.Text = available ? F("Version {0} ist verfügbar", "Version {0} is available", result!.Manifest!.Version) : AppInfo.IsLocalBuild ? T("Lokaler Build", "Local build") : T("Updates", "Updates");
         UpdateText.Text = available
-            ? "Sie wird beim Schließen installiert, wenn automatische Updates an sind."
+            ? T("Sie wird beim Schließen installiert, wenn automatische Updates an sind.", "It will be installed when you close the app, if automatic updates are on.")
             : AppInfo.IsLocalBuild
-                ? "Ein lokaler Build bekommt keine Updates."
+                ? T("Ein lokaler Build bekommt keine Updates.", "A local build gets no updates.")
                 : result is null
-                    ? "Noch nicht geprüft."
-                    : $"{result.Message} Zuletzt geprüft: {(UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–")}.";
-        UpdateLabel.Text = available ? "Installieren …" : "Updates …";
+                    ? T("Noch nicht geprüft.", "Not checked yet.")
+                    : F("{0} Zuletzt geprüft: {1}.", "{0} Last checked: {1}.", result.Message, UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–");
+        UpdateLabel.Text = available ? T("Installieren …", "Install …") : T("Updates …", "Updates …");
         UpdateIcon.Use(MatIcon.ForegroundProperty, available ? "Mat.Accent" : "Mat.TextMuted");
     }
 

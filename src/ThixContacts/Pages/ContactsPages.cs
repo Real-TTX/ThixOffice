@@ -34,7 +34,7 @@ public static class ContactsPrinting
 
     private static RgbColor Rule => PrintPalette.Rule;
 
-    public static IReadOnlyList<string> Layouts { get; } = ["Liste", "Karten"];
+    public static IReadOnlyList<string> Layouts => [T("Liste", "List"), T("Karten", "Cards")];
 
     public static IReadOnlyList<PageDisplayList> Pages(IReadOnlyList<Person> people, bool cards, ITextMeasurer measurer, string title)
     {
@@ -56,7 +56,7 @@ public static class ContactsPrinting
         var result = new List<PageDisplayList>();
         for (var i = 0; i < pages.Count; i++)
         {
-            Text(pages[i], measurer, $"Seite {i + 1} von {pages.Count}", PageWidth - Margin, PageHeight - Margin + 18, 8, false, Muted, alignRight: true);
+            Text(pages[i], measurer, F("Seite {0} von {1}", "Page {0} of {1}", i + 1, pages.Count), PageWidth - Margin, PageHeight - Margin + 18, 8, false, Muted, alignRight: true);
             result.Add(new PageDisplayList(i, PageWidth, PageHeight, pages[i]));
         }
 
@@ -80,7 +80,7 @@ public static class ContactsPrinting
                 y += 30;
             }
 
-            string[] heads = ["Name", "Firma", "E-Mail", "Telefon"];
+            string[] heads = [T("Name", "Name"), T("Firma", "Company"), T("E-Mail", "Email"), T("Telefon", "Phone")];
             for (var c = 0; c < heads.Length; c++)
             {
                 Text(page, measurer, heads[c], columns[c], y + 10, 9, true, Ink);
@@ -140,8 +140,8 @@ public static class ContactsPrinting
                 lines.Add((work, 9, false, Muted));
             }
 
-            lines.AddRange(person.Data.Emails.Select(e => ($"{MatCloud.Contract.Contacts.ContactLabels.NameOf(e.Label)}: {e.Value}", 9.0, false, Ink)));
-            lines.AddRange(person.Data.Phones.Select(p => ($"{MatCloud.Contract.Contacts.ContactLabels.NameOf(p.Label)}: {p.Value}", 9.0, false, Ink)));
+            lines.AddRange(person.Data.Emails.Select(e => ($"{PersonCard.LabelName(e.Label)}: {e.Value}", 9.0, false, Ink)));
+            lines.AddRange(person.Data.Phones.Select(p => ($"{PersonCard.LabelName(p.Label)}: {p.Value}", 9.0, false, Ink)));
             foreach (var address in person.Data.Addresses)
             {
                 lines.AddRange(PersonCard.Lines(address).Select(l => (l, 9.0, false, Ink)));
@@ -149,7 +149,7 @@ public static class ContactsPrinting
 
             if (person.Data.Birthday.Length > 0)
             {
-                lines.Add(("Geburtstag: " + PersonCard.DateText(person.Data.Birthday), 9, false, Muted));
+                lines.Add((T("Geburtstag: ", "Birthday: ") + PersonCard.DateText(person.Data.Birthday), 9, false, Muted));
             }
 
             var height = 16 + lines.Sum(l => l.Size + 4);
@@ -231,7 +231,7 @@ public static class ContactsPrinting
 public sealed class ContactsPrintPage(OfficeWindow window, ContactsEditor editor) : OfficePrintPage(window, new ContactsPrintSource(editor))
 {
     public static BackstageItem Item(OfficeWindow window) =>
-        new(PageId, "Drucken", "print", () => new ContactsPrintPage(window, (ContactsEditor)window.Editor), Shortcut: window.Commands.Find(ContactsCommandIds.Print)?.CurrentShortcut);
+        new(PageId, T("Drucken", "Print"), "print", () => new ContactsPrintPage(window, (ContactsEditor)window.Editor), Shortcut: window.Commands.Find(ContactsCommandIds.Print)?.CurrentShortcut);
 
     /// <summary>The contacts to print: what the list shows (its order), or only the selection.</summary>
     internal static IReadOnlyList<Person> PeopleOf(ContactsEditor editor, bool selection) => selection && editor.Selected.Count > 0 ? editor.Selected : editor.Shown;
@@ -246,15 +246,15 @@ public sealed class ContactsPrintPage(OfficeWindow window, ContactsEditor editor
 
         public Func<Task<bool>>? PageSetup => null;
 
-        public IReadOnlyList<string> Variants => ["Alle Kontakte der Liste", "Nur die Auswahl"];
+        public IReadOnlyList<string> Variants => [T("Alle Kontakte der Liste", "All contacts of the list"), T("Nur die Auswahl", "Only the selection")];
 
-        public string VariantLabel => "Kontakte";
+        public string VariantLabel => T("Kontakte", "Contacts");
 
         public int Variant { get; set; }
 
         public PrintablePages Snapshot()
         {
-            var title = "Kontakte";
+            var title = T("Kontakte", "Contacts");
             var pages = ContactsPrinting.Pages(PeopleOf(editor, Variant == 1), Scope == 1, OfficeFonts.Skia, title);
             return new PrintablePages(pages, OfficeFonts.Skia, title, PrintPalette.Paper);
         }
@@ -272,13 +272,13 @@ public sealed class ContactsTransferPage : UserControl
     public ContactsTransferPage(OfficeWindow window)
     {
         var editor = (ContactsEditor)window.Editor;
-        ImportButton = Tile("upload", "Importieren", "Kontakte aus einer vCard-Datei (Outlook, Apple, Google) oder einer CSV-Datei übernehmen");
-        ExportButton = Tile("download", "Exportieren", "Kontakte als vCard 3.0, vCard 4.0 oder CSV speichern – alle oder die ausgewählten");
-        DuplicatesButton = Tile("copy", "Dubletten suchen", "Kontakte mit demselben Namen, derselben E-Mail-Adresse oder Telefonnummer zusammenführen");
+        ImportButton = Tile("upload", T("Importieren", "Import"), T("Kontakte aus einer vCard-Datei (Outlook, Apple, Google) oder einer CSV-Datei übernehmen", "Bring in contacts from a vCard file (Outlook, Apple, Google) or a CSV file"));
+        ExportButton = Tile("download", T("Exportieren", "Export"), T("Kontakte als vCard 3.0, vCard 4.0 oder CSV speichern – alle oder die ausgewählten", "Save contacts as vCard 3.0, vCard 4.0 or CSV – all or the selected ones"));
+        DuplicatesButton = Tile("copy", T("Dubletten suchen", "Find Duplicates"), T("Kontakte mit demselben Namen, derselben E-Mail-Adresse oder Telefonnummer zusammenführen", "Merge contacts with the same name, email address or phone number"));
         ImportButton.Click += async (_, _) => await Run(window, editor, ContactsCommandIds.Import);
         ExportButton.Click += async (_, _) => await Run(window, editor, ContactsCommandIds.Export);
         DuplicatesButton.Click += async (_, _) => await Run(window, editor, ContactsCommandIds.Duplicates);
-        var title = new TextBlock { Text = "Importieren/Exportieren" }.Themed("MatText.PageTitle");
+        var title = new TextBlock { Text = T("Importieren/Exportieren", "Import/Export") }.Themed("MatText.PageTitle");
         Content = new ScrollViewer
         {
             Content = new StackPanel
@@ -298,7 +298,7 @@ public sealed class ContactsTransferPage : UserControl
 
     public Button DuplicatesButton { get; }
 
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Importieren/Exportieren", "upload", () => new ContactsTransferPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Importieren/Exportieren", "Import/Export"), "upload", () => new ContactsTransferPage(window));
 
     private static async Task Run(OfficeWindow window, ContactsEditor editor, string id)
     {
@@ -329,8 +329,8 @@ public sealed class ContactsTransferPage : UserControl
 
 /// <summary>Datei › Als PDF speichern: the list (as the printer gets it) as a PDF.</summary>
 public sealed class ContactsPdfPage(OfficeWindow window) : OfficeExportPage(window,
-    () => ContactsPrinting.Pages(((ContactsEditor)window.Editor).Shown, false, OfficeFonts.Skia, "Kontakte"), OfficeFonts.Skia,
-    "Die Kontakte der Liste als Tabelle – Name, Firma, E-Mail, Telefon")
+    () => ContactsPrinting.Pages(((ContactsEditor)window.Editor).Shown, false, OfficeFonts.Skia, T("Kontakte", "Contacts")), OfficeFonts.Skia,
+    T("Die Kontakte der Liste als Tabelle – Name, Firma, E-Mail, Telefon", "The contacts of the list as a table – name, company, email, phone"))
 {
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Als PDF speichern", "export", () => new ContactsPdfPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Als PDF speichern", "Save as PDF"), "export", () => new ContactsPdfPage(window));
 }

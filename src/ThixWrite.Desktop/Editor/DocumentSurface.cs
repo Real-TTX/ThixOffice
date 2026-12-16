@@ -455,8 +455,8 @@ internal sealed class DocumentSurface : Control
             context.FillRectangle(dim, new Rect(rect.X, top, rect.Width, Math.Max(0, bottom - top)));
             context.DrawLine(line, new Point(rect.X, top), new Point(rect.Right, top));
             context.DrawLine(line, new Point(rect.X, bottom), new Point(rect.Right, bottom));
-            DrawAreaLabel(context, "Kopfzeile", new Point(rect.X + 6, top + 2), label);
-            DrawAreaLabel(context, "Fußzeile", new Point(rect.X + 6, bottom - 16), label);
+            DrawAreaLabel(context, T("Kopfzeile", "Header"), new Point(rect.X + 6, top + 2), label);
+            DrawAreaLabel(context, T("Fußzeile", "Footer"), new Point(rect.X + 6, bottom - 16), label);
         }
     }
 
@@ -1102,15 +1102,15 @@ internal sealed class DocumentSurface : Control
     private void ShowLinkTip(Point point)
     {
         var link = _dragging ? null : LinkUnder(point);
-        var address = link is null ? null : string.IsNullOrEmpty(link.Uri) ? (link.Anchor is null ? null : "Zur Überschrift springen") : link.Uri;
+        var address = link is null ? null : string.IsNullOrEmpty(link.Uri) ? (link.Anchor is null ? null : T("Zur Überschrift springen", "Go to heading")) : link.Uri;
         if (address == _tipLink)
         {
             return;
         }
 
         _tipLink = address;
-        var key = OperatingSystem.IsMacOS() ? "⌘" : "Strg";
-        ToolTip.SetTip(this, address is null ? null : $"{address}\n{key}+Klicken, um dem Link zu folgen");
+        var key = OperatingSystem.IsMacOS() ? "⌘" : T("Strg", "Ctrl");
+        ToolTip.SetTip(this, address is null ? null : F("{0}\n{1}+Klicken, um dem Link zu folgen", "{0}\n{1}+Click to follow link", address, key));
     }
 
     /// <summary>The reference of a note at or just before a position (a double click lands beside the small number), or null.</summary>

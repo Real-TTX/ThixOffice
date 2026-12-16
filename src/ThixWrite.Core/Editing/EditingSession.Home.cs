@@ -46,7 +46,7 @@ public sealed partial class EditingSession
             sorted[^1] = ((Paragraph)sorted[^1]).WithSectionBreak(section); // the section break stays at the end
         }
 
-        Run("Sortieren", EditKind.Other, null, () =>
+        Run(T("Sortieren", "Sort"), EditKind.Other, null, () =>
         {
             Apply(new BlocksStep(first, [.. paragraphs], sorted, new BlockReplaceMap(first, paragraphs.Count, sorted)));
             SetSelectionQuiet(new Selection(new DocumentPosition(first, 0), new DocumentPosition(last, ((Paragraph)Document.Blocks[last]).Length)));
@@ -85,7 +85,7 @@ public sealed partial class EditingSession
         model.Rows.RemoveRange(header, body.Count);
         model.Rows.AddRange(ordered);
         var blocks = model.Emit();
-        Run("Sortieren", EditKind.Other, null, () =>
+        Run(T("Sortieren", "Sort"), EditKind.Other, null, () =>
         {
             Apply(TableEdits.Replace(Document, span, blocks));
             SetSelectionQuiet(Selection.Caret(new DocumentPosition(span.Start, 0)));
@@ -118,11 +118,11 @@ public sealed partial class EditingSession
 
     /// <summary>"Rahmen" of the selected paragraphs (null removes them); one step.</summary>
     public void SetParagraphBorders(BorderSet? borders) =>
-        FormatParagraphs("Rahmen", properties => properties with { Borders = borders ?? new BorderSet(BorderLine.None, BorderLine.None, BorderLine.None, BorderLine.None, BorderLine.None) });
+        FormatParagraphs(T("Rahmen", "Borders"), properties => properties with { Borders = borders ?? new BorderSet(BorderLine.None, BorderLine.None, BorderLine.None, BorderLine.None, BorderLine.None) });
 
     /// <summary>"Schattierung" of the selected paragraphs ("RRGGBB", null: keine Farbe).</summary>
     public void SetParagraphShading(string? fill) =>
-        FormatParagraphs("Schattierung", properties => properties with { Shading = fill is null ? null : new Shading(fill.TrimStart('#').ToUpperInvariant()) });
+        FormatParagraphs(T("Schattierung", "Shading"), properties => properties with { Shading = fill is null ? null : new Shading(fill.TrimStart('#').ToUpperInvariant()) });
 
     /// <summary>"Seitenränder": a border around every page of the caret's section (null removes it), measured from the page edge.</summary>
     public void SetPageBorders(BorderSet? borders) =>
@@ -149,7 +149,7 @@ public sealed partial class EditingSession
 
     /// <summary>"Mehrstufige Liste": the selected paragraphs in a new list of the gallery's style (<see cref="BuiltInLists.CreateMultilevel"/>), keeping their levels.</summary>
     public void ApplyMultilevelList(string style) =>
-        Run("Mehrstufige Liste", EditKind.Other, null, () =>
+        Run(T("Mehrstufige Liste", "Multilevel List"), EditKind.Other, null, () =>
         {
             var definition = BuiltInLists.CreateMultilevel(style, Document.Numbering.NextDefinitionId());
             var numbering = Document.Numbering.WithDefinition(definition);
@@ -180,7 +180,7 @@ public sealed partial class EditingSession
     public void ToggleSmallCaps()
     {
         var on = !FormatAtSelection().SmallCaps;
-        FormatCharacters("Kapitälchen", (_, props) => props with { SmallCaps = on ? true : null });
+        FormatCharacters(T("Kapitälchen", "Small Caps"), (_, props) => props with { SmallCaps = on ? true : null });
     }
 
     /// <summary>Strg+Umschalt+D: doppelt unterstrichen on or off.</summary>
@@ -192,14 +192,14 @@ public sealed partial class EditingSession
     {
         var paragraph = Document.ParagraphAt(_selection.Start.Block) ?? Paragraph.Empty();
         var on = Resolver.ResolveParagraph(paragraph).SpacingBefore < 11.9;
-        FormatParagraphs("Abstand vor", properties => properties with { SpacingBefore = on ? 12 : 0 });
+        FormatParagraphs(T("Abstand vor", "Spacing Before"), properties => properties with { SpacingBefore = on ? 12 : 0 });
     }
 
     /// <summary>Strg+T / Strg+Umschalt+T: the hanging indent one tab stop more (or less).</summary>
     public void ChangeHangingIndent(int direction)
     {
         var step = Math.Max(1, Document.Settings.DefaultTabStop);
-        Run(direction > 0 ? "Hängender Einzug" : "Hängenden Einzug verkleinern", EditKind.Other, null, () =>
+        Run(direction > 0 ? T("Hängender Einzug", "Hanging Indent") : T("Hängenden Einzug verkleinern", "Decrease Hanging Indent"), EditKind.Other, null, () =>
             FormatSelectedParagraphs(item =>
             {
                 var format = Resolver.ResolveParagraph(item);
@@ -216,5 +216,5 @@ public sealed partial class EditingSession
 
     /// <summary>Strg+Q: the paragraph formats come from the style again (list and section stay).</summary>
     public void ResetParagraphFormatting() =>
-        FormatParagraphs("Absatzformat zurücksetzen", properties => new ParagraphProperties { StyleId = properties.StyleId, Numbering = properties.Numbering, UnknownXml = properties.UnknownXml });
+        FormatParagraphs(T("Absatzformat zurücksetzen", "Reset Paragraph Formatting"), properties => new ParagraphProperties { StyleId = properties.StyleId, Numbering = properties.Numbering, UnknownXml = properties.UnknownXml });
 }

@@ -331,7 +331,7 @@ public static class AccessFunctions
             "h" => date.AddHours(n),
             "n" => date.AddMinutes(n),
             "s" => date.AddSeconds(n),
-            _ => throw new ArgumentException("Ungültiges Intervall: " + interval),
+            _ => throw new ArgumentException(T("Ungültiges Intervall: ", "Invalid interval: ") + interval),
         };
         return result.ToOADate();
     }
@@ -357,7 +357,7 @@ public static class AccessFunctions
             "h" => Floor((second - zero).TotalHours) - Floor((first - zero).TotalHours),
             "n" => Floor((second - zero).TotalMinutes) - Floor((first - zero).TotalMinutes),
             "s" => Floor((second - zero).TotalSeconds) - Floor((first - zero).TotalSeconds),
-            _ => throw new ArgumentException("Ungültiges Intervall: " + interval),
+            _ => throw new ArgumentException(T("Ungültiges Intervall: ", "Invalid interval: ") + interval),
         };
     }
 
@@ -382,7 +382,7 @@ public static class AccessFunctions
             "h" => (long)date.Hour,
             "n" => (long)date.Minute,
             "s" => (long)date.Second,
-            _ => throw new ArgumentException("Ungültiges Intervall: " + interval),
+            _ => throw new ArgumentException(T("Ungültiges Intervall: ", "Invalid interval: ") + interval),
         };
     }
 

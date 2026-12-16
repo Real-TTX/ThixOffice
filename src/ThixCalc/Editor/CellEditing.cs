@@ -129,11 +129,11 @@ internal sealed class CellEditing
                             (_pointed is not null || FormulaTokens.CanInsertReference(ActiveBox.Text, ActiveBox.CaretIndex, Session.Locale));
 
     /// <summary>The status bar's word for the mode: Bereit, Eingeben, Bearbeiten, Zeigen.</summary>
-    public string ModeText => !IsEditing ? "Bereit" : Mode switch
+    public string ModeText => !IsEditing ? T("Bereit", "Ready") : Mode switch
     {
-        EditMode.Enter => "Eingeben",
-        EditMode.Edit => "Bearbeiten",
-        _ => "Zeigen",
+        EditMode.Enter => T("Eingeben", "Enter"),
+        EditMode.Edit => T("Bearbeiten", "Edit"),
+        _ => T("Zeigen", "Point"),
     };
 
     /// <summary>Starts editing the active cell.</summary>
@@ -297,9 +297,9 @@ internal sealed class CellEditing
             return;
         }
 
-        var choice = await QuestionDialog.AskAsync(window, "Ungültige Eingabe", exception.Message,
-            new DialogChoice("Wiederholen", "refresh", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "x", IsCancel: true));
+        var choice = await QuestionDialog.AskAsync(window, T("Ungültige Eingabe", "Invalid entry"), exception.Message,
+            new DialogChoice(T("Wiederholen", "Retry"), "refresh", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
         if (choice != 0)
         {
             Cancel();

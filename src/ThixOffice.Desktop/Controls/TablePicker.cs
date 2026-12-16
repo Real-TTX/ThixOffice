@@ -47,15 +47,15 @@ public sealed class TablePicker : Button
             Children =
             {
                 new MatIcon { Icon = "table", Size = 26, Margin = new Thickness(0, 6, 0, 2), HorizontalAlignment = HorizontalAlignment.Center },
-                new TextBlock { Text = "Tabelle", HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = T("Tabelle", "Table"), HorizontalAlignment = HorizontalAlignment.Center },
                 new MatIcon { Icon = "chevron-down", Size = 12, HorizontalAlignment = HorizontalAlignment.Center },
             },
         };
-        AutomationProperties.SetName(this, "Tabelle");
-        ToolTip.SetTip(this, "Tabelle – fügt eine Tabelle ein: Größe im Raster wählen.");
+        AutomationProperties.SetName(this, T("Tabelle", "Table"));
+        ToolTip.SetTip(this, T("Tabelle – fügt eine Tabelle ein: Größe im Raster wählen.", "Table – inserts a table: choose its size in the grid."));
 
         Grid = BuildGrid();
-        DialogButton = new Button { Content = new IconLabel { Icon = "table", Text = "Tabelle einfügen …" }, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 10, 0, 0) };
+        DialogButton = new Button { Content = new IconLabel { Icon = "table", Text = T("Tabelle einfügen …", "Insert Table …") }, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 10, 0, 0) };
         DialogButton.Click += async (_, _) =>
         {
             _flyout!.Hide();
@@ -106,7 +106,7 @@ public sealed class TablePicker : Button
     private Grid BuildGrid()
     {
         var grid = new Grid { Focusable = true };
-        AutomationProperties.SetName(grid, "Tabellengröße");
+        AutomationProperties.SetName(grid, T("Tabellengröße", "Table size"));
         for (var column = 0; column < GridColumns; column++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(CellSize + 3, GridUnitType.Pixel));
@@ -138,7 +138,7 @@ public sealed class TablePicker : Button
     private void Highlight(int rows, int columns)
     {
         _chosen = (rows, columns);
-        _caption.Text = $"{columns} × {rows} Tabelle";
+        _caption.Text = F("{0} × {1} Tabelle", "{0}x{1} Table", columns, rows);
         for (var row = 0; row < GridRows; row++)
         {
             for (var column = 0; column < GridColumns; column++)

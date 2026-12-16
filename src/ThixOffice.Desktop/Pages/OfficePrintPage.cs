@@ -37,7 +37,7 @@ public interface IPrintSource
     IReadOnlyList<string> Variants => [];
 
     /// <summary>The label of <see cref="Variants"/>' field.</summary>
-    string VariantLabel => "Farbe";
+    string VariantLabel => T("Farbe", "Color");
 
     /// <summary>The chosen variant (index into <see cref="Variants"/>).</summary>
     int Variant
@@ -70,7 +70,7 @@ public class OfficePrintPage : UserControl
     private readonly IReadOnlyList<PrinterInfo> _printers;
     private readonly ComboBox _printer = new() { MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _range = new() { MinWidth = 280, HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly TextBox _custom = new() { Watermark = "z. B. 1-3, 5" };
+    private readonly TextBox _custom = new() { Watermark = T("z. B. 1-3, 5", "e.g. 1-3, 5") };
     private readonly TextBlock _orientation = new();
     private readonly TextBlock _paper = new();
     private readonly Image _preview = new() { Stretch = Stretch.Fill };
@@ -87,27 +87,27 @@ public class OfficePrintPage : UserControl
         _pages = Snapshot();
         _printers = PrintService.GetPrinters();
 
-        var title = new TextBlock { Text = "Drucken" }.Themed("MatText.PageTitle");
-        PrintButton = new Button { Content = new IconLabel { Icon = "print", Text = "Drucken" }, IsDefault = true }.Themed("MatButton.Primary");
-        AutomationProperties.SetName(PrintButton, "Drucken");
+        var title = new TextBlock { Text = T("Drucken", "Print") }.Themed("MatText.PageTitle");
+        PrintButton = new Button { Content = new IconLabel { Icon = "print", Text = T("Drucken", "Print") }, IsDefault = true }.Themed("MatButton.Primary");
+        AutomationProperties.SetName(PrintButton, T("Drucken", "Print"));
         PrintButton.Click += async (_, _) => await PrintAsync();
         Copies = new NumericUpDown { Minimum = 1, Maximum = PrintService.MaxCopies, Value = 1, Increment = 1, FormatString = "0", Width = 120 };
-        AutomationProperties.SetName(Copies, "Exemplare");
+        AutomationProperties.SetName(Copies, T("Exemplare", "Copies"));
         var printRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 16,
-            Children = { PrintButton, Field("Exemplare", Copies, PrintService.CopiesField) },
+            Children = { PrintButton, Field(T("Exemplare", "Copies"), Copies, PrintService.CopiesField) },
         };
 
-        _printer.ItemsSource = _printers.Select(printer => printer.IsDefault ? $"{printer.Name} (Standard)" : printer.Name).ToList();
+        _printer.ItemsSource = _printers.Select(printer => printer.IsDefault ? F("{0} (Standard)", "{0} (Default)", printer.Name) : printer.Name).ToList();
         _printer.SelectedIndex = _printers.Count > 0 ? 0 : -1;
-        AutomationProperties.SetName(_printer, "Drucker");
+        AutomationProperties.SetName(_printer, T("Drucker", "Printer"));
 
-        _range.ItemsSource = new[] { "Alle Seiten drucken", "Aktuelle Seite drucken", "Benutzerdefinierter Druck" };
+        _range.ItemsSource = new[] { T("Alle Seiten drucken", "Print All Pages"), T("Aktuelle Seite drucken", "Print Current Page"), T("Benutzerdefinierter Druck", "Custom Print") };
         _range.SelectedIndex = 0;
-        AutomationProperties.SetName(_range, "Seiten");
-        AutomationProperties.SetName(_custom, "Seitenangabe");
+        AutomationProperties.SetName(_range, T("Seiten", "Pages"));
+        AutomationProperties.SetName(_custom, T("Seitenangabe", "Pages to print"));
         _range.SelectionChanged += (_, _) => OnChoiceChanged();
         _custom.TextChanged += (_, _) =>
         {
@@ -119,7 +119,7 @@ public class OfficePrintPage : UserControl
             OnChoiceChanged();
         };
 
-        var pageSetup = new Button { Content = "Seite einrichten …", IsVisible = source.PageSetup is not null }.Themed("MatButton.Link");
+        var pageSetup = new Button { Content = T("Seite einrichten …", "Page Setup …"), IsVisible = source.PageSetup is not null }.Themed("MatButton.Link");
         pageSetup.Click += async (_, _) =>
         {
             if (_source.PageSetup is { } setup && await setup())
@@ -137,12 +137,12 @@ public class OfficePrintPage : UserControl
             {
                 title,
                 printRow,
-                Field("Drucker", _printer, PrintService.PrinterField),
-                Section("Einstellungen"),
-                Field("Drucken", _scope, null),
+                Field(T("Drucker", "Printer"), _printer, PrintService.PrinterField),
+                Section(T("Einstellungen", "Settings")),
+                Field(T("Drucken", "Print"), _scope, null),
                 Field(source.VariantLabel, _variant, null),
-                Field("Seiten", _range, null),
-                Field("Seitenangabe", _custom, PrintService.PagesField),
+                Field(T("Seiten", "Pages"), _range, null),
+                Field(T("Seitenangabe", "Pages to print"), _custom, PrintService.PagesField),
                 Fact("orientation", _orientation),
                 Fact("file-text", _paper),
                 pageSetup,
@@ -150,8 +150,8 @@ public class OfficePrintPage : UserControl
             },
         };
 
-        var previous = PagingButton("chevron-left", "Vorherige Seite", -1);
-        var next = PagingButton("chevron-right", "Nächste Seite", 1);
+        var previous = PagingButton("chevron-left", T("Vorherige Seite", "Previous page"), -1);
+        var next = PagingButton("chevron-right", T("Nächste Seite", "Next page"), 1);
         PreviousButton = previous;
         NextButton = next;
         var paging = new StackPanel
@@ -181,7 +181,7 @@ public class OfficePrintPage : UserControl
 
         _scope.ItemsSource = source.Scopes;
         _scope.SelectedIndex = source.Scopes.Count > 0 ? Math.Clamp(source.Scope, 0, source.Scopes.Count - 1) : -1;
-        AutomationProperties.SetName(_scope, "Was drucken");
+        AutomationProperties.SetName(_scope, T("Was drucken", "What to print"));
         if (_scope.Parent is Control scopeField)
         {
             scopeField.IsVisible = source.Scopes.Count > 0;
@@ -267,7 +267,7 @@ public class OfficePrintPage : UserControl
         _message.Hide();
         if (_printer.SelectedIndex < 0 || _printer.SelectedIndex >= _printers.Count)
         {
-            ShowError(new BusinessException("Bitte wählen Sie einen Drucker.", PrintService.PrinterField));
+            ShowError(new BusinessException(T("Bitte wählen Sie einen Drucker.", "Please choose a printer."), PrintService.PrinterField));
             return false;
         }
 
@@ -284,7 +284,7 @@ public class OfficePrintPage : UserControl
         }
 
         PrintButton.IsEnabled = false;
-        _message.Show($"Wird an „{job.PrinterName}“ gesendet …", InfoSeverity.Info);
+        _message.Show(F("Wird an „{0}“ gesendet …", "Sending to “{0}” …", job.PrinterName), InfoSeverity.Info);
         try
         {
             await Task.Run(() => PrintService.Print(job));
@@ -321,11 +321,11 @@ public class OfficePrintPage : UserControl
     {
         if (PrintService.IsDisabled)
         {
-            _message.Show("Das Drucken wurde von einem Administrator deaktiviert (Richtlinie DisablePrinting). Als PDF exportieren ist weiterhin möglich.", InfoSeverity.Warning);
+            _message.Show(T("Das Drucken wurde von einem Administrator deaktiviert (Richtlinie DisablePrinting). Als PDF exportieren ist weiterhin möglich.", "Printing was turned off by an administrator (policy DisablePrinting). Exporting as PDF is still possible."), InfoSeverity.Warning);
         }
         else if (_printers.Count == 0)
         {
-            _message.Show("Es ist kein Drucker eingerichtet. Richten Sie einen in den Einstellungen des Systems ein – oder exportieren Sie das Dokument als PDF.", InfoSeverity.Warning);
+            _message.Show(T("Es ist kein Drucker eingerichtet. Richten Sie einen in den Einstellungen des Systems ein – oder exportieren Sie das Dokument als PDF.", "No printer is set up. Set one up in the system settings – or export the document as a PDF."), InfoSeverity.Warning);
         }
 
         PrintButton.IsEnabled = _printers.Count > 0 && !PrintService.IsDisabled;
@@ -361,11 +361,11 @@ public class OfficePrintPage : UserControl
         }
 
         var index = _previewPages[_previewPosition];
-        _pageLabel.Text = $"Seite {_previewPosition + 1} von {_previewPages.Count}";
+        _pageLabel.Text = F("Seite {0} von {1}", "Page {0} of {1}", _previewPosition + 1, _previewPages.Count);
         PreviousButton.IsEnabled = _previewPosition > 0;
         NextButton.IsEnabled = _previewPosition < _previewPages.Count - 1;
         var (width, height) = _pages.SizeOf(index);
-        _orientation.Text = width > height ? "Querformat" : "Hochformat";
+        _orientation.Text = width > height ? T("Querformat", "Landscape") : T("Hochformat", "Portrait");
         _paper.Text = PaperSize.Describe(width, height);
 
         // The page fitted into the preview box, drawn at twice its size on screen (sharp on a Retina display).

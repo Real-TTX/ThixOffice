@@ -91,9 +91,9 @@ internal static class ShowNavigation
             return item;
         }
 
-        menu.Items.Add(Item("Weiter", controller.Next));
-        menu.Items.Add(Item("Zurück", controller.Previous));
-        var goTo = new MenuItem { Header = "Gehe zu Folie" };
+        menu.Items.Add(Item(T("Weiter", "Next"), controller.Next));
+        menu.Items.Add(Item(T("Zurück", "Previous"), controller.Previous));
+        var goTo = new MenuItem { Header = T("Gehe zu Folie", "Go to Slide") };
         foreach (var index in controller.Show.Shown)
         {
             var slide = controller.Presentation.Slides[index];
@@ -105,25 +105,25 @@ internal static class ShowNavigation
         menu.Items.Add(goTo);
         if (actions.AllSlides is { } allSlides)
         {
-            menu.Items.Add(Item("Alle Folien", allSlides));
+            menu.Items.Add(Item(T("Alle Folien", "See All Slides"), allSlides));
         }
 
-        var screen = new MenuItem { Header = "Bildschirm" };
-        screen.Items.Add(Item("Schwarzer Bildschirm", () => controller.ToggleBlank(BlankScreen.Black)));
-        screen.Items.Add(Item("Weißer Bildschirm", () => controller.ToggleBlank(BlankScreen.White)));
+        var screen = new MenuItem { Header = T("Bildschirm", "Screen") };
+        screen.Items.Add(Item(T("Schwarzer Bildschirm", "Black Screen"), () => controller.ToggleBlank(BlankScreen.Black)));
+        screen.Items.Add(Item(T("Weißer Bildschirm", "White Screen"), () => controller.ToggleBlank(BlankScreen.White)));
         menu.Items.Add(screen);
         if (actions.TogglePresenter is { } togglePresenter)
         {
-            menu.Items.Add(Item(actions.PresenterShown ? "Referentenansicht ausblenden" : "Referentenansicht anzeigen", togglePresenter));
+            menu.Items.Add(Item(actions.PresenterShown ? T("Referentenansicht ausblenden", "Hide Presenter View") : T("Referentenansicht anzeigen", "Show Presenter View"), togglePresenter));
         }
 
         if (actions.SwapDisplays is { } swap)
         {
-            menu.Items.Add(Item("Anzeige tauschen", swap));
+            menu.Items.Add(Item(T("Anzeige tauschen", "Swap Displays"), swap));
         }
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Präsentation beenden", controller.End));
+        menu.Items.Add(Item(T("Präsentation beenden", "End Show"), controller.End));
         return menu;
     }
 }

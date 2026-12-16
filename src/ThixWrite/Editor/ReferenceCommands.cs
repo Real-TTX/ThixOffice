@@ -8,12 +8,12 @@ namespace ThixWrite.Editor;
 public static class ReferenceCommands
 {
     /// <summary>The entries of "Nächste Fußnote": (id suffix, label, kind, forward).</summary>
-    public static IReadOnlyList<(string Id, string Label, NoteKind Kind, bool Forward)> NoteSteps { get; } =
+    public static IReadOnlyList<(string Id, string Label, NoteKind Kind, bool Forward)> NoteSteps =>
     [
-        ("footnote.next", "Nächste Fußnote", NoteKind.Footnote, true),
-        ("footnote.previous", "Vorherige Fußnote", NoteKind.Footnote, false),
-        ("endnote.next", "Nächste Endnote", NoteKind.Endnote, true),
-        ("endnote.previous", "Vorherige Endnote", NoteKind.Endnote, false),
+        ("footnote.next", T("Nächste Fußnote", "Next Footnote"), NoteKind.Footnote, true),
+        ("footnote.previous", T("Vorherige Fußnote", "Previous Footnote"), NoteKind.Footnote, false),
+        ("endnote.next", T("Nächste Endnote", "Next Endnote"), NoteKind.Endnote, true),
+        ("endnote.previous", T("Vorherige Endnote", "Previous Endnote"), NoteKind.Endnote, false),
     ];
 
     public static void Add(OfficeWindow window)
@@ -24,50 +24,50 @@ public static class ReferenceCommands
 
         var commands = window.Commands;
         bool HasToc() => Editor()?.Document.Session.FindTableOfContents() is not null;
-        commands.Add(new OfficeCommand(WriteCommandIds.Toc, "Inhaltsverzeichnis", () => InsertToc(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.Toc, T("Inhaltsverzeichnis", "Table of Contents"), () => InsertToc(Editor()))
         {
             Icon = "toc", CanExecute = InBody,
-            Description = "Fügt ein Inhaltsverzeichnis aus den Überschriften ein – mit Seitenzahlen und Links zu den Überschriften.",
-            Keywords = ["inhaltsverzeichnis", "verzeichnis", "inhalt", "toc", "gliederung"],
+            Description = T("Fügt ein Inhaltsverzeichnis aus den Überschriften ein – mit Seitenzahlen und Links zu den Überschriften.", "Inserts a table of contents from the headings – with page numbers and links to the headings."),
+            Keywords = IsGerman ? ["inhaltsverzeichnis", "verzeichnis", "inhalt", "toc", "gliederung"] : ["table of contents", "contents", "toc", "outline"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.TocInsert, "Automatisches Verzeichnis", () => InsertToc(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.TocInsert, T("Automatisches Verzeichnis", "Automatic Table"), () => InsertToc(Editor()))
         {
             Icon = "toc", CanExecute = InBody, IsSearchable = false,
-            Description = "Überschrift „Inhalt“ und die Überschriften 1 bis 3 mit Seitenzahlen.",
+            Description = T("Überschrift „Inhalt“ und die Überschriften 1 bis 3 mit Seitenzahlen.", "The heading “Contents” and headings 1 to 3 with page numbers."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.TocRemove, "Inhaltsverzeichnis entfernen", () => Editor()?.Document.Session.RemoveTableOfContents())
+        commands.Add(new OfficeCommand(WriteCommandIds.TocRemove, T("Inhaltsverzeichnis entfernen", "Remove Table of Contents"), () => Editor()?.Document.Session.RemoveTableOfContents())
         {
             Icon = "trash", CanExecute = HasToc, IsSearchable = false,
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.TocUpdate, "Tabelle aktualisieren", () => Editor()?.Document.Session.UpdateTableOfContents())
+        commands.Add(new OfficeCommand(WriteCommandIds.TocUpdate, T("Tabelle aktualisieren", "Update Table"), () => Editor()?.Document.Session.UpdateTableOfContents())
         {
             Icon = "refresh", CanExecute = HasToc,
-            Description = "Aktualisiert das Inhaltsverzeichnis – neue Überschriften und Seitenzahlen.",
-            Keywords = ["inhaltsverzeichnis aktualisieren", "verzeichnis aktualisieren", "seitenzahlen", "toc"],
+            Description = T("Aktualisiert das Inhaltsverzeichnis – neue Überschriften und Seitenzahlen.", "Updates the table of contents – new headings and page numbers."),
+            Keywords = IsGerman ? ["inhaltsverzeichnis aktualisieren", "verzeichnis aktualisieren", "seitenzahlen", "toc"] : ["update table of contents", "update table", "page numbers", "toc"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.NavigationPane, "Navigationsbereich", () => ToggleNavigation(Editor()))
+        commands.Add(new OfficeCommand(WriteCommandIds.NavigationPane, T("Navigationsbereich", "Navigation Pane"), () => ToggleNavigation(Editor()))
         {
             Icon = "sidebar", CanExecute = () => Editor() is not null, IsChecked = () => Editor()?.ShowNavigation == true,
-            Description = "Zeigt die Überschriften des Dokuments links – ein Klick springt hin.",
-            Keywords = ["navigation", "navigationsbereich", "überschriften", "gliederung", "springen"],
+            Description = T("Zeigt die Überschriften des Dokuments links – ein Klick springt hin.", "Shows the headings of the document on the left – a click jumps there."),
+            Keywords = IsGerman ? ["navigation", "navigationsbereich", "überschriften", "gliederung", "springen"] : ["navigation", "navigation pane", "headings", "outline", "jump"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.InsertFootnote, "Fußnote einfügen", () => Editor()?.InsertNote(NoteKind.Footnote))
+        commands.Add(new OfficeCommand(WriteCommandIds.InsertFootnote, T("Fußnote einfügen", "Insert Footnote"), () => Editor()?.InsertNote(NoteKind.Footnote))
         {
             Icon = "footnote", Shortcut = "Ctrl+Alt+F", MacShortcut = "Ctrl+Alt+Shift+F", CanExecute = InBody,
-            Description = "Fügt an der Einfügemarke eine Fußnote ein – ihr Text steht unten auf der Seite.",
-            Keywords = ["fußnote", "anmerkung", "quelle", "fussnote", "footnote"],
+            Description = T("Fügt an der Einfügemarke eine Fußnote ein – ihr Text steht unten auf der Seite.", "Inserts a footnote at the insertion point – its text is at the bottom of the page."),
+            Keywords = IsGerman ? ["fußnote", "anmerkung", "quelle", "fussnote", "footnote"] : ["footnote", "note", "source", "citation"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.InsertEndnote, "Endnote einfügen", () => Editor()?.InsertNote(NoteKind.Endnote))
+        commands.Add(new OfficeCommand(WriteCommandIds.InsertEndnote, T("Endnote einfügen", "Insert Endnote"), () => Editor()?.InsertNote(NoteKind.Endnote))
         {
             Icon = "list-ordered", Shortcut = "Ctrl+Alt+D", MacShortcut = "Ctrl+Alt+E", CanExecute = InBody,
-            Description = "Fügt an der Einfügemarke eine Endnote ein – ihr Text steht am Ende des Dokuments.",
-            Keywords = ["endnote", "anmerkung", "quelle", "literatur"],
+            Description = T("Fügt an der Einfügemarke eine Endnote ein – ihr Text steht am Ende des Dokuments.", "Inserts an endnote at the insertion point – its text is at the end of the document."),
+            Keywords = IsGerman ? ["endnote", "anmerkung", "quelle", "literatur"] : ["endnote", "note", "source", "bibliography"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.NextFootnote, "Nächste Fußnote", () => Step(Editor(), NoteKind.Footnote, true))
+        commands.Add(new OfficeCommand(WriteCommandIds.NextFootnote, T("Nächste Fußnote", "Next Footnote"), () => Step(Editor(), NoteKind.Footnote, true))
         {
             Icon = "arrow-down", CanExecute = HasNotes,
-            Description = "Springt zur nächsten (oder vorherigen) Fuß- oder Endnote im Text.",
-            Keywords = ["nächste fußnote", "vorherige fußnote", "endnote", "springen"],
+            Description = T("Springt zur nächsten (oder vorherigen) Fuß- oder Endnote im Text.", "Goes to the next (or previous) footnote or endnote in the text."),
+            Keywords = IsGerman ? ["nächste fußnote", "vorherige fußnote", "endnote", "springen"] : ["next footnote", "previous footnote", "endnote", "jump"],
         });
         foreach (var (id, label, kind, forward) in NoteSteps)
         {

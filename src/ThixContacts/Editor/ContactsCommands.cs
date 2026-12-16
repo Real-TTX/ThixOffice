@@ -29,7 +29,7 @@ public static class ContactsCommands
         editor.UpdateStatus(window.StatusBar);
         if (report.Conflicts > 0)
         {
-            window.ShowMessage($"Synchronisiert. {report.Conflicts} Kontakte wurden inzwischen auf einem anderen Gerät geändert – die neuere Fassung gilt.", InfoSeverity.Info, isClosable: true);
+            window.ShowMessage(F("Synchronisiert. {0} Kontakte wurden inzwischen auf einem anderen Gerät geändert – die neuere Fassung gilt.", "Synced. {0} contacts were changed on another device meanwhile – the newer version applies.", report.Conflicts), InfoSeverity.Info, isClosable: true);
         }
     }
 }

@@ -68,14 +68,14 @@ public sealed class FormulaParser
         SkipSpaces();
         if (AtEnd)
         {
-            throw Error("Die Formel ist leer.");
+            throw Error(T("Die Formel ist leer.", "The formula is empty."));
         }
 
         var node = ParseExpression();
         SkipSpaces();
         if (!AtEnd)
         {
-            throw Error(Peek() == ')' ? "Zu viele schließende Klammern." : $"Unerwartetes Zeichen „{Peek()}“.");
+            throw Error(Peek() == ')' ? T("Zu viele schließende Klammern.", "Too many closing parentheses.") : F("Unerwartetes Zeichen „{0}“.", "Unexpected character “{0}”.", Peek()));
         }
 
         return node;
@@ -85,7 +85,7 @@ public sealed class FormulaParser
 
     private char Peek(int offset = 0) => _position + offset < _text.Length ? _text[_position + offset] : '\0';
 
-    private FormulaParseException Error(string message) => new($"Diese Formel enthält einen Fehler: {message}", _position);
+    private FormulaParseException Error(string message) => new(F("Diese Formel enthält einen Fehler: {0}", "There's a problem with this formula: {0}", message), _position);
 
     private void SkipSpaces()
     {
@@ -329,7 +329,7 @@ public sealed class FormulaParser
         SkipSpaces();
         if (AtEnd)
         {
-            throw Error("Ein Operand fehlt.");
+            throw Error(T("Ein Operand fehlt.", "An operand is missing."));
         }
 
         var character = Peek();
@@ -367,7 +367,7 @@ public sealed class FormulaParser
             return ParseIdentifierOrReference();
         }
 
-        throw Error($"Unerwartetes Zeichen „{character}“.");
+        throw Error(F("Unerwartetes Zeichen „{0}“.", "Unexpected character “{0}”.", character));
     }
 
     private FormulaNode ParseParentheses()
@@ -384,7 +384,7 @@ public sealed class FormulaParser
 
         if (Peek() != ')')
         {
-            throw Error("Eine schließende Klammer fehlt.");
+            throw Error(T("Eine schließende Klammer fehlt.", "A closing parenthesis is missing."));
         }
 
         _position++;
@@ -399,7 +399,7 @@ public sealed class FormulaParser
         {
             if (AtEnd)
             {
-                throw Error("Ein Anführungszeichen fehlt.");
+                throw Error(T("Ein Anführungszeichen fehlt.", "A quotation mark is missing."));
             }
 
             var character = _text[_position++];
@@ -456,7 +456,7 @@ public sealed class FormulaParser
         if (!double.TryParse(builder.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || double.IsInfinity(value))
         {
             _position = start;
-            throw Error("Die Zahl ist ungültig.");
+            throw Error(T("Die Zahl ist ungültig.", "The number isn't valid."));
         }
 
         return value;
@@ -464,7 +464,7 @@ public sealed class FormulaParser
 
     private FormulaNode ParseErrorLiteral(SheetReference? sheet)
     {
-        var match = _locale.MatchError(_text, _position) ?? throw Error("Unbekannter Fehlerwert.");
+        var match = _locale.MatchError(_text, _position) ?? throw Error(T("Unbekannter Fehlerwert.", "Unknown error value."));
         _position += match.Length;
         if (match.Error == CellError.Reference)
         {
@@ -503,13 +503,13 @@ public sealed class FormulaParser
                 continue;
             }
 
-            throw Error("Die Matrixkonstante ist ungültig.");
+            throw Error(T("Die Matrixkonstante ist ungültig.", "The array constant isn't valid."));
         }
 
         var columns = rows[0].Count;
         if (rows.Any(row => row.Count != columns))
         {
-            throw Error("Alle Zeilen einer Matrixkonstante müssen gleich lang sein.");
+            throw Error(T("Alle Zeilen einer Matrixkonstante müssen gleich lang sein.", "All rows of an array constant must have the same length."));
         }
 
         return new ArrayNode(rows.Count, columns, rows.SelectMany(row => row).ToImmutableArray());
@@ -525,7 +525,7 @@ public sealed class FormulaParser
 
         if (character == '#')
         {
-            var match = _locale.MatchError(_text, _position) ?? throw Error("Unbekannter Fehlerwert.");
+            var match = _locale.MatchError(_text, _position) ?? throw Error(T("Unbekannter Fehlerwert.", "Unknown error value."));
             _position += match.Length;
             return CellValue.FromError(match.Error);
         }
@@ -561,7 +561,7 @@ public sealed class FormulaParser
         }
 
         _position = start;
-        throw Error("Matrixkonstanten dürfen nur Zahlen, Texte, Wahrheitswerte und Fehlerwerte enthalten.");
+        throw Error(T("Matrixkonstanten dürfen nur Zahlen, Texte, Wahrheitswerte und Fehlerwerte enthalten.", "Array constants can only contain numbers, text, logical values and error values."));
     }
 
     private bool IsTrue(string word) =>
@@ -583,7 +583,7 @@ public sealed class FormulaParser
         var name = ReadName();
         if (name.Length == 0)
         {
-            throw Error($"Unerwartetes Zeichen „{Peek()}“.");
+            throw Error(F("Unerwartetes Zeichen „{0}“.", "Unexpected character “{0}”.", Peek()));
         }
 
         // A 3D span: Tabelle1:Tabelle3!A1
@@ -630,7 +630,7 @@ public sealed class FormulaParser
         if (name.Contains('$') || name.Length == 0)
         {
             _position = start;
-            throw Error("Ungültiger Bezug.");
+            throw Error(T("Ungültiger Bezug.", "Invalid reference."));
         }
 
         var plain = StripPrefix(StripPrefix(name, "_xlpm."), "_xleta.");
@@ -669,7 +669,7 @@ public sealed class FormulaParser
         {
             if (AtEnd)
             {
-                throw Error("Ein Apostroph fehlt.");
+                throw Error(T("Ein Apostroph fehlt.", "An apostrophe is missing."));
             }
 
             var character = _text[_position++];
@@ -690,7 +690,7 @@ public sealed class FormulaParser
 
         if (Peek() != '!')
         {
-            throw Error("Nach dem Blattnamen fehlt „!“.");
+            throw Error(T("Nach dem Blattnamen fehlt „!“.", "“!” is missing after the sheet name."));
         }
 
         _position++;
@@ -728,7 +728,7 @@ public sealed class FormulaParser
         _position = save;
         if (start == _position)
         {
-            throw Error("Ungültiger Bezug.");
+            throw Error(T("Ungültiger Bezug.", "Invalid reference."));
         }
 
         return new StructuredReferenceNode(null, StructuredSpecifiers.ToCanonical(bracket));
@@ -774,7 +774,7 @@ public sealed class FormulaParser
             }
         }
 
-        throw Error("Eine schließende eckige Klammer fehlt.");
+        throw Error(T("Eine schließende eckige Klammer fehlt.", "A closing bracket is missing."));
     }
 
     private SheetReference ResolveSheets(string first, string last)
@@ -805,7 +805,7 @@ public sealed class FormulaParser
         var name = ReadName();
         if (name.Length == 0)
         {
-            throw Error("Nach dem Blattnamen fehlt ein Bezug.");
+            throw Error(T("Nach dem Blattnamen fehlt ein Bezug.", "A reference is missing after the sheet name."));
         }
 
         if (sheet.IsMissing)
@@ -1118,7 +1118,7 @@ public sealed class FormulaParser
                 return arguments.ToImmutable();
             }
 
-            throw Error(AtEnd ? "Eine schließende Klammer fehlt." : $"Unerwartetes Zeichen „{Peek()}“ in der Argumentliste.");
+            throw Error(AtEnd ? T("Eine schließende Klammer fehlt.", "A closing parenthesis is missing.") : F("Unerwartetes Zeichen „{0}“ in der Argumentliste.", "Unexpected character “{0}” in the argument list.", Peek()));
         }
     }
 

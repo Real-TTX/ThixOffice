@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -44,10 +43,8 @@ public sealed partial class MailEditor : OfficeEditor
     public const string CountItem = "mail.count";
     public const string SyncItem = "mail.sync";
 
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-
     /// <summary>The filters in the order of <see cref="ListFilter"/>.</summary>
-    private static readonly string[] FilterNames = ["Alle", "Ungelesen", "Gekennzeichnet", "Mit Anlagen"];
+    private static string[] FilterNames => [T("Alle", "All"), T("Ungelesen", "Unread"), T("Gekennzeichnet", "Flagged"), T("Mit Anlagen", "Has attachments")];
 
     private readonly OfficeWindow _window;
     private readonly Grid _root = new();
@@ -89,9 +86,9 @@ public sealed partial class MailEditor : OfficeEditor
         _window.StatusBar.View.ShowZoom = false;
 
         // the navigation bar: E-Mail, Kalender, Personen (Strg+1/2/3 like Outlook)
-        MailNavButton = NavButton("mail", "E-Mail", "Ctrl+1", MailArea.Mail, new Thickness(4, 8, 4, 2));
-        var calendar = NavButton("calendar", "Kalender", "Ctrl+2", MailArea.Calendar, new Thickness(4, 2));
-        var people = NavButton("users", "Personen", "Ctrl+3", MailArea.People, new Thickness(4, 2));
+        MailNavButton = NavButton("mail", T("E-Mail", "Mail"), "Ctrl+1", MailArea.Mail, new Thickness(4, 8, 4, 2));
+        var calendar = NavButton("calendar", T("Kalender", "Calendar"), "Ctrl+2", MailArea.Calendar, new Thickness(4, 2));
+        var people = NavButton("users", T("Personen", "People"), "Ctrl+3", MailArea.People, new Thickness(4, 2));
         NavigationButtons = [MailNavButton, calendar, people];
         _rail.Child = new StackPanel { Children = { MailNavButton, calendar, people } };
         _rail.Width = 72; // room for the names under the icons
@@ -101,7 +98,7 @@ public sealed partial class MailEditor : OfficeEditor
 
         // the folder pane
         Folders = new ListBox { SelectionMode = SelectionMode.Single, ItemTemplate = new FuncDataTemplate<FolderNode>((node, _) => node is null ? new TextBlock() : new FolderRow(node), supportsRecycling: false) };
-        AutomationProperties.SetName(Folders, "Ordner");
+        AutomationProperties.SetName(Folders, T("Ordner", "Folders"));
         Folders.SelectionChanged += (_, _) => OnFolderChosen();
         Folders.ContextMenu = OfficeCommandMenu.Create(window, [MailCommandIds.NewFolder, MailCommandIds.RenameFolder, null, MailCommandIds.MarkAllRead, MailCommandIds.EmptyFolder, null, MailCommandIds.DeleteFolder]);
         _folderPane.Child = Folders;
@@ -118,11 +115,11 @@ public sealed partial class MailEditor : OfficeEditor
             _searchDelay.Stop();
             QueueRefresh();
         };
-        ScopeChoice = PlainChoice(["Aktueller Ordner", "Alle Ordner"], "Suchbereich");
+        ScopeChoice = PlainChoice([T("Aktueller Ordner", "Current folder"), T("Alle Ordner", "All folders")], T("Suchbereich", "Search scope"));
         ScopeChoice.SelectionChanged += (_, _) => QueueRefresh();
         ClearSearchButton = new Button { Content = new MatIcon { Icon = "x", Size = 14 }, Padding = new Thickness(6), IsVisible = false, VerticalAlignment = VerticalAlignment.Center }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(ClearSearchButton, "Suche schließen");
-        ToolTip.SetTip(ClearSearchButton, "Suche schließen");
+        AutomationProperties.SetName(ClearSearchButton, T("Suche schließen", "Close search"));
+        ToolTip.SetTip(ClearSearchButton, T("Suche schließen", "Close search"));
         ClearSearchButton.Click += (_, _) =>
         {
             SearchBox.Text = "";
@@ -132,8 +129,8 @@ public sealed partial class MailEditor : OfficeEditor
         scopeLine.Use(Border.BackgroundProperty, "Mat.Border");
         _mailSearch = new ContentSearch
         {
-            Placeholder = "Suchen",
-            Tip = Ui.Tooltip("E-Mail durchsuchen, auch Befehle", OperatingSystem.IsMacOS() ? "Ctrl+Alt+F" : "Ctrl+E"),
+            Placeholder = T("Suchen", "Search"),
+            Tip = Ui.Tooltip(T("E-Mail durchsuchen, auch Befehle", "Search mail, also commands"), OperatingSystem.IsMacOS() ? "Ctrl+Alt+F" : "Ctrl+E"),
             Accessory = new StackPanel { Orientation = Orientation.Horizontal, Children = { ClearSearchButton, scopeLine, ScopeChoice } },
             Search = text =>
             {
@@ -164,20 +161,20 @@ public sealed partial class MailEditor : OfficeEditor
 
         // the filter: "Alle" and "Ungelesen" as Outlook's views over the list, every filter in the menu of the funnel
         FilterChoice = new ComboBox { ItemsSource = FilterNames, SelectedIndex = 0 };
-        AutomationProperties.SetName(FilterChoice, "Filter");
+        AutomationProperties.SetName(FilterChoice, T("Filter", "Filter"));
         FilterChoice.SelectionChanged += (_, _) =>
         {
             ShowFilter();
             QueueRefresh();
         };
-        AllViewButton = ViewButton("Alle", ListFilter.All);
-        UnreadViewButton = ViewButton("Ungelesen", ListFilter.Unread);
+        AllViewButton = ViewButton(T("Alle", "All"), ListFilter.All);
+        UnreadViewButton = ViewButton(T("Ungelesen", "Unread"), ListFilter.Unread);
         FilterButton = new Button { Content = new MatIcon { Icon = "filter", Size = 16 }, Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Center }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(FilterButton, "Filter");
-        ToolTip.SetTip(FilterButton, "Filter: Alle, Ungelesen, Gekennzeichnet, Mit Anlagen");
+        AutomationProperties.SetName(FilterButton, T("Filter", "Filter"));
+        ToolTip.SetTip(FilterButton, T("Filter: Alle, Ungelesen, Gekennzeichnet, Mit Anlagen", "Filter: All, Unread, Flagged, Has attachments"));
         FilterButton.Click += (_, _) => FilterMenu().ShowAt(FilterButton);
 
-        SortChoice = PlainChoice(["Nach Datum", "Nach Absender", "Nach Betreff", "Nach Größe"], "Sortieren nach");
+        SortChoice = PlainChoice([T("Nach Datum", "By Date"), T("Nach Absender", "By From"), T("Nach Betreff", "By Subject"), T("Nach Größe", "By Size")], T("Sortieren nach", "Sort by"));
         SortChoice.SelectionChanged += (_, _) =>
         {
             _sortDescending = (ListSort)Math.Max(0, SortChoice.SelectedIndex) is ListSort.Date or ListSort.Size;
@@ -203,7 +200,7 @@ public sealed partial class MailEditor : OfficeEditor
         toolbarLine.Use(Border.BackgroundProperty, "Mat.Border");
 
         List = new ListBox { SelectionMode = SelectionMode.Multiple, ItemTemplate = new FuncDataTemplate<ListRow>((_, _) => new MessageRow(this)) };
-        AutomationProperties.SetName(List, "Nachrichten");
+        AutomationProperties.SetName(List, T("Nachrichten", "Messages"));
         List.SelectionChanged += (_, _) => OnSelectionChanged();
         List.DoubleTapped += async (_, _) => await RunAsync(MailCommandIds.OpenMessage);
         List.AddHandler(InputElement.KeyDownEvent, OnListKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -214,7 +211,7 @@ public sealed partial class MailEditor : OfficeEditor
             null, MailCommandIds.Move, MailCommandIds.Archive, MailCommandIds.Delete, null, MailCommandIds.AddSenderToContacts, MailCommandIds.SaveAs, MailCommandIds.Print,
         ]);
 
-        _emptyAction = new Button { Content = new IconLabel { Icon = "plus", Text = "Konto hinzufügen" } }.Themed("MatButton.Primary");
+        _emptyAction = new Button { Content = new IconLabel { Icon = "plus", Text = T("Konto hinzufügen", "Add account") } }.Themed("MatButton.Primary");
         _emptyAction.Click += async (_, _) => await RunAsync(MailCommandIds.AddAccount);
         _emptyTitle.Themed("MatText.SectionTitle");
         _emptyText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -444,12 +441,12 @@ public sealed partial class MailEditor : OfficeEditor
         _sentFolders.Clear();
         if (accounts.Count > 0)
         {
-            nodes.Add(new FolderNode(FolderNodeKind.FavoritesHeading, "Favoriten", "star", 0, 0));
+            nodes.Add(new FolderNode(FolderNodeKind.FavoritesHeading, T("Favoriten", "Favorites"), "star", 0, 0));
             var inboxes = accounts.Select(a => store.FolderByRole(a.Id, FolderRole.Inbox)).Where(f => f is not null).Select(f => f!).ToList();
-            nodes.Add(new FolderNode(FolderNodeKind.Unified, accounts.Count > 1 ? "Alle Posteingänge" : "Posteingang", "download", inboxes.Sum(f => f.Unread), 1));
+            nodes.Add(new FolderNode(FolderNodeKind.Unified, accounts.Count > 1 ? T("Alle Posteingänge", "All Inboxes") : T("Posteingang", "Inbox"), "download", inboxes.Sum(f => f.Unread), 1));
             var searched = SearchFolders(store);
-            nodes.Add(new FolderNode(FolderNodeKind.SearchUnread, "Ungelesene E-Mail", "mail", store.Folders().Where(f => searched.Contains(f.Id)).Sum(f => f.Unread), 1));
-            nodes.Add(new FolderNode(FolderNodeKind.SearchFlagged, "Zur Nachverfolgung", "pin", store.List(new MessageQuery([.. searched], ListFilter.Flagged)).Count, 1));
+            nodes.Add(new FolderNode(FolderNodeKind.SearchUnread, T("Ungelesene E-Mail", "Unread Mail"), "mail", store.Folders().Where(f => searched.Contains(f.Id)).Sum(f => f.Unread), 1));
+            nodes.Add(new FolderNode(FolderNodeKind.SearchFlagged, T("Zur Nachverfolgung", "For Follow Up"), "pin", store.List(new MessageQuery([.. searched], ListFilter.Flagged)).Count, 1));
         }
 
         foreach (var account in accounts)
@@ -458,9 +455,9 @@ public sealed partial class MailEditor : OfficeEditor
             var state = status.Phase switch
             {
                 SyncPhase.Offline or SyncPhase.WorkingOffline => "offline",
-                SyncPhase.SignInFailed => account.UsesOAuth ? "Anmelden?" : "Kennwort?",
-                SyncPhase.CertificateProblem => "Zertifikat?",
-                SyncPhase.NeedsConfirmation => "Prüfen?",
+                SyncPhase.SignInFailed => account.UsesOAuth ? T("Anmelden?", "Sign in?") : T("Kennwort?", "Password?"),
+                SyncPhase.CertificateProblem => T("Zertifikat?", "Certificate?"),
+                SyncPhase.NeedsConfirmation => T("Prüfen?", "Check?"),
                 _ => null,
             };
             nodes.Add(new FolderNode(FolderNodeKind.Account, account.DisplayName, "user-circle", 0, 0, AccountId: account.Id, State: state));
@@ -750,10 +747,10 @@ public sealed partial class MailEditor : OfficeEditor
         var searching = _searchText.Length > 0;
         _emptyList.IsVisible = _rows.Count == 0;
         _emptyAction.IsVisible = noAccounts;
-        _emptyTitle.Text = noAccounts ? "Noch kein E-Mail-Konto" : searching ? "Keine Treffer" : "Hier ist nichts";
+        _emptyTitle.Text = noAccounts ? T("Noch kein E-Mail-Konto", "No email account yet") : searching ? T("Keine Treffer", "No results") : T("Hier ist nichts", "Nothing here");
         _emptyText.Text = noAccounts
-            ? "Fügen Sie Ihr E-Mail-Konto hinzu – ThixMail findet die Einstellungen meist selbst."
-            : searching ? "Versuchen Sie andere Wörter oder suchen Sie in allen Ordnern." : "Dieser Ordner ist leer.";
+            ? T("Fügen Sie Ihr E-Mail-Konto hinzu – ThixMail findet die Einstellungen meist selbst.", "Add your email account – ThixMail usually finds the settings by itself.")
+            : searching ? T("Versuchen Sie andere Wörter oder suchen Sie in allen Ordnern.", "Try other words or search all folders.") : T("Dieser Ordner ist leer.", "This folder is empty.");
     }
 
     private void OnSelectionChanged()
@@ -777,7 +774,7 @@ public sealed partial class MailEditor : OfficeEditor
         if (current is null)
         {
             var count = List.SelectedItems?.OfType<ListRow>().Count(r => r.IsMessage) ?? 0;
-            Reader.ShowNothing(count > 1 ? $"{count} Elemente ausgewählt" : "Wählen Sie ein Element aus, um es zu lesen.");
+            Reader.ShowNothing(count > 1 ? F("{0} Elemente ausgewählt", "{0} items selected", count) : T("Wählen Sie ein Element aus, um es zu lesen.", "Select an item to read it."));
             return;
         }
 
@@ -794,7 +791,7 @@ public sealed partial class MailEditor : OfficeEditor
 
         var reading = new CancellationTokenSource();
         _reading = reading;
-        Reader.ShowHeader(header, "Die Nachricht wird geladen …");
+        Reader.ShowHeader(header, T("Die Nachricht wird geladen …", "Loading the message …"));
         byte[]? raw;
         try
         {
@@ -804,7 +801,7 @@ public sealed partial class MailEditor : OfficeEditor
         {
             if (!reading.IsCancellationRequested)
             {
-                Reader.ShowHeader(header, "Die Nachricht kann gerade nicht geladen werden – der Mailserver ist nicht erreichbar.");
+                Reader.ShowHeader(header, T("Die Nachricht kann gerade nicht geladen werden – der Mailserver ist nicht erreichbar.", "The message can’t be loaded right now – the mail server can’t be reached."));
             }
 
             return;
@@ -817,7 +814,7 @@ public sealed partial class MailEditor : OfficeEditor
 
         if (raw is null)
         {
-            Reader.ShowHeader(header, Document.IsWorkingOffline ? "Offline: der Text dieser Nachricht ist noch nicht auf diesem Computer." : "Diese Nachricht gibt es auf dem Server nicht mehr.");
+            Reader.ShowHeader(header, Document.IsWorkingOffline ? T("Offline: der Text dieser Nachricht ist noch nicht auf diesem Computer.", "Offline: the text of this message isn’t on this computer yet.") : T("Diese Nachricht gibt es auf dem Server nicht mehr.", "This message no longer exists on the server."));
             return;
         }
 
@@ -889,7 +886,7 @@ public sealed partial class MailEditor : OfficeEditor
     {
         if (MailHtml.DescribeLink(address) is not { } target)
         {
-            _window.ShowMessage("Dieser Link wird aus Sicherheitsgründen nicht geöffnet (nur Web- und E-Mail-Adressen).", InfoSeverity.Warning, isClosable: true);
+            _window.ShowMessage(T("Dieser Link wird aus Sicherheitsgründen nicht geöffnet (nur Web- und E-Mail-Adressen).", "For security reasons this link isn’t opened (only web and email addresses)."), InfoSeverity.Warning, isClosable: true);
             return;
         }
 
@@ -899,7 +896,7 @@ public sealed partial class MailEditor : OfficeEditor
             return;
         }
 
-        if (await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, "Link öffnen?", $"Der Link führt zu:\n{target}\n\nÖffnen Sie ihn nur, wenn Sie dem Absender vertrauen.", "Öffnen"))
+        if (await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, T("Link öffnen?", "Open link?"), F("Der Link führt zu:\n{0}\n\nÖffnen Sie ihn nur, wenn Sie dem Absender vertrauen.", "The link leads to:\n{0}\n\nOpen it only if you trust the sender.", target), T("Öffnen", "Open")))
         {
             LinkService.Open(address, Ui.OpenExternal);
         }
@@ -911,20 +908,20 @@ public sealed partial class MailEditor : OfficeEditor
         {
             if (!open)
             {
-                var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(_window, MailReader.Sanitize(attachment.FileName), SettingsService.SaveFolder, "Anlage", Path.GetExtension(attachment.FileName));
+                var target = await OfficeApplication.FileDialogs.PickExportTargetAsync(_window, MailReader.Sanitize(attachment.FileName), SettingsService.SaveFolder, T("Anlage", "Attachment"), Path.GetExtension(attachment.FileName));
                 if (target is not null)
                 {
                     EmlFiles.Save(target, attachment.Content);
-                    _window.ShowMessage($"„{Path.GetFileName(target)}“ wurde gespeichert.", InfoSeverity.Success, isClosable: true);
+                    _window.ShowMessage(F("„{0}“ wurde gespeichert.", "“{0}” was saved.", Path.GetFileName(target)), InfoSeverity.Success, isClosable: true);
                 }
 
                 return;
             }
 
             if (AttachmentSafety.IsExecutable(attachment.FileName)
-                && !await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, "Anlage öffnen?",
-                    $"„{attachment.FileName}“ kann ein Programm oder Makros starten und Ihren Computer schädigen. Öffnen Sie die Datei nur, wenn Sie sie erwartet haben und dem Absender vertrauen.",
-                    "Trotzdem öffnen", isDestructive: true))
+                && !await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, T("Anlage öffnen?", "Open attachment?"),
+                    F("„{0}“ kann ein Programm oder Makros starten und Ihren Computer schädigen. Öffnen Sie die Datei nur, wenn Sie sie erwartet haben und dem Absender vertrauen.", "“{0}” can start a program or macros and harm your computer. Open the file only if you expected it and trust the sender.", attachment.FileName),
+                    T("Trotzdem öffnen", "Open anyway"), isDestructive: true))
             {
                 return;
             }
@@ -953,7 +950,7 @@ public sealed partial class MailEditor : OfficeEditor
         try
         {
             var paths = EmlFiles.SaveAll(folder, mail.Attachments);
-            _window.ShowMessage($"{paths.Count} Anlagen wurden in „{folder}“ gespeichert.", InfoSeverity.Success, isClosable: true);
+            _window.ShowMessage(F("{0} Anlagen wurden in „{1}“ gespeichert.", "{0} attachments were saved in “{1}”.", paths.Count, folder), InfoSeverity.Success, isClosable: true);
         }
         catch (BusinessException exception)
         {
@@ -1074,9 +1071,9 @@ public sealed partial class MailEditor : OfficeEditor
         }
 
         var account = Document.Accounts.Account(target!.AccountId)?.DisplayName ?? "";
-        if (!await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, "In ein anderes Konto verschieben?",
-                $"Die Nachrichten werden nach „{target.DisplayName}“ in „{account}“ kopiert; die Originale kommen in „Gelöschte Elemente“ ihres Kontos. Das lässt sich nicht mit „Rückgängig“ zurücknehmen.",
-                "Verschieben"))
+        if (!await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_window, T("In ein anderes Konto verschieben?", "Move to another account?"),
+                F("Die Nachrichten werden nach „{0}“ in „{1}“ kopiert; die Originale kommen in „Gelöschte Elemente“ ihres Kontos. Das lässt sich nicht mit „Rückgängig“ zurücknehmen.", "The messages are copied to “{0}” in “{1}”; the originals go to “Deleted Items” of their account. This can’t be taken back with “Undo”.", target.DisplayName, account),
+                T("Verschieben", "Move")))
         {
             return;
         }
@@ -1084,7 +1081,7 @@ public sealed partial class MailEditor : OfficeEditor
         try
         {
             var moved = await Session.MoveToAccountAsync(ids, folderId, (id, token) => Document.BodyAsync(id, token), CancellationToken.None);
-            _window.ShowMessage(moved == 1 ? $"Eine Nachricht wurde nach „{target.DisplayName}“ ({account}) verschoben." : $"{moved} Nachrichten wurden nach „{target.DisplayName}“ ({account}) verschoben.",
+            _window.ShowMessage(moved == 1 ? F("Eine Nachricht wurde nach „{0}“ ({1}) verschoben.", "One message was moved to “{0}” ({1}).", target.DisplayName, account) : F("{0} Nachrichten wurden nach „{1}“ ({2}) verschoben.", "{0} messages were moved to “{1}” ({2}).", moved, target.DisplayName, account),
                 InfoSeverity.Success, isClosable: true);
         }
         catch (BusinessException exception)
@@ -1205,17 +1202,18 @@ public sealed partial class MailEditor : OfficeEditor
 
         var other = filter is ListFilter.Flagged or ListFilter.Attachments;
         ((MatIcon)FilterButton.Content!).Use(MatIcon.ForegroundProperty, other ? "Mat.AccentText" : "Mat.TextMuted");
-        ToolTip.SetTip(FilterButton, other ? $"Filter: {FilterNames[(int)filter]}" : "Filter: Alle, Ungelesen, Gekennzeichnet, Mit Anlagen");
+        ToolTip.SetTip(FilterButton, other ? $"{T("Filter", "Filter")}: {FilterNames[(int)filter]}" : T("Filter: Alle, Ungelesen, Gekennzeichnet, Mit Anlagen", "Filter: All, Unread, Flagged, Has attachments"));
     }
 
     /// <summary>The menu of the funnel: every filter, the one on checked.</summary>
     private MenuFlyout FilterMenu()
     {
         var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
-        for (var index = 0; index < FilterNames.Length; index++)
+        var names = FilterNames;
+        for (var index = 0; index < names.Length; index++)
         {
             var chosen = index;
-            var item = new MenuItem { Header = FilterNames[index], ToggleType = MenuItemToggleType.Radio, IsChecked = FilterChoice.SelectedIndex == index };
+            var item = new MenuItem { Header = names[index], ToggleType = MenuItemToggleType.Radio, IsChecked = FilterChoice.SelectedIndex == index };
             item.Click += (_, _) => FilterChoice.SelectedIndex = chosen;
             menu.Items.Add(item);
         }
@@ -1230,12 +1228,12 @@ public sealed partial class MailEditor : OfficeEditor
         var sort = (ListSort)Math.Max(0, SortChoice.SelectedIndex);
         var text = sort switch
         {
-            ListSort.Date => _sortDescending ? "Neueste oben" : "Älteste oben",
-            ListSort.Size => _sortDescending ? "Größte oben" : "Kleinste oben",
-            _ => _sortDescending ? "Z bis A" : "A bis Z",
+            ListSort.Date => _sortDescending ? T("Neueste oben", "Newest on top") : T("Älteste oben", "Oldest on top"),
+            ListSort.Size => _sortDescending ? T("Größte oben", "Largest on top") : T("Kleinste oben", "Smallest on top"),
+            _ => _sortDescending ? T("Z bis A", "Z to A") : T("A bis Z", "A to Z"),
         };
         ToolTip.SetTip(SortDirectionButton, text);
-        AutomationProperties.SetName(SortDirectionButton, $"Reihenfolge: {text}");
+        AutomationProperties.SetName(SortDirectionButton, F("Reihenfolge: {0}", "Order: {0}", text));
     }
 
     /// <summary>The box in the title bar searches the mail while the mail is shown ("Suchen"), else only the commands.</summary>
@@ -1385,16 +1383,16 @@ public sealed partial class MailEditor : OfficeEditor
 
         var total = _entries.Count;
         var unread = _currentNode?.Unread ?? 0;
-        var text = total == 1 ? "1 Element" : $"{total.ToString("N0", German)} Elemente";
+        var text = total == 1 ? T("1 Element", "1 item") : F("{0:N0} Elemente", "{0:N0} items", total);
         if (unread > 0)
         {
-            text += $" · {unread.ToString("N0", German)} ungelesen";
+            text += " · " + F("{0:N0} ungelesen", "{0:N0} unread", unread);
         }
 
         var selected = List.SelectedItems?.OfType<ListRow>().Count(r => r.IsMessage) ?? 0;
         if (selected > 1)
         {
-            text += $" · {selected} ausgewählt";
+            text += " · " + F("{0} ausgewählt", "{0} selected", selected);
         }
 
         statusBar.SetItem(CountItem, text);
@@ -1407,21 +1405,21 @@ public sealed partial class MailEditor : OfficeEditor
         var accounts = Document.Accounts.Accounts;
         if (accounts.Count == 0)
         {
-            return "Kein Konto eingerichtet";
+            return T("Kein Konto eingerichtet", "No account set up");
         }
 
         if (Document.IsWorkingOffline)
         {
             var waiting = Document.Store.Outbox().Count;
-            return waiting > 0 ? $"Offline arbeiten · Postausgang: {waiting}" : "Offline arbeiten";
+            return waiting > 0 ? F("Offline arbeiten · Postausgang: {0}", "Work Offline · Outbox: {0}", waiting) : T("Offline arbeiten", "Work Offline");
         }
 
         var states = accounts.Select(a => (Account: a, Status: Document.StatusOf(a.Id))).ToList();
         var outbox = Document.Store.Outbox().Count;
-        var suffix = outbox > 0 ? $" · Postausgang: {outbox}" : "";
+        var suffix = outbox > 0 ? F(" · Postausgang: {0}", " · Outbox: {0}", outbox) : "";
         if (states.All(s => s.Status.Phase == SyncPhase.Idle))
         {
-            return "Alle Ordner sind auf dem neuesten Stand." + suffix;
+            return T("Alle Ordner sind auf dem neuesten Stand.", "All folders are up to date.") + suffix;
         }
 
         var problem = states.FirstOrDefault(s => s.Status.Phase is SyncPhase.SignInFailed or SyncPhase.CertificateProblem or SyncPhase.NeedsConfirmation or SyncPhase.Offline);
@@ -1430,7 +1428,7 @@ public sealed partial class MailEditor : OfficeEditor
             return $"{problem.Account.DisplayName}: {problem.Status.Message}{suffix}";
         }
 
-        return states.Any(s => s.Status.Phase is SyncPhase.Syncing or SyncPhase.Connecting) ? "Senden/Empfangen …" + suffix : "Verbunden" + suffix;
+        return states.Any(s => s.Status.Phase is SyncPhase.Syncing or SyncPhase.Connecting) ? T("Senden/Empfangen …", "Send/Receive …") + suffix : T("Verbunden", "Connected") + suffix;
     }
 
     public override void Detach()

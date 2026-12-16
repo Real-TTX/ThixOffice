@@ -268,7 +268,7 @@ public static partial class ChartRenderer
             return null;
         }
 
-        return title.Text is null ? "Achsentitel" : data.TextOf(title.Text) ?? string.Empty;
+        return title.Text is null ? T("Achsentitel", "Axis Title") : data.TextOf(title.Text) ?? string.Empty;
     }
 
     // ===== Geometry and scales =====

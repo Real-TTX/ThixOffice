@@ -62,12 +62,12 @@ public sealed class PeopleView : Border
         // the folder pane
         Folders = new ListBox { SelectionMode = SelectionMode.Single, ItemTemplate = new FuncDataTemplate<FolderEntry>((entry, _) => entry is null ? new TextBlock() : FolderRow(entry), supportsRecycling: false) };
         Folders.SelectionChanged += (_, _) => OnFolderChosen();
-        AutomationProperties.SetName(Folders, "Ordner");
+        AutomationProperties.SetName(Folders, T("Ordner", "Folders"));
         _folderPane.Child = new DockPanel
         {
             Children =
             {
-                new TextBlock { Text = "Meine Kontakte", Margin = new Thickness(16, 14, 12, 6) }.Themed("MatText.SectionTitle"),
+                new TextBlock { Text = T("Meine Kontakte", "My Contacts"), Margin = new Thickness(16, 14, 12, 6) }.Themed("MatText.SectionTitle"),
                 Folders,
             },
         };
@@ -77,13 +77,13 @@ public sealed class PeopleView : Border
         _folderPane.BorderThickness = new Thickness(0, 0, 1, 0);
 
         // the list with its search and the letters
-        SearchBox = new TextBox { Watermark = "Kontakte durchsuchen", Margin = new Thickness(12, 10, 12, 8), InnerLeftContent = new MatIcon { Icon = "search", Margin = new Thickness(8, 0, 0, 0) } };
-        AutomationProperties.SetName(SearchBox, "Kontakte durchsuchen");
-        ToolTip.SetTip(SearchBox, Ui.Tooltip("Kontakte durchsuchen", "Ctrl+E"));
+        SearchBox = new TextBox { Watermark = T("Kontakte durchsuchen", "Search contacts"), Margin = new Thickness(12, 10, 12, 8), InnerLeftContent = new MatIcon { Icon = "search", Margin = new Thickness(8, 0, 0, 0) } };
+        AutomationProperties.SetName(SearchBox, T("Kontakte durchsuchen", "Search contacts"));
+        ToolTip.SetTip(SearchBox, Ui.Tooltip(T("Kontakte durchsuchen", "Search contacts"), "Ctrl+E"));
         SearchBox.TextChanged += (_, _) => QueueRefresh();
         SearchBox.KeyDown += OnSearchKeyDown;
         List = new ListBox { SelectionMode = SelectionMode.Multiple, ItemTemplate = new FuncDataTemplate<Person>((_, _) => new PersonRow(this)) };
-        AutomationProperties.SetName(List, "Kontakte");
+        AutomationProperties.SetName(List, T("Kontakte", "Contacts"));
         List.SelectionChanged += (_, _) => OnSelectionChanged();
         List.DoubleTapped += async (_, _) => await RunAsync(ContactsCommandIds.Edit);
         List.KeyDown += OnListKeyDown;
@@ -95,15 +95,15 @@ public sealed class PeopleView : Border
         foreach (var letter in Letters)
         {
             var button = new Button { Content = letter, Padding = new Thickness(4, 0), MinHeight = 0, FontSize = MatTokens.Type.FsXs, HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatButton.Ghost");
-            AutomationProperties.SetName(button, "Zu " + letter);
+            AutomationProperties.SetName(button, T("Zu ", "Go to ") + letter);
             button.Click += (_, _) => SelectLetter(letter);
             _letterButtons[letter] = button;
             _index.Children.Add(button);
         }
 
-        var emptyNew = new Button { Content = new IconLabel { Icon = "plus", Text = "Neuer Kontakt" } }.Themed("MatButton.Primary");
+        var emptyNew = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neuer Kontakt", "New Contact") } }.Themed("MatButton.Primary");
         emptyNew.Click += async (_, _) => await RunAsync(ContactsCommandIds.New);
-        var emptyImport = new Button { Content = new IconLabel { Icon = "upload", Text = "Importieren …" } };
+        var emptyImport = new Button { Content = new IconLabel { Icon = "upload", Text = T("Importieren …", "Import …") } };
         emptyImport.Click += async (_, _) => await RunAsync(ContactsCommandIds.Import);
         _emptyTitle.Themed("MatText.SectionTitle");
         _emptyText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -127,12 +127,12 @@ public sealed class PeopleView : Border
 
         // the card with its actions
         Card = new PersonCard { PhotoSource = id => Session.Photo(id), CategoryColor = CategoryColors.TokenOf };
-        _editButton = new Button { Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" } }.Themed("MatButton.Primary");
+        _editButton = new Button { Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") } }.Themed("MatButton.Primary");
         _editButton.Click += async (_, _) => await RunAsync(ContactsCommandIds.Edit);
-        ToolTip.SetTip(_editButton, Ui.Tooltip("Kontakt bearbeiten", "F2"));
-        _mailButton = new Button { Content = new IconLabel { Icon = "mail", Text = "E-Mail" } };
+        ToolTip.SetTip(_editButton, Ui.Tooltip(T("Kontakt bearbeiten", "Edit contact"), "F2"));
+        _mailButton = new Button { Content = new IconLabel { Icon = "mail", Text = T("E-Mail", "Email") } };
         _mailButton.Click += async (_, _) => await RunAsync(ContactsCommandIds.Email);
-        _favoriteButton = new Button { Content = new IconLabel { Icon = "star", Text = "Favorit" } };
+        _favoriteButton = new Button { Content = new IconLabel { Icon = "star", Text = T("Favorit", "Favorite") } };
         _favoriteButton.Click += async (_, _) => await RunAsync(ContactsCommandIds.Favorite);
         var cardActions = new ActionBar { Margin = new Thickness(24, 16, 24, 0), Children = { _editButton, _mailButton, _favoriteButton } };
         var cardPanel = new DockPanel();
@@ -332,10 +332,10 @@ public sealed class PeopleView : Border
 
         var total = Session.Count;
         _empty.IsVisible = _shown.Count == 0;
-        _emptyTitle.Text = total == 0 ? "Noch keine Kontakte" : "Nichts gefunden";
+        _emptyTitle.Text = total == 0 ? T("Noch keine Kontakte", "No contacts yet") : T("Nichts gefunden", "Nothing found");
         _emptyText.Text = total == 0
-            ? "Legen Sie den ersten Kontakt an oder importieren Sie eine vCard- oder CSV-Datei (Outlook, Apple, Google)."
-            : "Kein Kontakt passt zur Suche oder zum Ordner.";
+            ? T("Legen Sie den ersten Kontakt an oder importieren Sie eine vCard- oder CSV-Datei (Outlook, Apple, Google).", "Create your first contact or import a vCard or CSV file (Outlook, Apple, Google).")
+            : T("Kein Kontakt passt zur Suche oder zum Ordner.", "No contact matches the search or the folder.");
         ((Control)_empty.Children[^1]).IsVisible = total == 0;
         RefreshFolders();
         OnSelectionChanged();
@@ -378,11 +378,11 @@ public sealed class PeopleView : Border
         Card.Show(selected.Count == 1 ? current : selected.Count == 0 ? null : current);
         _cardHost.IsVisible = selected.Count == 1;
         _selectionText.IsVisible = selected.Count != 1;
-        _selectionText.Text = selected.Count == 0 ? (_shown.Count == 0 ? "" : "Wählen Sie einen Kontakt.") : $"{selected.Count} Kontakte ausgewählt";
+        _selectionText.Text = selected.Count == 0 ? (_shown.Count == 0 ? "" : T("Wählen Sie einen Kontakt.", "Select a contact.")) : F("{0} Kontakte ausgewählt", "{0} contacts selected", selected.Count);
         _mailButton.IsEnabled = current?.Email.Length > 0;
         if (_favoriteButton.Content is IconLabel label)
         {
-            label.Text = current?.Data.IsFavorite == true ? "Kein Favorit" : "Favorit";
+            label.Text = current?.Data.IsFavorite == true ? T("Kein Favorit", "Not a Favorite") : T("Favorit", "Favorite");
             label.IsIconFilled = current?.Data.IsFavorite == true;
         }
 
@@ -420,20 +420,20 @@ public sealed class PeopleView : Border
         var people = Session.People;
         var entries = new List<FolderEntry>
         {
-            new(ContactFilter.All, "Alle Kontakte", "users", people.Count),
-            new(ContactFilter.Favorites, "Favoriten", "star", people.Count(p => p.Data.IsFavorite)),
+            new(ContactFilter.All, T("Alle Kontakte", "All Contacts"), "users", people.Count),
+            new(ContactFilter.Favorites, T("Favoriten", "Favorites"), "star", people.Count(p => p.Data.IsFavorite)),
         };
         var groups = Session.Groups;
         if (groups.Count > 0)
         {
-            entries.Add(new FolderEntry(ContactFilter.All, "Kontaktgruppen", "", 0, IsHeading: true));
+            entries.Add(new FolderEntry(ContactFilter.All, T("Kontaktgruppen", "Contact Groups"), "", 0, IsHeading: true));
             entries.AddRange(groups.Select(g => new FolderEntry(new ContactFilter(ContactFilterKind.Group, g.Id), g.Name, "user-circle", g.Data.Members.Count)));
         }
 
         var categories = Session.Categories;
         if (categories.Count > 0)
         {
-            entries.Add(new FolderEntry(ContactFilter.All, "Kategorien", "", 0, IsHeading: true));
+            entries.Add(new FolderEntry(ContactFilter.All, T("Kategorien", "Categories"), "", 0, IsHeading: true));
             entries.AddRange(categories.Select(c => new FolderEntry(new ContactFilter(ContactFilterKind.Category, c), c, "tag",
                 people.Count(p => p.Data.Categories.Contains(c, StringComparer.OrdinalIgnoreCase)), CategoryColors.TokenOf(c))));
         }
@@ -496,7 +496,7 @@ public sealed class PeopleView : Border
             icon.Use(MatIcon.ForegroundProperty, color);
         }
 
-        var count = new TextBlock { Text = entry.Count.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")), VerticalAlignment = VerticalAlignment.Center };
+        var count = new TextBlock { Text = entry.Count.ToString("N0", Culture), VerticalAlignment = VerticalAlignment.Center };
         count.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(2, 1) };
         var label = new TextBlock { Text = entry.Label, Margin = new Thickness(10, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -542,18 +542,17 @@ public sealed class PeopleView : Border
     /// <summary>The words of the status bar for the contacts shown ("5 von 12 Kontakte · 2 ausgewählt").</summary>
     public string CountText()
     {
-        var culture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
         var total = Session.Count;
-        var text = total == 1 ? "1 Kontakt" : $"{total.ToString("N0", culture)} Kontakte";
+        var text = total == 1 ? T("1 Kontakt", "1 contact") : F("{0:N0} Kontakte", "{0:N0} contacts", total);
         if (_shown.Count != total)
         {
-            text = $"{_shown.Count.ToString("N0", culture)} von {text}";
+            text = F("{0:N0} von {1}", "{0:N0} of {1}", _shown.Count, text);
         }
 
         var selected = List.SelectedItems?.Count ?? 0;
         if (selected > 1)
         {
-            text += $" · {selected} ausgewählt";
+            text += F(" · {0} ausgewählt", " · {0} selected", selected);
         }
 
         return text;

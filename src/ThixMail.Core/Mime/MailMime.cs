@@ -31,7 +31,7 @@ public static class MailMime
         }
         catch (FormatException)
         {
-            var fallback = new MimeMessage { Subject = "(Nachricht nicht lesbar)" };
+            var fallback = new MimeMessage { Subject = T("(Nachricht nicht lesbar)", "(message not readable)") };
             fallback.Body = new TextPart("plain") { Text = Encoding.UTF8.GetString(raw) };
             return fallback;
         }

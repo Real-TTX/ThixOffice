@@ -73,7 +73,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Spaltenumbruch", EditKind.Other, null, () =>
+        Run(T("Spaltenumbruch", "Column Break"), EditKind.Other, null, () =>
         {
             var (properties, _) = TypingFormat();
             var columnBreak = new OpaqueInline($"<w:br w:type=\"column\" xmlns:w=\"{WordNamespace}\" />", PreservedKind.ColumnBreak, true, properties);
@@ -96,7 +96,7 @@ public sealed partial class EditingSession
         var section = Document.SectionOf(_selection.Start.Block);
         var current = section.Properties;
         var isFinal = section.Index == Document.Sections.Count - 1;
-        Run("Abschnittsumbruch", EditKind.Other, null, () =>
+        Run(T("Abschnittsumbruch", "Section Break"), EditKind.Other, null, () =>
         {
             var split = (ReplaceMap)Apply(ContentEdits.SplitParagraph(Document, _selection.Range));
             var after = split.EndOfInserted;
@@ -127,7 +127,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Seitenfarbe", EditKind.Other, null, () =>
+        Run(T("Seitenfarbe", "Page Color"), EditKind.Other, null, () =>
             Apply(new DocumentValueStep<PageColorValue>(new PageColorValue(Document.PageColor), new PageColorValue(value), (target, setting) => target.SetPageColor(setting.Color))));
     }
 
@@ -182,7 +182,7 @@ public sealed partial class EditingSession
         }
 
         var selection = _selection;
-        Run("Groß-/Kleinschreibung", EditKind.Other, null, () =>
+        Run(T("Groß-/Kleinschreibung", "Change Case"), EditKind.Other, null, () =>
         {
             ApplyOptional(ContentEdits.MapInlines(Document, range, inline => inline is TextRun run ? run with { Text = Transform(run.Text) } : inline));
             SetSelectionQuiet(selection);
@@ -216,7 +216,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(accept ? "Alle Änderungen annehmen" : "Alle Änderungen ablehnen", EditKind.Other, null, () =>
+        Run(accept ? T("Alle Änderungen annehmen", "Accept All Changes") : T("Alle Änderungen ablehnen", "Reject All Changes"), EditKind.Other, null, () =>
         {
             ApplyOptional(ContentEdits.FormatParagraphs(Document, 0, Document.Blocks.Count - 1, paragraph =>
             {

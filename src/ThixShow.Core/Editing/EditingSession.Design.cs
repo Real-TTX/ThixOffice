@@ -19,7 +19,7 @@ public sealed partial class EditingSession
     /// the layout of the same type (else "Titel und Inhalt"), its placeholders keep their content.
     /// </summary>
     public void ApplyDesign(ThemeDesign design) =>
-        Apply("Design", presentation =>
+        Apply(T("Design", "Theme"), presentation =>
         {
             var master = MasterFactory.CreateMaster(design, presentation.SlideSize, presentation.NextMasterOrLayoutId);
             var slides = presentation.Slides.Select(slide =>
@@ -35,14 +35,14 @@ public sealed partial class EditingSession
 
     /// <summary>A colour variant: the colours of every master's theme.</summary>
     public void SetThemeColors(ColorScheme colors) =>
-        Apply("Farben", presentation => presentation with
+        Apply(T("Farben", "Colors"), presentation => presentation with
         {
             Masters = presentation.Masters.Select(master => master with { Theme = master.Theme with { Colors = colors } }).ToList(),
         });
 
     /// <summary>The fonts of every master's theme.</summary>
     public void SetThemeFonts(FontScheme fonts) =>
-        Apply("Schriftarten", presentation => presentation with
+        Apply(T("Schriftarten", "Fonts"), presentation => presentation with
         {
             Masters = presentation.Masters.Select(master => master with { Theme = master.Theme with { Fonts = fonts } }).ToList(),
         });
@@ -53,7 +53,7 @@ public sealed partial class EditingSession
     /// keeps positions. Masters and layouts scale alike; "Passend" scales font sizes with the content (<see cref="TextScaling"/>).
     /// </summary>
     public void SetSlideSize(SlideSize size, SlideScaleMode mode = SlideScaleMode.Fit) =>
-        Apply("Foliengröße", presentation =>
+        Apply(T("Foliengröße", "Slide Size"), presentation =>
         {
             if (presentation.SlideSize == size)
             {
@@ -98,7 +98,7 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the background of slides (null: from the layout/master again).</summary>
     public void SetBackground(IReadOnlyList<uint> slideIds, Background? background) =>
-        Apply("Hintergrund formatieren", presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide => slide with { Background = background })));
+        Apply(T("Hintergrund formatieren", "Format Background"), presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide => slide with { Background = background })));
 
     /// <summary>Gives every slide the background of <paramref name="background"/> ("Auf alle anwenden").</summary>
     public void SetBackgroundForAll(Background? background) => SetBackground(Presentation.Slides.Select(slide => slide.Id).ToList(), background);
@@ -107,7 +107,7 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the transition of slides (null or <see cref="TransitionKind.None"/> removes it).</summary>
     public void SetTransition(IReadOnlyList<uint> slideIds, SlideTransition? transition) =>
-        Apply("Übergang", presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
+        Apply(T("Übergang", "Transition"), presentation => slideIds.Aggregate(presentation, (current, id) => WithSlide(current, id, slide =>
             slide with { Transition = transition is null || (transition.Kind == TransitionKind.None && transition.AdvanceAfterMs is null && transition.AdvanceOnClick) ? null : transition })));
 
     /// <summary>"Auf alle anwenden": every slide gets the current slide's transition.</summary>
@@ -145,7 +145,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        EditTiming("Animation hinzufügen", effects => effects.AddRange(ids.Select((id, index) =>
+        EditTiming(T("Animation hinzufügen", "Add Animation"), effects => effects.AddRange(ids.Select((id, index) =>
             AnimationPresets.Create(preset, id, index == 0 ? trigger : AnimationTrigger.WithPrevious, direction: direction))));
     }
 
@@ -161,7 +161,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        EditTiming("Animation nach Absätzen", effects =>
+        EditTiming(T("Animation nach Absätzen", "Animate by Paragraph"), effects =>
         {
             var added = new List<AnimationEffect>();
             foreach (var id in ids)
@@ -188,7 +188,7 @@ public sealed partial class EditingSession
 
     /// <summary>Replaces the effect at <paramref name="index"/> by another preset (trigger, delay and duration kept where sensible).</summary>
     public void ChangeAnimation(int index, AnimationPreset preset, AnimationDirection direction = AnimationDirection.Bottom) =>
-        EditTiming("Animation ändern", effects =>
+        EditTiming(T("Animation ändern", "Change Animation"), effects =>
         {
             if (index < 0 || index >= effects.Count)
             {
@@ -205,11 +205,11 @@ public sealed partial class EditingSession
         });
 
     public void RemoveAnimation(int index) =>
-        EditTiming("Animation entfernen", effects => index >= 0 && index < effects.Count ? effects.RemoveAt(index) : effects);
+        EditTiming(T("Animation entfernen", "Remove Animation"), effects => index >= 0 && index < effects.Count ? effects.RemoveAt(index) : effects);
 
     /// <summary>Moves an effect in the sequence (Früher / Später).</summary>
     public void MoveAnimation(int from, int to) =>
-        EditTiming("Animation verschieben", effects =>
+        EditTiming(T("Animation verschieben", "Reorder Animation"), effects =>
         {
             if (from < 0 || from >= effects.Count || to < 0 || to >= effects.Count || from == to)
             {
@@ -222,7 +222,7 @@ public sealed partial class EditingSession
 
     /// <summary>Changes start (Beim Klicken / Mit Vorherigen / Nach Vorherigen), delay and duration of an effect.</summary>
     public void SetAnimationTiming(int index, AnimationTrigger? trigger = null, int? delayMs = null, int? durationMs = null) =>
-        EditTiming("Anzeigedauer", effects =>
+        EditTiming(T("Anzeigedauer", "Duration"), effects =>
         {
             if (index < 0 || index >= effects.Count)
             {
@@ -261,7 +261,7 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the notes of a slide (paragraphs separated by "\n"); creates its notes page when it has none.</summary>
     public void SetNotesText(uint slideId, string text) =>
-        Apply("Notizen", presentation => WithSlide(presentation, slideId, slide =>
+        Apply(T("Notizen", "Notes"), presentation => WithSlide(presentation, slideId, slide =>
         {
             var notes = slide.Notes ?? new NotesSlide
             {

@@ -14,25 +14,25 @@ public sealed class HyperlinkDialog : WriteDialog
     private readonly WriteEditor _editor;
 
     public HyperlinkDialog(WriteEditor editor)
-        : base("Link einfügen", 480)
+        : base(T("Link einfügen", "Insert Link"), 480)
     {
         _editor = editor;
         var session = editor.Session;
         var existing = session.LinkAtCaret;
         DisplayText = new TextBox { Text = session.LinkRange(session.Selection.Start) is { } link && session.Selection.IsCollapsed ? Text(link.Range) : session.SelectedText ?? "" };
-        Address = new TextBox { Text = existing?.Uri ?? "", Watermark = "https://www.beispiel.de oder name@beispiel.de" };
-        AutomationProperties.SetName(DisplayText, "Anzuzeigender Text");
-        AutomationProperties.SetName(Address, "Adresse");
-        var address = Field("Adresse", Address);
+        Address = new TextBox { Text = existing?.Uri ?? "", Watermark = T("https://www.beispiel.de oder name@beispiel.de", "https://www.example.com or name@example.com") };
+        AutomationProperties.SetName(DisplayText, T("Anzuzeigender Text", "Text to display"));
+        AutomationProperties.SetName(Address, T("Adresse", "Address"));
+        var address = Field(T("Adresse", "Address"), Address);
         FormErrors.SetField(address, LinkService.AddressField);
-        Bookmarks = new ComboBox { ItemsSource = new[] { "(keine)" }.Concat(session.Bookmarks().Select(bookmark => bookmark.Name)).ToList(), SelectedIndex = 0, Width = 260 };
+        Bookmarks = new ComboBox { ItemsSource = new[] { T("(keine)", "(none)") }.Concat(session.Bookmarks().Select(bookmark => bookmark.Name)).ToList(), SelectedIndex = 0, Width = 260 };
         if (existing?.Anchor is { } anchor && Bookmarks.Items.Cast<string>().ToList().IndexOf(anchor) is > 0 and var index)
         {
             Bookmarks.SelectedIndex = index;
         }
 
-        AutomationProperties.SetName(Bookmarks, "Textmarke in diesem Dokument");
-        SetBody(new StackPanel { Spacing = 12, Children = { Field("Anzuzeigender Text", DisplayText), address, Field("Oder: Textmarke in diesem Dokument", Bookmarks) } });
+        AutomationProperties.SetName(Bookmarks, T("Textmarke in diesem Dokument", "Bookmark in this document"));
+        SetBody(new StackPanel { Spacing = 12, Children = { Field(T("Anzuzeigender Text", "Text to display"), DisplayText), address, Field(T("Oder: Textmarke in diesem Dokument", "Or: bookmark in this document"), Bookmarks) } });
         Opened += (_, _) => Address.Focus();
 
         string Text(ThixWrite.Core.Model.DocumentRange range) =>

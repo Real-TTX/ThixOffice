@@ -49,7 +49,7 @@ public sealed class PimStore : SqliteDatabase
     private int _checking;
 
     private PimStore(string path)
-        : base(path, Migrations, "Die Kontakte auf diesem Computer stammen von einer neueren Version. Bitte aktualisieren Sie die App.")
+        : base(path, Migrations, T("Die Kontakte auf diesem Computer stammen von einer neueren Version. Bitte aktualisieren Sie die App.", "The contacts on this computer come from a newer version. Please update the app."))
     {
         _seenVersion = DataVersion;
     }

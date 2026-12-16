@@ -35,33 +35,33 @@ public sealed class ContactDialog : OfficeDialog
     private string _photoId;
 
     public ContactDialog(ContactsSession session, Person? existing, string? groupId = null)
-        : base(existing is null ? "Neuer Kontakt" : "Kontakt bearbeiten", 680)
+        : base(existing is null ? T("Neuer Kontakt", "New Contact") : T("Kontakt bearbeiten", "Edit Contact"), 680)
     {
         _session = session;
         _existing = existing;
         var c = existing?.Data ?? new ContactData();
         _photoId = c.PhotoId;
         _avatar.PhotoSource = id => session.Photo(id);
-        OkButton.Content = new IconLabel { Icon = "save", Text = existing is null ? "Anlegen" : "Speichern" };
+        OkButton.Content = new IconLabel { Icon = "save", Text = existing is null ? T("Anlegen", "Create") : T("Speichern", "Save") };
 
         Prefix = Box(c.Prefix, "Dr.");
         GivenName = Box(c.GivenName);
         MiddleName = Box(c.MiddleName);
         FamilyName = Box(c.FamilyName);
-        Suffix = Box(c.Suffix, "jun.");
-        DisplayName = Box(c.DisplayName, "aus Vor- und Nachname");
+        Suffix = Box(c.Suffix, T("jun.", "Jr."));
+        DisplayName = Box(c.DisplayName, T("aus Vor- und Nachname", "from first and last name"));
         Company = Box(c.Company);
         Department = Box(c.Department);
         JobTitle = Box(c.JobTitle);
         Nickname = Box(c.Nickname);
-        Birthday = Box(DateInput(c.Birthday), "31.12.1980 oder 31.12.");
-        Anniversary = Box(DateInput(c.Anniversary), "31.12.2010");
-        Categories = Box(string.Join(", ", c.Categories), "Kunde, Familie");
+        Birthday = Box(DateInput(c.Birthday), T("31.12.1980 oder 31.12.", "1980-12-31 or --12-31"));
+        Anniversary = Box(DateInput(c.Anniversary), T("31.12.2010", "2010-12-31"));
+        Categories = Box(string.Join(", ", c.Categories), T("Kunde, Familie", "Customer, Family"));
         Notes = new TextBox { Text = c.Notes, AcceptsReturn = true, TextWrapping = Avalonia.Media.TextWrapping.Wrap, Height = 280 };
-        Favorite = new CheckBox { Content = "Favorit", IsChecked = c.IsFavorite };
-        _emails = new ValueRows("E-Mail-Adresse", nameof(ContactData.Emails), ContactLabels.Email, c.Emails, "name@example.com");
-        _phones = new ValueRows("Telefonnummer", nameof(ContactData.Phones), ContactLabels.Phone, c.Phones, "+49 89 1234567");
-        _urls = new ValueRows("Webadresse", nameof(ContactData.Urls), ContactLabels.Url, c.Urls, "https://example.com");
+        Favorite = new CheckBox { Content = T("Favorit", "Favorite"), IsChecked = c.IsFavorite };
+        _emails = new ValueRows(T("E-Mail-Adresse", "Email address"), nameof(ContactData.Emails), ContactLabels.Email, c.Emails, "name@example.com");
+        _phones = new ValueRows(T("Telefonnummer", "Phone number"), nameof(ContactData.Phones), ContactLabels.Phone, c.Phones, "+49 89 1234567");
+        _urls = new ValueRows(T("Webadresse", "Web address"), nameof(ContactData.Urls), ContactLabels.Url, c.Urls, "https://example.com");
         foreach (var address in c.Addresses)
         {
             AddAddress(address);
@@ -76,9 +76,9 @@ public sealed class ContactDialog : OfficeDialog
 
         _tabs.ItemsSource = new[]
         {
-            new TabItem { Header = "Allgemein", Content = Scroll(GeneralTab()) },
-            new TabItem { Header = "Details", Content = Scroll(DetailsTab()) },
-            new TabItem { Header = "Notizen", Content = new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { Field("Notizen", Notes, nameof(ContactData.Notes)) } } },
+            new TabItem { Header = T("Allgemein", "General"), Content = Scroll(GeneralTab()) },
+            new TabItem { Header = T("Details", "Details"), Content = Scroll(DetailsTab()) },
+            new TabItem { Header = T("Notizen", "Notes"), Content = new StackPanel { Margin = new Thickness(0, 12, 0, 0), Children = { Field(T("Notizen", "Notes"), Notes, nameof(ContactData.Notes)) } } },
         };
         SetBody(_tabs);
         _avatar.Show(new Person("", c, DateTimeOffset.UtcNow));
@@ -156,7 +156,7 @@ public sealed class ContactDialog : OfficeDialog
         var anniversary = ParseDate(Anniversary.Text);
         if (birthday is null || anniversary is null)
         {
-            return Fail(birthday is null ? nameof(ContactData.Birthday) : nameof(ContactData.Anniversary), "Bitte ein Datum wie 31.12.1980 eingeben (ohne Jahr: 31.12.).");
+            return Fail(birthday is null ? nameof(ContactData.Birthday) : nameof(ContactData.Anniversary), T("Bitte ein Datum wie 31.12.1980 eingeben (ohne Jahr: 31.12.).", "Please enter a date like 1980-12-31 (without a year: --12-31)."));
         }
 
         var data = (_existing?.Data ?? new ContactData()) with
@@ -248,7 +248,7 @@ public sealed class ContactDialog : OfficeDialog
 
     private Control GeneralTab()
     {
-        var pick = new Button { Content = new IconLabel { Icon = "image", Text = "Bild wählen …" } };
+        var pick = new Button { Content = new IconLabel { Icon = "image", Text = T("Bild wählen …", "Choose Picture …") } };
         pick.Click += async (_, _) =>
         {
             var path = await ThixOffice.Desktop.OfficeApplication.FileDialogs.PickPictureAsync(this, Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
@@ -266,36 +266,36 @@ public sealed class ContactDialog : OfficeDialog
                 Fail(nameof(ContactData.PhotoId), exception.Message);
             }
         };
-        var remove = new Button { Content = new IconLabel { Icon = "x", Text = "Bild entfernen" } };
+        var remove = new Button { Content = new IconLabel { Icon = "x", Text = T("Bild entfernen", "Remove Picture") } };
         remove.Click += (_, _) =>
         {
             _photoId = "";
             _avatar.Show(new Person("", new ContactData { GivenName = GivenName.Text ?? "", FamilyName = FamilyName.Text ?? "" }, DateTimeOffset.UtcNow));
         };
-        var photoField = Field("Bild", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pick, remove } }, nameof(ContactData.PhotoId));
+        var photoField = Field(T("Bild", "Picture"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { pick, remove } }, nameof(ContactData.PhotoId));
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { _avatar, new StackPanel { Spacing = 6, Children = { photoField, Favorite } } } };
 
         var names = Grid2(
-            Field("Anrede", Prefix, nameof(ContactData.Prefix)), Field("Vorname", GivenName, nameof(ContactData.GivenName)),
-            Field("Weitere Vornamen", MiddleName, nameof(ContactData.MiddleName)), Field("Nachname", FamilyName, nameof(ContactData.FamilyName)),
-            Field("Namenszusatz", Suffix, nameof(ContactData.Suffix)), Field("Anzeigename", DisplayName, nameof(ContactData.DisplayName)),
-            Field("Firma", Company, nameof(ContactData.Company)), Field("Abteilung", Department, nameof(ContactData.Department)),
-            Field("Position", JobTitle, nameof(ContactData.JobTitle)));
-        return new StackPanel { Spacing = 14, Margin = new Thickness(0, 12, 0, 0), Children = { head, names, Section("E-Mail", _emails), Section("Telefon", _phones) } };
+            Field(T("Anrede", "Title"), Prefix, nameof(ContactData.Prefix)), Field(T("Vorname", "First name"), GivenName, nameof(ContactData.GivenName)),
+            Field(T("Weitere Vornamen", "Middle name"), MiddleName, nameof(ContactData.MiddleName)), Field(T("Nachname", "Last name"), FamilyName, nameof(ContactData.FamilyName)),
+            Field(T("Namenszusatz", "Suffix"), Suffix, nameof(ContactData.Suffix)), Field(T("Anzeigename", "Display name"), DisplayName, nameof(ContactData.DisplayName)),
+            Field(T("Firma", "Company"), Company, nameof(ContactData.Company)), Field(T("Abteilung", "Department"), Department, nameof(ContactData.Department)),
+            Field(T("Position", "Job title"), JobTitle, nameof(ContactData.JobTitle)));
+        return new StackPanel { Spacing = 14, Margin = new Thickness(0, 12, 0, 0), Children = { head, names, Section(T("E-Mail", "Email"), _emails), Section(T("Telefon", "Phone"), _phones) } };
     }
 
     private Control DetailsTab()
     {
-        var addAddress = new Button { Content = new IconLabel { Icon = "plus", Text = "Adresse hinzufügen" } }.Themed("MatButton.Ghost");
+        var addAddress = new Button { Content = new IconLabel { Icon = "plus", Text = T("Adresse hinzufügen", "Add Address") } }.Themed("MatButton.Ghost");
         addAddress.Click += (_, _) => AddAddress();
-        var addresses = new StackPanel { Spacing = 8, Children = { SectionTitle("Adressen"), _addresses, addAddress } };
+        var addresses = new StackPanel { Spacing = 8, Children = { SectionTitle(T("Adressen", "Addresses")), _addresses, addAddress } };
         var dates = Grid2(
-            Field("Geburtstag", Birthday, nameof(ContactData.Birthday)), Field("Jahrestag", Anniversary, nameof(ContactData.Anniversary)),
-            Field("Spitzname", Nickname, nameof(ContactData.Nickname)), Field("Kategorien", Categories, nameof(ContactData.Categories)));
-        var panel = new StackPanel { Spacing = 14, Margin = new Thickness(0, 12, 0, 0), Children = { addresses, Section("Web", _urls), dates } };
+            Field(T("Geburtstag", "Birthday"), Birthday, nameof(ContactData.Birthday)), Field(T("Jahrestag", "Anniversary"), Anniversary, nameof(ContactData.Anniversary)),
+            Field(T("Spitzname", "Nickname"), Nickname, nameof(ContactData.Nickname)), Field(T("Kategorien", "Categories"), Categories, nameof(ContactData.Categories)));
+        var panel = new StackPanel { Spacing = 14, Margin = new Thickness(0, 12, 0, 0), Children = { addresses, Section(T("Web", "Web"), _urls), dates } };
         if (_groupBoxes.Count > 0)
         {
-            panel.Children.Add(new StackPanel { Spacing = 6, Children = { SectionTitle("Kontaktgruppen"), _groups } });
+            panel.Children.Add(new StackPanel { Spacing = 6, Children = { SectionTitle(T("Kontaktgruppen", "Contact Groups")), _groups } });
         }
 
         return panel;
@@ -336,12 +336,17 @@ public sealed class ContactDialog : OfficeDialog
 
     private static TextBox Box(string text, string? watermark = null) => new() { Text = text, Watermark = watermark };
 
-    /// <summary>"01.05.1980" / "01.05." for a stored date.</summary>
+    /// <summary>"01.05.1980" / "01.05." for a stored date (in English the stored form: "1980-05-01" / "--05-01", which the input reads back unambiguously).</summary>
     internal static string DateInput(string date)
     {
         if (!ContactsContract.TryParseDate(date, out var year, out var month, out var day))
         {
             return date;
+        }
+
+        if (!IsGerman)
+        {
+            return year is null ? $"--{month:00}-{day:00}" : $"{year:0000}-{month:00}-{day:00}";
         }
 
         return year is null ? $"{day:00}.{month:00}." : $"{day:00}.{month:00}.{year:0000}";
@@ -376,7 +381,7 @@ public sealed class ContactDialog : OfficeDialog
             _labels = labels;
             _placeholder = placeholder;
             Spacing = 6;
-            var add = new Button { Content = new IconLabel { Icon = "plus", Text = noun + " hinzufügen" } }.Themed("MatButton.Ghost");
+            var add = new Button { Content = new IconLabel { Icon = "plus", Text = F("{0} hinzufügen", "Add {0}", IsGerman ? noun : noun.ToLowerInvariant()) } }.Themed("MatButton.Ghost");
             add.Click += (_, _) => Add(new ContactValue(_labels[0], ""));
             Children.Add(_rows);
             Children.Add(add);
@@ -445,14 +450,14 @@ public sealed class ContactDialog : OfficeDialog
         {
             ColumnDefinitions = new ColumnDefinitions("170,8,*,4,Auto");
             var choices = labels.Contains(value.Label) ? labels : [.. labels, value.Label];
-            _label = new ComboBox { ItemsSource = choices.Select(ContactLabels.NameOf).ToList(), SelectedIndex = choices.ToList().IndexOf(value.Label), HorizontalAlignment = HorizontalAlignment.Stretch, Tag = choices };
-            AutomationProperties.SetName(_label, "Art der " + noun);
+            _label = new ComboBox { ItemsSource = choices.Select(PersonCard.LabelName).ToList(), SelectedIndex = choices.ToList().IndexOf(value.Label), HorizontalAlignment = HorizontalAlignment.Stretch, Tag = choices };
+            AutomationProperties.SetName(_label, F("Art der {0}", "Type of {0}", IsGerman ? noun : noun.ToLowerInvariant()));
             Box = new TextBox { Text = value.Value, Watermark = placeholder };
             AutomationProperties.SetName(Box, noun);
             Field = new MatFormField { Content = Box };
             var remove = new Button { Content = new MatIcon { Icon = "x" }, VerticalAlignment = VerticalAlignment.Top }.Themed("MatButton.Icon");
-            AutomationProperties.SetName(remove, noun + " entfernen");
-            ToolTip.SetTip(remove, "Entfernen");
+            AutomationProperties.SetName(remove, F("{0} entfernen", "Remove {0}", IsGerman ? noun : noun.ToLowerInvariant()));
+            ToolTip.SetTip(remove, T("Entfernen", "Remove"));
             remove.Click += (_, _) => Removed?.Invoke(this, EventArgs.Empty);
             Grid.SetColumn(Field, 2);
             Grid.SetColumn(remove, 4);
@@ -494,15 +499,15 @@ public sealed class ContactDialog : OfficeDialog
         public AddressRow(ContactAddress address, int index)
         {
             var labels = ContactLabels.Address.Contains(address.Label) ? ContactLabels.Address : [.. ContactLabels.Address, address.Label];
-            _label = new ComboBox { ItemsSource = labels.Select(ContactLabels.NameOf).ToList(), SelectedIndex = labels.ToList().IndexOf(address.Label), Width = 170, Tag = labels };
-            _street = new TextBox { Text = address.Street, AcceptsReturn = true, Watermark = "Straße und Hausnummer", Height = 56 };
-            _postal = new TextBox { Text = address.PostalCode, Watermark = "PLZ" };
-            _city = new TextBox { Text = address.City, Watermark = "Ort" };
-            _region = new TextBox { Text = address.Region, Watermark = "Bundesland / Region" };
-            _country = new TextBox { Text = address.Country, Watermark = "Land" };
-            AutomationProperties.SetName(_street, "Straße");
-            AutomationProperties.SetName(_city, "Ort");
-            var remove = new Button { Content = new IconLabel { Icon = "x", Text = "Adresse entfernen" } }.Themed("MatButton.Ghost");
+            _label = new ComboBox { ItemsSource = labels.Select(PersonCard.LabelName).ToList(), SelectedIndex = labels.ToList().IndexOf(address.Label), Width = 170, Tag = labels };
+            _street = new TextBox { Text = address.Street, AcceptsReturn = true, Watermark = T("Straße und Hausnummer", "Street and house number"), Height = 56 };
+            _postal = new TextBox { Text = address.PostalCode, Watermark = T("PLZ", "ZIP/Postal code") };
+            _city = new TextBox { Text = address.City, Watermark = T("Ort", "City") };
+            _region = new TextBox { Text = address.Region, Watermark = T("Bundesland / Region", "State/Province") };
+            _country = new TextBox { Text = address.Country, Watermark = T("Land", "Country/Region") };
+            AutomationProperties.SetName(_street, T("Straße", "Street"));
+            AutomationProperties.SetName(_city, T("Ort", "City"));
+            var remove = new Button { Content = new IconLabel { Icon = "x", Text = T("Adresse entfernen", "Remove Address") } }.Themed("MatButton.Ghost");
             remove.Click += (_, _) => Removed?.Invoke(this, EventArgs.Empty);
             var city = new Grid { ColumnDefinitions = new ColumnDefinitions("110,8,*") };
             Grid.SetColumn(_city, 2);

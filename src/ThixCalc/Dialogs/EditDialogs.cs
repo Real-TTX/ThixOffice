@@ -17,16 +17,16 @@ namespace ThixCalc.Dialogs;
 /// </summary>
 public sealed class PasteSpecialDialog : OfficeDialog
 {
-    private static readonly (string Label, PasteMode Mode)[] Modes =
+    private static (string Label, PasteMode Mode)[] Modes =>
     [
-        ("Alles", PasteMode.All), ("Formeln", PasteMode.Formulas), ("Werte", PasteMode.Values), ("Formate", PasteMode.Formats),
-        ("Alles außer Rahmen", PasteMode.AllExceptBorders), ("Werte und Zahlenformate", PasteMode.ValuesAndNumberFormats),
+        (T("Alles", "All"), PasteMode.All), (T("Formeln", "Formulas"), PasteMode.Formulas), (T("Werte", "Values"), PasteMode.Values), (T("Formate", "Formats"), PasteMode.Formats),
+        (T("Alles außer Rahmen", "All except borders"), PasteMode.AllExceptBorders), (T("Werte und Zahlenformate", "Values and number formats"), PasteMode.ValuesAndNumberFormats),
     ];
 
-    private static readonly (string Label, PasteOperation Operation)[] Operations =
+    private static (string Label, PasteOperation Operation)[] Operations =>
     [
-        ("Keine", PasteOperation.None), ("Addieren", PasteOperation.Add), ("Subtrahieren", PasteOperation.Subtract),
-        ("Multiplizieren", PasteOperation.Multiply), ("Dividieren", PasteOperation.Divide),
+        (T("Keine", "None"), PasteOperation.None), (T("Addieren", "Add"), PasteOperation.Add), (T("Subtrahieren", "Subtract"), PasteOperation.Subtract),
+        (T("Multiplizieren", "Multiply"), PasteOperation.Multiply), (T("Dividieren", "Divide"), PasteOperation.Divide),
     ];
 
     private readonly CalcEditor _editor;
@@ -34,7 +34,7 @@ public sealed class PasteSpecialDialog : OfficeDialog
     private readonly List<RadioButton> _operations = [];
 
     private PasteSpecialDialog(CalcEditor editor)
-        : base("Inhalte einfügen", 460)
+        : base(T("Inhalte einfügen", "Paste Special"), 460)
     {
         _editor = editor;
         var modes = new StackPanel { Spacing = 6 };
@@ -53,12 +53,12 @@ public sealed class PasteSpecialDialog : OfficeDialog
             operations.Children.Add(button);
         }
 
-        SkipBlanks = new CheckBox { Content = "Leerzellen überspringen" };
-        Transpose = new CheckBox { Content = "Transponieren" };
+        SkipBlanks = new CheckBox { Content = T("Leerzellen überspringen", "Skip blanks") };
+        Transpose = new CheckBox { Content = T("Transponieren", "Transpose") };
         var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,*") };
-        var right = Field("Vorgang", operations);
+        var right = Field(T("Vorgang", "Operation"), operations);
         Grid.SetColumn(right, 2);
-        columns.Children.Add(Field("Einfügen", modes));
+        columns.Children.Add(Field(T("Einfügen", "Paste"), modes));
         columns.Children.Add(right);
         SetBody(new StackPanel { Spacing = 14, Children = { columns, new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Children = { SkipBlanks, Transpose } } } });
     }
@@ -100,32 +100,32 @@ public sealed class PasteSpecialDialog : OfficeDialog
 public sealed class SeriesDialog : OfficeDialog
 {
     private readonly CalcEditor _editor;
-    private readonly RadioButton _rows = new() { Content = "Zeilen", GroupName = "seriesIn" };
-    private readonly RadioButton _columns = new() { Content = "Spalten", GroupName = "seriesIn" };
-    private readonly RadioButton _linear = new() { Content = "Arithmetisch", GroupName = "seriesType", IsChecked = true };
-    private readonly RadioButton _growth = new() { Content = "Geometrisch", GroupName = "seriesType" };
-    private readonly RadioButton _date = new() { Content = "Datum", GroupName = "seriesType" };
+    private readonly RadioButton _rows = new() { Content = T("Zeilen", "Rows"), GroupName = "seriesIn" };
+    private readonly RadioButton _columns = new() { Content = T("Spalten", "Columns"), GroupName = "seriesIn" };
+    private readonly RadioButton _linear = new() { Content = T("Arithmetisch", "Linear"), GroupName = "seriesType", IsChecked = true };
+    private readonly RadioButton _growth = new() { Content = T("Geometrisch", "Growth"), GroupName = "seriesType" };
+    private readonly RadioButton _date = new() { Content = T("Datum", "Date"), GroupName = "seriesType" };
     private readonly RadioButton[] _units =
     [
-        new() { Content = "Tag", GroupName = "seriesUnit", IsChecked = true }, new() { Content = "Wochentag", GroupName = "seriesUnit" },
-        new() { Content = "Monat", GroupName = "seriesUnit" }, new() { Content = "Jahr", GroupName = "seriesUnit" },
+        new() { Content = T("Tag", "Day"), GroupName = "seriesUnit", IsChecked = true }, new() { Content = T("Wochentag", "Weekday"), GroupName = "seriesUnit" },
+        new() { Content = T("Monat", "Month"), GroupName = "seriesUnit" }, new() { Content = T("Jahr", "Year"), GroupName = "seriesUnit" },
     ];
 
     private readonly MatFormField _stepField;
     private readonly MatFormField _stopField;
 
     private SeriesDialog(CalcEditor editor)
-        : base("Reihe", 520)
+        : base(T("Reihe", "Series"), 520)
     {
         _editor = editor;
         var selection = editor.Session.Selection;
         (selection.ColumnCount > selection.RowCount ? _rows : _columns).IsChecked = true;
         StepBox = new TextBox { Text = "1", MinWidth = 120 };
         StopBox = new TextBox { MinWidth = 120 };
-        AutomationProperties.SetName(StepBox, "Inkrement");
-        AutomationProperties.SetName(StopBox, "Endwert");
-        _stepField = Field("Inkrement", StepBox);
-        _stopField = Field("Endwert", StopBox);
+        AutomationProperties.SetName(StepBox, T("Inkrement", "Step value"));
+        AutomationProperties.SetName(StopBox, T("Endwert", "Stop value"));
+        _stepField = Field(T("Inkrement", "Step value"), StepBox);
+        _stopField = Field(T("Endwert", "Stop value"), StopBox);
         var units = new StackPanel { Spacing = 6 };
         foreach (var unit in _units)
         {
@@ -141,11 +141,11 @@ public sealed class SeriesDialog : OfficeDialog
             }
         };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*,16,*") };
-        var type = Field("Typ", new StackPanel { Spacing = 6, Children = { _linear, _growth, _date } });
-        var unitField = Field("Zeiteinheit", units);
+        var type = Field(T("Typ", "Type"), new StackPanel { Spacing = 6, Children = { _linear, _growth, _date } });
+        var unitField = Field(T("Zeiteinheit", "Date unit"), units);
         Grid.SetColumn(type, 2);
         Grid.SetColumn(unitField, 4);
-        grid.Children.Add(Field("Reihe in", new StackPanel { Spacing = 6, Children = { _rows, _columns } }));
+        grid.Children.Add(Field(T("Reihe in", "Series in"), new StackPanel { Spacing = 6, Children = { _rows, _columns } }));
         grid.Children.Add(type);
         grid.Children.Add(unitField);
         SetBody(new StackPanel
@@ -177,7 +177,7 @@ public sealed class SeriesDialog : OfficeDialog
         var locale = _editor.Session.Locale;
         if (!TryNumber(StepBox.Text, locale, out var step))
         {
-            _stepField.Error = "Geben Sie eine Zahl ein.";
+            _stepField.Error = T("Geben Sie eine Zahl ein.", "Enter a number.");
             return false;
         }
 
@@ -186,7 +186,7 @@ public sealed class SeriesDialog : OfficeDialog
         {
             if (!TryNumber(StopBox.Text, locale, out var end))
             {
-                _stopField.Error = "Geben Sie eine Zahl oder ein Datum ein.";
+                _stopField.Error = T("Geben Sie eine Zahl oder ein Datum ein.", "Enter a number or a date.");
                 return false;
             }
 

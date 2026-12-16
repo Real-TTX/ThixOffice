@@ -18,26 +18,26 @@ public sealed class SortDialog : WriteDialog
     private readonly WriteEditor _editor;
 
     public SortDialog(WriteEditor editor)
-        : base("Text sortieren", 440)
+        : base(T("Text sortieren", "Sort Text"), 440)
     {
         _editor = editor;
         var table = editor.Session.CurrentTable;
         Column = new ComboBox
         {
-            ItemsSource = table is null ? ["Absätze"] : Enumerable.Range(1, Math.Max(1, table.Table.ColumnCount)).Select(column => $"Spalte {column}").ToList(),
+            ItemsSource = table is null ? [T("Absätze", "Paragraphs")] : Enumerable.Range(1, Math.Max(1, table.Table.ColumnCount)).Select(column => F("Spalte {0}", "Column {0}", column)).ToList(),
             SelectedIndex = 0,
             Width = 200,
         };
-        Kind = new ComboBox { ItemsSource = new[] { "Text", "Zahl", "Datum" }, SelectedIndex = 0, Width = 140 };
-        Descending = new CheckBox { Content = "Absteigend (Z bis A, 9 bis 1)" };
-        AutomationProperties.SetName(Column, "Sortieren nach");
-        AutomationProperties.SetName(Kind, "Typ");
+        Kind = new ComboBox { ItemsSource = new[] { "Text", T("Zahl", "Number"), T("Datum", "Date") }, SelectedIndex = 0, Width = 140 };
+        Descending = new CheckBox { Content = T("Absteigend (Z bis A, 9 bis 1)", "Descending (Z to A, 9 to 1)") };
+        AutomationProperties.SetName(Column, T("Sortieren nach", "Sort by"));
+        AutomationProperties.SetName(Kind, T("Typ", "Type"));
         SetBody(new StackPanel
         {
             Spacing = 12,
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Sortieren nach", Column), Field("Typ", Kind) } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Sortieren nach", "Sort by"), Column), Field(T("Typ", "Type"), Kind) } },
                 Descending,
             },
         });
@@ -68,8 +68,8 @@ public sealed class BordersDialog : WriteDialog
     public const int PageTab = 1;
     public const int ShadingTab = 2;
 
-    private static readonly string[] Settings = ["Ohne", "Kasten", "Nur unten", "Nur oben"];
-    private static readonly (string Label, string Style)[] LineStyles = [("Einfach", "single"), ("Doppelt", "double"), ("Punktiert", "dotted"), ("Gestrichelt", "dashed")];
+    private static string[] Settings => [T("Ohne", "None"), T("Kasten", "Box"), T("Nur unten", "Bottom only"), T("Nur oben", "Top only")];
+    private static (string Label, string Style)[] LineStyles => [(T("Einfach", "Single"), "single"), (T("Doppelt", "Double"), "double"), (T("Punktiert", "Dotted"), "dotted"), (T("Gestrichelt", "Dashed"), "dashed")];
     private static readonly double[] Widths = [0.5, 1, 1.5, 2.25, 3];
 
     private readonly WriteEditor _editor;
@@ -80,11 +80,11 @@ public sealed class BordersDialog : WriteDialog
     private readonly string? _shadingStart;
 
     public BordersDialog(WriteEditor editor, int tab = BordersTab)
-        : base("Rahmen und Schattierung", 520)
+        : base(T("Rahmen und Schattierung", "Borders and Shading"), 520)
     {
         _editor = editor;
         var session = editor.Session;
-        var colors = new[] { "Automatisch" }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList();
+        var colors = new[] { T("Automatisch", "Automatic") }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList();
         var paragraph = session.Document.ParagraphAt(session.Selection.Start.Block) ?? Paragraph.Empty();
         var format = session.Resolver.ResolveParagraph(paragraph);
         _paragraphStart = SettingOf(format.Borders);
@@ -93,16 +93,16 @@ public sealed class BordersDialog : WriteDialog
         _pageStart = SettingOf(section.PageBorders);
         _page = Line(colors, _pageStart, section.PageBorders);
         _shadingStart = format.ShadingFill is { } fill ? "#" + fill : null;
-        Fill = new ComboBox { ItemsSource = new[] { "Keine Farbe" }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList(), Width = 200, ItemTemplate = Swatches() };
-        Fill.SelectedItem = _shadingStart ?? "Keine Farbe";
-        AutomationProperties.SetName(Fill, "Füllung");
+        Fill = new ComboBox { ItemsSource = new[] { T("Keine Farbe", "No Color") }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList(), Width = 200, ItemTemplate = Swatches() };
+        Fill.SelectedItem = _shadingStart ?? T("Keine Farbe", "No Color");
+        AutomationProperties.SetName(Fill, T("Füllung", "Fill"));
         Tabs = new TabControl
         {
             Items =
             {
-                new TabItem { Header = "Rahmen", Content = Page(_paragraph, "Übernehmen für: Absatz") },
-                new TabItem { Header = "Seitenrand", Content = Page(_page, "Übernehmen für: diesen Abschnitt (gemessen vom Seitenrand)") },
-                new TabItem { Header = "Schattierung", Content = new StackPanel { Margin = new Thickness(0, 14, 0, 0), Children = { Field("Füllung", Fill) } } },
+                new TabItem { Header = T("Rahmen", "Borders"), Content = Page(_paragraph, T("Übernehmen für: Absatz", "Apply to: paragraph")) },
+                new TabItem { Header = T("Seitenrand", "Page Border"), Content = Page(_page, T("Übernehmen für: diesen Abschnitt (gemessen vom Seitenrand)", "Apply to: this section (measured from the edge of the page)")) },
+                new TabItem { Header = T("Schattierung", "Shading"), Content = new StackPanel { Margin = new Thickness(0, 14, 0, 0), Children = { Field(T("Füllung", "Fill"), Fill) } } },
             },
         };
         Tabs.SelectedIndex = tab;
@@ -171,13 +171,13 @@ public sealed class BordersDialog : WriteDialog
         var settingBox = new ComboBox { ItemsSource = Settings, SelectedIndex = setting, Width = 160 };
         var styleBox = new ComboBox { ItemsSource = LineStyles.Select(item => item.Label).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(LineStyles, item => item.Style == current?.Style)), Width = 160 };
         var colorBox = new ComboBox { ItemsSource = colors, Width = 160, ItemTemplate = Swatches() };
-        colorBox.SelectedItem = current?.Color is { Length: 6 } hex && colors.Contains("#" + hex.ToUpperInvariant()) ? "#" + hex.ToUpperInvariant() : "Automatisch";
-        var widthBox = new ComboBox { ItemsSource = Widths.Select(width => $"{width.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} pt").ToList(), Width = 120 };
+        colorBox.SelectedItem = current?.Color is { Length: 6 } hex && colors.Contains("#" + hex.ToUpperInvariant()) ? "#" + hex.ToUpperInvariant() : T("Automatisch", "Automatic");
+        var widthBox = new ComboBox { ItemsSource = Widths.Select(width => $"{width.ToString("0.##", MatLanguage.Culture)} pt").ToList(), Width = 120 };
         widthBox.SelectedIndex = current is null ? 0 : Math.Max(0, Array.FindIndex(Widths, width => Math.Abs(width - current.Width) < 0.01));
-        AutomationProperties.SetName(settingBox, "Einstellung");
-        AutomationProperties.SetName(styleBox, "Formatvorlage");
-        AutomationProperties.SetName(colorBox, "Farbe");
-        AutomationProperties.SetName(widthBox, "Breite");
+        AutomationProperties.SetName(settingBox, T("Einstellung", "Setting"));
+        AutomationProperties.SetName(styleBox, T("Formatvorlage", "Style"));
+        AutomationProperties.SetName(colorBox, T("Farbe", "Color"));
+        AutomationProperties.SetName(widthBox, T("Breite", "Width"));
         return (settingBox, styleBox, colorBox, widthBox);
     }
 
@@ -187,8 +187,8 @@ public sealed class BordersDialog : WriteDialog
         Margin = new Thickness(0, 14, 0, 0),
         Children =
         {
-            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Einstellung", choice.Setting), Field("Formatvorlage", choice.Style) } },
-            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Farbe", choice.Color), Field("Breite", choice.Width) } },
+            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Einstellung", "Setting"), choice.Setting), Field(T("Formatvorlage", "Style"), choice.Style) } },
+            new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Farbe", "Color"), choice.Color), Field(T("Breite", "Width"), choice.Width) } },
             new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
         },
     };

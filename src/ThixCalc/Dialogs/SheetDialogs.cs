@@ -16,13 +16,13 @@ public sealed class ZoomDialog : OfficeDialog
     private readonly List<(RadioButton Button, double? Percent)> _choices = [];
 
     public ZoomDialog(CalcEditor editor)
-        : base("Zoom", 420)
+        : base(T("Zoom", "Zoom"), 420)
     {
         _editor = editor;
         Percent = new NumericUpDown { Value = (decimal)editor.Zoom, Minimum = 10, Maximum = 400, Increment = 10, FormatString = "0", MinWidth = 140, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-        AutomationProperties.SetName(Percent, "Prozent");
+        AutomationProperties.SetName(Percent, T("Prozent", "Percent"));
         var presets = new StackPanel { Spacing = 6 };
-        foreach (var (label, percent) in new (string, double?)[] { ("200 %", 200), ("100 %", 100), ("75 %", 75), ("50 %", 50), ("25 %", 25), ("An Markierung anpassen", null) })
+        foreach (var (label, percent) in new (string, double?)[] { ("200 %", 200), ("100 %", 100), ("75 %", 75), ("50 %", 50), ("25 %", 25), (T("An Markierung anpassen", "Fit selection"), null) })
         {
             var button = new RadioButton { Content = label, GroupName = "zoom", IsChecked = percent == editor.Zoom };
             var value = percent;
@@ -38,9 +38,9 @@ public sealed class ZoomDialog : OfficeDialog
         }
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,*") };
-        var custom = Field("Benutzerdefiniert (%)", Percent);
+        var custom = Field(T("Benutzerdefiniert (%)", "Custom (%)"), Percent);
         Grid.SetColumn(custom, 2);
-        body.Children.Add(Field("Vergrößerung", presets));
+        body.Children.Add(Field(T("Vergrößerung", "Magnification"), presets));
         body.Children.Add(custom);
         SetBody(body);
     }
@@ -71,19 +71,19 @@ public sealed class ZoomDialog : OfficeDialog
 public sealed class MoveSheetDialog : OfficeDialog
 {
     private readonly ListBox _before;
-    private readonly CheckBox _copy = new() { Content = "Kopie erstellen" };
+    private readonly CheckBox _copy = new() { Content = T("Kopie erstellen", "Create a copy") };
     private (int Before, bool Copy)? _result;
 
     private MoveSheetDialog(CalcEditor editor, int index)
-        : base("Verschieben oder kopieren", 420)
+        : base(T("Verschieben oder kopieren", "Move or Copy"), 420)
     {
-        var names = editor.Session.Workbook.Sheets.Select(sheet => sheet.Name).Append("(ans Ende stellen)").ToList();
+        var names = editor.Session.Workbook.Sheets.Select(sheet => sheet.Name).Append(T("(ans Ende stellen)", "(move to end)")).ToList();
         _before = new ListBox { ItemsSource = names, Height = 200, SelectedIndex = Math.Min(index + 1, names.Count - 1) };
-        AutomationProperties.SetName(_before, "Einfügen vor");
+        AutomationProperties.SetName(_before, T("Einfügen vor", "Before sheet"));
         SetBody(new StackPanel
         {
             Spacing = 12,
-            Children = { new TextBlock { Text = $"„{editor.Session.Workbook.Sheets[index].Name}“" }, Field("Einfügen vor Blatt", _before), _copy },
+            Children = { new TextBlock { Text = $"„{editor.Session.Workbook.Sheets[index].Name}“" }, Field(T("Einfügen vor Blatt", "Before sheet"), _before), _copy },
         });
     }
 
@@ -108,13 +108,13 @@ public sealed class InsertDeleteCellsDialog : OfficeDialog
     private readonly RadioButton[] _choices;
 
     private InsertDeleteCellsDialog(CalcEditor editor, bool insert)
-        : base(insert ? "Zellen einfügen" : "Löschen", 360)
+        : base(insert ? T("Zellen einfügen", "Insert") : T("Löschen", "Delete"), 360)
     {
         _editor = editor;
         _insert = insert;
         _choices = insert
-            ? [Choice("Zellen nach rechts verschieben"), Choice("Zellen nach unten verschieben", true), Choice("Ganze Zeile"), Choice("Ganze Spalte")]
-            : [Choice("Zellen nach links verschieben"), Choice("Zellen nach oben verschieben", true), Choice("Ganze Zeile"), Choice("Ganze Spalte")];
+            ? [Choice(T("Zellen nach rechts verschieben", "Shift cells right")), Choice(T("Zellen nach unten verschieben", "Shift cells down"), true), Choice(T("Ganze Zeile", "Entire row")), Choice(T("Ganze Spalte", "Entire column"))]
+            : [Choice(T("Zellen nach links verschieben", "Shift cells left")), Choice(T("Zellen nach oben verschieben", "Shift cells up"), true), Choice(T("Ganze Zeile", "Entire row")), Choice(T("Ganze Spalte", "Entire column"))];
         var list = new StackPanel { Spacing = 6 };
         foreach (var choice in _choices)
         {

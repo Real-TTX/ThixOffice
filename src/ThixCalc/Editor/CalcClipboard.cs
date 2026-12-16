@@ -40,7 +40,7 @@ internal sealed class CalcClipboard(CalcEditor editor)
 
         if (session.SelectedRanges.Count > 1)
         {
-            throw new ThixOffice.Core.Models.BusinessException("Dieser Befehl kann nicht für eine Mehrfachauswahl verwendet werden.");
+            throw new ThixOffice.Core.Models.BusinessException(T("Dieser Befehl kann nicht für eine Mehrfachauswahl verwendet werden.", "This command cannot be used on multiple selections."));
         }
 
         var content = cut ? session.Cut() : session.Copy();

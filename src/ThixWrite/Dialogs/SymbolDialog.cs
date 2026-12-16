@@ -17,18 +17,18 @@ namespace ThixWrite.Dialogs;
 public sealed class SymbolDialog : WriteDialog
 {
     /// <summary>The ranges of the dialog: name, first and last code point.</summary>
-    public static IReadOnlyList<(string Name, int First, int Last)> Ranges { get; } =
+    public static IReadOnlyList<(string Name, int First, int Last)> Ranges =>
     [
-        ("Lateinisch-1, Ergänzung", 0x00A1, 0x00FF),
-        ("Lateinisch, erweitert-A", 0x0100, 0x017F),
-        ("Allgemeine Interpunktion", 0x2010, 0x205E),
-        ("Währungssymbole", 0x20A0, 0x20C0),
-        ("Buchstabenähnliche Symbole", 0x2100, 0x214F),
-        ("Pfeile", 0x2190, 0x21FF),
-        ("Mathematische Operatoren", 0x2200, 0x22FF),
-        ("Griechisch", 0x0391, 0x03C9),
-        ("Geometrische Formen", 0x25A0, 0x25FF),
-        ("Verschiedene Symbole", 0x2600, 0x26FF),
+        (T("Lateinisch-1, Ergänzung", "Latin-1 Supplement"), 0x00A1, 0x00FF),
+        (T("Lateinisch, erweitert-A", "Latin Extended-A"), 0x0100, 0x017F),
+        (T("Allgemeine Interpunktion", "General Punctuation"), 0x2010, 0x205E),
+        (T("Währungssymbole", "Currency Symbols"), 0x20A0, 0x20C0),
+        (T("Buchstabenähnliche Symbole", "Letterlike Symbols"), 0x2100, 0x214F),
+        (T("Pfeile", "Arrows"), 0x2190, 0x21FF),
+        (T("Mathematische Operatoren", "Mathematical Operators"), 0x2200, 0x22FF),
+        (T("Griechisch", "Greek"), 0x0391, 0x03C9),
+        (T("Geometrische Formen", "Geometric Shapes"), 0x25A0, 0x25FF),
+        (T("Verschiedene Symbole", "Miscellaneous Symbols"), 0x2600, 0x26FF),
         ("Dingbats", 0x2700, 0x27BF),
     ];
 
@@ -41,8 +41,8 @@ public sealed class SymbolDialog : WriteDialog
         _editor = editor;
         Range = new ComboBox { ItemsSource = Ranges.Select(range => range.Name).ToList(), SelectedIndex = 0, Width = 260 };
         Code = new TextBox { Width = 110, Text = "00A9" };
-        AutomationProperties.SetName(Range, "Bereich");
-        AutomationProperties.SetName(Code, "Zeichencode");
+        AutomationProperties.SetName(Range, T("Bereich", "Subset"));
+        AutomationProperties.SetName(Code, T("Zeichencode", "Character code"));
         Range.SelectionChanged += (_, _) => Fill();
         Fill();
         var scroller = new ScrollViewer { Height = 260, Content = _grid };
@@ -51,7 +51,7 @@ public sealed class SymbolDialog : WriteDialog
             Spacing = 12,
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field("Bereich", Range), Field("Zeichencode (hex)", Code) } },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Field(T("Bereich", "Subset"), Range), Field(T("Zeichencode (hex)", "Character code (hex)"), Code) } },
                 scroller,
             },
         });

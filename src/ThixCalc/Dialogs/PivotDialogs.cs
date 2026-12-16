@@ -24,19 +24,19 @@ public sealed class InsertPivotDialog : OfficeDialog
     private readonly MatFormField _targetField;
 
     private InsertPivotDialog(CalcEditor editor)
-        : base("PivotTable erstellen", 460)
+        : base(T("PivotTable erstellen", "Create PivotTable"), 460)
     {
         _editor = editor;
         SourceBox = new TextBox { Text = editor.Session.ProposedPivotSource(), MinWidth = 300 };
-        AutomationProperties.SetName(SourceBox, "Tabelle/Bereich");
-        NewSheet = new RadioButton { Content = "Neues Arbeitsblatt", GroupName = "pivotTarget", IsChecked = true };
-        ExistingSheet = new RadioButton { Content = "Vorhandenes Arbeitsblatt", GroupName = "pivotTarget" };
+        AutomationProperties.SetName(SourceBox, T("Tabelle/Bereich", "Table/Range"));
+        NewSheet = new RadioButton { Content = T("Neues Arbeitsblatt", "New Worksheet"), GroupName = "pivotTarget", IsChecked = true };
+        ExistingSheet = new RadioButton { Content = T("Vorhandenes Arbeitsblatt", "Existing Worksheet"), GroupName = "pivotTarget" };
         TargetBox = new TextBox { Text = $"{editor.Session.ActiveSheet.Name}!{editor.Session.ActiveCell}", MinWidth = 300, IsEnabled = false };
-        AutomationProperties.SetName(TargetBox, "Zielbereich");
+        AutomationProperties.SetName(TargetBox, T("Zielbereich", "Location"));
         ExistingSheet.IsCheckedChanged += (_, _) => TargetBox.IsEnabled = ExistingSheet.IsChecked == true;
-        _sourceField = Field("Tabelle/Bereich", SourceBox);
-        _targetField = Field("Zielbereich", TargetBox);
-        var hint = new TextBlock { Text = "Wählen Sie die Daten aus, die analysiert werden sollen, und wo die PivotTable stehen soll.", TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+        _sourceField = Field(T("Tabelle/Bereich", "Table/Range"), SourceBox);
+        _targetField = Field(T("Zielbereich", "Location"), TargetBox);
+        var hint = new TextBlock { Text = T("Wählen Sie die Daten aus, die analysiert werden sollen, und wo die PivotTable stehen soll.", "Choose the data that you want to analyze and where you want the PivotTable to be placed."), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         hint.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         SetBody(new StackPanel { Spacing = 12, Children = { hint, _sourceField, NewSheet, ExistingSheet, _targetField } });
     }
@@ -71,7 +71,7 @@ public sealed class InsertPivotDialog : OfficeDialog
             var sheet = bang > 0 ? text[..bang].Trim('\'') : _editor.Session.ActiveSheet.Name;
             if (CellRange.TryParse(bang > 0 ? text[(bang + 1)..] : text) is not { } target || _editor.Session.Workbook.FindSheet(sheet) is null)
             {
-                _targetField.Error = "Der Zielbezug ist ungültig.";
+                _targetField.Error = T("Der Zielbezug ist ungültig.", "The destination reference is not valid.");
                 return false;
             }
 
@@ -101,23 +101,23 @@ public sealed class InsertPivotDialog : OfficeDialog
 /// </summary>
 public sealed class ValueFieldSettingsDialog : OfficeDialog
 {
-    private static readonly (PivotFunction Function, string Label)[] Functions =
+    private static (PivotFunction Function, string Label)[] Functions =>
     [
-        (PivotFunction.Sum, "Summe"), (PivotFunction.Count, "Anzahl"), (PivotFunction.Average, "Mittelwert"), (PivotFunction.Max, "Max"),
-        (PivotFunction.Min, "Min"), (PivotFunction.Product, "Produkt"), (PivotFunction.CountNumbers, "Anzahl Zahlen"), (PivotFunction.StdDev, "StdAbw (Stichprobe)"),
-        (PivotFunction.StdDevP, "StdAbwN (Grundgesamtheit)"), (PivotFunction.Var, "Varianz (Stichprobe)"), (PivotFunction.VarP, "Varianzen (Grundgesamtheit)"),
+        (PivotFunction.Sum, T("Summe", "Sum")), (PivotFunction.Count, T("Anzahl", "Count")), (PivotFunction.Average, T("Mittelwert", "Average")), (PivotFunction.Max, T("Max", "Max")),
+        (PivotFunction.Min, T("Min", "Min")), (PivotFunction.Product, T("Produkt", "Product")), (PivotFunction.CountNumbers, T("Anzahl Zahlen", "Count Numbers")), (PivotFunction.StdDev, T("StdAbw (Stichprobe)", "StdDev (sample)")),
+        (PivotFunction.StdDevP, T("StdAbwN (Grundgesamtheit)", "StdDevp (population)")), (PivotFunction.Var, T("Varianz (Stichprobe)", "Var (sample)")), (PivotFunction.VarP, T("Varianzen (Grundgesamtheit)", "Varp (population)")),
     ];
 
-    private static readonly (PivotShowAs ShowAs, string Label)[] ShowAsOptions =
+    private static (PivotShowAs ShowAs, string Label)[] ShowAsOptions =>
     [
-        (PivotShowAs.Normal, "Keine Berechnung"), (PivotShowAs.PercentOfGrandTotal, "% des Gesamtergebnisses"),
-        (PivotShowAs.PercentOfColumnTotal, "% des Spaltengesamtergebnisses"), (PivotShowAs.PercentOfRowTotal, "% des Zeilengesamtergebnisses"),
-        (PivotShowAs.Difference, "Differenz von"), (PivotShowAs.PercentDifference, "% Differenz von"), (PivotShowAs.RunningTotal, "Laufende Summe in"),
+        (PivotShowAs.Normal, T("Keine Berechnung", "No Calculation")), (PivotShowAs.PercentOfGrandTotal, T("% des Gesamtergebnisses", "% of Grand Total")),
+        (PivotShowAs.PercentOfColumnTotal, T("% des Spaltengesamtergebnisses", "% of Column Total")), (PivotShowAs.PercentOfRowTotal, T("% des Zeilengesamtergebnisses", "% of Row Total")),
+        (PivotShowAs.Difference, T("Differenz von", "Difference From")), (PivotShowAs.PercentDifference, T("% Differenz von", "% Difference From")), (PivotShowAs.RunningTotal, T("Laufende Summe in", "Running Total In")),
     ];
 
-    private static readonly (string? Code, string Label)[] Formats =
+    private static (string? Code, string Label)[] Formats =>
     [
-        (null, "Standard"), ("#,##0", "Zahl (1.234)"), ("#,##0.00", "Zahl (1.234,56)"), ("#,##0.00 \"€\"", "Währung (1.234,56 €)"), ("0%", "Prozent (12%)"), ("0.00%", "Prozent (12,34%)"),
+        (null, T("Standard", "General")), ("#,##0", T("Zahl (1.234)", "Number (1,234)")), ("#,##0.00", T("Zahl (1.234,56)", "Number (1,234.56)")), ("#,##0.00 \"€\"", T("Währung (1.234,56 €)", "Currency (€1,234.56)")), ("0%", T("Prozent (12%)", "Percentage (12%)")), ("0.00%", T("Prozent (12,34%)", "Percentage (12.34%)")),
     ];
 
     private readonly CalcEditor _editor;
@@ -128,7 +128,7 @@ public sealed class ValueFieldSettingsDialog : OfficeDialog
     private string _autoName;
 
     private ValueFieldSettingsDialog(CalcEditor editor, PivotTable pivot, int index)
-        : base("Wertfeldeinstellungen", 460)
+        : base(T("Wertfeldeinstellungen", "Value Field Settings"), 460)
     {
         _editor = editor;
         _pivot = pivot;
@@ -137,38 +137,38 @@ public sealed class ValueFieldSettingsDialog : OfficeDialog
         var data = pivot.DataFields[index];
         _autoName = data.Name;
         NameBox = new TextBox { Text = data.Name };
-        AutomationProperties.SetName(NameBox, "Benutzerdefinierter Name");
+        AutomationProperties.SetName(NameBox, T("Benutzerdefinierter Name", "Custom Name"));
         FunctionList = new ListBox { ItemsSource = Functions.Select(entry => entry.Label).ToList(), SelectedIndex = Array.FindIndex(Functions, entry => entry.Function == data.Function), Height = 170 };
-        AutomationProperties.SetName(FunctionList, "Wertfeld zusammenfassen nach");
+        AutomationProperties.SetName(FunctionList, T("Wertfeld zusammenfassen nach", "Summarize value field by"));
         FunctionList.SelectionChanged += (_, _) => Rename();
         ShowAsBox = new ComboBox { ItemsSource = ShowAsOptions.Select(entry => entry.Label).ToList(), SelectedIndex = Array.FindIndex(ShowAsOptions, entry => entry.ShowAs == data.ShowAs), MinWidth = 260 };
-        AutomationProperties.SetName(ShowAsBox, "Werte anzeigen als");
+        AutomationProperties.SetName(ShowAsBox, T("Werte anzeigen als", "Show Values As"));
         _baseFields = [.. pivot.RowFields.Concat(pivot.ColumnFields).Where(field => field >= 0)];
         BaseFieldBox = new ComboBox { ItemsSource = _baseFields.Select(field => PivotEngine.Caption(pivot, _cache, field)).ToList(), SelectedIndex = Math.Max(0, _baseFields.IndexOf(data.BaseField)), MinWidth = 200 };
-        AutomationProperties.SetName(BaseFieldBox, "Basisfeld");
+        AutomationProperties.SetName(BaseFieldBox, T("Basisfeld", "Base field"));
         BaseItemBox = new ComboBox { MinWidth = 200 };
-        AutomationProperties.SetName(BaseItemBox, "Basiselement");
+        AutomationProperties.SetName(BaseItemBox, T("Basiselement", "Base item"));
         BaseFieldBox.SelectionChanged += (_, _) => FillBaseItems(null);
         ShowAsBox.SelectionChanged += (_, _) => UpdateBase();
         FormatBox = new ComboBox { ItemsSource = Formats.Select(entry => entry.Label).ToList(), SelectedIndex = Math.Max(0, Array.FindIndex(Formats, entry => entry.Code == data.NumberFormat)), MinWidth = 200 };
-        AutomationProperties.SetName(FormatBox, "Zahlenformat");
+        AutomationProperties.SetName(FormatBox, T("Zahlenformat", "Number Format"));
         FillBaseItems(data.BaseItem);
         UpdateBase();
-        var source = new TextBlock { Text = $"Quellname: {_cache.Fields[data.Field].Name}" };
+        var source = new TextBlock { Text = F("Quellname: {0}", "Source Name: {0}", _cache.Fields[data.Field].Name) };
         source.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var tabs = new TabControl
         {
             ItemsSource = new[]
             {
-                new TabItem { Header = "Werte zusammenfassen nach", Content = Field("Wertfeld zusammenfassen nach", FunctionList) },
+                new TabItem { Header = T("Werte zusammenfassen nach", "Summarize Values By"), Content = Field(T("Wertfeld zusammenfassen nach", "Summarize value field by"), FunctionList) },
                 new TabItem
                 {
-                    Header = "Werte anzeigen als",
-                    Content = new StackPanel { Spacing = 10, Children = { Field("Werte anzeigen als", ShowAsBox), Field("Basisfeld", BaseFieldBox), Field("Basiselement", BaseItemBox) } },
+                    Header = T("Werte anzeigen als", "Show Values As"),
+                    Content = new StackPanel { Spacing = 10, Children = { Field(T("Werte anzeigen als", "Show Values As"), ShowAsBox), Field(T("Basisfeld", "Base field"), BaseFieldBox), Field(T("Basiselement", "Base item"), BaseItemBox) } },
                 },
             },
         };
-        SetBody(new StackPanel { Spacing = 12, Children = { source, Field("Benutzerdefinierter Name", NameBox), tabs, Field("Zahlenformat", FormatBox) } });
+        SetBody(new StackPanel { Spacing = 12, Children = { source, Field(T("Benutzerdefinierter Name", "Custom Name"), NameBox), tabs, Field(T("Zahlenformat", "Number Format"), FormatBox) } });
     }
 
     public TextBox NameBox { get; }
@@ -211,7 +211,7 @@ public sealed class ValueFieldSettingsDialog : OfficeDialog
     private void FillBaseItems(string? selected)
     {
         _baseItemKeys = [PivotDataField.PreviousItem, PivotDataField.NextItem];
-        var labels = new List<string> { "(Vorheriger)", "(Nächster)" };
+        var labels = new List<string> { T("(Vorheriger)", "(previous)"), T("(Nächster)", "(next)") };
         if (BaseFieldBox.SelectedIndex >= 0 && BaseFieldBox.SelectedIndex < _baseFields.Count)
         {
             foreach (var item in _cache.Fields[_baseFields[BaseFieldBox.SelectedIndex]].Items)
@@ -238,7 +238,7 @@ public sealed class ValueFieldSettingsDialog : OfficeDialog
         var baseField = BaseFieldBox.IsEnabled && BaseFieldBox.SelectedIndex >= 0 ? _baseFields[BaseFieldBox.SelectedIndex] : -1;
         var baseItem = BaseItemBox.IsEnabled && BaseItemBox.SelectedIndex >= 0 ? _baseItemKeys[BaseItemBox.SelectedIndex] : null;
         var format = Formats[Math.Max(0, FormatBox.SelectedIndex)].Code;
-        _ = _editor.RunAsync("Wertfeldeinstellungen", () => _editor.Session.ChangePivotDataField(_pivot, _index, data => data with
+        _ = _editor.RunAsync(T("Wertfeldeinstellungen", "Value Field Settings"), () => _editor.Session.ChangePivotDataField(_pivot, _index, data => data with
         {
             Name = name,
             Function = function,
@@ -259,7 +259,7 @@ public sealed class FieldSettingsDialog : OfficeDialog
     private readonly int _field;
 
     private FieldSettingsDialog(CalcEditor editor, PivotTable pivot, int field)
-        : base("Feldeinstellungen", 420)
+        : base(T("Feldeinstellungen", "Field Settings"), 420)
     {
         _editor = editor;
         _pivot = pivot;
@@ -267,13 +267,13 @@ public sealed class FieldSettingsDialog : OfficeDialog
         var cache = editor.Session.Workbook.FindPivotCache(pivot.CacheId)!;
         var settings = pivot.Fields[field];
         NameBox = new TextBox { Text = settings.Caption ?? cache.Fields[field].Name };
-        AutomationProperties.SetName(NameBox, "Benutzerdefinierter Name");
-        Subtotals = new CheckBox { Content = "Teilergebnisse anzeigen (Automatisch)", IsChecked = settings.Subtotals };
-        SortBox = new ComboBox { ItemsSource = new[] { "Aufsteigend (A bis Z)", "Absteigend (Z bis A)" }, SelectedIndex = settings.Sort.Descending ? 1 : 0, MinWidth = 220 };
-        AutomationProperties.SetName(SortBox, "Sortieren");
-        var source = new TextBlock { Text = $"Quellname: {cache.Fields[field].Name}" };
+        AutomationProperties.SetName(NameBox, T("Benutzerdefinierter Name", "Custom Name"));
+        Subtotals = new CheckBox { Content = T("Teilergebnisse anzeigen (Automatisch)", "Show subtotals (Automatic)"), IsChecked = settings.Subtotals };
+        SortBox = new ComboBox { ItemsSource = new[] { T("Aufsteigend (A bis Z)", "Ascending (A to Z)"), T("Absteigend (Z bis A)", "Descending (Z to A)") }, SelectedIndex = settings.Sort.Descending ? 1 : 0, MinWidth = 220 };
+        AutomationProperties.SetName(SortBox, T("Sortieren", "Sort"));
+        var source = new TextBlock { Text = F("Quellname: {0}", "Source Name: {0}", cache.Fields[field].Name) };
         source.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
-        SetBody(new StackPanel { Spacing = 12, Children = { source, Field("Benutzerdefinierter Name", NameBox), Subtotals, Field("Sortieren", SortBox) } });
+        SetBody(new StackPanel { Spacing = 12, Children = { source, Field(T("Benutzerdefinierter Name", "Custom Name"), NameBox), Subtotals, Field(T("Sortieren", "Sort"), SortBox) } });
     }
 
     public TextBox NameBox { get; }
@@ -293,7 +293,7 @@ public sealed class FieldSettingsDialog : OfficeDialog
         var caption = name.Length == 0 || name == cache.Fields[_field].Name ? null : name;
         var subtotals = Subtotals.IsChecked == true;
         var descending = SortBox.SelectedIndex == 1;
-        _ = _editor.RunAsync("Feldeinstellungen", () => _editor.Session.ChangePivotField(_pivot, _field, field => field with
+        _ = _editor.RunAsync(T("Feldeinstellungen", "Field Settings"), () => _editor.Session.ChangePivotField(_pivot, _field, field => field with
         {
             Caption = caption,
             Subtotals = subtotals,
@@ -313,7 +313,7 @@ public sealed class PivotGroupDialog : OfficeDialog
     private readonly MatFormField _intervalField;
 
     private PivotGroupDialog(CalcEditor editor, PivotTable pivot, int field)
-        : base("Gruppierung", 360)
+        : base(T("Gruppierung", "Grouping"), 360)
     {
         _editor = editor;
         _pivot = pivot;
@@ -326,16 +326,16 @@ public sealed class PivotGroupDialog : OfficeDialog
         StartBox = new TextBox { Text = (current.NumberGroup?.Start ?? numbers.Min()).ToString(CultureInfo.GetCultureInfo("de-DE")) };
         EndBox = new TextBox { Text = (current.NumberGroup?.End ?? numbers.Max()).ToString(CultureInfo.GetCultureInfo("de-DE")) };
         IntervalBox = new TextBox { Text = (current.NumberGroup?.Interval ?? 10).ToString(CultureInfo.GetCultureInfo("de-DE")) };
-        AutomationProperties.SetName(StartBox, "Starten");
-        AutomationProperties.SetName(EndBox, "Beenden");
-        AutomationProperties.SetName(IntervalBox, "Nach");
+        AutomationProperties.SetName(StartBox, T("Starten", "Starting at"));
+        AutomationProperties.SetName(EndBox, T("Beenden", "Ending at"));
+        AutomationProperties.SetName(IntervalBox, T("Nach", "By"));
         Levels = [];
         var body = new StackPanel { Spacing = 10 };
-        _intervalField = Field("Nach", IntervalBox);
+        _intervalField = Field(T("Nach", "By"), IntervalBox);
         if (_dates)
         {
             var groups = current.DateGroups == PivotDateGroups.None ? PivotDateGroups.Months : current.DateGroups;
-            foreach (var (group, label) in new[] { (PivotDateGroups.Days, "Tage"), (PivotDateGroups.Months, "Monate"), (PivotDateGroups.Quarters, "Quartale"), (PivotDateGroups.Years, "Jahre") })
+            foreach (var (group, label) in new[] { (PivotDateGroups.Days, T("Tage", "Days")), (PivotDateGroups.Months, T("Monate", "Months")), (PivotDateGroups.Quarters, T("Quartale", "Quarters")), (PivotDateGroups.Years, T("Jahre", "Years")) })
             {
                 var box = new CheckBox { Content = label, IsChecked = groups.HasFlag(group), Tag = group };
                 Levels.Add(box);
@@ -347,12 +347,12 @@ public sealed class PivotGroupDialog : OfficeDialog
                 list.Children.Add(box);
             }
 
-            body.Children.Add(Field("Nach", list));
+            body.Children.Add(Field(T("Nach", "By"), list));
         }
         else
         {
-            body.Children.Add(Field("Starten", StartBox));
-            body.Children.Add(Field("Beenden", EndBox));
+            body.Children.Add(Field(T("Starten", "Starting at"), StartBox));
+            body.Children.Add(Field(T("Beenden", "Ending at"), EndBox));
             body.Children.Add(_intervalField);
         }
 
@@ -383,7 +383,7 @@ public sealed class PivotGroupDialog : OfficeDialog
                 return false;
             }
 
-            _ = _editor.RunAsync("Gruppieren", () => session.GroupPivotField(_pivot, _field, groups));
+            _ = _editor.RunAsync(T("Gruppieren", "Group"), () => session.GroupPivotField(_pivot, _field, groups));
             return true;
         }
 
@@ -391,11 +391,11 @@ public sealed class PivotGroupDialog : OfficeDialog
         if (!double.TryParse(StartBox.Text, NumberStyles.Float, german, out var start) || !double.TryParse(EndBox.Text, NumberStyles.Float, german, out var end)
             || !double.TryParse(IntervalBox.Text, NumberStyles.Float, german, out var interval) || interval <= 0 || end < start)
         {
-            _intervalField.Error = "Geben Sie Zahlen ein: Starten ≤ Beenden, Nach größer als 0.";
+            _intervalField.Error = T("Geben Sie Zahlen ein: Starten ≤ Beenden, Nach größer als 0.", "Enter numbers: Starting at ≤ Ending at, By greater than 0.");
             return false;
         }
 
-        _ = _editor.RunAsync("Gruppieren", () => session.GroupPivotField(_pivot, _field, PivotDateGroups.None, new PivotNumberGroup(start, end, interval)));
+        _ = _editor.RunAsync(T("Gruppieren", "Group"), () => session.GroupPivotField(_pivot, _field, PivotDateGroups.None, new PivotNumberGroup(start, end, interval)));
         return true;
     }
 }
@@ -419,21 +419,21 @@ public sealed class PivotReferenceDialog : OfficeDialog
     public TextBox ReferenceBox { get; }
 
     public static Task<bool> SourceAsync(Window owner, CalcEditor editor, PivotTable pivot) =>
-        new PivotReferenceDialog("PivotTable-Datenquelle ändern", "Tabelle/Bereich", editor.Session.PivotSourceText(pivot),
-            text => editor.RunAsync("Datenquelle ändern", () => editor.Session.ChangePivotSource(pivot, text))).ShowAsync(owner);
+        new PivotReferenceDialog(T("PivotTable-Datenquelle ändern", "Change PivotTable Data Source"), T("Tabelle/Bereich", "Table/Range"), editor.Session.PivotSourceText(pivot),
+            text => editor.RunAsync(T("Datenquelle ändern", "Change Data Source"), () => editor.Session.ChangePivotSource(pivot, text))).ShowAsync(owner);
 
     public static Task<bool> MoveAsync(Window owner, CalcEditor editor, PivotTable pivot) =>
-        new PivotReferenceDialog("PivotTable verschieben", "Position", $"{editor.Session.ActiveSheet.Name}!{pivot.Location}", text =>
+        new PivotReferenceDialog(T("PivotTable verschieben", "Move PivotTable"), T("Position", "Location"), $"{editor.Session.ActiveSheet.Name}!{pivot.Location}", text =>
         {
             var clean = text.Trim().TrimStart('=').Replace("$", string.Empty, StringComparison.Ordinal);
             var bang = clean.LastIndexOf('!');
             var sheet = bang > 0 ? clean[..bang].Trim('\'') : editor.Session.ActiveSheet.Name;
             if (CellRange.TryParse(bang > 0 ? clean[(bang + 1)..] : clean) is not { } target)
             {
-                throw new BusinessException("Der Zielbezug ist ungültig.");
+                throw new BusinessException(T("Der Zielbezug ist ungültig.", "The destination reference is not valid."));
             }
 
-            return editor.RunAsync("PivotTable verschieben", () => editor.Session.MovePivot(pivot, sheet, target.First));
+            return editor.RunAsync(T("PivotTable verschieben", "Move PivotTable"), () => editor.Session.MovePivot(pivot, sheet, target.First));
         }).ShowAsync(owner);
 
     protected override bool Apply()

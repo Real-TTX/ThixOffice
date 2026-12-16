@@ -25,7 +25,7 @@ internal sealed class PivotFilterMenu : Border
     private readonly List<(string Key, string Label)> _items;
     private readonly HashSet<string> _hidden;
     private readonly StackPanel _list = new() { Spacing = 2 };
-    private readonly TextBox _search = new() { Watermark = "Suchen" };
+    private readonly TextBox _search = new() { Watermark = T("Suchen", "Search") };
     private string? _selected;
 
     public PivotFilterMenu(CalcEditor editor, PivotTable pivot, int field, Action close)
@@ -55,21 +55,21 @@ internal sealed class PivotFilterMenu : Border
         Width = 260;
         AutomationProperties.SetName(this, PivotEngine.Caption(pivot, cache, field));
         _search.TextChanged += (_, _) => Fill();
-        AutomationProperties.SetName(_search, "Suchen");
+        AutomationProperties.SetName(_search, T("Suchen", "Search"));
 
         var content = new StackPanel { Spacing = 8 };
         if (!_single)
         {
-            content.Children.Add(MenuButton("Von A bis Z sortieren", "sort-asc", () => Apply(current => current with { Sort = new PivotSort(false) })));
-            content.Children.Add(MenuButton("Von Z bis A sortieren", "sort-desc", () => Apply(current => current with { Sort = new PivotSort(true) })));
+            content.Children.Add(MenuButton(T("Von A bis Z sortieren", "Sort A to Z"), "sort-asc", () => Apply(current => current with { Sort = new PivotSort(false) })));
+            content.Children.Add(MenuButton(T("Von Z bis A sortieren", "Sort Z to A"), "sort-desc", () => Apply(current => current with { Sort = new PivotSort(true) })));
         }
 
-        content.Children.Add(MenuButton($"Filter löschen aus „{PivotEngine.Caption(pivot, cache, field)}“", "x", () =>
+        content.Children.Add(MenuButton(F("Filter löschen aus „{0}“", "Clear Filter From “{0}”", PivotEngine.Caption(pivot, cache, field)), "x", () =>
             Apply(current => current with { HiddenItems = [], SelectedItem = null, LabelFilter = null, ValueFilter = null })));
         content.Children.Add(_search);
         content.Children.Add(new ScrollViewer { Content = _list, MaxHeight = 240 });
         var ok = new Button { Content = new IconLabel { Icon = "check", Text = "OK" } }.Themed("MatButton.Primary");
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" } };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") } };
         ok.Click += (_, _) => Confirm();
         cancel.Click += (_, _) => _close();
         content.Children.Add(new ActionBar { Children = { ok, cancel } });
@@ -105,7 +105,7 @@ internal sealed class PivotFilterMenu : Border
         }
         else if (filter.Length == 0)
         {
-            var all = new CheckBox { Content = "(Alle auswählen)", IsChecked = _hidden.Count == 0 ? true : _hidden.Count == _items.Count ? false : null, IsThreeState = false };
+            var all = new CheckBox { Content = T("(Alle auswählen)", "(Select All)"), IsChecked = _hidden.Count == 0 ? true : _hidden.Count == _items.Count ? false : null, IsThreeState = false };
             all.Click += (_, _) =>
             {
                 if (_hidden.Count == 0)
@@ -171,7 +171,7 @@ internal sealed class PivotFilterMenu : Border
     private void Apply(Func<PivotField, PivotField> change)
     {
         _close();
-        _ = _editor.RunAsync("Filtern", () => _editor.Session.ChangePivotField(_pivot, _field, change, "Filtern"));
+        _ = _editor.RunAsync(T("Filtern", "Filter"), () => _editor.Session.ChangePivotField(_pivot, _field, change, T("Filtern", "Filter")));
     }
 
     /// <summary>Ticks or unticks an item by its label (tests).</summary>

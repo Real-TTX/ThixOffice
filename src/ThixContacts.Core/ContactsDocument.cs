@@ -55,7 +55,7 @@ public sealed class ContactsDocument : OfficeDocument
     {
         if (_sync is null)
         {
-            throw new BusinessException("ThixContacts ist nicht bei der MatCloud angemeldet. Die Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
+            throw new BusinessException(T("ThixContacts ist nicht bei der MatCloud angemeldet. Die Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).", "ThixContacts is not signed in to MatCloud. The contacts are only on this computer (File › Settings › Cloud)."));
         }
 
         try
@@ -64,7 +64,7 @@ public sealed class ContactsDocument : OfficeDocument
         }
         catch (ObjectDisposedException)
         {
-            throw new BusinessException("Die Synchronisierung wurde beendet (abgemeldet). Bitte melden Sie sich erneut an.");
+            throw new BusinessException(T("Die Synchronisierung wurde beendet (abgemeldet). Bitte melden Sie sich erneut an.", "The sync was ended (signed out). Please sign in again."));
         }
         catch (Exception exception) when (CloudService.IsCloudFailure(exception, CancellationToken.None))
         {

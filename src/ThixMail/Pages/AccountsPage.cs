@@ -38,7 +38,7 @@ public sealed class AccountsPage : UserControl
     {
         _window = window;
         _document = ((MailEditor)window.Editor).Document;
-        var title = new TextBlock { Text = "Konten" }.Themed("MatText.PageTitle");
+        var title = new TextBlock { Text = T("Konten", "Accounts") }.Themed("MatText.PageTitle");
         Content = new ScrollViewer
         {
             Content = new StackPanel { Margin = new Thickness(32, 26, 32, 16), MaxWidth = 820, HorizontalAlignment = HorizontalAlignment.Left, Spacing = 10, Children = { title, _message, _host } },
@@ -50,7 +50,7 @@ public sealed class AccountsPage : UserControl
         }
     }
 
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Konten", "user", () => new AccountsPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Konten", "Accounts"), "user", () => new AccountsPage(window));
 
     public InfoBar Message => _message;
 
@@ -74,10 +74,10 @@ public sealed class AccountsPage : UserControl
             SelectedIndex = accounts.Count > 0 ? 0 : -1,
             MaxHeight = 360,
         };
-        AutomationProperties.SetName(List, "Konten");
-        AddButton = new Button { Content = new IconLabel { Icon = "plus", Text = "Konto hinzufügen" } }.Themed("MatButton.Primary");
+        AutomationProperties.SetName(List, T("Konten", "Accounts"));
+        AddButton = new Button { Content = new IconLabel { Icon = "plus", Text = T("Konto hinzufügen", "Add account") } }.Themed("MatButton.Primary");
         AddButton.Click += (_, _) => ShowForm(null);
-        EditButton = new Button { Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" }, IsEnabled = accounts.Count > 0 };
+        EditButton = new Button { Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") }, IsEnabled = accounts.Count > 0 };
         EditButton.Click += (_, _) =>
         {
             if (List.SelectedIndex >= 0)
@@ -85,7 +85,7 @@ public sealed class AccountsPage : UserControl
                 ShowForm(accounts[List.SelectedIndex]);
             }
         };
-        RemoveButton = new Button { Content = new IconLabel { Icon = "trash", Text = "Entfernen" }, IsEnabled = accounts.Count > 0 }.Themed("MatButton.Danger");
+        RemoveButton = new Button { Content = new IconLabel { Icon = "trash", Text = T("Entfernen", "Remove") }, IsEnabled = accounts.Count > 0 }.Themed("MatButton.Danger");
         ActionBar.SetSeparated(RemoveButton, true);
         RemoveButton.Click += async (_, _) =>
         {
@@ -95,18 +95,18 @@ public sealed class AccountsPage : UserControl
             }
 
             var account = accounts[List.SelectedIndex];
-            if (await QuestionDialog.ConfirmAsync(_window, "Konto entfernen?",
-                    $"„{account.DisplayName}“ wird von diesem Computer entfernt – mit den hier gespeicherten Nachrichten und dem Kennwort. Auf dem Mailserver bleibt alles erhalten.",
-                    "Entfernen", isDestructive: true))
+            if (await QuestionDialog.ConfirmAsync(_window, T("Konto entfernen?", "Remove account?"),
+                    F("„{0}“ wird von diesem Computer entfernt – mit den hier gespeicherten Nachrichten und dem Kennwort. Auf dem Mailserver bleibt alles erhalten.", "“{0}” is removed from this computer – with the messages and the password kept here. Everything stays on the mail server.", account.DisplayName),
+                    T("Entfernen", "Remove"), isDestructive: true))
             {
                 await _document.RemoveAccountAsync(account.Id);
-                _message.Show($"„{account.DisplayName}“ wurde entfernt.", InfoSeverity.Info, isClosable: true);
+                _message.Show(F("„{0}“ wurde entfernt.", "“{0}” was removed.", account.DisplayName), InfoSeverity.Info, isClosable: true);
                 ShowList();
             }
         };
         var intro = new TextBlock
         {
-            Text = accounts.Count == 0 ? "Noch kein Konto eingerichtet." : "ThixMail ruft diese Konten über IMAP ab und sendet über SMTP. Die Nachrichten bleiben auf dem Mailserver und auf diesem Computer – nie in der MatCloud.",
+            Text = accounts.Count == 0 ? T("Noch kein Konto eingerichtet.", "No account set up yet.") : T("ThixMail ruft diese Konten über IMAP ab und sendet über SMTP. Die Nachrichten bleiben auf dem Mailserver und auf diesem Computer – nie in der MatCloud.", "ThixMail gets these accounts over IMAP and sends over SMTP. The messages stay on the mail server and on this computer – never in MatCloud."),
             TextWrapping = TextWrapping.Wrap,
         };
         intro.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -122,7 +122,7 @@ public sealed class AccountsPage : UserControl
             ShowList();
             if (saved is not null)
             {
-                _message.Show($"„{saved.DisplayName}“ ist eingerichtet. Die Ordner und Nachrichten werden jetzt geholt.", InfoSeverity.Success, isClosable: true);
+                _message.Show(F("„{0}“ ist eingerichtet. Die Ordner und Nachrichten werden jetzt geholt.", "“{0}” is set up. The folders and messages are being fetched now.", saved.DisplayName), InfoSeverity.Success, isClosable: true);
             }
         };
         _host.Content = form;
@@ -150,7 +150,7 @@ public sealed class AccountsPage : UserControl
 /// <summary>The form of one account (add or edit) – see <see cref="AccountsPage"/>.</summary>
 public sealed class AccountForm : UserControl
 {
-    private static readonly string[] Securities = ["SSL/TLS", "STARTTLS", "Keine (unverschlüsselt)"];
+    private static string[] Securities => ["SSL/TLS", "STARTTLS", T("Keine (unverschlüsselt)", "None (unencrypted)")];
 
     private readonly OfficeWindow _window;
     private readonly MailDocument _document;
@@ -177,61 +177,61 @@ public sealed class AccountForm : UserControl
         _window = window;
         _document = document;
         _existing = existing;
-        var heading = new TextBlock { Text = existing is null ? "Konto hinzufügen" : $"„{existing.DisplayName}“ bearbeiten" }.Themed("MatText.SectionTitle");
+        var heading = new TextBlock { Text = existing is null ? T("Konto hinzufügen", "Add account") : F("„{0}“ bearbeiten", "Edit “{0}”", existing.DisplayName) }.Themed("MatText.SectionTitle");
 
-        SenderBox = Box("Ihr Name", existing?.SenderName ?? SettingsDefaults.UserName);
-        AddressBox = Box("E-Mail-Adresse", existing?.Address ?? "");
-        PasswordBox = new TextBox { PasswordChar = '•', Watermark = existing is null ? "" : "Unverändert lassen" };
-        AutomationProperties.SetName(PasswordBox, "Kennwort");
-        ImapHost = Box("Posteingangsserver (IMAP)", existing?.Imap.Host ?? "");
-        ImapPort = Box("Port", existing is null ? "993" : existing.Imap.Port.ToString(CultureInfo.InvariantCulture));
-        ImapSecurity = Choice("Verschlüsselung (IMAP)", existing?.Imap.Security ?? ConnectionSecurity.SslOnConnect);
-        ImapUser = Box("Benutzername (IMAP)", existing?.ImapUser ?? "");
-        SmtpHost = Box("Postausgangsserver (SMTP)", existing?.Smtp.Host ?? "");
-        SmtpPort = Box("Port", existing is null ? "587" : existing.Smtp.Port.ToString(CultureInfo.InvariantCulture));
-        SmtpSecurity = Choice("Verschlüsselung (SMTP)", existing?.Smtp.Security ?? ConnectionSecurity.StartTls);
-        SmtpUser = Box("Benutzername (SMTP)", existing?.SmtpUser ?? "");
-        SmtpOwnPassword = new CheckBox { Content = "Der Postausgangsserver hat ein eigenes Kennwort", IsChecked = existing is { SmtpUsesImapPassword: false } };
+        SenderBox = Box(T("Ihr Name", "Your name"), existing?.SenderName ?? SettingsDefaults.UserName);
+        AddressBox = Box(T("E-Mail-Adresse", "Email address"), existing?.Address ?? "");
+        PasswordBox = new TextBox { PasswordChar = '•', Watermark = existing is null ? "" : T("Unverändert lassen", "Leave unchanged") };
+        AutomationProperties.SetName(PasswordBox, T("Kennwort", "Password"));
+        ImapHost = Box(T("Posteingangsserver (IMAP)", "Incoming mail server (IMAP)"), existing?.Imap.Host ?? "");
+        ImapPort = Box(T("Port", "Port"), existing is null ? "993" : existing.Imap.Port.ToString(CultureInfo.InvariantCulture));
+        ImapSecurity = Choice(T("Verschlüsselung (IMAP)", "Encryption (IMAP)"), existing?.Imap.Security ?? ConnectionSecurity.SslOnConnect);
+        ImapUser = Box(T("Benutzername (IMAP)", "User name (IMAP)"), existing?.ImapUser ?? "");
+        SmtpHost = Box(T("Postausgangsserver (SMTP)", "Outgoing mail server (SMTP)"), existing?.Smtp.Host ?? "");
+        SmtpPort = Box(T("Port", "Port"), existing is null ? "587" : existing.Smtp.Port.ToString(CultureInfo.InvariantCulture));
+        SmtpSecurity = Choice(T("Verschlüsselung (SMTP)", "Encryption (SMTP)"), existing?.Smtp.Security ?? ConnectionSecurity.StartTls);
+        SmtpUser = Box(T("Benutzername (SMTP)", "User name (SMTP)"), existing?.SmtpUser ?? "");
+        SmtpOwnPassword = new CheckBox { Content = T("Der Postausgangsserver hat ein eigenes Kennwort", "The outgoing mail server has its own password"), IsChecked = existing is { SmtpUsesImapPassword: false } };
         SmtpPasswordBox = new TextBox { PasswordChar = '•', IsVisible = existing is { SmtpUsesImapPassword: false } };
-        AutomationProperties.SetName(SmtpPasswordBox, "Kennwort (SMTP)");
+        AutomationProperties.SetName(SmtpPasswordBox, T("Kennwort (SMTP)", "Password (SMTP)"));
         SmtpOwnPassword.IsCheckedChanged += (_, _) => SmtpPasswordBox.IsVisible = SmtpOwnPassword.IsChecked == true;
-        NameBox = Box("Kontoname (im Ordnerbereich)", existing?.Name ?? "");
-        SignInChoice = new ComboBox { ItemsSource = new[] { "Anmeldung im Browser (empfohlen)", "Kennwort oder App-Passwort" }, SelectedIndex = existing is { UsesOAuth: false } ? 1 : 0, MinWidth = 260 };
-        AutomationProperties.SetName(SignInChoice, "Anmeldung");
+        NameBox = Box(T("Kontoname (im Ordnerbereich)", "Account name (in the folder pane)"), existing?.Name ?? "");
+        SignInChoice = new ComboBox { ItemsSource = new[] { T("Anmeldung im Browser (empfohlen)", "Sign in in the browser (recommended)"), T("Kennwort oder App-Passwort", "Password or app password") }, SelectedIndex = existing is { UsesOAuth: false } ? 1 : 0, MinWidth = 260 };
+        AutomationProperties.SetName(SignInChoice, T("Anmeldung", "Sign-in"));
         SignInChoice.SelectionChanged += (_, _) => UpdateSignIn();
-        BrowserButton = new Button { Content = new IconLabel { Icon = "login", Text = existing is { UsesOAuth: true } ? "Erneut im Browser anmelden" : "Im Browser anmelden" } }.Themed("MatButton.Primary");
+        BrowserButton = new Button { Content = new IconLabel { Icon = "login", Text = existing is { UsesOAuth: true } ? T("Erneut im Browser anmelden", "Sign in in the browser again") : T("Im Browser anmelden", "Sign in in the browser") } }.Themed("MatButton.Primary");
         BrowserButton.Click += async (_, _) => await SignInInBrowserAsync();
         SignInText = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm };
         SignInText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
-        _choiceField = new MatFormField { Label = "Anmeldung", Content = SignInChoice };
+        _choiceField = new MatFormField { Label = T("Anmeldung", "Sign-in"), Content = SignInChoice };
         _signIn.Children.Add(_choiceField);
         _signIn.Children.Add(SignInText);
         _signIn.Children.Add(new ActionBar { Children = { BrowserButton } });
 
-        _details.Children.Add(new TextBlock { Text = "Server" }.Themed("MatText.SectionTitle"));
-        _details.Children.Add(Pair(Field("Posteingangsserver (IMAP)", ImapHost, nameof(MailAccount.Imap)), Field("Port", ImapPort, null), Field("Verschlüsselung", ImapSecurity, null)));
-        _details.Children.Add(Field("Benutzername (IMAP)", ImapUser, nameof(MailAccount.ImapUser)));
-        _details.Children.Add(Pair(Field("Postausgangsserver (SMTP)", SmtpHost, nameof(MailAccount.Smtp)), Field("Port", SmtpPort, null), Field("Verschlüsselung", SmtpSecurity, null)));
-        _details.Children.Add(Field("Benutzername (SMTP)", SmtpUser, null));
+        _details.Children.Add(new TextBlock { Text = T("Server", "Servers") }.Themed("MatText.SectionTitle"));
+        _details.Children.Add(Pair(Field(T("Posteingangsserver (IMAP)", "Incoming mail server (IMAP)"), ImapHost, nameof(MailAccount.Imap)), Field(T("Port", "Port"), ImapPort, null), Field(T("Verschlüsselung", "Encryption"), ImapSecurity, null)));
+        _details.Children.Add(Field(T("Benutzername (IMAP)", "User name (IMAP)"), ImapUser, nameof(MailAccount.ImapUser)));
+        _details.Children.Add(Pair(Field(T("Postausgangsserver (SMTP)", "Outgoing mail server (SMTP)"), SmtpHost, nameof(MailAccount.Smtp)), Field(T("Port", "Port"), SmtpPort, null), Field(T("Verschlüsselung", "Encryption"), SmtpSecurity, null)));
+        _details.Children.Add(Field(T("Benutzername (SMTP)", "User name (SMTP)"), SmtpUser, null));
         _details.Children.Add(SmtpOwnPassword);
         _details.Children.Add(SmtpPasswordBox);
-        _details.Children.Add(Field("Kontoname", NameBox, nameof(MailAccount.Name)));
+        _details.Children.Add(Field(T("Kontoname", "Account name"), NameBox, nameof(MailAccount.Name)));
 
         _certificate.Use(Border.BackgroundProperty, "Mat.WarningBg");
         _certificate.Use(Border.BorderBrushProperty, "Mat.Border");
-        TrustButton = new Button { Content = new IconLabel { Icon = "shield", Text = "Diesem Zertifikat vertrauen" } }.Themed("MatButton.Danger");
+        TrustButton = new Button { Content = new IconLabel { Icon = "shield", Text = T("Diesem Zertifikat vertrauen", "Trust this certificate") } }.Themed("MatButton.Danger");
         TrustButton.Click += async (_, _) => await TrustAsync();
-        _certificate.Child = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = "Zertifikat des Servers", FontWeight = FontWeight.SemiBold }, _certificateText, TrustButton } };
+        _certificate.Child = new StackPanel { Spacing = 8, Children = { new TextBlock { Text = T("Zertifikat des Servers", "The server’s certificate"), FontWeight = FontWeight.SemiBold }, _certificateText, TrustButton } };
 
-        NextButton = new Button { Content = new IconLabel { Icon = "arrow-right", Text = "Weiter" } }.Themed("MatButton.Primary");
+        NextButton = new Button { Content = new IconLabel { Icon = "arrow-right", Text = T("Weiter", "Next") } }.Themed("MatButton.Primary");
         NextButton.Click += async (_, _) => await DiscoverAsync();
-        ManualButton = new Button { Content = new IconLabel { Icon = "settings", Text = "Manuell einrichten" } };
+        ManualButton = new Button { Content = new IconLabel { Icon = "settings", Text = T("Manuell einrichten", "Set up manually") } };
         ManualButton.Click += (_, _) => ShowDetails(null);
-        TestButton = new Button { Content = new IconLabel { Icon = "plug", Text = "Verbindung testen" } };
+        TestButton = new Button { Content = new IconLabel { Icon = "plug", Text = T("Verbindung testen", "Test connection") } };
         TestButton.Click += async (_, _) => await TestAsync();
-        SaveButton = new Button { Content = new IconLabel { Icon = "save", Text = existing is null ? "Konto hinzufügen" : "Speichern" } }.Themed("MatButton.Primary");
+        SaveButton = new Button { Content = new IconLabel { Icon = "save", Text = existing is null ? T("Konto hinzufügen", "Add account") : T("Speichern", "Save") } }.Themed("MatButton.Primary");
         SaveButton.Click += async (_, _) => await SaveAsync();
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" } };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") } };
         cancel.Click += (_, _) =>
         {
             _signInCancel?.Cancel();
@@ -239,7 +239,7 @@ public sealed class AccountForm : UserControl
         };
         CancelButton = cancel;
         var start = new ActionBar { Children = { NextButton, ManualButton, CancelButton } };
-        _passwordField = Field("Kennwort", PasswordBox, "Password");
+        _passwordField = Field(T("Kennwort", "Password"), PasswordBox, "Password");
         var save = new ActionBar { Children = { SaveButton, TestButton } };
         save.IsVisible = false;
         _details.Children.Add(save);
@@ -253,8 +253,8 @@ public sealed class AccountForm : UserControl
             Children =
             {
                 heading,
-                Field("Ihr Name", SenderBox, nameof(MailAccount.SenderName)),
-                Field("E-Mail-Adresse", AddressBox, nameof(MailAccount.Address)),
+                Field(T("Ihr Name", "Your name"), SenderBox, nameof(MailAccount.SenderName)),
+                Field(T("E-Mail-Adresse", "Email address"), AddressBox, nameof(MailAccount.Address)),
                 _passwordField,
                 _signIn,
                 start,
@@ -352,16 +352,20 @@ public sealed class AccountForm : UserControl
         SmtpPasswordBox.IsVisible = !browser && SmtpOwnPassword.IsChecked == true;
         SignInText.Text = !available
             ? provider.Id == OAuthProviders.MicrosoftId
-                ? "Microsoft lässt IMAP und SMTP für Outlook.com und die meisten Microsoft-365-Konten nur mit der Anmeldung im Browser zu. Diese Anmeldung ist in " +
+                ? T("Microsoft lässt IMAP und SMTP für Outlook.com und die meisten Microsoft-365-Konten nur mit der Anmeldung im Browser zu. Diese Anmeldung ist in " +
                   "dieser Version von ThixMail noch nicht freigeschaltet – bis dahin lässt sich ein solches Konto nur einrichten, wenn Ihr Postfach ein App-Passwort " +
-                  "oder die Anmeldung mit Kennwort erlaubt."
-                : $"Die Anmeldung im Browser ist für {provider.Name} in dieser Version von ThixMail noch nicht freigeschaltet. Bis dahin brauchen Sie ein App-Passwort " +
-                  "(Google-Konto › Sicherheit › Bestätigung in zwei Schritten › App-Passwörter)."
+                  "oder die Anmeldung mit Kennwort erlaubt.",
+                  "Microsoft allows IMAP and SMTP for Outlook.com and most Microsoft 365 accounts only with sign-in in the browser. That sign-in isn’t enabled in " +
+                  "this version of ThixMail yet – until then such an account can only be set up if your mailbox allows an app password or sign-in with a password.")
+                : F("Die Anmeldung im Browser ist für {0} in dieser Version von ThixMail noch nicht freigeschaltet. Bis dahin brauchen Sie ein App-Passwort " +
+                  "(Google-Konto › Sicherheit › Bestätigung in zwei Schritten › App-Passwörter).",
+                  "Sign-in in the browser isn’t enabled for {0} in this version of ThixMail yet. Until then you need an app password " +
+                  "(Google Account › Security › 2-Step Verification › App passwords).", provider.Name)
             : browser
                 ? _tokens is not null
-                    ? $"Sie sind bei {provider.Name} angemeldet. ThixMail bewahrt nur die Anmeldung auf, nie Ihr Kennwort."
-                    : $"Ihr Browser öffnet die Anmeldeseite von {provider.Name}. Sie geben Ihr Kennwort dort ein, nicht in ThixMail; ThixMail bekommt nur die Erlaubnis, Ihre Mails abzurufen und zu senden."
-                : $"{provider.Name} verlangt dafür ein App-Passwort statt Ihres normalen Kennworts.";
+                    ? F("Sie sind bei {0} angemeldet. ThixMail bewahrt nur die Anmeldung auf, nie Ihr Kennwort.", "You are signed in to {0}. ThixMail keeps only the sign-in, never your password.", provider.Name)
+                    : F("Ihr Browser öffnet die Anmeldeseite von {0}. Sie geben Ihr Kennwort dort ein, nicht in ThixMail; ThixMail bekommt nur die Erlaubnis, Ihre Mails abzurufen und zu senden.", "Your browser opens the sign-in page of {0}. You enter your password there, not in ThixMail; ThixMail only gets permission to get and send your mail.", provider.Name)
+                : F("{0} verlangt dafür ein App-Passwort statt Ihres normalen Kennworts.", "{0} requires an app password for this instead of your normal password.", provider.Name);
     }
 
     /// <summary>"Im Browser anmelden": the provider's sign-in in the system browser; the tokens are kept for the test and the save.</summary>
@@ -375,7 +379,7 @@ public sealed class AccountForm : UserControl
         FormErrors.ShowError(this, null, "");
         _busy = true;
         _signInCancel = new CancellationTokenSource();
-        _result.Show($"Bitte melden Sie sich im Browser bei {provider.Name} an …", InfoSeverity.Info);
+        _result.Show(F("Bitte melden Sie sich im Browser bei {0} an …", "Please sign in to {0} in the browser …", provider.Name), InfoSeverity.Info);
         try
         {
             var open = BrowserForTests ?? (uri =>
@@ -517,19 +521,19 @@ public sealed class AccountForm : UserControl
         var address = (AddressBox.Text ?? "").Trim();
         if (!AccountService.IsAddress(address))
         {
-            FormErrors.ShowError(this, nameof(MailAccount.Address), "Bitte geben Sie eine gültige E-Mail-Adresse an (z. B. anna@example.de).");
+            FormErrors.ShowError(this, nameof(MailAccount.Address), T("Bitte geben Sie eine gültige E-Mail-Adresse an (z. B. anna@example.de).", "Please enter a valid email address (e.g. anna@example.com)."));
             return;
         }
 
         DecideSignIn(null);
         if (!UsesBrowserSignIn && (PasswordBox.Text ?? "").Length == 0 && (_oauthProvider is null || !OAuthClients.IsAvailable(_oauthProvider)))
         {
-            FormErrors.ShowError(this, "Password", "Bitte geben Sie das Kennwort des Postfachs an.");
+            FormErrors.ShowError(this, "Password", T("Bitte geben Sie das Kennwort des Postfachs an.", "Please enter the password of the mailbox."));
             return;
         }
 
         _busy = true;
-        _result.Show("Die Einstellungen werden gesucht …", InfoSeverity.Info);
+        _result.Show(T("Die Einstellungen werden gesucht …", "Looking for the settings …"), InfoSeverity.Info);
         try
         {
             var found = await AutoConfig.DiscoverAsync(address, CancellationToken.None);
@@ -557,7 +561,7 @@ public sealed class AccountForm : UserControl
 
         if ((PasswordBox.Text ?? "").Length == 0)
         {
-            FormErrors.ShowError(this, "Password", "Bitte geben Sie das Kennwort des Postfachs an.");
+            FormErrors.ShowError(this, "Password", T("Bitte geben Sie das Kennwort des Postfachs an.", "Please enter the password of the mailbox."));
             return;
         }
 
@@ -607,7 +611,7 @@ public sealed class AccountForm : UserControl
 
             if (password.Length == 0)
             {
-                _result.Show("Bitte melden Sie sich zuerst im Browser an.", InfoSeverity.Warning);
+                _result.Show(T("Bitte melden Sie sich zuerst im Browser an.", "Please sign in in the browser first."), InfoSeverity.Warning);
                 return false;
             }
         }
@@ -618,7 +622,7 @@ public sealed class AccountForm : UserControl
 
         var smtpPassword = !account.UsesOAuth && SmtpOwnPassword.IsChecked == true ? SmtpPasswordBox.Text ?? "" : password;
         _busy = true;
-        _result.Show("Die Verbindung wird getestet …", InfoSeverity.Info);
+        _result.Show(T("Die Verbindung wird getestet …", "Testing the connection …"), InfoSeverity.Info);
         _certificate.IsVisible = false;
         ConnectionTestResult result;
         try
@@ -639,15 +643,19 @@ public sealed class AccountForm : UserControl
         _result.Show(result.Message, InfoSeverity.Error);
         if (result.Kind is MailErrorKind.Authentication or MailErrorKind.AppPasswordRequired)
         {
-            FormErrors.ShowError(this, "Password", result.Kind == MailErrorKind.AppPasswordRequired ? "Hier gehört das App-Passwort des Anbieters hin." : "Das Kennwort wurde abgelehnt.");
+            FormErrors.ShowError(this, "Password", result.Kind == MailErrorKind.AppPasswordRequired ? T("Hier gehört das App-Passwort des Anbieters hin.", "The provider’s app password goes here.") : T("Das Kennwort wurde abgelehnt.", "The password was refused."));
         }
 
         if (result.Certificate is { } certificate)
         {
             _shownCertificate = certificate;
-            _certificateText.Text = $"Server: {certificate.Host}\nAusgestellt für: {certificate.Subject}\nAusgestellt von: {certificate.Issuer}\n" +
-                                    $"Gültig: {certificate.NotBefore.LocalDateTime:d} bis {certificate.NotAfter.LocalDateTime:d}\nSHA-256: {certificate.Thumbprint}\n\n{certificate.Problem}\n" +
-                                    "Vertrauen Sie diesem Zertifikat nur, wenn Sie wissen, dass es zu Ihrem Mailserver gehört (z. B. vom Administrator bestätigt).";
+            _certificateText.Text = F("Server: {0}\nAusgestellt für: {1}\nAusgestellt von: {2}\n" +
+                                      "Gültig: {3:d} bis {4:d}\nSHA-256: {5}\n\n{6}\n" +
+                                      "Vertrauen Sie diesem Zertifikat nur, wenn Sie wissen, dass es zu Ihrem Mailserver gehört (z. B. vom Administrator bestätigt).",
+                                      "Server: {0}\nIssued to: {1}\nIssued by: {2}\n" +
+                                      "Valid: {3:d} to {4:d}\nSHA-256: {5}\n\n{6}\n" +
+                                      "Trust this certificate only if you know it belongs to your mail server (confirmed by the administrator, for example).",
+                                      certificate.Host, certificate.Subject, certificate.Issuer, certificate.NotBefore.LocalDateTime, certificate.NotAfter.LocalDateTime, certificate.Thumbprint, certificate.Problem);
             _certificate.IsVisible = true;
         }
 

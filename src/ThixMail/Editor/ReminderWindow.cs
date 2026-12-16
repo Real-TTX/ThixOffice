@@ -28,16 +28,16 @@ public sealed class ReminderWindow : MatWindow
     public ReminderWindow(MailReminders owner)
     {
         _owner = owner;
-        Title = "Erinnerungen – ThixMail";
+        Title = T("Erinnerungen – ThixMail", "Reminders – ThixMail");
         Width = 540;
         SizeToContent = SizeToContent.Height;
         MaxHeight = 560;
         Topmost = true;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        _dismissAll = new Button { Content = new IconLabel { Icon = "x", Text = "Alle schließen" } };
+        _dismissAll = new Button { Content = new IconLabel { Icon = "x", Text = T("Alle schließen", "Dismiss All") } };
         _dismissAll.Click += (_, _) => _owner.DismissAll();
-        var heading = new TextBlock { Text = "Erinnerungen", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.SectionTitle");
+        var heading = new TextBlock { Text = T("Erinnerungen", "Reminders"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.SectionTitle");
         var content = new StackPanel { Spacing = 12, Margin = new Thickness(18, 14, 18, 16), Children = { heading, new ScrollViewer { Content = _rows, MaxHeight = 420 }, new ActionBar { Children = { _dismissAll } } } };
         Content = new Border { Child = content }.Use(Border.BackgroundProperty, "Mat.Bg");
     }
@@ -69,16 +69,16 @@ public sealed class ReminderRow : Border
         var title = new TextBlock { Text = appointment.Title, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
         var when = new TextBlock
         {
-            Text = $"{CalendarReminders.StartsText(appointment, now)} · {(appointment.IsAllDay ? appointment.StartLocal.ToString("dddd, d. MMMM", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : appointment.StartLocal.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))}"
+            Text = $"{CalendarReminders.StartsText(appointment, now)} · {(appointment.IsAllDay ? appointment.StartLocal.ToString(IsGerman ? "dddd, d. MMMM" : "dddd, MMMM d", Culture) : appointment.StartLocal.ToString("t", Culture))}"
                    + (appointment.Location.Length > 0 ? $" · {appointment.Location}" : ""),
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
         when.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
-        DismissButton = new Button { Content = new IconLabel { Icon = "check", Text = "Schließen" } }.Themed("MatButton.Primary");
+        DismissButton = new Button { Content = new IconLabel { Icon = "check", Text = T("Schließen", "Dismiss") } }.Themed("MatButton.Primary");
         DismissButton.Click += (_, _) => owner.Dismiss(reminder);
         SnoozeChoice = new ComboBox { ItemsSource = CalendarReminders.SnoozeChoices.Select(c => c.Label).ToList(), SelectedIndex = 0, MinWidth = 120 };
-        AutomationProperties.SetName(SnoozeChoice, "Erneut erinnern in");
-        SnoozeButton = new Button { Content = new IconLabel { Icon = "clock", Text = "Erneut erinnern" } };
+        AutomationProperties.SetName(SnoozeChoice, T("Erneut erinnern in", "Remind me again in"));
+        SnoozeButton = new Button { Content = new IconLabel { Icon = "clock", Text = T("Erneut erinnern", "Snooze") } };
         SnoozeButton.Click += (_, _) => owner.Snooze(reminder, CalendarReminders.SnoozeChoices[Math.Max(0, SnoozeChoice.SelectedIndex)].Delay);
         var icon = new MatIcon { Icon = "calendar", Size = 22, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0) };
         icon.Use(MatIcon.ForegroundProperty, "Mat.Accent");

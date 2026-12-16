@@ -54,8 +54,8 @@ public sealed class DataEditor : OfficeEditor
                 Children =
                 {
                     new MatIcon { Icon = "database", Size = 40, HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = "Öffnen Sie eine Tabelle oder Abfrage im Navigationsbereich", HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
-                    new TextBlock { Text = "Doppelklick öffnet ein Objekt, Erstellen › Tabelle legt eine neue Tabelle an.", HorizontalAlignment = HorizontalAlignment.Center }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
+                    new TextBlock { Text = T("Öffnen Sie eine Tabelle oder Abfrage im Navigationsbereich", "Open a table or query in the Navigation Pane"), HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
+                    new TextBlock { Text = T("Doppelklick öffnet ein Objekt, Erstellen › Tabelle legt eine neue Tabelle an.", "A double-click opens an object, Create › Table makes a new table."), HorizontalAlignment = HorizontalAlignment.Center }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
                 },
             },
         };
@@ -340,8 +340,8 @@ public sealed class DataEditor : OfficeEditor
             var icon = new MatIcon { Icon = IconOf(view.Kind), Size = 14, VerticalAlignment = VerticalAlignment.Center };
             var label = new TextBlock { Text = view.ObjectName, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 4, 0) };
             var close = new Button { Content = new MatIcon { Icon = "x", Size = 12 }, Width = 20, Height = 20, MinHeight = 0, Padding = new Thickness(0) }.Themed("MatButton.Ghost");
-            AutomationProperties.SetName(close, $"{view.ObjectName} schließen");
-            ToolTip.SetTip(close, $"{view.ObjectName} schließen");
+            AutomationProperties.SetName(close, T($"{view.ObjectName} schließen", $"Close {view.ObjectName}"));
+            ToolTip.SetTip(close, T($"{view.ObjectName} schließen", $"Close {view.ObjectName}"));
             close.Click += (_, _) => Close(view);
             var tab = new Border
             {
@@ -443,17 +443,19 @@ public sealed class DataEditor : OfficeEditor
 
     public override void UpdateStatus(OfficeStatusBar statusBar)
     {
-        statusBar.SetItem(ViewItem, _current?.ViewName ?? "Bereit");
+        statusBar.SetItem(ViewItem, _current?.ViewName ?? T("Bereit", "Ready"));
         var datasheet = Datasheet;
         var text = datasheet is null ? string.Empty
-            : datasheet.IsFiltered ? $"Gefiltert: {datasheet.Source.Count:N0} Datensätze" : $"{datasheet.Source.Count:N0} Datensätze";
+            : datasheet.IsFiltered
+                ? T($"Gefiltert: {datasheet.Source.Count:N0} Datensätze", datasheet.Source.Count == 1 ? "Filtered: 1 record" : $"Filtered: {datasheet.Source.Count:N0} records")
+                : T($"{datasheet.Source.Count:N0} Datensätze", datasheet.Source.Count == 1 ? "1 record" : $"{datasheet.Source.Count:N0} records");
         if (datasheet is { Grid.Source.Fields.Count: > 0, Grid.IsNewRow: false } && datasheet.Grid.CurrentColumn < datasheet.Source.Fields.Count
             && datasheet.Source.Fields[datasheet.Grid.CurrentColumn].Description is { Length: > 0 } description)
         {
             text = description;
         }
 
-        statusBar.SetItem(CountItem, text.Replace(",", ".", StringComparison.Ordinal), StatusBarSide.Left);
+        statusBar.SetItem(CountItem, IsGerman ? text.Replace(",", ".", StringComparison.Ordinal) : text, StatusBarSide.Left);
     }
 
     protected override void OnZoomChanged(double zoom)
@@ -496,10 +498,11 @@ public sealed class DataEditor : OfficeEditor
         }
 
         var lost = string.Join(Environment.NewLine, losses.Select(loss => "• " + loss));
-        var save = await QuestionDialog.AskAsync(Window, $"Als {type.Description} speichern",
-            $"Folgendes ist in der gespeicherten Datei nicht enthalten:{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}Möchten Sie trotzdem speichern?",
-            new DialogChoice("Trotzdem speichern", "save", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "x", IsCancel: true));
+        var save = await QuestionDialog.AskAsync(Window, T($"Als {type.Description} speichern", $"Save as {type.Description}"),
+            T($"Folgendes ist in der gespeicherten Datei nicht enthalten:{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}Möchten Sie trotzdem speichern?",
+                $"The saved file won’t contain the following:{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}Do you want to save anyway?"),
+            new DialogChoice(T("Trotzdem speichern", "Save Anyway"), "save", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
         if (save != 0)
         {
             return false;
@@ -550,8 +553,9 @@ public sealed class DataEditor : OfficeEditor
         switch (item.Kind)
         {
             case DataObjectKind.Query when Session.Schema.Query(item.Name) is { IsAction: true } query:
-                if (!await QuestionDialog.ConfirmAsync(Window, "Aktionsabfrage ausführen",
-                        $"Die Abfrage „{query.Name}“ ändert Daten ({ActionName(query.Kind)}). Möchten Sie sie ausführen? Rückgängig (Strg+Z) nimmt die Änderung zurück.", "Ausführen"))
+                if (!await QuestionDialog.ConfirmAsync(Window, T("Aktionsabfrage ausführen", "Run Action Query"),
+                        T($"Die Abfrage „{query.Name}“ ändert Daten ({ActionName(query.Kind)}). Möchten Sie sie ausführen? Rückgängig (Strg+Z) nimmt die Änderung zurück.",
+                            $"The query “{query.Name}” changes data ({ActionName(query.Kind)}). Do you want to run it? Undo (Ctrl+Z) takes the change back."), T("Ausführen", "Run")))
                 {
                     return;
                 }
@@ -567,11 +571,11 @@ public sealed class DataEditor : OfficeEditor
 
     private static string ActionName(QueryKind kind) => kind switch
     {
-        QueryKind.Update => "Aktualisierungsabfrage",
-        QueryKind.Delete => "Löschabfrage",
-        QueryKind.Append => "Anfügeabfrage",
-        QueryKind.MakeTable => "Tabellenerstellungsabfrage",
-        _ => "Datendefinitionsabfrage",
+        QueryKind.Update => T("Aktualisierungsabfrage", "update query"),
+        QueryKind.Delete => T("Löschabfrage", "delete query"),
+        QueryKind.Append => T("Anfügeabfrage", "append query"),
+        QueryKind.MakeTable => T("Tabellenerstellungsabfrage", "make-table query"),
+        _ => T("Datendefinitionsabfrage", "data-definition query"),
     };
 
     /// <summary>Umbenennen of a table or query (F2 in the navigation pane).</summary>
@@ -581,7 +585,8 @@ public sealed class DataEditor : OfficeEditor
         var text = item.Name;
         while (true)
         {
-            var answer = await TextInputDialog.AskAsync(Window, item.Kind == DataObjectKind.Table ? "Tabelle umbenennen" : "Abfrage umbenennen", "Neuer Name", text, "Umbenennen", error);
+            var answer = await TextInputDialog.AskAsync(Window, item.Kind == DataObjectKind.Table ? T("Tabelle umbenennen", "Rename Table") : T("Abfrage umbenennen", "Rename Query"),
+                T("Neuer Name", "New name"), text, T("Umbenennen", "Rename"), error);
             if (answer is null || answer == item.Name)
             {
                 return;
@@ -623,9 +628,11 @@ public sealed class DataEditor : OfficeEditor
         var relationships = item.Kind == DataObjectKind.Table
             ? Session.Schema.Relationships.Count(r => string.Equals(r.PrimaryTable, item.Name, StringComparison.OrdinalIgnoreCase) || string.Equals(r.ForeignTable, item.Name, StringComparison.OrdinalIgnoreCase))
             : 0;
-        var what = item.Kind == DataObjectKind.Table ? "die Tabelle" : "die Abfrage";
-        var message = $"Möchten Sie {what} „{item.Name}“ löschen?" + (relationships > 0 ? $" Ihre {relationships} Beziehung(en) werden mit gelöscht." : string.Empty) + " Rückgängig (Strg+Z) holt sie zurück.";
-        if (!await QuestionDialog.ConfirmAsync(Window, "Löschen", message, "Löschen", isDestructive: true))
+        var what = item.Kind == DataObjectKind.Table ? T("die Tabelle", "the table") : T("die Abfrage", "the query");
+        var message = IsGerman
+            ? $"Möchten Sie {what} „{item.Name}“ löschen?" + (relationships > 0 ? $" Ihre {relationships} Beziehung(en) werden mit gelöscht." : string.Empty) + " Rückgängig (Strg+Z) holt sie zurück."
+            : $"Do you want to delete {what} “{item.Name}”?" + (relationships > 0 ? relationships == 1 ? " Its relationship is deleted with it." : $" Its {relationships} relationships are deleted with it." : string.Empty) + " Undo (Ctrl+Z) brings it back.";
+        if (!await QuestionDialog.ConfirmAsync(Window, T("Löschen", "Delete"), message, T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -660,7 +667,7 @@ public sealed class DataEditor : OfficeEditor
             return;
         }
 
-        var name = Session.FreeName("Tabelle");
+        var name = Session.FreeName(T("Tabelle", "Table"));
         try
         {
             Session.CreateTable(DataDocument.BlankTable(name));
@@ -704,7 +711,7 @@ public sealed class ObjectInfoView(DataEditor editor, string name) : Border, IOb
 
     public DataView View => DataView.Info;
 
-    public string ViewName => "Nur gelistet";
+    public string ViewName => T("Nur gelistet", "Listed only");
 
     public Control Control
     {
@@ -713,17 +720,17 @@ public sealed class ObjectInfoView(DataEditor editor, string name) : Border, IOb
             if (!_built)
             {
                 _built = true;
-                var kind = editor.Session.Schema.Objects.FirstOrDefault(o => o.Name == name)?.KindName ?? "Objekt";
+                var kind = editor.Session.Schema.Objects.FirstOrDefault(o => o.Name == name)?.KindName ?? T("Objekt", "Object");
                 Child = new StackPanel
                 {
                     Margin = new Thickness(32),
                     Spacing = 8,
                     Children =
                     {
-                        new TextBlock { Text = $"{kind} „{name}“" }.Themed("MatText.SectionTitle"),
+                        new TextBlock { Text = T($"{kind} „{name}“", $"{kind} “{name}”") }.Themed("MatText.SectionTitle"),
                         new TextBlock
                         {
-                            Text = $"{kind}e zeigt ThixData noch nicht an. Das Objekt bleibt beim Speichern als Access-Datenbank unverändert erhalten.",
+                            Text = T($"{kind}e zeigt ThixData noch nicht an. Das Objekt bleibt beim Speichern als Access-Datenbank unverändert erhalten.", $"ThixData doesn’t show objects of the kind “{kind}” yet. The object stays unchanged when you save as an Access database."),
                             TextWrapping = TextWrapping.Wrap,
                         }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
                     },

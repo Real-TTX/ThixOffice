@@ -70,7 +70,7 @@ internal sealed unsafe partial class CupsPrinterSystem : IPrinterSystem
             var id = cupsPrintFile(job.PrinterName, file, job.Title, optionCount, options);
             if (id == 0)
             {
-                throw new PrintFailedException($"Der Drucker „{job.PrinterName}“ hat den Auftrag abgelehnt: {Marshal.PtrToStringUTF8(cupsLastErrorString())}");
+                throw new PrintFailedException(F("Der Drucker „{0}“ hat den Auftrag abgelehnt: {1}", "The printer “{0}” refused the job: {1}", job.PrinterName, Marshal.PtrToStringUTF8(cupsLastErrorString())));
             }
         }
         finally

@@ -25,22 +25,22 @@ internal sealed class AnimationPane : Border
         this.Use(BorderBrushProperty, "Mat.Border");
         BorderThickness = new Thickness(1, 0, 0, 0);
         List = new ListBox { SelectionMode = SelectionMode.Single };
-        Avalonia.Automation.AutomationProperties.SetName(List, "Effekte");
+        Avalonia.Automation.AutomationProperties.SetName(List, T("Effekte", "Effects"));
         List.SelectionChanged += (_, _) => OnSelected();
 
-        var heading = new TextBlock { Text = "Animationsbereich", FontWeight = Avalonia.Media.FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
-        var play = new Button { Content = new IconLabel { Icon = "play", Text = "Alle wiedergeben" } };
+        var heading = new TextBlock { Text = T("Animationsbereich", "Animation Pane"), FontWeight = Avalonia.Media.FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
+        var play = new Button { Content = new IconLabel { Icon = "play", Text = T("Alle wiedergeben", "Play All") } };
         play.Click += (_, _) => _editor.Preview();
         var close = new Button { Content = new MatIcon { Icon = "x", Size = 14 } }.Themed("MatButton.Icon");
-        ToolTip.SetTip(close, "Schließen");
-        Avalonia.Automation.AutomationProperties.SetName(close, "Animationsbereich schließen");
+        ToolTip.SetTip(close, T("Schließen", "Close"));
+        Avalonia.Automation.AutomationProperties.SetName(close, T("Animationsbereich schließen", "Close Animation Pane"));
         close.Click += (_, _) => _editor.ToggleAnimationPane();
         var top = new DockPanel { Children = { close, heading } };
         DockPanel.SetDock(close, Dock.Right);
 
-        Up = new Button { Content = new IconLabel { Icon = "chevron-up", Text = "Nach oben" } };
-        Down = new Button { Content = new IconLabel { Icon = "chevron-down", Text = "Nach unten" } };
-        Remove = new Button { Content = new IconLabel { Icon = "trash", Text = "Entfernen" } };
+        Up = new Button { Content = new IconLabel { Icon = "chevron-up", Text = T("Nach oben", "Move Up") } };
+        Down = new Button { Content = new IconLabel { Icon = "chevron-down", Text = T("Nach unten", "Move Down") } };
+        Remove = new Button { Content = new IconLabel { Icon = "trash", Text = T("Entfernen", "Remove") } };
         Up.Click += (_, _) => Move(-1);
         Down.Click += (_, _) => Move(1);
         Remove.Click += (_, _) => RemoveSelected();
@@ -95,8 +95,8 @@ internal sealed class AnimationPane : Border
                 AnimationTrigger.WithPrevious => "  ",
                 _ => " ↳",
             };
-            var name = AnimationPresets.PresetOf(effect) is { } preset ? AnimationPresets.Label(preset) : "Effekt";
-            var shape = slide?.FindShape(effect.ShapeId)?.Name ?? $"Form {effect.ShapeId}";
+            var name = AnimationPresets.PresetOf(effect) is { } preset ? AnimationPresets.Label(preset) : T("Effekt", "Effect");
+            var shape = slide?.FindShape(effect.ShapeId)?.Name ?? F("Form {0}", "Shape {0}", effect.ShapeId);
             items.Add($"{start}  {name}: {shape}");
         }
 
@@ -135,7 +135,7 @@ internal sealed class AnimationPane : Border
             return;
         }
 
-        _ = _editor.RunAsync("Effekt verschieben", () => _editor.Session.MoveAnimation(index, index + direction));
+        _ = _editor.RunAsync(T("Effekt verschieben", "Move Effect"), () => _editor.Session.MoveAnimation(index, index + direction));
     }
 
     private void RemoveSelected()
@@ -143,7 +143,7 @@ internal sealed class AnimationPane : Border
         var index = List.SelectedIndex;
         if (index >= 0)
         {
-            _ = _editor.RunAsync("Effekt entfernen", () => _editor.Session.RemoveAnimation(index));
+            _ = _editor.RunAsync(T("Effekt entfernen", "Remove Effect"), () => _editor.Session.RemoveAnimation(index));
         }
     }
 }

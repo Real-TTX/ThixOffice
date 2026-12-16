@@ -25,10 +25,11 @@ public sealed class AppointmentDialog : OfficeDialog
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>The reminders Outlook offers (minutes; null = none).</summary>
-    public static readonly IReadOnlyList<(int? Minutes, string Label)> Reminders =
+    public static IReadOnlyList<(int? Minutes, string Label)> Reminders =>
     [
-        (null, "Keine"), (0, "Zu Beginn"), (5, "5 Minuten vorher"), (10, "10 Minuten vorher"), (15, "15 Minuten vorher"), (30, "30 Minuten vorher"),
-        (60, "1 Stunde vorher"), (120, "2 Stunden vorher"), (1440, "1 Tag vorher"), (10080, "1 Woche vorher"),
+        (null, T("Keine", "None")), (0, T("Zu Beginn", "At start time")), (5, T("5 Minuten vorher", "5 minutes before")), (10, T("10 Minuten vorher", "10 minutes before")),
+        (15, T("15 Minuten vorher", "15 minutes before")), (30, T("30 Minuten vorher", "30 minutes before")), (60, T("1 Stunde vorher", "1 hour before")),
+        (120, T("2 Stunden vorher", "2 hours before")), (1440, T("1 Tag vorher", "1 day before")), (10080, T("1 Woche vorher", "1 week before")),
     ];
 
     private readonly CalendarBook _book;
@@ -38,7 +39,7 @@ public sealed class AppointmentDialog : OfficeDialog
 
     public AppointmentDialog(CalendarBook book, CalendarAppointment appointment, Func<CalendarAppointment, IReadOnlyList<string>, CalendarAppointment>? save = null,
         Func<string, IReadOnlyList<string>>? attendeeSuggestions = null, bool asMeeting = false)
-        : base(appointment.Key.Length == 0 ? (asMeeting ? "Neue Besprechung" : "Neuer Termin") : appointment.IsReadOnly ? "Termin" : "Termin bearbeiten", 560)
+        : base(appointment.Key.Length == 0 ? (asMeeting ? T("Neue Besprechung", "New Meeting") : T("Neuer Termin", "New Appointment")) : appointment.IsReadOnly ? T("Termin", "Appointment") : T("Termin bearbeiten", "Edit Appointment"), 560)
     {
         _book = book;
         _original = appointment;
@@ -48,17 +49,17 @@ public sealed class AppointmentDialog : OfficeDialog
 
         TitleBox = new TextBox { Text = appointment.Title, IsReadOnly = IsReadOnly };
         LocationBox = new TextBox { Text = appointment.Location, IsReadOnly = IsReadOnly };
-        AllDay = new CheckBox { Content = "Ganztägig", IsChecked = appointment.IsAllDay, IsEnabled = !IsReadOnly };
-        AutomationProperties.SetName(AllDay, "Ganztägig");
+        AllDay = new CheckBox { Content = T("Ganztägig", "All day"), IsChecked = appointment.IsAllDay, IsEnabled = !IsReadOnly };
+        AutomationProperties.SetName(AllDay, T("Ganztägig", "All day"));
         var lastDay = appointment.IsAllDay ? appointment.EndLocal.AddDays(-1) : appointment.EndLocal;
-        StartDate = new TextBox { Text = appointment.StartLocal.ToString("dd.MM.yyyy", German), Width = 120, IsReadOnly = IsReadOnly };
-        StartTime = new TextBox { Text = appointment.StartLocal.ToString("HH:mm", German), Width = 80, IsReadOnly = IsReadOnly };
-        EndDate = new TextBox { Text = lastDay.ToString("dd.MM.yyyy", German), Width = 120, IsReadOnly = IsReadOnly };
-        EndTime = new TextBox { Text = appointment.EndLocal.ToString("HH:mm", German), Width = 80, IsReadOnly = IsReadOnly };
-        AutomationProperties.SetName(StartDate, "Beginn (Datum)");
-        AutomationProperties.SetName(StartTime, "Beginn (Uhrzeit)");
-        AutomationProperties.SetName(EndDate, "Ende (Datum)");
-        AutomationProperties.SetName(EndTime, "Ende (Uhrzeit)");
+        StartDate = new TextBox { Text = DateText(appointment.StartLocal), Width = 120, IsReadOnly = IsReadOnly };
+        StartTime = new TextBox { Text = TimeText(appointment.StartLocal), Width = 80, IsReadOnly = IsReadOnly };
+        EndDate = new TextBox { Text = DateText(lastDay), Width = 120, IsReadOnly = IsReadOnly };
+        EndTime = new TextBox { Text = TimeText(appointment.EndLocal), Width = 80, IsReadOnly = IsReadOnly };
+        AutomationProperties.SetName(StartDate, T("Beginn (Datum)", "Start (date)"));
+        AutomationProperties.SetName(StartTime, T("Beginn (Uhrzeit)", "Start (time)"));
+        AutomationProperties.SetName(EndDate, T("Ende (Datum)", "End (date)"));
+        AutomationProperties.SetName(EndTime, T("Ende (Uhrzeit)", "End (time)"));
         AllDay.IsCheckedChanged += (_, _) => ShowTimes();
 
         CalendarChoice = new ComboBox
@@ -75,11 +76,11 @@ public sealed class AppointmentDialog : OfficeDialog
             IsEnabled = !IsReadOnly,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
-        Tentative = new CheckBox { Content = "Mit Vorbehalt", IsChecked = appointment.Status == CalendarEventStatus.Tentative, IsEnabled = !IsReadOnly };
-        AutomationProperties.SetName(Tentative, "Mit Vorbehalt");
+        Tentative = new CheckBox { Content = T("Mit Vorbehalt", "Tentative"), IsChecked = appointment.Status == CalendarEventStatus.Tentative, IsEnabled = !IsReadOnly };
+        AutomationProperties.SetName(Tentative, T("Mit Vorbehalt", "Tentative"));
         Attendees = new AddressField { EntrySuggestions = attendeeSuggestions ?? (_ => []) };
-        Attendees.Box.Watermark = "Teilnehmer einladen (E-Mail-Adressen, mit ; getrennt)";
-        AutomationProperties.SetName(Attendees.Box, "Teilnehmer");
+        Attendees.Box.Watermark = T("Teilnehmer einladen (E-Mail-Adressen, mit ; getrennt)", "Invite attendees (email addresses, separated by ;)");
+        AutomationProperties.SetName(Attendees.Box, T("Teilnehmer", "Attendees"));
         Attendees.Box.TextChanged += (_, _) => ShowOkLabel();
         Notes = new TextBox { Text = appointment.Description, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, MaxHeight = 200, IsReadOnly = IsReadOnly };
 
@@ -87,13 +88,13 @@ public sealed class AppointmentDialog : OfficeDialog
         var end = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { EndDate, EndTime, AllDay } };
         AllDay.Margin = new Thickness(8, 0, 0, 0);
         var body = new StackPanel { Spacing = 8 };
-        body.Children.Add(Field("Titel", TitleBox, nameof(CalendarAppointment.Title)));
-        body.Children.Add(Field("Ort", LocationBox, nameof(CalendarAppointment.Location)));
-        body.Children.Add(Field("Beginn", start, nameof(CalendarAppointment.Start)));
-        body.Children.Add(Field("Ende", end, nameof(CalendarAppointment.End)));
+        body.Children.Add(Field(T("Titel", "Title"), TitleBox, nameof(CalendarAppointment.Title)));
+        body.Children.Add(Field(T("Ort", "Location"), LocationBox, nameof(CalendarAppointment.Location)));
+        body.Children.Add(Field(T("Beginn", "Start"), start, nameof(CalendarAppointment.Start)));
+        body.Children.Add(Field(T("Ende", "End"), end, nameof(CalendarAppointment.End)));
         var choices = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*") };
-        var calendarField = Field("Kalender", CalendarChoice, nameof(CalendarAppointment.CalendarKey));
-        var reminderField = Field("Erinnerung", ReminderChoice, nameof(CalendarAppointment.ReminderMinutes));
+        var calendarField = Field(T("Kalender", "Calendar"), CalendarChoice, nameof(CalendarAppointment.CalendarKey));
+        var reminderField = Field(T("Erinnerung", "Reminder"), ReminderChoice, nameof(CalendarAppointment.ReminderMinutes));
         Grid.SetColumn(reminderField, 2);
         choices.Children.Add(calendarField);
         choices.Children.Add(reminderField);
@@ -101,7 +102,7 @@ public sealed class AppointmentDialog : OfficeDialog
         body.Children.Add(Tentative);
         if (save is not null && !IsReadOnly && (appointment.Key.Length == 0 || asMeeting))
         {
-            body.Children.Add(Field("Teilnehmer", Attendees, "Attendees"));
+            body.Children.Add(Field(T("Teilnehmer", "Attendees"), Attendees, "Attendees"));
             Attendees.IsVisible = true;
         }
         else
@@ -109,19 +110,19 @@ public sealed class AppointmentDialog : OfficeDialog
             Attendees.IsVisible = false;
         }
 
-        body.Children.Add(Field("Notizen", Notes, nameof(CalendarAppointment.Description)));
+        body.Children.Add(Field(T("Notizen", "Notes"), Notes, nameof(CalendarAppointment.Description)));
         if (IsReadOnly)
         {
             var note = new InfoBar { Margin = new Thickness(0, 4, 0, 0) };
-            note.Show("Dieser Termin gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht – ändern Sie ihn dort.", InfoSeverity.Info);
+            note.Show(T("Dieser Termin gehört zu einem Kalender, den ThixCalendar über die MatCloud abgleicht – ändern Sie ihn dort.", "This appointment belongs to a calendar ThixCalendar syncs through MatCloud – change it there."), InfoSeverity.Info);
             body.Children.Insert(0, note);
             OkButton.IsVisible = false;
-            CancelButton.Content = new IconLabel { Icon = "x", Text = "Schließen" };
+            CancelButton.Content = new IconLabel { Icon = "x", Text = T("Schließen", "Close") };
         }
 
         if (_calendars.Count == 0 && !IsReadOnly)
         {
-            var note = new TextBlock { Text = "Der Termin kommt in einen neuen Kalender „Kalender“ (Eigene Kalender).", TextWrapping = TextWrapping.Wrap };
+            var note = new TextBlock { Text = T("Der Termin kommt in einen neuen Kalender „Kalender“ (Eigene Kalender).", "The appointment goes into a new calendar “Kalender” (Eigene Kalender)."), TextWrapping = TextWrapping.Wrap };
             note.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
             body.Children.Add(note);
         }
@@ -172,7 +173,7 @@ public sealed class AppointmentDialog : OfficeDialog
     }
 
     private void ShowOkLabel() =>
-        OkButton.Content = Attendees.IsVisible && Attendees.Addresses.Count > 0 ? new IconLabel { Icon = "arrow-right", Text = "Senden" } : new IconLabel { Icon = "check", Text = "Speichern" };
+        OkButton.Content = Attendees.IsVisible && Attendees.Addresses.Count > 0 ? new IconLabel { Icon = "arrow-right", Text = T("Senden", "Send") } : new IconLabel { Icon = "check", Text = T("Speichern", "Save") };
 
     protected override bool Apply()
     {
@@ -181,12 +182,12 @@ public sealed class AppointmentDialog : OfficeDialog
         var allDay = AllDay.IsChecked == true;
         if (ParseDate(StartDate.Text) is not { } startDate)
         {
-            return Fail(nameof(CalendarAppointment.Start), "Bitte ein Datum wie 26.11.2026 eingeben.");
+            return Fail(nameof(CalendarAppointment.Start), T("Bitte ein Datum wie 26.11.2026 eingeben.", $"Please enter a date like {DateText(new DateTime(2026, 11, 26))}."));
         }
 
         if (ParseDate(EndDate.Text) is not { } endDate)
         {
-            return Fail(nameof(CalendarAppointment.End), "Bitte ein Datum wie 26.11.2026 eingeben.");
+            return Fail(nameof(CalendarAppointment.End), T("Bitte ein Datum wie 26.11.2026 eingeben.", $"Please enter a date like {DateText(new DateTime(2026, 11, 26))}."));
         }
 
         DateTimeOffset start;
@@ -200,12 +201,12 @@ public sealed class AppointmentDialog : OfficeDialog
         {
             if (ParseTime(StartTime.Text) is not { } startTime)
             {
-                return Fail(nameof(CalendarAppointment.Start), "Bitte eine Uhrzeit wie 14:30 eingeben.");
+                return Fail(nameof(CalendarAppointment.Start), T("Bitte eine Uhrzeit wie 14:30 eingeben.", $"Please enter a time like {TimeText(DateTime.Today.AddHours(14.5))}."));
             }
 
             if (ParseTime(EndTime.Text) is not { } endTime)
             {
-                return Fail(nameof(CalendarAppointment.End), "Bitte eine Uhrzeit wie 15:00 eingeben.");
+                return Fail(nameof(CalendarAppointment.End), T("Bitte eine Uhrzeit wie 15:00 eingeben.", $"Please enter a time like {TimeText(DateTime.Today.AddHours(15))}."));
             }
 
             start = CalendarAppointment.FromLocal(startDate + startTime);
@@ -260,7 +261,13 @@ public sealed class AppointmentDialog : OfficeDialog
         return form;
     }
 
-    /// <summary>"26.11.2026", "26.11.26", "26.11." (this year).</summary>
+    /// <summary>A date in the field: "26.11.2026" in German, the culture's short date in English.</summary>
+    private static string DateText(DateTime date) => IsGerman ? date.ToString("dd.MM.yyyy", German) : date.ToString("d", Culture);
+
+    /// <summary>A time in the field: "14:30" in German, the culture's short time in English.</summary>
+    private static string TimeText(DateTime time) => IsGerman ? time.ToString("HH:mm", German) : time.ToString("t", Culture);
+
+    /// <summary>"26.11.2026", "26.11.26", "26.11." (this year); in English also the culture's dates ("11/26/2026").</summary>
     internal static DateTime? ParseDate(string? text)
     {
         var value = (text ?? "").Trim();
@@ -272,7 +279,12 @@ public sealed class AppointmentDialog : OfficeDialog
             }
         }
 
-        return DateTime.TryParseExact(value.TrimEnd('.'), "d.M", German, DateTimeStyles.None, out var shortDate) ? new DateTime(DateTime.Today.Year, shortDate.Month, shortDate.Day) : null;
+        if (DateTime.TryParseExact(value.TrimEnd('.'), "d.M", German, DateTimeStyles.None, out var shortDate))
+        {
+            return new DateTime(DateTime.Today.Year, shortDate.Month, shortDate.Day);
+        }
+
+        return !IsGerman && value.Length > 0 && DateTime.TryParse(value, Culture, DateTimeStyles.AllowWhiteSpaces, out var local) ? local.Date : null;
     }
 
     /// <summary>"14:30", "14.30", "1430", "9" (o'clock).</summary>
@@ -289,6 +301,12 @@ public sealed class AppointmentDialog : OfficeDialog
             return TimeSpan.FromHours(hour);
         }
 
-        return TimeSpan.TryParseExact(value, ["h\\:mm", "hh\\:mm"], German, out var time) && time < TimeSpan.FromDays(1) ? time : null;
+        if (TimeSpan.TryParseExact(value, ["h\\:mm", "hh\\:mm"], German, out var time) && time < TimeSpan.FromDays(1))
+        {
+            return time;
+        }
+
+        // English: the culture's times ("2:30 PM")
+        return !IsGerman && DateTime.TryParse((text ?? "").Trim(), Culture, DateTimeStyles.NoCurrentDateDefault, out var local) ? local.TimeOfDay : null;
     }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -37,7 +36,6 @@ public sealed partial class MailEditor
     /// <summary>The app value that remembers that the person closed the offer to sign in to MatCloud.</summary>
     public const string CloudOfferDismissed = "mail.cloudOffer.dismissed";
 
-    private static readonly CultureInfo GermanCulture = CultureInfo.GetCultureInfo("de-DE");
     private readonly Border _viewHost = new() { IsVisible = false };
     private readonly DockPanel _viewDock = new();
     private readonly Border _viewContent = new();
@@ -121,9 +119,9 @@ public sealed partial class MailEditor
     /// <summary>The name of a view as the navigation bar and the title bar say it.</summary>
     public static string ViewNameOf(MailArea view) => view switch
     {
-        MailArea.Calendar => "Kalender",
-        MailArea.People => "Personen",
-        _ => "E-Mail",
+        MailArea.Calendar => T("Kalender", "Calendar"),
+        MailArea.People => T("Personen", "People"),
+        _ => T("E-Mail", "Mail"),
     };
 
     /// <summary>A module of the navigation bar: its icon with its name under it (Outlook's modules at a glance), the key in the tooltip.</summary>
@@ -213,15 +211,15 @@ public sealed partial class MailEditor
     {
         var text = new TextBlock
         {
-            Text = "Mit MatCloud auf allen Geräten synchronisieren – Kalender und Kontakte sind jetzt nur auf diesem Computer.",
+            Text = T("Mit MatCloud auf allen Geräten synchronisieren – Kalender und Kontakte sind jetzt nur auf diesem Computer.", "Sync on all devices with MatCloud – calendar and contacts are only on this computer now."),
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        CloudOfferSignIn = new Button { Content = new IconLabel { Icon = "login", Text = "Anmelden" }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 4, 0) };
+        CloudOfferSignIn = new Button { Content = new IconLabel { Icon = "login", Text = T("Anmelden", "Sign in") }, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 4, 0) };
         CloudOfferSignIn.Click += (_, _) => _window.ShowSettings(ThixOffice.Desktop.Pages.SettingsPage.CloudTab);
         CloudOfferClose = new Button { Content = new MatIcon { Icon = "x", Size = 14 }, Padding = new Thickness(6), VerticalAlignment = VerticalAlignment.Center }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(CloudOfferClose, "Nicht mehr anzeigen");
-        ToolTip.SetTip(CloudOfferClose, "Nicht mehr anzeigen (Anmelden bleibt unter Datei › Einstellungen › Cloud)");
+        AutomationProperties.SetName(CloudOfferClose, T("Nicht mehr anzeigen", "Don’t show again"));
+        ToolTip.SetTip(CloudOfferClose, T("Nicht mehr anzeigen (Anmelden bleibt unter Datei › Einstellungen › Cloud)", "Don’t show again (signing in stays under File › Settings › Cloud)"));
         CloudOfferClose.Click += (_, _) =>
         {
             SettingsService.RememberAppValue(CloudOfferDismissed, "true");
@@ -241,7 +239,7 @@ public sealed partial class MailEditor
         var bar = new Border { Child = row, Padding = new Thickness(14, 6, 8, 6), BorderThickness = new Thickness(0, 0, 0, 1), IsVisible = false };
         bar.Use(Border.BackgroundProperty, "Mat.AccentSoft");
         bar.Use(Border.BorderBrushProperty, "Mat.Border");
-        AutomationProperties.SetName(bar, "Mit MatCloud synchronisieren");
+        AutomationProperties.SetName(bar, T("Mit MatCloud synchronisieren", "Sync with MatCloud"));
         return bar;
     }
 
@@ -252,7 +250,7 @@ public sealed partial class MailEditor
     {
         var text = new TextBlock
         {
-            Text = "Kalender und Kontakte konnten auf diesem Computer nicht geöffnet werden. Bitte starten Sie ThixMail neu.",
+            Text = T("Kalender und Kontakte konnten auf diesem Computer nicht geöffnet werden. Bitte starten Sie ThixMail neu.", "Calendar and contacts couldn’t be opened on this computer. Please restart ThixMail."),
             TextWrapping = TextWrapping.Wrap,
             TextAlignment = TextAlignment.Center,
             MaxWidth = 420,
@@ -315,7 +313,7 @@ public sealed partial class MailEditor
         if (_calendar is not null)
         {
             var count = _calendar.Shown.Count;
-            var text = count == 0 ? "Keine Termine" : count == 1 ? "1 Termin" : $"{count.ToString("N0", GermanCulture)} Termine";
+            var text = count == 0 ? T("Keine Termine", "No appointments") : count == 1 ? T("1 Termin", "1 appointment") : F("{0:N0} Termine", "{0:N0} appointments", count);
             if (_calendar.Selected is { } selected)
             {
                 text += $" · {selected.Title}";
@@ -329,13 +327,13 @@ public sealed partial class MailEditor
     /// <summary>The words of the status bar for the sync of the calendar or the people.</summary>
     public static string PimSyncText(SyncStatus status) => status.State switch
     {
-        SyncState.Off => CloudService.Status.State == CloudState.SignedOut ? "Abgemeldet – Änderungen warten" : "Nur auf diesem Computer",
-        SyncState.Syncing => "Wird synchronisiert …",
-        SyncState.Idle when status.Pending > 0 => $"{status.Pending} Änderungen warten",
-        SyncState.Idle => "Mit der MatCloud synchronisiert",
-        SyncState.Offline => status.Pending > 0 ? $"Offline – {status.Pending} Änderungen warten" : "Offline",
-        SyncState.SignedOut => "Abgemeldet",
-        SyncState.Forbidden => status.Message.Length > 0 ? status.Message : "In der MatCloud abgeschaltet",
+        SyncState.Off => CloudService.Status.State == CloudState.SignedOut ? T("Abgemeldet – Änderungen warten", "Signed out – changes waiting") : T("Nur auf diesem Computer", "Only on this computer"),
+        SyncState.Syncing => T("Wird synchronisiert …", "Syncing …"),
+        SyncState.Idle when status.Pending > 0 => F("{0} Änderungen warten", "{0} changes waiting", status.Pending),
+        SyncState.Idle => T("Mit der MatCloud synchronisiert", "Synced with MatCloud"),
+        SyncState.Offline => status.Pending > 0 ? F("Offline – {0} Änderungen warten", "Offline – {0} changes waiting", status.Pending) : T("Offline", "Offline"),
+        SyncState.SignedOut => T("Abgemeldet", "Signed out"),
+        SyncState.Forbidden => status.Message.Length > 0 ? status.Message : T("In der MatCloud abgeschaltet", "Switched off in MatCloud"),
         _ => status.Message,
     };
 
@@ -455,12 +453,12 @@ public sealed partial class MailEditor
             ThixMail.Core.MailInvitations.Answer(Document, invitation, answer);
             var words = answer switch
             {
-                ThixOffice.Pim.Calendar.InvitationAnswer.Accept => "Zugesagt",
-                ThixOffice.Pim.Calendar.InvitationAnswer.Tentative => "Mit Vorbehalt angenommen",
-                _ => "Abgesagt",
+                ThixOffice.Pim.Calendar.InvitationAnswer.Accept => T("Zugesagt", "Accepted"),
+                ThixOffice.Pim.Calendar.InvitationAnswer.Tentative => T("Mit Vorbehalt angenommen", "Tentatively accepted"),
+                _ => T("Abgesagt", "Declined"),
             };
-            var where = answer == ThixOffice.Pim.Calendar.InvitationAnswer.Decline || !Document.Pim.IsAvailable ? "" : " – der Termin steht in Ihrem Kalender";
-            _window.ShowMessage($"{words}{where}. Die Antwort an {invitation.Invitation.Organizer.Email} liegt im Postausgang.", InfoSeverity.Success, isClosable: true);
+            var where = answer == ThixOffice.Pim.Calendar.InvitationAnswer.Decline || !Document.Pim.IsAvailable ? "" : T(" – der Termin steht in Ihrem Kalender", " – the appointment is in your calendar");
+            _window.ShowMessage($"{words}{where}. " + F("Die Antwort an {0} liegt im Postausgang.", "The reply to {0} is in the Outbox.", invitation.Invitation.Organizer.Email), InfoSeverity.Success, isClosable: true);
             ShowInvitationOf(mail, header);
             _calendar?.Refresh();
         }
@@ -474,7 +472,7 @@ public sealed partial class MailEditor
     {
         if (Reader.Invitation is { } invitation && Reader.Mail is { } mail && Reader.Header is { } header && ThixMail.Core.MailInvitations.RemoveCancelled(Document, invitation))
         {
-            _window.ShowMessage($"„{invitation.Invitation.Summary}“ wurde aus Ihrem Kalender entfernt.", InfoSeverity.Success, isClosable: true);
+            _window.ShowMessage(F("„{0}“ wurde aus Ihrem Kalender entfernt.", "“{0}” was removed from your calendar.", invitation.Invitation.Summary), InfoSeverity.Success, isClosable: true);
             ShowInvitationOf(mail, header);
             _calendar?.Refresh();
         }

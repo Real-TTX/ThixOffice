@@ -24,11 +24,11 @@ public static class XlsxReader
         stream.CopyTo(buffer);
         var bytes = buffer.ToArray();
         using var package = SpreadsheetDocument.Open(new MemoryStream(bytes), false);
-        var workbookPart = package.WorkbookPart ?? throw new InvalidDataException("Die Datei enthält keine Arbeitsmappe.");
+        var workbookPart = package.WorkbookPart ?? throw new InvalidDataException(T("Die Datei enthält keine Arbeitsmappe.", "The file doesn't contain a workbook."));
         var workbook = new Workbook();
         var context = new ReadContext(workbook, workbookPart);
 
-        var root = workbookPart.Workbook ?? throw new InvalidDataException("Die Datei enthält keine Arbeitsmappe.");
+        var root = workbookPart.Workbook ?? throw new InvalidDataException(T("Die Datei enthält keine Arbeitsmappe.", "The file doesn't contain a workbook."));
         workbook.Date1904 = root.WorkbookProperties?.Date1904?.Value ?? false;
         workbook.ProtectionXml = root.WorkbookProtection?.OuterXml;
         if (root.CalculationProperties is { } calc)
@@ -56,7 +56,7 @@ public static class XlsxReader
             var part = entry.Id?.Value is { } id ? workbookPart.GetPartById(id) : null;
             if (part is not WorksheetPart worksheetPart)
             {
-                context.Note(part is ChartsheetPart ? "Diagrammblätter" : "Makro- oder Dialogblätter");
+                context.Note(part is ChartsheetPart ? T("Diagrammblätter", "Chart sheets") : T("Makro- oder Dialogblätter", "Macro or dialog sheets"));
                 context.PreservedSheets.Add((position, entry.OuterXml));
                 position++;
                 continue;
@@ -172,7 +172,7 @@ public static class XlsxReader
                 var item = (X.SharedStringItem)reader.LoadCurrentElement()!;
                 if (item.Elements<X.Run>().Any())
                 {
-                    context.Note("Teilweise formatierter Text in Zellen (bleibt erhalten, wird einheitlich angezeigt)");
+                    context.Note(T("Teilweise formatierter Text in Zellen (bleibt erhalten, wird einheitlich angezeigt)", "Partially formatted text in cells (kept, shown with one format)"));
                     context.RichStrings[strings.Count] = item.OuterXml;
                 }
 
@@ -257,49 +257,49 @@ public static class XlsxReader
             {
                 if (drawings.ImageParts.Any())
                 {
-                    context.Note("Bilder");
+                    context.Note(T("Bilder", "Pictures"));
                 }
 
                 if (!drawings.ChartParts.Any() && !drawings.ImageParts.Any())
                 {
-                    context.Note("Formen und Zeichnungen");
+                    context.Note(T("Formen und Zeichnungen", "Shapes and drawings"));
                 }
             }
 
             if (worksheet.WorksheetThreadedCommentsParts.Any())
             {
-                context.Note("Kommentare mit Unterhaltungen (als Notizen angezeigt)");
+                context.Note(T("Kommentare mit Unterhaltungen (als Notizen angezeigt)", "Threaded comments (shown as notes)"));
             }
 
             if (worksheet.EmbeddedObjectParts.Any() || worksheet.EmbeddedPackageParts.Any())
             {
-                context.Note("Eingebettete Objekte");
+                context.Note(T("Eingebettete Objekte", "Embedded objects"));
             }
 
             if (worksheet.ControlPropertiesParts.Any())
             {
-                context.Note("Steuerelemente");
+                context.Note(T("Steuerelemente", "Controls"));
             }
 
             if (worksheet.SlicersParts.Any())
             {
-                context.Note("Datenschnitte");
+                context.Note(T("Datenschnitte", "Slicers"));
             }
         }
 
         if (workbookPart.VbaProjectPart is not null)
         {
-            context.Note("Makros (werden beibehalten, aber nie ausgeführt)");
+            context.Note(T("Makros (werden beibehalten, aber nie ausgeführt)", "Macros (kept, but never run)"));
         }
 
         if (workbookPart.ExternalWorkbookParts.Any())
         {
-            context.Note("Verknüpfungen mit anderen Arbeitsmappen");
+            context.Note(T("Verknüpfungen mit anderen Arbeitsmappen", "Links to other workbooks"));
         }
 
         if (workbookPart.ConnectionsPart is not null)
         {
-            context.Note("Datenverbindungen und Abfragen");
+            context.Note(T("Datenverbindungen und Abfragen", "Data connections and queries"));
         }
 
         _ = package;

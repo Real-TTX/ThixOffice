@@ -24,7 +24,7 @@ public partial class SettingsPage
     {
         CloudSignIn.SignedIn += (_, _) =>
         {
-            CloudMessage.Show(AppInfo.Definition.CloudSignedInText ?? "Angemeldet. Ihre Dokumente in MatDrive öffnen Sie unter Datei › Öffnen › MatDrive.", InfoSeverity.Success);
+            CloudMessage.Show(AppInfo.Definition.CloudSignedInText ?? T("Angemeldet. Ihre Dokumente in MatDrive öffnen Sie unter Datei › Öffnen › MatDrive.", "Signed in. You open your documents in MatDrive under File › Open › MatDrive."), InfoSeverity.Success);
             LoadCloud();
         };
         CloudService.StatusChanged += OnCloudStatusChanged;
@@ -43,17 +43,21 @@ public partial class SettingsPage
         }
 
         CloudIntro.Text = definition.CloudIntro ??
-                          $"Mit MatCloud öffnen und speichern Sie Ihre Dokumente in MatDrive – auf jedem Computer, in {definition.Name} und im Browser. " +
-                          "Was Sie dort speichern, liegt zusätzlich als Arbeitskopie auf diesem Computer: Ohne Verbindung geht nichts verloren, es wird später hochgeladen.";
+                          F("Mit MatCloud öffnen und speichern Sie Ihre Dokumente in MatDrive – auf jedem Computer, in {0} und im Browser. " +
+                          "Was Sie dort speichern, liegt zusätzlich als Arbeitskopie auf diesem Computer: Ohne Verbindung geht nichts verloren, es wird später hochgeladen.",
+                          "With MatCloud you open and save your documents in MatDrive – on any computer, in {0} and in the browser. " +
+                          "What you save there is also kept as a working copy on this computer: nothing is lost without a connection, it is uploaded later.", definition.Name);
         var connected = CloudService.IsConnected;
         CloudSignIn.IsVisible = !connected;
         CloudConnected.IsVisible = connected;
         CloudSignedOut.IsVisible = !connected && CloudService.HasAccount;
-        CloudSignedOutText.Text = $"{definition.Name} arbeitet weiter mit den Daten des Kontos {CloudService.Settings.AccountText}. Melden Sie sich oben erneut an, " +
-                                  "damit Ihre Änderungen synchronisiert werden – oder melden Sie sich ab, um das Konto auf diesem Computer zu verlassen.";
+        CloudSignedOutText.Text = F("{0} arbeitet weiter mit den Daten des Kontos {1}. Melden Sie sich oben erneut an, " +
+                                  "damit Ihre Änderungen synchronisiert werden – oder melden Sie sich ab, um das Konto auf diesem Computer zu verlassen.",
+                                  "{0} keeps working with the data of the account {1}. Sign in again above " +
+                                  "so your changes are synced – or sign out to leave the account on this computer.", definition.Name, CloudService.Settings.AccountText);
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von Ihrer Organisation festgelegt: die Verbindung zur MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show(T("Von Ihrer Organisation festgelegt: die Verbindung zur MatCloud ist ausgeschaltet (Richtlinie DisableCloud).", "Set by your organization: the connection to MatCloud is turned off (policy DisableCloud)."), InfoSeverity.Warning);
             CloudConnected.IsEnabled = false;
             return;
         }
@@ -78,8 +82,8 @@ public partial class SettingsPage
         {
             var quota = await DriveService.QuotaAsync();
             CloudQuotaText.Text = quota.QuotaBytes is { } total
-                ? $"{DriveBrowser.FormatSize(quota.UsedBytes)} von {DriveBrowser.FormatSize(total)} belegt"
-                : $"{DriveBrowser.FormatSize(quota.UsedBytes)} belegt";
+                ? F("{0} von {1} belegt", "{0} of {1} used", DriveBrowser.FormatSize(quota.UsedBytes), DriveBrowser.FormatSize(total))
+                : F("{0} belegt", "{0} used", DriveBrowser.FormatSize(quota.UsedBytes));
             CloudQuotaLabel.IsVisible = CloudQuotaText.IsVisible = true;
         }
         catch (BusinessException)

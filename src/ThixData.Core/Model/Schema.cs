@@ -190,14 +190,14 @@ public enum DatabaseObjectKind
 /// <summary>An object of the file ThixData lists but does not open.</summary>
 public sealed record DatabaseObject(string Name, DatabaseObjectKind Kind)
 {
-    /// <summary>The German name of the kind (Formular, Bericht …).</summary>
+    /// <summary>The name of the kind (Formular, Bericht …) in the language in force.</summary>
     public string KindName => Kind switch
     {
-        DatabaseObjectKind.Form => "Formular",
-        DatabaseObjectKind.Report => "Bericht",
-        DatabaseObjectKind.Macro => "Makro",
-        DatabaseObjectKind.Module => "Modul",
-        _ => "Verknüpfte Tabelle",
+        DatabaseObjectKind.Form => T("Formular", "Form"),
+        DatabaseObjectKind.Report => T("Bericht", "Report"),
+        DatabaseObjectKind.Macro => T("Makro", "Macro"),
+        DatabaseObjectKind.Module => T("Modul", "Module"),
+        _ => T("Verknüpfte Tabelle", "Linked Table"),
     };
 }
 

@@ -53,11 +53,11 @@ public sealed partial class EditingSession
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return "Bitte geben Sie einen Namen für die Formatvorlage ein.";
+            return T("Bitte geben Sie einen Namen für die Formatvorlage ein.", "Please enter a name for the style.");
         }
 
         return Document.Styles.FindByName(name.Trim()) is not null || BuiltInStyles.IsBuiltInName(name.Trim())
-            ? "Eine Formatvorlage mit diesem Namen gibt es schon. Bitte wählen Sie einen anderen."
+            ? T("Eine Formatvorlage mit diesem Namen gibt es schon. Bitte wählen Sie einen anderen.", "A style with this name already exists. Please choose another one.")
             : null;
     }
 
@@ -68,7 +68,7 @@ public sealed partial class EditingSession
     public void ModifyStyle(Style changed)
     {
         ArgumentNullException.ThrowIfNull(changed);
-        Run($"Formatvorlage {BuiltInStyles.DisplayName(changed)} ändern", EditKind.Other, null, () =>
+        Run(F("Formatvorlage {0} ändern", "Modify Style {0}", BuiltInStyles.DisplayName(changed)), EditKind.Other, null, () =>
         {
             EnsureStyle(changed.Id);
             var sheet = Document.Styles;
@@ -105,7 +105,7 @@ public sealed partial class EditingSession
             Paragraph = type == StyleType.Paragraph ? paragraph with { StyleId = null } : ParagraphProperties.Empty,
             Character = character with { StyleId = null },
         };
-        Run($"Formatvorlage {style.Name}", EditKind.Other, null, () =>
+        Run(F("Formatvorlage {0}", "Style {0}", style.Name), EditKind.Other, null, () =>
         {
             var sheet = Document.Styles;
             if (basedOn is not null)

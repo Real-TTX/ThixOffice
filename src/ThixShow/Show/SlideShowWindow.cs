@@ -91,7 +91,7 @@ internal sealed class SlideShowWindow : Window
     {
         _editor = editor;
         _controller = controller;
-        Title = "Bildschirmpräsentation";
+        Title = T("Bildschirmpräsentation", "Slide Show");
         SystemDecorations = SystemDecorations.None;
         CanResize = false;
         ShowInTaskbar = false;
@@ -102,11 +102,11 @@ internal sealed class SlideShowWindow : Window
         // The chrome over the show is dark in either theme (the show is black around the slide), still Mat's tokens.
         _barPosition = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0), FontSize = 13 };
         _barPosition.Use(TextBlock.ForegroundProperty, "Mat.Text");
-        var previous = BarButton("chevron-left", "Zurück", controller.Previous);
-        var next = BarButton("chevron-right", "Weiter", controller.Next);
-        AllSlidesButton = BarButton("grid", "Alle Folien", ShowNavigator);
-        var black = BarButton("moon", "Bildschirm schwarz (B)", () => controller.ToggleBlank(BlankScreen.Black));
-        MoreButton = BarButton("more-horizontal", "Weitere Optionen", OpenMoreMenu);
+        var previous = BarButton("chevron-left", T("Zurück", "Previous"), controller.Previous);
+        var next = BarButton("chevron-right", T("Weiter", "Next"), controller.Next);
+        AllSlidesButton = BarButton("grid", T("Alle Folien", "See All Slides"), ShowNavigator);
+        var black = BarButton("moon", T("Bildschirm schwarz (B)", "Black Screen (B)"), () => controller.ToggleBlank(BlankScreen.Black));
+        MoreButton = BarButton("more-horizontal", T("Weitere Optionen", "More Options"), OpenMoreMenu);
         _bar = new Border
         {
             CornerRadius = new CornerRadius(22),

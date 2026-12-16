@@ -43,7 +43,7 @@ internal sealed class ReadingView : Panel
                 ShowNavigation.HandleWheel(_controller, e);
             }
         };
-        Avalonia.Automation.AutomationProperties.SetName(this, "Leseansicht");
+        Avalonia.Automation.AutomationProperties.SetName(this, T("Leseansicht", "Reading View"));
     }
 
     public ShowSurface Surface { get; }

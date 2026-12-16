@@ -11,8 +11,8 @@ workspace app, see "The workspace mode") and **ThixMail** (Outlook's mail, `#0F6
 files, section "ThixData"). Windows users find everything
 where Word/Excel/PowerPoint have it (ribbon, "Datei" = backstage, quick access, "Was möchten Sie tun?"), and the apps look like
 the other Thix apps (MatDesktop, "Apple-like"). Office formats are the default (docx/xlsx/pptx), ODF follows per app. Each
-document is a window of its own, all in one process per app (like Word). UI language German (the Office apps say **"Sie"**,
-like "Was möchten Sie tun?"); code, comments and identifiers English.
+document is a window of its own, all in one process per app (like Word). UI in **German and English** (MatDesign docs/LANGUAGES.md, DESK-08: the system decides, Einstellungen › Allgemein › Sprache overrides it, a restart
+applies it; German says **"Sie"**, like "Was möchten Sie tun?", English reads like English Office); code, comments and identifiers English.
 
 **Phase 0 (done): the foundation.** The shared core and desktop, the logos of all three apps, CI, and MatDesktop 0.3.0's
 MatRibbon, MatBackstage, MatStatusBar and MatQuickAccess in the window.
@@ -32,7 +32,7 @@ gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of con
 launcher entry and ThixWrite 1d (gaps in docs/PLAN.md). Do not build ribbon controls of
 your own (a picture gallery is a `RibbonFlyoutButton` through `CreateRibbonContent`).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.5.1** (a copy; on macOS its `MatAppMenu` is the menu under the app's name: Info and Einstellungen open the backstage, `OfficeApplication.ShowBackstagePage`), xunit +
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.1** (a copy; on macOS its `MatAppMenu` is the menu under the app's name: Info and Einstellungen open the backstage, `OfficeApplication.ShowBackstagePage`), xunit +
 Avalonia.Headless. Reference apps (sibling folders): ThixCalendar (structure, setup, OTA), ThixNote (document app: file types,
 update on exit), ThixClip (`--snapshot`), ThixFred (CI that publishes Windows even when macOS fails). Never use, reference or
 copy anything from MatOffice.
@@ -106,7 +106,7 @@ src/ThixOffice.Core        (no UI) shared by every app; every service is paramet
                            (libcups: destinations; the pages as PDF to cupsPrintFile with the media option)
   MatCloud/                COPY of the MatCloud contract 1.5.0 (never edited here): CloudContract, MatCloudClient(.Drive), CloudHandoff
 src/ThixOffice.Desktop     shared Avalonia UI
-  MatDesktop/              COPY of MatDesign's desktop toolkit 0.5.1 (never edited here)
+  MatDesktop/              COPY of MatDesign's desktop toolkit 0.6.1 (never edited here)
   OfficeApplication        base Application of every app: Definition, CreateDocument, CreateEditor, AddCommands, CreateRibbon(window),
                            CreateBackstageItems(window), SelfTestChecks, SnapshotScenes + ShowSnapshotScene/EndSnapshotScene,
                            FillSampleDocument; start-up (self test, Windows setup modes, single instance forwarding files, recovery,
@@ -1254,7 +1254,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   file opens, lays out and round-trips without losing a part, plus facts per defect class. LOOK at them:
   `THIXWRITE_RENDER=<folder> [THIXWRITE_RENDER_FILTER=<part of a name>] dotnet test tests/ThixWrite.Core.Tests --filter CorpusRendering`
   draws every page as PNG.
-- **Snapshots:** `dotnet run --project src/ThixWrite -- --snapshot <folder>` draws every window headless in light and dark
+- **Snapshots:** `dotnet run --project src/ThixWrite -- --snapshot <folder> [--language en]` draws every window headless in light and dark (German without `--language`)
   (`thixwrite-main`, `-main-ribbon-collapsed`, `-backstage-{new,open,saveas,settings,settings-save,settings-updates,about}`,
   `-dialog-save-changes`, `-setup-{welcome,options,update,uninstall}` on Windows, and the app's scenes
   (`backstage-open-signin`, `-backstage-open-drive`, `-backstage-saveas-drive`, `-backstage-settings-cloud`, `-main-drive-pending`,
@@ -1270,7 +1270,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   the app's `SelfTestChecks`: ThixWrite types into a real editor, formats, saves docx, reopens and compares, keeps a table, draws a
   page with Skia, exports a PDF, prints through GDI into "Microsoft Print to PDF" when the machine has it); CI runs it.
 - Icons: `cd tools && npm install && node render-icons.js` (`--preview <png>` draws every app at 16–256 px on light and dark – look).
-- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.5.1 from branch `dev`,
+- **MatDesktop** (`src/ThixOffice.Desktop/MatDesktop/`) is a COPY from MatDesign (0.6.1 from branch `dev`,
   `src/MatDesktop`, version in `matdesktop.version`): never edit it here; copy again with `node tools/matdesktop-copy.js
   <path>/ThixOffice/src/ThixOffice.Desktop` in MatDesign. `RulesTests.The_copy_of_MatDesktop_is_unchanged` holds it. Icons the
   sprite lacks go into MatDesign's sprite first.
@@ -1285,6 +1285,21 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   lets ten sign-ins a minute through – the tests wait for the next window, so a run takes about a minute).
 
 ## Rules
+
+- **Texts: German and English.** Every text a person reads is a pair where it is used, German first: `T("Speichern", "Save")`, `F("{0} Zeilen", "{0} rows", n)`
+  (UI projects: MatDesktop's `MatLanguage`, a global static using; core libraries: `ThixOffice.Core.Infrastructure.CoreLanguage`, ThixData.Access `AccessLanguage`,
+  ThixOffice.Charts `ChartsLanguage`), in AXAML `{mat:T Einstellungen, Settings}`; plurals written out; the English follows English Office's words. The language is
+  applied once at the start (`OfficeApplication.ApplyLanguage`; `AppSettings.Language`, the row `MatLanguageRow`; "Jetzt neu starten" = `RestartAsync`: the
+  windows close and the documents open again in the new process, `MatRestart`). Texts in static initializers are properties (`=>`): the app definitions are
+  made before the language (`OfficeAppDefinition`/`DocumentType` keep `English…` values and choose when read). **Data stays as it is:** document content and
+  everything written into files (sample documents, style/theme/layout/table-style names and prompts written into docx/xlsx/pptx/odf, pivot captions and
+  subtotal rows in cells, generated object and shape names, watermark texts, chart sample data), ThixCalc's formula language (`CalcLocale`, German function
+  names, `FunctionHelp` descriptions and argument names, error values, number format codes – only the category names are paired), ThixData's value locale
+  (`FieldValues`), mail sent to others (reply/forward headers, invitation texts, iTIP), the calendar items ThixCalendar compares, problem reports, log lines,
+  `ThixContacts.Domain` (shared with the web; its validation texts are German until it has pairs), installer.json's type names (MatLauncher). The tests read
+  German (`GermanTexts` in every test project pins de-DE; `THIXOFFICE_TEST_SYSTEM_CULTURE=en-US` plays an English runner); each app's `LanguageTests` draws
+  the snapshots in English and checks every text, ribbon item and command (`tests/ThixOffice.Desktop.Tests/LanguageCheck.cs`, linked into each app; the snapshots' German machine – Anna's folders, the sample recent list,
+  printers – is `IsSnapshotMachine`, the app's data – its sample, the formula language … – its `IsData(where, text)`: a new German text is paired, or named there with the reason).
 
 - **Microsoft C# coding conventions**, file-scoped namespaces, `_camelCase` fields, human-readable names, early returns, no
   needless nesting.

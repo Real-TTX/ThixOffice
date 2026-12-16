@@ -18,16 +18,16 @@ public static class CalcEditCommands
         bool Ready() => Editor() is { Editing.IsEditing: false };
         var commands = window.Commands;
 
-        commands.Add(new OfficeCommand(CalcCommandIds.PasteSpecial, "Inhalte einfügen …", () => Editor() is { } editor && editor.Editing.Commit() ? PasteSpecialDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(CalcCommandIds.PasteSpecial, T("Inhalte einfügen …", "Paste Special …"), () => Editor() is { } editor && editor.Editing.Commit() ? PasteSpecialDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "paste", Shortcut = "Ctrl+Alt+V", CanExecute = () => Ready() && Editor()!.Clipboard.HasOwnContent,
-            Description = "Fügt nur Werte, Formeln oder Formate ein, rechnet mit den Zielwerten, überspringt Leerzellen oder transponiert.",
-            Keywords = ["inhalte einfügen", "werte einfügen", "transponieren", "addieren"],
+            Description = T("Fügt nur Werte, Formeln oder Formate ein, rechnet mit den Zielwerten, überspringt Leerzellen oder transponiert.", "Pastes only values, formulas or formats, calculates with the target values, skips blanks or transposes."),
+            Keywords = IsGerman ? ["inhalte einfügen", "werte einfügen", "transponieren", "addieren"] : ["paste special", "paste values", "transpose", "add"],
         });
-        commands.Add(new OfficeCommand(CalcCommandIds.FillSeries, "Reihe …", () => Editor() is { } editor && editor.Editing.Commit() ? SeriesDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(CalcCommandIds.FillSeries, T("Reihe …", "Series …"), () => Editor() is { } editor && editor.Editing.Commit() ? SeriesDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
-            Icon = "list-ordered", CanExecute = Ready, Keywords = ["reihe", "datenreihe", "zahlenreihe", "ausfüllen", "inkrement"],
-            Description = "Füllt die Markierung mit einer Zahlen- oder Datumsreihe (Inkrement, Endwert).",
+            Icon = "list-ordered", CanExecute = Ready, Keywords = IsGerman ? ["reihe", "datenreihe", "zahlenreihe", "ausfüllen", "inkrement"] : ["series", "data series", "number series", "fill", "step"],
+            Description = T("Füllt die Markierung mit einer Zahlen- oder Datumsreihe (Inkrement, Endwert).", "Fills the selection with a series of numbers or dates (step value, stop value)."),
         });
 
         foreach (var (id, shortcut, insert) in new (string, string, bool)[]
@@ -37,7 +37,7 @@ public static class CalcEditCommands
                  })
         {
             var inserting = insert;
-            commands.Add(new OfficeCommand(id, insert ? "Zellen einfügen" : "Zellen löschen", () => Editor() is { } editor ? ByKeyAsync(window, editor, inserting) : Task.CompletedTask)
+            commands.Add(new OfficeCommand(id, insert ? T("Zellen einfügen", "Insert Cells") : T("Zellen löschen", "Delete Cells"), () => Editor() is { } editor ? ByKeyAsync(window, editor, inserting) : Task.CompletedTask)
             {
                 Icon = insert ? "row-insert" : "trash", Shortcut = shortcut, CanExecute = Ready, IsSearchable = false,
             });
@@ -56,7 +56,7 @@ public static class CalcEditCommands
         var range = session.Selection;
         if (range.IsWholeRows && !range.IsWholeColumns)
         {
-            return editor.RunAsync(insert ? "Zeilen einfügen" : "Zeilen löschen", () =>
+            return editor.RunAsync(insert ? T("Zeilen einfügen", "Insert Rows") : T("Zeilen löschen", "Delete Rows"), () =>
             {
                 if (insert)
                 {
@@ -71,7 +71,7 @@ public static class CalcEditCommands
 
         if (range.IsWholeColumns && !range.IsWholeRows)
         {
-            return editor.RunAsync(insert ? "Spalten einfügen" : "Spalten löschen", () =>
+            return editor.RunAsync(insert ? T("Spalten einfügen", "Insert Columns") : T("Spalten löschen", "Delete Columns"), () =>
             {
                 if (insert)
                 {

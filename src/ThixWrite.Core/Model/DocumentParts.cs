@@ -88,32 +88,32 @@ public sealed record UnsupportedContent(PreservedKind Kind, int Count)
     /// <summary>The German name of a kind of content, without what happens to it (an OpenDocument file: it is not kept).</summary>
     public static string PlainLabel(PreservedKind kind) => kind switch
     {
-        PreservedKind.Drawing or PreservedKind.FloatingDrawing => "Zeichnung oder Form",
-        PreservedKind.Table => "Tabelle in einer Tabelle (ihr Text wird gezeigt)",
-        PreservedKind.Math => "Formel",
-        PreservedKind.EmbeddedObject => "Eingebettetes Objekt",
-        PreservedKind.Comment => "Kommentar",
-        _ => "Unbekannter Inhalt",
+        PreservedKind.Drawing or PreservedKind.FloatingDrawing => T("Zeichnung oder Form", "Drawing or shape"),
+        PreservedKind.Table => T("Tabelle in einer Tabelle (ihr Text wird gezeigt)", "Table inside a table (its text is shown)"),
+        PreservedKind.Math => T("Formel", "Equation"),
+        PreservedKind.EmbeddedObject => T("Eingebettetes Objekt", "Embedded object"),
+        PreservedKind.Comment => T("Kommentar", "Comment"),
+        _ => T("Unbekannter Inhalt", "Unknown content"),
     };
 
     /// <summary>The German name of a kind of preserved content.</summary>
     public static string Label(PreservedKind kind) => kind switch
     {
-        PreservedKind.Drawing => "Grafik oder Bild (Platzhalter, wird beim Speichern erhalten)",
-        PreservedKind.FloatingDrawing => "Frei positioniertes Bild (wird im Textfluss angezeigt, seine Position bleibt erhalten)",
-        PreservedKind.Field => "Feld (Ergebnis wird angezeigt, nicht aktualisiert)",
-        PreservedKind.TrackedChange => "Nachverfolgte Änderung (angezeigt, nicht bearbeitbar)",
-        PreservedKind.Comment => "Kommentar (wird erhalten, nicht angezeigt)",
-        PreservedKind.Footnote => "Fußnote (wird erhalten, nicht angezeigt)",
-        PreservedKind.Endnote => "Endnote (wird erhalten, nicht angezeigt)",
-        PreservedKind.Math => "Formel (angezeigt, nicht bearbeitbar)",
-        PreservedKind.ContentControl => "Inhaltssteuerelement (angezeigt, nicht bearbeitbar)",
-        PreservedKind.Table => "Verschachtelte Tabelle (angezeigt, noch nicht bearbeitbar)",
-        PreservedKind.EmbeddedObject => "Eingebettetes Objekt (wird erhalten, nicht angezeigt)",
-        PreservedKind.ColumnBreak => "Spaltenumbruch (wird erhalten)",
-        PreservedKind.Markup => "Zusätzliche Auszeichnung (wird erhalten)",
-        PreservedKind.Bookmark => "Textmarke",
-        _ => "Unbekannter Inhalt (wird erhalten, nicht angezeigt)",
+        PreservedKind.Drawing => T("Grafik oder Bild (Platzhalter, wird beim Speichern erhalten)", "Graphic or picture (placeholder, kept when saving)"),
+        PreservedKind.FloatingDrawing => T("Frei positioniertes Bild (wird im Textfluss angezeigt, seine Position bleibt erhalten)", "Floating picture (shown in the text flow, its position is kept)"),
+        PreservedKind.Field => T("Feld (Ergebnis wird angezeigt, nicht aktualisiert)", "Field (result shown, not updated)"),
+        PreservedKind.TrackedChange => T("Nachverfolgte Änderung (angezeigt, nicht bearbeitbar)", "Tracked change (shown, not editable)"),
+        PreservedKind.Comment => T("Kommentar (wird erhalten, nicht angezeigt)", "Comment (kept, not shown)"),
+        PreservedKind.Footnote => T("Fußnote (wird erhalten, nicht angezeigt)", "Footnote (kept, not shown)"),
+        PreservedKind.Endnote => T("Endnote (wird erhalten, nicht angezeigt)", "Endnote (kept, not shown)"),
+        PreservedKind.Math => T("Formel (angezeigt, nicht bearbeitbar)", "Equation (shown, not editable)"),
+        PreservedKind.ContentControl => T("Inhaltssteuerelement (angezeigt, nicht bearbeitbar)", "Content control (shown, not editable)"),
+        PreservedKind.Table => T("Verschachtelte Tabelle (angezeigt, noch nicht bearbeitbar)", "Nested table (shown, not yet editable)"),
+        PreservedKind.EmbeddedObject => T("Eingebettetes Objekt (wird erhalten, nicht angezeigt)", "Embedded object (kept, not shown)"),
+        PreservedKind.ColumnBreak => T("Spaltenumbruch (wird erhalten)", "Column break (kept)"),
+        PreservedKind.Markup => T("Zusätzliche Auszeichnung (wird erhalten)", "Additional markup (kept)"),
+        PreservedKind.Bookmark => T("Textmarke", "Bookmark"),
+        _ => T("Unbekannter Inhalt (wird erhalten, nicht angezeigt)", "Unknown content (kept, not shown)"),
     };
 }
 

@@ -26,10 +26,10 @@ public static class MailPrinting
         var a4 = SectionProperties.Default;
         var width = a4.PageWidth - (2 * margin);
         var header = "<p style=\"font-size:15pt\"><b>" + WebUtility.HtmlEncode(mail.Subject) + "</b></p>"
-                     + "<p><b>Von:</b> " + WebUtility.HtmlEncode(mail.From.Full) + "<br><b>Gesendet:</b> " + WebUtility.HtmlEncode(MailComposer.DateText(mail.Date))
-                     + "<br><b>An:</b> " + WebUtility.HtmlEncode(string.Join("; ", mail.To.Select(a => a.Full)))
+                     + "<p><b>" + T("Von:", "From:") + "</b> " + WebUtility.HtmlEncode(mail.From.Full) + "<br><b>" + T("Gesendet:", "Sent:") + "</b> " + WebUtility.HtmlEncode(MailComposer.DateText(mail.Date))
+                     + "<br><b>" + T("An:", "To:") + "</b> " + WebUtility.HtmlEncode(string.Join("; ", mail.To.Select(a => a.Full)))
                      + (mail.Cc.Count > 0 ? "<br><b>Cc:</b> " + WebUtility.HtmlEncode(string.Join("; ", mail.Cc.Select(a => a.Full))) : "")
-                     + (mail.Attachments.Count > 0 ? "<br><b>Anlagen:</b> " + WebUtility.HtmlEncode(string.Join("; ", mail.Attachments.Select(a => $"{a.FileName} ({MessageView.Size(a.Size)})"))) : "")
+                     + (mail.Attachments.Count > 0 ? "<br><b>" + T("Anlagen:", "Attachments:") + "</b> " + WebUtility.HtmlEncode(string.Join("; ", mail.Attachments.Select(a => $"{a.FileName} ({MessageView.Size(a.Size)})"))) : "")
                      + "</p><hr>";
         var view = MailHtml.ToView(mail with { Html = header + mail.Html }, width, remote, WriteFonts.Default);
         var document = view.Document;
@@ -56,17 +56,17 @@ public static class MailPrinting
 public sealed class MailPrintPage(OfficeWindow window, MailEditor editor) : OfficePrintPage(window, new MailPrintSource(editor))
 {
     public static BackstageItem Item(OfficeWindow window) =>
-        new(PageId, "Drucken", "print", () => new MailPrintPage(window, (MailEditor)window.Editor), Shortcut: window.Commands.Find(MailCommandIds.Print)?.CurrentShortcut);
+        new(PageId, T("Drucken", "Print"), "print", () => new MailPrintPage(window, (MailEditor)window.Editor), Shortcut: window.Commands.Find(MailCommandIds.Print)?.CurrentShortcut);
 
     /// <summary>The calendar's print styles as the page offers them.</summary>
-    public static IReadOnlyList<string> CalendarScopes { get; } = ["Tagesformat", "Wochenformat", "Monatsformat"];
+    public static IReadOnlyList<string> CalendarScopes => [T("Tagesformat", "Daily Style"), T("Wochenformat", "Weekly Style"), T("Monatsformat", "Monthly Style")];
 
     private sealed class MailPrintSource(MailEditor editor) : IPrintSource
     {
         private readonly CalendarView? _calendar = editor is { ActiveView: MailArea.Calendar, CalendarView: { } view } && editor.Document.Pim.IsAvailable ? view : null;
         private int _scope = editor is { ActiveView: MailArea.Calendar, CalendarView: { } shown } ? (int)shown.PrintStyle : 0;
 
-        public IReadOnlyList<string> Scopes => _calendar is null ? ["Memoformat"] : CalendarScopes;
+        public IReadOnlyList<string> Scopes => _calendar is null ? [T("Memoformat", "Memo Style")] : CalendarScopes;
 
         public int Scope
         {
@@ -89,10 +89,10 @@ public sealed class MailPrintPage(OfficeWindow window, MailEditor editor) : Offi
             if (_calendar is { } calendar)
             {
                 var style = (CalendarPrintStyle)Math.Clamp(_scope, 0, 2);
-                return new PrintablePages(calendar.PrintPages(style, OfficeFonts.Skia), OfficeFonts.Skia, "Kalender", CalendarPalette.PrintPaper);
+                return new PrintablePages(calendar.PrintPages(style, OfficeFonts.Skia), OfficeFonts.Skia, T("Kalender", "Calendar"), CalendarPalette.PrintPaper);
             }
 
-            var mail = editor.Reader.Mail ?? new ReadMail { Subject = "Keine Nachricht ausgewählt" };
+            var mail = editor.Reader.Mail ?? new ReadMail { Subject = T("Keine Nachricht ausgewählt", "No message selected") };
             return new PrintablePages(MailPrinting.Pages(mail, editor.LoadedImagesOfShown), OfficeFonts.Skia, mail.Subject, DocumentPalette.PaperSkia);
         }
     }
@@ -100,12 +100,12 @@ public sealed class MailPrintPage(OfficeWindow window, MailEditor editor) : Offi
 
 /// <summary>Datei › Als PDF speichern: the message shown, as on paper – or, in the view Kalender, the calendar as shown (its print style).</summary>
 public sealed class MailPdfPage(OfficeWindow window) : OfficeExportPage(window, () => PagesOf((MailEditor)window.Editor), OfficeFonts.Skia,
-    "Die ausgewählte Nachricht wie gedruckt – Kopf, Text und Bilder; in der Ansicht Kalender der gezeigte Zeitraum")
+    T("Die ausgewählte Nachricht wie gedruckt – Kopf, Text und Bilder; in der Ansicht Kalender der gezeigte Zeitraum", "The selected message as printed – header, text and pictures; in the Calendar view the period shown"))
 {
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Als PDF speichern", "export", () => new MailPdfPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Als PDF speichern", "Save as PDF"), "export", () => new MailPdfPage(window));
 
     private static IReadOnlyList<PageDisplayList> PagesOf(MailEditor editor) =>
         editor is { ActiveView: MailArea.Calendar, CalendarView: { } calendar } && editor.Document.Pim.IsAvailable
             ? calendar.PrintPages(calendar.PrintStyle, OfficeFonts.Skia)
-            : MailPrinting.Pages(editor.Reader.Mail ?? new ReadMail { Subject = "Keine Nachricht ausgewählt" }, editor.LoadedImagesOfShown);
+            : MailPrinting.Pages(editor.Reader.Mail ?? new ReadMail { Subject = T("Keine Nachricht ausgewählt", "No message selected") }, editor.LoadedImagesOfShown);
 }

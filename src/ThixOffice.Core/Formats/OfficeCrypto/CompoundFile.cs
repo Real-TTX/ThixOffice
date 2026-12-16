@@ -393,7 +393,7 @@ public sealed class CompoundFile
         }
     }
 
-    private static InvalidDataException Invalid(string reason) => new($"Die Datei ist beschädigt (Verbunddatei: {reason}).");
+    private static InvalidDataException Invalid(string reason) => new(F("Die Datei ist beschädigt (Verbunddatei: {0}).", "The file is damaged (compound file: {0}).", reason));
 
     private sealed class DirectoryEntry
     {

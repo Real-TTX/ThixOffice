@@ -21,24 +21,24 @@ public sealed partial class EditingSession
     // ---------------------------------------------------------------- rows and columns
 
     /// <summary>Zeilen einfügen: <paramref name="count"/> rows before <paramref name="at"/>; references follow, ranges spanning the point grow.</summary>
-    public void InsertRows(int at, int count) => Shift("Zeilen einfügen", ActiveSheet, rows: true, at, count, null);
+    public void InsertRows(int at, int count) => Shift(T("Zeilen einfügen", "Insert Rows"), ActiveSheet, rows: true, at, count, null);
 
-    public void DeleteRows(int at, int count) => Shift("Zeilen löschen", ActiveSheet, rows: true, at, -count, null);
+    public void DeleteRows(int at, int count) => Shift(T("Zeilen löschen", "Delete Rows"), ActiveSheet, rows: true, at, -count, null);
 
-    public void InsertColumns(int at, int count) => Shift("Spalten einfügen", ActiveSheet, rows: false, at, count, null);
+    public void InsertColumns(int at, int count) => Shift(T("Spalten einfügen", "Insert Columns"), ActiveSheet, rows: false, at, count, null);
 
-    public void DeleteColumns(int at, int count) => Shift("Spalten löschen", ActiveSheet, rows: false, at, -count, null);
+    public void DeleteColumns(int at, int count) => Shift(T("Spalten löschen", "Delete Columns"), ActiveSheet, rows: false, at, -count, null);
 
     /// <summary>Zellen einfügen with Zellen nach unten / nach rechts verschieben.</summary>
     public void InsertCells(CellRange range, CellShift shift)
     {
         if (shift == CellShift.Down)
         {
-            Shift("Zellen einfügen", ActiveSheet, rows: true, range.FirstRow, range.RowCount, (range.FirstColumn, range.LastColumn));
+            Shift(T("Zellen einfügen", "Insert Cells"), ActiveSheet, rows: true, range.FirstRow, range.RowCount, (range.FirstColumn, range.LastColumn));
         }
         else
         {
-            Shift("Zellen einfügen", ActiveSheet, rows: false, range.FirstColumn, range.ColumnCount, (range.FirstRow, range.LastRow));
+            Shift(T("Zellen einfügen", "Insert Cells"), ActiveSheet, rows: false, range.FirstColumn, range.ColumnCount, (range.FirstRow, range.LastRow));
         }
     }
 
@@ -47,11 +47,11 @@ public sealed partial class EditingSession
     {
         if (shift == CellShift.Up)
         {
-            Shift("Zellen löschen", ActiveSheet, rows: true, range.FirstRow, -range.RowCount, (range.FirstColumn, range.LastColumn));
+            Shift(T("Zellen löschen", "Delete Cells"), ActiveSheet, rows: true, range.FirstRow, -range.RowCount, (range.FirstColumn, range.LastColumn));
         }
         else
         {
-            Shift("Zellen löschen", ActiveSheet, rows: false, range.FirstColumn, -range.ColumnCount, (range.FirstRow, range.LastRow));
+            Shift(T("Zellen löschen", "Delete Cells"), ActiveSheet, rows: false, range.FirstColumn, -range.ColumnCount, (range.FirstRow, range.LastRow));
         }
     }
 
@@ -71,7 +71,7 @@ public sealed partial class EditingSession
             var lastUsed = rows ? used.LastRow : used.LastColumn;
             if (lastUsed + count >= limit)
             {
-                throw new BusinessException("Es können keine Zellen eingefügt werden, weil sonst Zellen mit Inhalt aus dem Tabellenblatt geschoben würden.");
+                throw new BusinessException(T("Es können keine Zellen eingefügt werden, weil sonst Zellen mit Inhalt aus dem Tabellenblatt geschoben würden.", "Cells can't be inserted because cells with content would be pushed off the worksheet."));
             }
         }
 
@@ -84,7 +84,7 @@ public sealed partial class EditingSession
                     : merge.FirstRow < bandRange.FirstRow && merge.LastRow >= bandRange.FirstRow || merge.FirstRow <= bandRange.LastRow && merge.LastRow > bandRange.LastRow;
                 if (crosses && merge.Intersects(bandRange))
                 {
-                    throw new BusinessException("Diese Operation ist bei verbundenen Zellen nicht möglich.");
+                    throw new BusinessException(T("Diese Operation ist bei verbundenen Zellen nicht möglich.", "This operation isn't possible with merged cells."));
                 }
             }
         }
@@ -197,18 +197,18 @@ public sealed partial class EditingSession
     }
 
     public void SetRowHeight(int first, int last, double points) =>
-        ChangeAxis("Zeilenhöhe", ActiveSheet.Rows, first, last, info => info with { Size = Math.Clamp(points, 0, 409), CustomSize = true, Hidden = points == 0 });
+        ChangeAxis(T("Zeilenhöhe", "Row Height"), ActiveSheet.Rows, first, last, info => info with { Size = Math.Clamp(points, 0, 409), CustomSize = true, Hidden = points == 0 });
 
     public void SetColumnWidth(int first, int last, double characters) =>
-        ChangeAxis("Spaltenbreite", ActiveSheet.Columns, first, last, info => info with { Size = Math.Clamp(characters, 0, 255), CustomSize = true, Hidden = characters == 0 });
+        ChangeAxis(T("Spaltenbreite", "Column Width"), ActiveSheet.Columns, first, last, info => info with { Size = Math.Clamp(characters, 0, 255), CustomSize = true, Hidden = characters == 0 });
 
-    public void HideRows(int first, int last, bool hidden = true) => ChangeAxis(hidden ? "Zeilen ausblenden" : "Zeilen einblenden", ActiveSheet.Rows, first, last, info => info with { Hidden = hidden });
+    public void HideRows(int first, int last, bool hidden = true) => ChangeAxis(hidden ? T("Zeilen ausblenden", "Hide Rows") : T("Zeilen einblenden", "Unhide Rows"), ActiveSheet.Rows, first, last, info => info with { Hidden = hidden });
 
-    public void HideColumns(int first, int last, bool hidden = true) => ChangeAxis(hidden ? "Spalten ausblenden" : "Spalten einblenden", ActiveSheet.Columns, first, last, info => info with { Hidden = hidden });
+    public void HideColumns(int first, int last, bool hidden = true) => ChangeAxis(hidden ? T("Spalten ausblenden", "Hide Columns") : T("Spalten einblenden", "Unhide Columns"), ActiveSheet.Columns, first, last, info => info with { Hidden = hidden });
 
     /// <summary>Gruppieren (Gliederung): raises or lowers the outline level (0–7).</summary>
     public void Group(bool rows, int first, int last, bool group = true) =>
-        ChangeAxis(group ? "Gruppieren" : "Gruppierung aufheben", rows ? ActiveSheet.Rows : ActiveSheet.Columns, first, last,
+        ChangeAxis(group ? T("Gruppieren", "Group") : T("Gruppierung aufheben", "Ungroup"), rows ? ActiveSheet.Rows : ActiveSheet.Columns, first, last,
             info => info with { OutlineLevel = Math.Clamp(info.OutlineLevel + (group ? 1 : -1), 0, 7) });
 
     private void ChangeAxis(string label, AxisCollection axis, int first, int last, Func<AxisInfo, AxisInfo> change)
@@ -216,7 +216,7 @@ public sealed partial class EditingSession
         GuardAxes(ActiveSheet, ReferenceEquals(axis, ActiveSheet.Rows), structural: false);
         if (last - first > 100_000)
         {
-            throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+            throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
         }
 
         Execute(label, () =>
@@ -254,7 +254,7 @@ public sealed partial class EditingSession
             }
         }
 
-        Execute("Optimale Breite", () =>
+        Execute(T("Optimale Breite", "AutoFit Column Width"), () =>
         {
             var axis = sheet.Columns;
             var before = axis.Snapshot();
@@ -277,7 +277,7 @@ public sealed partial class EditingSession
         GuardStructure();
         Worksheet? added = null;
         var position = index ?? Workbook.ActiveSheetIndex + 1;
-        Execute("Blatt einfügen", () =>
+        Execute(T("Blatt einfügen", "Insert Sheet"), () =>
         {
             added = Workbook.AddSheet(name ?? Workbook.NextSheetName(Locale.SheetBaseName), position);
             var sheet = added;
@@ -292,11 +292,11 @@ public sealed partial class EditingSession
         GuardStructure();
         if (Workbook.Sheets.Count(sheet => sheet.Visibility == SheetVisibility.Visible) <= 1 && Workbook.Sheets[index].Visibility == SheetVisibility.Visible)
         {
-            throw new BusinessException("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.");
+            throw new BusinessException(T("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.", "A workbook must contain at least one visible sheet."));
         }
 
         var sheet = Workbook.Sheets[index];
-        Execute("Blatt löschen", () =>
+        Execute(T("Blatt löschen", "Delete Sheet"), () =>
         {
             var snapshot = new WorkbookSnapshot(Workbook);
             var active = Workbook.ActiveSheetIndex;
@@ -323,7 +323,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Execute("Blatt umbenennen", () =>
+        Execute(T("Blatt umbenennen", "Rename Sheet"), () =>
         {
             Workbook.RenameSheet(sheet, name.Trim());
             Record(new ActionStep(() => Workbook.RenameSheet(sheet, old), () => Workbook.RenameSheet(sheet, name.Trim()), structural: true));
@@ -334,7 +334,7 @@ public sealed partial class EditingSession
     {
         GuardStructure();
         var sheet = Workbook.Sheets[from];
-        Execute("Blatt verschieben", () =>
+        Execute(T("Blatt verschieben", "Move Sheet"), () =>
         {
             var active = ActiveSheet;
             Workbook.MoveSheet(sheet, to);
@@ -350,10 +350,10 @@ public sealed partial class EditingSession
         var old = sheet.Visibility;
         if (visibility != SheetVisibility.Visible && Workbook.Sheets.Count(other => other.Visibility == SheetVisibility.Visible && other != sheet) == 0)
         {
-            throw new BusinessException("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.");
+            throw new BusinessException(T("Eine Arbeitsmappe muss mindestens ein sichtbares Blatt enthalten.", "A workbook must contain at least one visible sheet."));
         }
 
-        Execute(visibility == SheetVisibility.Visible ? "Blatt einblenden" : "Blatt ausblenden", () =>
+        Execute(visibility == SheetVisibility.Visible ? T("Blatt einblenden", "Unhide Sheet") : T("Blatt ausblenden", "Hide Sheet"), () =>
         {
             sheet.Visibility = visibility;
             Workbook.NoteSheetsChanged();
@@ -365,7 +365,7 @@ public sealed partial class EditingSession
     {
         var sheet = Workbook.Sheets[index];
         var old = sheet.TabColor;
-        Execute("Registerfarbe", () =>
+        Execute(T("Registerfarbe", "Tab Color"), () =>
         {
             sheet.TabColor = color;
             Workbook.NoteSheetsChanged();
@@ -395,7 +395,7 @@ public sealed partial class EditingSession
         }
 
         var copy = AddSheet(name, target ?? index + 1);
-        Execute("Blatt kopieren", () =>
+        Execute(T("Blatt kopieren", "Copy Sheet"), () =>
         {
             foreach (var entry in source.GetCells())
             {
@@ -451,7 +451,7 @@ public sealed partial class EditingSession
             throw new BusinessException(exception.Message, "refersTo");
         }
 
-        Execute("Namen definieren", () =>
+        Execute(T("Namen definieren", "Define Name"), () =>
         {
             var before = Workbook.Names.ToList();
             Workbook.Names.RemoveAll(existing => string.Equals(existing.Name, name, StringComparison.OrdinalIgnoreCase) && existing.SheetId == scope?.Id);
@@ -463,7 +463,7 @@ public sealed partial class EditingSession
 
     public void DeleteName(string name, Worksheet? scope = null)
     {
-        Execute("Namen löschen", () =>
+        Execute(T("Namen löschen", "Delete Name"), () =>
         {
             var before = Workbook.Names.ToList();
             Workbook.Names.RemoveAll(existing => string.Equals(existing.Name, name, StringComparison.OrdinalIgnoreCase) && existing.SheetId == scope?.Id);
@@ -498,7 +498,7 @@ public sealed partial class EditingSession
             || Regex.IsMatch(name, "^(?:[RZ][0-9]*)?(?:[CS][0-9]*)?$", RegexOptions.IgnoreCase) || string.Equals(name, Locale.TrueName, StringComparison.OrdinalIgnoreCase)
             || string.Equals(name, Locale.FalseName, StringComparison.OrdinalIgnoreCase))
         {
-            throw new BusinessException("Der eingegebene Name ist ungültig. Namen beginnen mit einem Buchstaben oder Unterstrich, enthalten keine Leerzeichen und dürfen keinem Zellbezug gleichen.", "name");
+            throw new BusinessException(T("Der eingegebene Name ist ungültig. Namen beginnen mit einem Buchstaben oder Unterstrich, enthalten keine Leerzeichen und dürfen keinem Zellbezug gleichen.", "The name you entered isn't valid. Names start with a letter or an underscore, contain no spaces and can't be the same as a cell reference."), "name");
         }
     }
 }

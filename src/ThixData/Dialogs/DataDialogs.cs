@@ -21,21 +21,21 @@ public sealed class FilterDialog : OfficeDialog
     private readonly List<(string Label, FilterOperator Operator)> _choices;
 
     public FilterDialog(FieldSchema field)
-        : base(FieldTypes.IsText(field.Type) ? "Textfilter" : field.Type == FieldType.DateTime ? "Datumsfilter" : "Zahlenfilter", 420)
+        : base(FieldTypes.IsText(field.Type) ? T("Textfilter", "Text Filter") : field.Type == FieldType.DateTime ? T("Datumsfilter", "Date Filter") : T("Zahlenfilter", "Number Filter"), 420)
     {
         _field = field;
         _choices = FieldTypes.IsText(field.Type)
             ?
             [
-                ("Enthält", FilterOperator.Contains), ("Enthält nicht", FilterOperator.NotContains), ("Beginnt mit", FilterOperator.StartsWith),
-                ("Endet mit", FilterOperator.EndsWith), ("Ist gleich", FilterOperator.Equals), ("Ist nicht gleich", FilterOperator.NotEquals),
-                ("Ist leer", FilterOperator.IsNull), ("Ist nicht leer", FilterOperator.IsNotNull),
+                (T("Enthält", "Contains"), FilterOperator.Contains), (T("Enthält nicht", "Does Not Contain"), FilterOperator.NotContains), (T("Beginnt mit", "Begins With"), FilterOperator.StartsWith),
+                (T("Endet mit", "Ends With"), FilterOperator.EndsWith), (T("Ist gleich", "Equals"), FilterOperator.Equals), (T("Ist nicht gleich", "Does Not Equal"), FilterOperator.NotEquals),
+                (T("Ist leer", "Is Blank"), FilterOperator.IsNull), (T("Ist nicht leer", "Is Not Blank"), FilterOperator.IsNotNull),
             ]
             :
             [
-                ("Ist gleich", FilterOperator.Equals), ("Ist nicht gleich", FilterOperator.NotEquals), ("Kleiner als", FilterOperator.Less),
-                ("Kleiner oder gleich", FilterOperator.LessOrEqual), ("Größer als", FilterOperator.Greater), ("Größer oder gleich", FilterOperator.GreaterOrEqual),
-                ("Ist leer", FilterOperator.IsNull), ("Ist nicht leer", FilterOperator.IsNotNull),
+                (T("Ist gleich", "Equals"), FilterOperator.Equals), (T("Ist nicht gleich", "Does Not Equal"), FilterOperator.NotEquals), (T("Kleiner als", "Less Than"), FilterOperator.Less),
+                (T("Kleiner oder gleich", "Less Than or Equal To"), FilterOperator.LessOrEqual), (T("Größer als", "Greater Than"), FilterOperator.Greater), (T("Größer oder gleich", "Greater Than or Equal To"), FilterOperator.GreaterOrEqual),
+                (T("Ist leer", "Is Blank"), FilterOperator.IsNull), (T("Ist nicht leer", "Is Not Blank"), FilterOperator.IsNotNull),
             ];
         foreach (var (label, _) in _choices)
         {
@@ -44,14 +44,14 @@ public sealed class FilterDialog : OfficeDialog
 
         _operator.SelectedIndex = 0;
         _operator.SelectionChanged += (_, _) => _value.IsEnabled = _choices[Math.Max(0, _operator.SelectedIndex)].Operator is not (FilterOperator.IsNull or FilterOperator.IsNotNull);
-        _valueField = Field("Wert", _value);
+        _valueField = Field(T("Wert", "Value"), _value);
         SetBody(new StackPanel
         {
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = $"Datensätze anzeigen, deren „{field.Heading}“ …", TextWrapping = Avalonia.Media.TextWrapping.Wrap },
-                Field("Vergleich", _operator),
+                new TextBlock { Text = T($"Datensätze anzeigen, deren „{field.Heading}“ …", $"Show records whose “{field.Heading}” …"), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+                Field(T("Vergleich", "Comparison"), _operator),
                 _valueField,
             },
         });
@@ -96,7 +96,7 @@ public sealed class ParameterDialog : OfficeDialog
     private readonly TextBox _value = new();
 
     public ParameterDialog(string name)
-        : base("Parameterwert eingeben", 420)
+        : base(T("Parameterwert eingeben", "Enter Parameter Value"), 420)
     {
         Name = name;
         SetBody(Field(name, _value));
@@ -149,23 +149,23 @@ public sealed class FindReplaceDialog : OfficeDialog
     private readonly DatasheetView _view;
     private readonly TextBox _find = new();
     private readonly TextBox _replace = new();
-    private readonly ComboBox _scope = new() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Items = { "Aktuelles Feld", "Aktuelles Dokument" }, SelectedIndex = 1 };
+    private readonly ComboBox _scope = new() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch, Items = { T("Aktuelles Feld", "Current field"), T("Aktuelles Dokument", "Current document") }, SelectedIndex = 1 };
 
     public FindReplaceDialog(DatasheetView view, bool replace)
-        : base(replace ? "Suchen und Ersetzen" : "Suchen", 460)
+        : base(replace ? T("Suchen und Ersetzen", "Find and Replace") : T("Suchen", "Find"), 460)
     {
         _view = view;
-        OkButton.Content = new IconLabel { Icon = "search", Text = "Weitersuchen" };
-        var body = new StackPanel { Spacing = 10, Children = { Field("Suchen nach", _find), Field("Suchen in", _scope) } };
+        OkButton.Content = new IconLabel { Icon = "search", Text = T("Weitersuchen", "Find Next") };
+        var body = new StackPanel { Spacing = 10, Children = { Field(T("Suchen nach", "Find What"), _find), Field(T("Suchen in", "Look In"), _scope) } };
         if (replace)
         {
-            body.Children.Insert(1, Field("Ersetzen durch", _replace));
-            var all = new Button { Content = new IconLabel { Icon = "replace", Text = "Alle ersetzen" } };
+            body.Children.Insert(1, Field(T("Ersetzen durch", "Replace With"), _replace));
+            var all = new Button { Content = new IconLabel { Icon = "replace", Text = T("Alle ersetzen", "Replace All") } };
             all.Click += (_, _) =>
             {
                 var count = _view.ReplaceAll(_find.Text ?? string.Empty, _replace.Text ?? string.Empty, _scope.SelectedIndex == 0);
                 _view.FocusView();
-                Status.Text = count == 1 ? "1 Ersetzung." : $"{count} Ersetzungen.";
+                Status.Text = count == 1 ? T("1 Ersetzung.", "1 replacement.") : T($"{count} Ersetzungen.", $"{count} replacements.");
             };
             AddAction(all);
         }
@@ -197,13 +197,13 @@ public sealed class RelationshipDialog : OfficeDialog
     private readonly ComboBox _foreignTable = new() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
     private readonly ComboBox _primaryField = new() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
     private readonly ComboBox _foreignField = new() { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
-    private readonly CheckBox _integrity = new() { Content = "Mit referentieller Integrität" };
-    private readonly CheckBox _cascadeUpdate = new() { Content = "Aktualisierungsweitergabe an verwandte Felder" };
-    private readonly CheckBox _cascadeDelete = new() { Content = "Löschweitergabe an verwandte Datensätze" };
+    private readonly CheckBox _integrity = new() { Content = T("Mit referentieller Integrität", "Enforce Referential Integrity") };
+    private readonly CheckBox _cascadeUpdate = new() { Content = T("Aktualisierungsweitergabe an verwandte Felder", "Cascade Update Related Fields") };
+    private readonly CheckBox _cascadeDelete = new() { Content = T("Löschweitergabe an verwandte Datensätze", "Cascade Delete Related Records") };
     private readonly MatFormField _errorField;
 
     public RelationshipDialog(DataSession session, RelationshipSchema? relationship)
-        : base("Beziehungen bearbeiten", 520)
+        : base(T("Beziehungen bearbeiten", "Edit Relationships"), 520)
     {
         _session = session;
         _original = relationship;
@@ -234,10 +234,10 @@ public sealed class RelationshipDialog : OfficeDialog
             grid.Children.Add(control);
         }
 
-        Put(Field("Tabelle (1-Seite)", _primaryTable), 0, 0);
-        Put(Field("Verwandte Tabelle (n-Seite)", _foreignTable), 0, 2);
-        Put(Field("Feld", _primaryField), 1, 0);
-        Put(Field("Feld", _foreignField), 1, 2);
+        Put(Field(T("Tabelle (1-Seite)", "Table (one side)"), _primaryTable), 0, 0);
+        Put(Field(T("Verwandte Tabelle (n-Seite)", "Related table (many side)"), _foreignTable), 0, 2);
+        Put(Field(T("Feld", "Field"), _primaryField), 1, 0);
+        Put(Field(T("Feld", "Field"), _foreignField), 1, 2);
         SetBody(new StackPanel { Spacing = 12, Children = { grid, _errorField } });
     }
 
@@ -270,7 +270,7 @@ public sealed class RelationshipDialog : OfficeDialog
         if (_primaryTable.SelectedItem is not string primary || _foreignTable.SelectedItem is not string foreign
             || _primaryField.SelectedItem is not string primaryField || _foreignField.SelectedItem is not string foreignField)
         {
-            _errorField.Error = "Wählen Sie beide Tabellen und je ein Feld.";
+            _errorField.Error = T("Wählen Sie beide Tabellen und je ein Feld.", "Choose both tables and one field each.");
             return false;
         }
 

@@ -26,24 +26,40 @@ public static class OfficeEncryption
     internal const string UnsupportedText = "Diese Datei ist mit einem älteren Verfahren verschlüsselt, das nicht unterstützt wird. "
         + "Öffnen Sie sie in dem Programm, mit dem sie erstellt wurde, und speichern Sie sie dort mit einem aktuellen Kennwortschutz oder ohne Kennwort.";
 
+    internal static string UnsupportedMessage => T(UnsupportedText, "This file is encrypted with an older method that isn’t supported. Open it in the program it was created with and save it there with current password protection or without a password.");
+
     internal const string CertificateText = "Diese Datei ist mit einem Zertifikat statt mit einem Kennwort verschlüsselt und kann nicht geöffnet werden.";
+
+    internal static string CertificateMessage => T(CertificateText, "This file is encrypted with a certificate instead of a password and can’t be opened.");
 
     internal const string RightsText = "Diese Datei ist durch Information Rights Management (IRM) geschützt. "
         + "Solche Dateien lassen sich nur mit Microsoft Office und einer Berechtigung Ihrer Organisation öffnen.";
 
+    internal static string RightsMessage => T(RightsText, "This file is protected by Information Rights Management (IRM). Such files can only be opened with Microsoft Office and a permission from your organization.");
+
     internal const string BinaryText = "Diese Datei ist kein Office Open XML-Dokument, sondern in einem älteren Binärformat (etwa .doc, .xls oder .ppt) "
         + "gespeichert. Dieses Format wird nicht unterstützt.";
 
+    internal static string BinaryMessage => T(BinaryText, "This file is not an Office Open XML document but saved in an older binary format (such as .doc, .xls or .ppt). This format isn’t supported.");
+
     internal const string NotEncryptedText = "Die Datei ist nicht mit einem Kennwort verschlüsselt.";
 
+    internal static string NotEncryptedMessage => T(NotEncryptedText, "The file is not encrypted with a password.");
+
     internal const string TooLongText = "Das Kennwort darf höchstens 255 Zeichen lang sein.";
+
+    internal static string TooLongMessage => T(TooLongText, "The password can be at most 255 characters long.");
 
     /// <summary>The field of the repeated password ("Kennwort bestätigen").</summary>
     public const string ConfirmationField = "PasswordConfirmation";
 
     internal const string EmptyText = "Bitte geben Sie ein Kennwort ein.";
 
+    internal static string EmptyMessage => T(EmptyText, "Please enter a password.");
+
     internal const string MismatchText = "Die Kennwörter stimmen nicht überein.";
+
+    internal static string MismatchMessage => T(MismatchText, "The passwords don’t match.");
 
     /// <summary>
     /// The types an encrypted file can be: the Office Open XML packages (Agile encryption) and the OpenDocument packages (their own
@@ -68,13 +84,13 @@ public static class OfficeEncryption
         confirmation ??= "";
         if (password.Length == 0 && confirmation.Length == 0)
         {
-            return hasPassword ? null : throw new BusinessException(EmptyText, PasswordField);
+            return hasPassword ? null : throw new BusinessException(EmptyMessage, PasswordField);
         }
 
         CheckPassword(password);
         if (!string.Equals(password, confirmation, StringComparison.Ordinal))
         {
-            throw new BusinessException(MismatchText, ConfirmationField);
+            throw new BusinessException(MismatchMessage, ConfirmationField);
         }
 
         return password;
@@ -83,9 +99,9 @@ public static class OfficeEncryption
     /// <summary>The refusal of a kind that cannot be opened (null for <see cref="EncryptedFileKind.None"/> and the kinds Decrypt opens).</summary>
     internal static BusinessException? Refusal(EncryptedFileKind kind) => kind switch
     {
-        EncryptedFileKind.OfficeOther => new BusinessException(UnsupportedText),
-        EncryptedFileKind.Rights => new BusinessException(RightsText),
-        EncryptedFileKind.CompoundNotEncrypted => new BusinessException(BinaryText),
+        EncryptedFileKind.OfficeOther => new BusinessException(UnsupportedMessage),
+        EncryptedFileKind.Rights => new BusinessException(RightsMessage),
+        EncryptedFileKind.CompoundNotEncrypted => new BusinessException(BinaryMessage),
         _ => OdfEncryption.Refusal(kind),
     };
 
@@ -128,7 +144,7 @@ public static class OfficeEncryption
             if (!CompoundFile.HasSignature(file))
             {
                 return OdfEncryption.KindOf(file) == EncryptedFileKind.None
-                    ? throw new BusinessException(NotEncryptedText)
+                    ? throw new BusinessException(NotEncryptedMessage)
                     : OdfEncryption.Decrypt(file, password);
             }
 
@@ -137,9 +153,9 @@ public static class OfficeEncryption
             {
                 EncryptedFileKind.OfficeAgile => AgileEncryption.Decrypt(EncryptionInfo(compound), compound.ReadStream(EncryptedPackagePath), password),
                 EncryptedFileKind.OfficeStandard => StandardEncryption.Decrypt(EncryptionInfo(compound), compound.ReadStream(EncryptedPackagePath), password),
-                EncryptedFileKind.Rights => throw new BusinessException(RightsText),
-                EncryptedFileKind.CompoundNotEncrypted => throw new BusinessException(BinaryText),
-                _ => throw new BusinessException(UnsupportedText),
+                EncryptedFileKind.Rights => throw new BusinessException(RightsMessage),
+                EncryptedFileKind.CompoundNotEncrypted => throw new BusinessException(BinaryMessage),
+                _ => throw new BusinessException(UnsupportedMessage),
             };
         }
         finally
@@ -207,7 +223,7 @@ public static class OfficeEncryption
         var entry = compound.Find(EncryptionInfoPath);
         if (entry is null || entry.Size is < 12 or > MaxEncryptionInfoLength)
         {
-            throw new InvalidDataException("Die verschlüsselte Datei ist beschädigt.");
+            throw new InvalidDataException(T("Die verschlüsselte Datei ist beschädigt.", "The encrypted file is damaged."));
         }
 
         return compound.ReadStream(EncryptionInfoPath);
@@ -227,7 +243,7 @@ public static class OfficeEncryption
         ArgumentNullException.ThrowIfNull(password);
         if (password.Length > MaxPasswordLength)
         {
-            throw new BusinessException(TooLongText, PasswordField);
+            throw new BusinessException(TooLongMessage, PasswordField);
         }
     }
 }

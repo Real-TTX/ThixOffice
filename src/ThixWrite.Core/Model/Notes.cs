@@ -61,7 +61,7 @@ public static class NoteNumbering
     public static string ReferenceStyle(NoteKind kind) => kind == NoteKind.Endnote ? EndnoteReference : FootnoteReference;
 
     /// <summary>German: "Fußnote" / "Endnote".</summary>
-    public static string Label(NoteKind kind) => kind == NoteKind.Endnote ? "Endnote" : "Fußnote";
+    public static string Label(NoteKind kind) => kind == NoteKind.Endnote ? T("Endnote", "Endnote") : T("Fußnote", "Footnote");
 
     /// <summary>A new note's text: its number mark, a space, in the note text style.</summary>
     public static Story NewContent(NoteKind kind) => new(

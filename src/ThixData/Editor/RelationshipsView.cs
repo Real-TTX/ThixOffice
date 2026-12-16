@@ -27,7 +27,7 @@ public sealed class RelationshipsView : DockPanel, IObjectView
     {
         _editor = editor;
         _canvas = new RelationshipCanvas(editor);
-        AutomationProperties.SetName(_list, "Beziehungen");
+        AutomationProperties.SetName(_list, T("Beziehungen", "Relationships"));
         _list.Styles.Add(new Avalonia.Styling.Style(x => Avalonia.Styling.Selectors.OfType<ListBoxItem>(x))
         {
             Setters =
@@ -47,11 +47,11 @@ public sealed class RelationshipsView : DockPanel, IObjectView
             _editor.ViewStateChanged(this);
         };
         _list.DoubleTapped += async (_, _) => await EditAsync();
-        var add = new Button { Content = new IconLabel { Icon = "plus", Text = "Neue Beziehung" } }.Themed("MatButton.Primary");
+        var add = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neue Beziehung", "New Relationship") } }.Themed("MatButton.Primary");
         add.Click += async (_, _) => await AddAsync();
-        var edit = new Button { Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" } };
+        var edit = new Button { Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") } };
         edit.Click += async (_, _) => await EditAsync();
-        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = "Löschen" } }.Themed("MatButton.Danger");
+        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") } }.Themed("MatButton.Danger");
         delete.Click += async (_, _) => await DeleteAsync();
         ActionBar.SetSeparated(delete, true);
         var actions = new ActionBar { Margin = new Thickness(12, 8), Children = { add, edit, delete } };
@@ -68,13 +68,13 @@ public sealed class RelationshipsView : DockPanel, IObjectView
         Refresh(new DataChange(DataChangeKind.Schema));
     }
 
-    public string ObjectName => "Beziehungen";
+    public string ObjectName => T("Beziehungen", "Relationships");
 
     public DataObjectKind Kind => DataObjectKind.Relationships;
 
     public DataView View => DataView.Relationships;
 
-    public string ViewName => "Beziehungen";
+    public string ViewName => T("Beziehungen", "Relationships");
 
     public Control Control => this;
 
@@ -84,9 +84,9 @@ public sealed class RelationshipsView : DockPanel, IObjectView
 
     public static string Describe(RelationshipSchema r) =>
         $"{r.PrimaryTable}.{string.Join(", ", r.PrimaryFields)} → {r.ForeignTable}.{string.Join(", ", r.ForeignFields)}"
-        + (r.EnforceIntegrity ? "  ·  referentielle Integrität" : string.Empty)
-        + (r.CascadeUpdates ? "  ·  Aktualisierungsweitergabe" : string.Empty)
-        + (r.CascadeDeletes ? "  ·  Löschweitergabe" : string.Empty);
+        + (r.EnforceIntegrity ? T("  ·  referentielle Integrität", "  ·  referential integrity") : string.Empty)
+        + (r.CascadeUpdates ? T("  ·  Aktualisierungsweitergabe", "  ·  cascade updates") : string.Empty)
+        + (r.CascadeDeletes ? T("  ·  Löschweitergabe", "  ·  cascade deletes") : string.Empty);
 
     public bool Leave() => true;
 
@@ -140,8 +140,8 @@ public sealed class RelationshipsView : DockPanel, IObjectView
             return;
         }
 
-        if (!await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_editor.Window, "Beziehung löschen",
-                $"Möchten Sie die Beziehung zwischen „{relationship.PrimaryTable}“ und „{relationship.ForeignTable}“ löschen?", "Löschen", isDestructive: true))
+        if (!await ThixOffice.Desktop.Dialogs.QuestionDialog.ConfirmAsync(_editor.Window, T("Beziehung löschen", "Delete Relationship"),
+                T($"Möchten Sie die Beziehung zwischen „{relationship.PrimaryTable}“ und „{relationship.ForeignTable}“ löschen?", $"Do you want to delete the relationship between “{relationship.PrimaryTable}” and “{relationship.ForeignTable}”?"), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -235,7 +235,7 @@ internal sealed class RelationshipCanvas(DataEditor editor) : Control
             };
         if (_cards.Count == 0)
         {
-            context.DrawText(Text("Noch keine Beziehungen. „Neue Beziehung“ verbindet zwei Tabellen.", Ui.Brush("Mat.TextMuted")), new Point(24, 24));
+            context.DrawText(Text(T("Noch keine Beziehungen. „Neue Beziehung“ verbindet zwei Tabellen.", "No relationships yet. “New Relationship” joins two tables."), Ui.Brush("Mat.TextMuted")), new Point(24, 24));
             return;
         }
 

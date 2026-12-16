@@ -44,7 +44,7 @@ public partial class App : OfficeApplication
         base.Initialize();
     }
 
-    public override OfficeDocument CreateDocument(string untitledName) => new ContactsDocument("Kontakte");
+    public override OfficeDocument CreateDocument(string untitledName) => new ContactsDocument(T("Kontakte", "Contacts"));
 
     public override OfficeEditor CreateEditor(OfficeWindow window, OfficeDocument document)
     {
@@ -69,7 +69,7 @@ public partial class App : OfficeApplication
             }
             catch (BusinessException exception)
             {
-                await QuestionDialog.ShowMessageAsync(window, "Importieren nicht möglich", exception.Message);
+                await QuestionDialog.ShowMessageAsync(window, T("Importieren nicht möglich", "Cannot import"), exception.Message);
             }
         }
     }
@@ -80,12 +80,12 @@ public partial class App : OfficeApplication
     /// </summary>
     public override async Task<bool> SignOutAsync(Window owner)
     {
-        var choice = await QuestionDialog.AskAsync(owner, "Von der MatCloud abmelden?",
-            $"ThixContacts zeigt danach die Kontakte dieses Computers statt der Kontakte des Kontos {CloudService.Settings.AccountText}. " +
-            "Möchten Sie eine Kopie der Kontakte des Kontos auf diesem Computer behalten?",
-            new DialogChoice("Kopie behalten", "save", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "x", IsCancel: true),
-            new DialogChoice("Ohne Kopie abmelden", "logout", "MatButton.Danger", IsSeparated: true));
+        var choice = await QuestionDialog.AskAsync(owner, T("Von der MatCloud abmelden?", "Sign out of MatCloud?"),
+            F("ThixContacts zeigt danach die Kontakte dieses Computers statt der Kontakte des Kontos {0}. ", "ThixContacts then shows the contacts of this computer instead of the contacts of the account {0}. ", CloudService.Settings.AccountText) +
+            T("Möchten Sie eine Kopie der Kontakte des Kontos auf diesem Computer behalten?", "Do you want to keep a copy of the account’s contacts on this computer?"),
+            new DialogChoice(T("Kopie behalten", "Keep a Copy"), "save", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true),
+            new DialogChoice(T("Ohne Kopie abmelden", "Sign Out Without a Copy"), "logout", "MatButton.Danger", IsSeparated: true));
         if (choice is not (0 or 2) || DocumentWindows.FirstOrDefault()?.Document is not ContactsDocument document)
         {
             return false;
@@ -97,7 +97,7 @@ public partial class App : OfficeApplication
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
-            await QuestionDialog.ShowMessageAsync(owner, "Abmelden nicht möglich", $"Die Kopie der Kontakte konnte nicht angelegt werden: {exception.Message}");
+            await QuestionDialog.ShowMessageAsync(owner, T("Abmelden nicht möglich", "Cannot sign out"), F("Die Kopie der Kontakte konnte nicht angelegt werden: {0}", "The copy of the contacts could not be made: {0}", exception.Message));
             return false;
         }
 
@@ -147,9 +147,9 @@ public partial class App : OfficeApplication
                 _ = mapping.ShowAsync(window);
                 return mapping;
             case SignedOutScene:
-                window.ShowMessage("Die MatCloud hat die Anmeldung beendet. Ihre Kontakte bleiben auf diesem Computer; melden Sie sich erneut an, um sie wieder abzugleichen.",
-                    InfoSeverity.Warning, isClosable: true, "Anmelden", () => { });
-                window.StatusBar.SetItem(ContactsEditor.SyncItem, "Abgemeldet", StatusBarSide.Right);
+                window.ShowMessage(T("Die MatCloud hat die Anmeldung beendet. Ihre Kontakte bleiben auf diesem Computer; melden Sie sich erneut an, um sie wieder abzugleichen.", "MatCloud ended the sign-in. Your contacts stay on this computer; sign in again to sync them again."),
+                    InfoSeverity.Warning, isClosable: true, T("Anmelden", "Sign in"), () => { });
+                window.StatusBar.SetItem(ContactsEditor.SyncItem, T("Abgemeldet", "Signed out"), StatusBarSide.Right);
                 return window;
             case PrintScene:
                 editor.SetFilter(ContactFilter.All);

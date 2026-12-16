@@ -38,7 +38,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Tabelle einfügen", EditKind.Other, null, () =>
+        Run(T("Tabelle einfügen", "Insert Table"), EditKind.Other, null, () =>
         {
             if (!_selection.IsCollapsed)
             {
@@ -64,7 +64,7 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Zeilen oberhalb / unterhalb einfügen: as many rows as are selected, like the row they are inserted at.</summary>
-    public void InsertTableRows(bool below) => ChangeTable(below ? "Zeilen unterhalb einfügen" : "Zeilen oberhalb einfügen", (model, cells) =>
+    public void InsertTableRows(bool below) => ChangeTable(below ? T("Zeilen unterhalb einfügen", "Insert Rows Below") : T("Zeilen oberhalb einfügen", "Insert Rows Above"), (model, cells) =>
     {
         var count = cells.LastRow - cells.FirstRow + 1;
         var row = below ? cells.LastRow : cells.FirstRow;
@@ -73,7 +73,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Spalten links / rechts einfügen: as many columns as are selected; the table keeps its width.</summary>
-    public void InsertTableColumns(bool right) => ChangeTable(right ? "Spalten rechts einfügen" : "Spalten links einfügen", (model, cells) =>
+    public void InsertTableColumns(bool right) => ChangeTable(right ? T("Spalten rechts einfügen", "Insert Columns to the Right") : T("Spalten links einfügen", "Insert Columns to the Left"), (model, cells) =>
     {
         var count = cells.LastColumn - cells.FirstColumn + 1;
         var row = cells.FirstRow;
@@ -89,14 +89,14 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Zeilen löschen.</summary>
-    public void DeleteTableRows() => ChangeTable("Zeilen löschen", (model, cells) =>
+    public void DeleteTableRows() => ChangeTable(T("Zeilen löschen", "Delete Rows"), (model, cells) =>
     {
         DeleteRows(model, cells.FirstRow, cells.LastRow);
         return (Math.Min(cells.FirstRow, model.Rows.Count - 1), 0);
     });
 
     /// <summary>Spalten löschen.</summary>
-    public void DeleteTableColumns() => ChangeTable("Spalten löschen", (model, cells) =>
+    public void DeleteTableColumns() => ChangeTable(T("Spalten löschen", "Delete Columns"), (model, cells) =>
     {
         DeleteColumns(model, cells.FirstColumn, cells.LastColumn);
         var row = Math.Min(cells.FirstRow, model.Rows.Count - 1);
@@ -116,7 +116,7 @@ public sealed partial class EditingSession
                 return;
         }
 
-        ChangeTable("Zellen löschen", (model, cells) =>
+        ChangeTable(T("Zellen löschen", "Delete Cells"), (model, cells) =>
         {
             DeleteCellsShiftLeft(model, cells.FirstRow, cells.LastRow, cells.FirstColumn, cells.LastColumn);
             return (cells.FirstRow, Math.Max(0, model.CellAt(cells.FirstRow, cells.FirstColumn)));
@@ -124,14 +124,14 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Tabelle löschen: the table goes, the caret to the paragraph after it.</summary>
-    public void DeleteTable() => ChangeTable("Tabelle löschen", (model, _) =>
+    public void DeleteTable() => ChangeTable(T("Tabelle löschen", "Delete Table"), (model, _) =>
     {
         model.Rows.Clear();
         return (0, 0);
     });
 
     /// <summary>Zellen verbinden: the selected rectangle becomes one cell (nothing happens when it cuts through a merged cell).</summary>
-    public void MergeTableCells() => ChangeTable("Zellen verbinden", (model, cells) =>
+    public void MergeTableCells() => ChangeTable(T("Zellen verbinden", "Merge Cells"), (model, cells) =>
         Merge(model, cells.FirstRow, cells.LastRow, cells.FirstColumn, cells.LastColumn)
             ? (cells.FirstRow, model.CellAt(cells.FirstRow, cells.FirstColumn))
             : null);
@@ -159,7 +159,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        ChangeTable("Zellen teilen", (model, _) =>
+        ChangeTable(T("Zellen teilen", "Split Cells"), (model, _) =>
         {
             Split(model, cell.Row, cell.Cell, Math.Clamp(columns, 1, MaxTableColumns), unmergeRows);
             return (cell.Row, cell.Cell);
@@ -167,25 +167,25 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Schattierung of the selected cells ("RRGGBB", or null for "Keine Farbe").</summary>
-    public void SetTableCellShading(string? fill) => ChangeCells("Schattierung", (cell, _) =>
+    public void SetTableCellShading(string? fill) => ChangeCells(T("Schattierung", "Shading"), (cell, _) =>
         cell.Properties = cell.Properties with { Shading = fill is null ? null : new Shading(fill.TrimStart('#').ToUpperInvariant()) });
 
     /// <summary>Rahmen of the selected cells (Word's border menu).</summary>
-    public void SetTableBorders(BorderChoice choice, BorderLine? line = null) => ChangeTable("Rahmen", (model, cells) =>
+    public void SetTableBorders(BorderChoice choice, BorderLine? line = null) => ChangeTable(T("Rahmen", "Borders"), (model, cells) =>
     {
         SetBorders(model, cells.FirstRow, cells.LastRow, cells.FirstColumn, cells.LastColumn, choice, line ?? BorderLine.Single);
         return KeepSelection;
     });
 
     /// <summary>Ausrichtung in the selected cells: vertical (the cell) and horizontal (its paragraphs).</summary>
-    public void SetTableCellAlignment(CellVerticalAlignment vertical, ParagraphAlignment horizontal) => ChangeCells("Ausrichtung", (cell, _) =>
+    public void SetTableCellAlignment(CellVerticalAlignment vertical, ParagraphAlignment horizontal) => ChangeCells(T("Ausrichtung", "Alignment"), (cell, _) =>
     {
         cell.Properties = cell.Properties with { VerticalAlignment = vertical == CellVerticalAlignment.Top ? null : vertical };
         cell.Paragraphs = [.. cell.Paragraphs.Select(paragraph => paragraph.WithProperties(paragraph.Properties with { Alignment = horizontal == ParagraphAlignment.Left ? null : horizontal }))];
     });
 
     /// <summary>"Überschriften wiederholen": the rows from the first to the selection's last repeat on every page (or none).</summary>
-    public void SetRepeatHeaderRows(bool repeat) => ChangeTable("Überschriften wiederholen", (model, cells) =>
+    public void SetRepeatHeaderRows(bool repeat) => ChangeTable(T("Überschriften wiederholen", "Repeat Header Rows"), (model, cells) =>
     {
         for (var row = 0; row < model.Rows.Count; row++)
         {
@@ -197,7 +197,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Zeilen verteilen: the selected rows get the same height (at least <paramref name="height"/> points).</summary>
-    public void DistributeTableRows(double height) => ChangeTable("Zeilen verteilen", (model, cells) =>
+    public void DistributeTableRows(double height) => ChangeTable(T("Zeilen verteilen", "Distribute Rows"), (model, cells) =>
     {
         for (var row = cells.FirstRow; row <= cells.LastRow; row++)
         {
@@ -208,7 +208,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Spalten verteilen: the selected grid columns (all, at a caret) get the same width.</summary>
-    public void DistributeTableColumns() => ChangeTable("Spalten verteilen", (model, cells) =>
+    public void DistributeTableColumns() => ChangeTable(T("Spalten verteilen", "Distribute Columns"), (model, cells) =>
     {
         var (first, last) = cells.WholeCells ? (cells.FirstColumn, cells.LastColumn) : (0, model.ColumnCount - 1);
         var average = model.Grid.Skip(first).Take(last - first + 1).Average();
@@ -228,7 +228,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        ChangeTable("Spaltenbreite", span, model =>
+        ChangeTable(T("Spaltenbreite", "Column Width"), span, model =>
         {
             model.Grid = [.. grid.Select(width => Math.Max(MinimumColumn, width))];
             model.Properties = model.Properties with { Layout = TableLayoutKind.Fixed };
@@ -237,7 +237,7 @@ public sealed partial class EditingSession
     }
 
     /// <summary>The alignment of the table between the margins.</summary>
-    public void SetTableAlignment(TableAlignment alignment) => ChangeTable("Tabellenausrichtung", (model, _) =>
+    public void SetTableAlignment(TableAlignment alignment) => ChangeTable(T("Tabellenausrichtung", "Table Alignment"), (model, _) =>
     {
         model.Properties = model.Properties with { Alignment = alignment == TableAlignment.Left ? null : alignment };
         return KeepSelection;
@@ -359,7 +359,7 @@ public sealed partial class EditingSession
     private void AddRowAtEnd(TableSpan span)
     {
         var lastRow = span.Table.RowCount - 1;
-        ChangeTable("Zeile einfügen", span, model =>
+        ChangeTable(T("Zeile einfügen", "Insert Row"), span, model =>
         {
             InsertRows(model, lastRow, below: true, 1);
             return (lastRow + 1, 0);

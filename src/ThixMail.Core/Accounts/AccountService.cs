@@ -9,7 +9,7 @@ namespace ThixMail.Core.Accounts;
 public sealed record ConnectionTestResult(bool Succeeded, string Message, MailErrorKind? Kind = null, CertificateInfo? Certificate = null, int Folders = 0)
 {
     public static ConnectionTestResult Success(int folders) =>
-        new(true, $"Verbindung hergestellt: Posteingang und Postausgang funktionieren ({folders} Ordner).", Folders: folders);
+        new(true, F("Verbindung hergestellt: Posteingang und Postausgang funktionieren ({0} Ordner).", "Connected: incoming and outgoing mail work ({0} folders).", folders), Folders: folders);
 }
 
 /// <summary>
@@ -30,24 +30,24 @@ public static class AccountService
         var address = account.Address.Trim();
         if (address.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie die E-Mail-Adresse an.", nameof(MailAccount.Address));
+            throw new BusinessException(T("Bitte geben Sie die E-Mail-Adresse an.", "Please enter the email address."), nameof(MailAccount.Address));
         }
 
         if (!IsAddress(address))
         {
-            throw new BusinessException("Das ist keine gültige E-Mail-Adresse (z. B. anna@example.de).", nameof(MailAccount.Address));
+            throw new BusinessException(T("Das ist keine gültige E-Mail-Adresse (z. B. anna@example.de).", "This is not a valid email address (for example anna@example.com)."), nameof(MailAccount.Address));
         }
 
-        CheckServer(account.Imap, "Posteingangsserver (IMAP)", nameof(MailAccount.Imap));
-        CheckServer(account.Smtp, "Postausgangsserver (SMTP)", nameof(MailAccount.Smtp));
+        CheckServer(account.Imap, T("Posteingangsserver (IMAP)", "incoming mail server (IMAP)"), nameof(MailAccount.Imap));
+        CheckServer(account.Smtp, T("Postausgangsserver (SMTP)", "outgoing mail server (SMTP)"), nameof(MailAccount.Smtp));
         if (account.ImapUser.Trim().Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie den Benutzernamen für den Posteingangsserver an.", nameof(MailAccount.ImapUser));
+            throw new BusinessException(T("Bitte geben Sie den Benutzernamen für den Posteingangsserver an.", "Please enter the user name for the incoming mail server."), nameof(MailAccount.ImapUser));
         }
 
         if (account.UsesOAuth && OAuthProviders.Find(account.OAuthProvider) is null)
         {
-            throw new BusinessException("Für dieses Konto ist keine Anmeldung im Browser möglich.", "Password");
+            throw new BusinessException(T("Für dieses Konto ist keine Anmeldung im Browser möglich.", "This account can’t sign in in the browser."), "Password");
         }
 
         return account with
@@ -74,17 +74,17 @@ public static class AccountService
     {
         if (server.Host.Trim().Length == 0)
         {
-            throw new BusinessException($"Bitte geben Sie den {label} an.", field);
+            throw new BusinessException(F("Bitte geben Sie den {0} an.", "Please enter the {0}.", label), field);
         }
 
         if (Uri.CheckHostName(server.Host.Trim()) == UriHostNameType.Unknown)
         {
-            throw new BusinessException($"„{server.Host}“ ist kein gültiger Servername.", field);
+            throw new BusinessException(F("„{0}“ ist kein gültiger Servername.", "“{0}” is not a valid server name.", server.Host), field);
         }
 
         if (server.Port is < 1 or > 65535)
         {
-            throw new BusinessException($"Der Port des {label}s muss zwischen 1 und 65535 liegen.", field);
+            throw new BusinessException(F("Der Port des {0}s muss zwischen 1 und 65535 liegen.", "The port of the {0} must be between 1 and 65535.", label), field);
         }
     }
 
@@ -192,7 +192,7 @@ public static class AccountService
         }
 
         var provider = OAuthProviders.Find(account.OAuthProvider);
-        var name = provider?.Name ?? "dem Anbieter";
+        var name = provider?.Name ?? T("dem Anbieter", "the provider");
         SemaphoreSlim gate;
         lock (RefreshGates)
         {
@@ -204,7 +204,7 @@ public static class AccountService
         try
         {
             var tokens = OAuthTokensOf(store, account.Id)
-                         ?? throw new MailConnectionException(MailErrorKind.SignInRequired, $"Bitte melden Sie sich bei {name} an (Datei › Konten).");
+                         ?? throw new MailConnectionException(MailErrorKind.SignInRequired, F("Bitte melden Sie sich bei {0} an (Datei › Konten).", "Please sign in to {0} (File › Accounts).", name));
             var renewedMeanwhile = asked is not null && tokens.AccessToken != asked.AccessToken;
             if (tokens.IsFresh(DateTimeOffset.UtcNow) && (!renew || renewedMeanwhile))
             {
@@ -213,7 +213,7 @@ public static class AccountService
 
             if (tokens.RefreshToken is not { } refresh || provider is null)
             {
-                throw new MailConnectionException(MailErrorKind.SignInRequired, $"Die Anmeldung bei {name} ist abgelaufen. Bitte melden Sie sich erneut an (Datei › Konten).");
+                throw new MailConnectionException(MailErrorKind.SignInRequired, F("Die Anmeldung bei {0} ist abgelaufen. Bitte melden Sie sich erneut an (Datei › Konten).", "The sign-in to {0} has expired. Please sign in again (File › Accounts).", name));
             }
 
             try
@@ -279,7 +279,7 @@ public static class AccountService
         }
         catch (MailConnectionException exception)
         {
-            return Explain(exception, account, "Posteingangsserver");
+            return Explain(exception, account, T("Posteingangsserver", "Incoming mail server"));
         }
 
         try
@@ -288,7 +288,7 @@ public static class AccountService
         }
         catch (MailConnectionException exception)
         {
-            return Explain(exception, account, "Postausgangsserver");
+            return Explain(exception, account, T("Postausgangsserver", "Outgoing mail server"));
         }
 
         return ConnectionTestResult.Success(folders);
@@ -301,15 +301,15 @@ public static class AccountService
         return exception.Kind switch
         {
             MailErrorKind.Authentication when account.UsesOAuth =>
-                new(false, $"{server}: Der Server hat die Anmeldung im Browser nicht angenommen. Ist IMAP/SMTP für dieses Postfach freigeschaltet?", MailErrorKind.Authentication),
+                new(false, F("{0}: Der Server hat die Anmeldung im Browser nicht angenommen. Ist IMAP/SMTP für dieses Postfach freigeschaltet?", "{0}: The server did not accept the sign-in in the browser. Is IMAP/SMTP turned on for this mailbox?", server), MailErrorKind.Authentication),
             MailErrorKind.Authentication when provider is { NeedsAppPassword: true } =>
-                new(false, $"{server}: Die Anmeldung wurde abgelehnt. {provider.Name} verlangt ein App-Passwort statt Ihres normalen Kennworts. {provider.Hint}", MailErrorKind.AppPasswordRequired),
-            MailErrorKind.Authentication => new(false, $"{server}: Benutzername oder Kennwort stimmen nicht.", MailErrorKind.Authentication),
+                new(false, F("{0}: Die Anmeldung wurde abgelehnt. {1} verlangt ein App-Passwort statt Ihres normalen Kennworts. {2}", "{0}: The sign-in was refused. {1} requires an app password instead of your normal password. {2}", server, provider.Name, provider.Hint), MailErrorKind.AppPasswordRequired),
+            MailErrorKind.Authentication => new(false, F("{0}: Benutzername oder Kennwort stimmen nicht.", "{0}: The user name or password is wrong.", server), MailErrorKind.Authentication),
             MailErrorKind.SignInRequired => new(false, $"{server}: {exception.Message}", MailErrorKind.SignInRequired),
             MailErrorKind.AppPasswordRequired => new(false, $"{server}: {exception.Message} {provider?.Hint}".Trim(), MailErrorKind.AppPasswordRequired),
-            MailErrorKind.Certificate => new(false, $"{server}: Das Zertifikat des Servers ist nicht vertrauenswürdig. {exception.Certificate?.Problem}".Trim(),
+            MailErrorKind.Certificate => new(false, F("{0}: Das Zertifikat des Servers ist nicht vertrauenswürdig. {1}", "{0}: The server’s certificate is not trusted. {1}", server, exception.Certificate?.Problem).Trim(),
                 MailErrorKind.Certificate, exception.Certificate),
-            MailErrorKind.Network => new(false, $"{server}: {exception.Message} Prüfen Sie den Servernamen, den Port und die Internetverbindung.", MailErrorKind.Network),
+            MailErrorKind.Network => new(false, F("{0}: {1} Prüfen Sie den Servernamen, den Port und die Internetverbindung.", "{0}: {1} Check the server name, the port and the internet connection.", server, exception.Message), MailErrorKind.Network),
             _ => new(false, $"{server}: {exception.Message}", exception.Kind),
         };
     }

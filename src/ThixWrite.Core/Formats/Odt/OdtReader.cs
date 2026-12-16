@@ -19,7 +19,7 @@ namespace ThixWrite.Core.Formats.Odt;
 /// </summary>
 public static class OdtReader
 {
-    public const string NotAnOdtMessage = "Die Datei ist kein gültiges OpenDocument-Textdokument (.odt).";
+    public static string NotAnOdtMessage => T("Die Datei ist kein gültiges OpenDocument-Textdokument (.odt).", "The file is not a valid OpenDocument text document (.odt).");
 
     /// <summary>True when the stream is a ZIP whose mimetype says OpenDocument Text.</summary>
     public static bool IsOdt(Stream stream) => OdfPackage.HasMimeType(stream, MimeType, "application/vnd.oasis.opendocument.text-template");

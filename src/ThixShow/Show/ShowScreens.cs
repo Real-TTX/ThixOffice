@@ -13,7 +13,7 @@ public sealed record ShowScreen(int Index, PixelRect Bounds, bool IsPrimary)
         get
         {
             var text = $"{ShowScreens.NameOf(Index)} – {Bounds.Width.ToString(CultureInfo.CurrentCulture)} × {Bounds.Height.ToString(CultureInfo.CurrentCulture)}";
-            return IsPrimary ? text + " (Hauptbildschirm)" : text;
+            return IsPrimary ? text + T(" (Hauptbildschirm)", " (primary monitor)") : text;
         }
     }
 }
@@ -30,10 +30,11 @@ public sealed record ShowArrangement(ShowScreen? Audience, ShowScreen? Presenter
 /// </summary>
 public static class ShowScreens
 {
-    public const string Automatic = "Automatisch";
+    public static string Automatic => T("Automatisch", "Automatic");
 
     /// <summary>The automatic rule in words (the command's description and the choice's hint).</summary>
-    public const string AutomaticRule = "Automatisch: Mit zwei Bildschirmen läuft die Präsentation auf dem, der nicht der Hauptbildschirm ist, und die Referentenansicht auf dem anderen; mit einem Bildschirm auf dem Bildschirm des Fensters.";
+    public static string AutomaticRule => T("Automatisch: Mit zwei Bildschirmen läuft die Präsentation auf dem, der nicht der Hauptbildschirm ist, und die Referentenansicht auf dem anderen; mit einem Bildschirm auf dem Bildschirm des Fensters.",
+        "Automatic: with two monitors the presentation runs on the one that is not the primary monitor and Presenter View on the other; with one monitor on the monitor of the window.");
 
     /// <summary>Tests and snapshots give their own screens here (the headless platform has one of its own).</summary>
     internal static Func<IReadOnlyList<ShowScreen>>? ForTests { get; set; }
@@ -50,7 +51,7 @@ public static class ShowScreens
     }
 
     /// <summary>"Bildschirm 2" for the index 1.</summary>
-    public static string NameOf(int index) => $"Bildschirm {(index + 1).ToString(CultureInfo.CurrentCulture)}";
+    public static string NameOf(int index) => F("Bildschirm {0}", "Monitor {0}", index + 1);
 
     /// <summary>The chosen screen when it is connected; null for automatic (also when the chosen one is gone).</summary>
     public static ShowScreen? Chosen(IReadOnlyList<ShowScreen> screens) =>
@@ -93,7 +94,7 @@ public static class ShowScreens
     public static int? IndexOf(string? value)
     {
         var text = value?.Trim() ?? "";
-        const string prefix = "Bildschirm ";
+        var prefix = text.StartsWith("Monitor ", StringComparison.Ordinal) ? "Monitor " : "Bildschirm ";
         if (text.StartsWith(prefix, StringComparison.Ordinal))
         {
             var digits = new string([.. text[prefix.Length..].TakeWhile(char.IsAsciiDigit)]);

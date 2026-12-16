@@ -46,7 +46,7 @@ public static class OfficeSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -77,34 +77,34 @@ public static class OfficeSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Dateitypen werden entfernt. Ihre Dokumente bleiben in jedem Fall erhalten."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Dateitypen werden entfernt. Ihre Dokumente bleiben in jedem Fall erhalten.", "The program, its Start menu entry, the desktop shortcut and the file types will be removed. Your documents are kept in any case.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note($"Ein laufendes {definition.Name} wird beendet; ungespeicherte Änderungen werden beim nächsten Start wiederhergestellt. Ihre Dokumente und Einstellungen bleiben erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note(F("Ein laufendes {0} wird beendet; ungespeicherte Änderungen werden beim nächsten Start wiederhergestellt. Ihre Dokumente und Einstellungen bleiben erhalten.", "A running {0} will be closed; unsaved changes are recovered at the next start. Your documents and settings are kept.", definition.Name))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own.
                 MatSetupStep.Welcome(
                     $"{definition.Name}: {definition.Description}",
-                    Note($"Wird für Ihr Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    Note(F("Wird für Ihr Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options(definition)]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"{definition.Name} {AppInfo.Version} ist installiert. Sie finden es im Startmenü; unter „Öffnen mit“ steht es für {types} bereit.");
+            : MatSetupStep.Finish(F("{0} {1} ist installiert. Sie finden es im Startmenü; unter „Öffnen mit“ steht es für {2} bereit.", "{0} {1} is installed. You’ll find it in the Start menu; under “Open with” it’s ready for {2}.", definition.Name, AppInfo.Version, types));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         return new MatSetupWindow(new MatSetup(definition.Name, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = app.Logo,
             WordMark = Ui.WordMark(definition.Suffix, MatTokens.Type.Fs2xl),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meine Einstellungen löschen",
-            DeleteDataDescription = "Einstellungen, „Zuletzt verwendet“ und Protokolle auf diesem Computer. Ihre Dokumente bleiben in jedem Fall erhalten.",
+            DeleteDataText = T("Auch meine Einstellungen löschen", "Also delete my settings"),
+            DeleteDataDescription = T("Einstellungen, „Zuletzt verwendet“ und Protokolle auf diesem Computer. Ihre Dokumente bleiben in jedem Fall erhalten.", "Settings, “Recent” and logs on this computer. Your documents are kept in any case."),
         });
     }
 
@@ -117,12 +117,12 @@ public static class OfficeSetup
         var config = InstallerOptions.Config;
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates($"Neue Versionen werden installiert, wenn Sie {definition.Name} schließen") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(F("Neue Versionen werden installiert, wenn Sie {0} schließen", "New versions are installed when you close {0}", definition.Name)) with { IsOn = updates.Default };
         }
 
         if (config.Autostart is { } autostart)
@@ -137,7 +137,7 @@ public static class OfficeSetup
 
         foreach (var type in config.FileTypes)
         {
-            yield return new MatSetupOption(FileTypeKey + type.Extension, $"{type.Extension}-Dateien mit {definition.Name} öffnen", type.Name, type.Default);
+            yield return new MatSetupOption(FileTypeKey + type.Extension, F("{0}-Dateien mit {1} öffnen", "Open {0} files with {1}", type.Extension, definition.Name), TypeName(definition, type), type.Default);
         }
     }
 
@@ -156,6 +156,10 @@ public static class OfficeSetup
     /// <summary>The key of "Anwendung ins Tray minimieren" (the same as in MatLauncher's install dialog).</summary>
     private const string TrayKey = "tray";
 
+    /// <summary>The name of a type in the switch: installer.json's (German, shared with MatLauncher), in English the definition's description.</summary>
+    private static string TypeName(OfficeAppDefinition definition, InstallerFileType type) =>
+        IsGerman ? type.Name : definition.DocumentTypes.FirstOrDefault(candidate => candidate.Extension.Equals(type.Extension, StringComparison.OrdinalIgnoreCase))?.Description ?? type.Name;
+
     /// <summary>A note under the text of a step, in the tint of information.</summary>
     private static InfoBar Note(string text)
     {
@@ -165,5 +169,5 @@ public static class OfficeSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "Programm und Einstellungen wurden entfernt. Ihre Dokumente sind noch da." : "Das Programm wurde entfernt. Ihre Dokumente und Einstellungen bleiben erhalten.";
+        deleteData ? T("Programm und Einstellungen wurden entfernt. Ihre Dokumente sind noch da.", "The program and its settings were removed. Your documents are still there.") : T("Das Programm wurde entfernt. Ihre Dokumente und Einstellungen bleiben erhalten.", "The program was removed. Your documents and settings are kept.");
 }

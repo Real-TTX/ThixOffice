@@ -62,7 +62,7 @@ public partial class OpenPage : UserControl
         Places.SelectionChanged += (_, _) => ShowPlace(PlaceOf(Places.SelectedItem));
         var folders = RecentDocuments.RecentFolders(FolderCount);
         FoldersSection.IsVisible = folders.Count > 0;
-        Folders.ItemsSource = folders.Select(folder => SaveAsPage.FolderButton(folder, $"Öffnen aus {folder}", () => BrowseAsync(folder))).ToList();
+        Folders.ItemsSource = folders.Select(folder => SaveAsPage.FolderButton(folder, F("Öffnen aus {0}", "Open from {0}", folder), () => BrowseAsync(folder))).ToList();
         Refresh();
         Places.SelectedItem = RecentPlaceItem;
     }
@@ -119,8 +119,8 @@ public partial class OpenPage : UserControl
         List.SelectedItem = Rows.FirstOrDefault(row => row.Path == selectedPath);
         var hasAny = RecentDocuments.List().Count > 0;
         EmptyText.Text = hasAny
-            ? "Kein zuletzt verwendetes Dokument passt zur Suche."
-            : "Noch keine Dokumente. Was Sie öffnen oder speichern, erscheint hier – angeheftete Dokumente bleiben oben.";
+            ? T("Kein zuletzt verwendetes Dokument passt zur Suche.", "No recent document matches the search.")
+            : T("Noch keine Dokumente. Was Sie öffnen oder speichern, erscheint hier – angeheftete Dokumente bleiben oben.", "No documents yet. What you open or save appears here – pinned documents stay at the top.");
         EmptyText.IsVisible = Rows.Count == 0;
         RemoveMissingButton.IsVisible = Rows.Any(row => !row.Exists);
         UpdateActions();
@@ -134,14 +134,14 @@ public partial class OpenPage : UserControl
         RevealButton.IsEnabled = selected is { Exists: true, IsInDrive: false };
         RevealButton.IsVisible = selected is not { IsInDrive: true };
         RemoveButton.IsEnabled = selected is not null;
-        PinLabel.Text = selected?.IsPinned == true ? "Lösen" : "Anheften";
+        PinLabel.Text = selected?.IsPinned == true ? T("Lösen", "Unpin") : T("Anheften", "Pin");
     }
 
     private static RecentRow ToRow(RecentDocumentItem item) => new(
         item.Document.Path,
         item.Document.FileName,
         item.Document.Folder,
-        item.Exists ? Ui.FormatDateTime(item.Document.LastOpened) : item.Document.IsInDrive ? "Nicht angemeldet" : "Nicht gefunden",
+        item.Exists ? Ui.FormatDateTime(item.Document.LastOpened) : item.Document.IsInDrive ? T("Nicht angemeldet", "Not signed in") : T("Nicht gefunden", "Not found"),
         item.Document.IsPinned,
         item.Exists,
         item.Document.IsInDrive);
@@ -205,15 +205,15 @@ public partial class OpenPage : UserControl
         {
             RecentDocuments.Remove(row.Path);
             Message.Show(row.IsInDrive
-                ? $"„{row.FileName}“ steht nicht mehr in der Liste. In MatDrive bleibt es, wo es ist."
-                : $"„{row.FileName}“ steht nicht mehr in der Liste. Die Datei selbst bleibt, wo sie ist.", InfoSeverity.Info);
+                ? F("„{0}“ steht nicht mehr in der Liste. In MatDrive bleibt es, wo es ist.", "“{0}” is no longer in the list. In MatDrive it stays where it is.", row.FileName)
+                : F("„{0}“ steht nicht mehr in der Liste. Die Datei selbst bleibt, wo sie ist.", "“{0}” is no longer in the list. The file itself stays where it is.", row.FileName), InfoSeverity.Info);
         }
     });
 
     private void OnRemoveMissingClick(object? sender, RoutedEventArgs e) => Guard(() =>
     {
         var removed = RecentDocuments.RemoveMissing();
-        Message.Show(removed == 1 ? "Ein nicht gefundenes Dokument wurde aus der Liste entfernt." : $"{removed} nicht gefundene Dokumente wurden aus der Liste entfernt.", InfoSeverity.Info);
+        Message.Show(removed == 1 ? T("Ein nicht gefundenes Dokument wurde aus der Liste entfernt.", "One document that was not found was removed from the list.") : F("{0} nicht gefundene Dokumente wurden aus der Liste entfernt.", "{0} documents that were not found were removed from the list.", removed), InfoSeverity.Info);
     });
 
     private void Guard(Action action)

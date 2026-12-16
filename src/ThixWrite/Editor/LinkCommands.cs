@@ -19,15 +19,15 @@ public static class LinkCommands
         commands.Add(new OfficeCommand(WriteCommandIds.Hyperlink, "Link", () => Editor() is { } editor ? HyperlinkDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "link", Shortcut = "Ctrl+K", CanExecute = HasEditor,
-            Description = "Verknüpft den markierten Text mit einer Webseite oder einer E-Mail-Adresse.", Keywords = ["link", "hyperlink", "verknüpfung", "url", "adresse"],
+            Description = T("Verknüpft den markierten Text mit einer Webseite oder einer E-Mail-Adresse.", "Links the selected text to a web page or an email address."), Keywords = IsGerman ? ["link", "hyperlink", "verknüpfung", "url", "adresse"] : ["link", "hyperlink", "url", "address", "web page"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HyperlinkRemove, "Link entfernen", () => Editor()?.Session.RemoveHyperlink())
+        commands.Add(new OfficeCommand(WriteCommandIds.HyperlinkRemove, T("Link entfernen", "Remove Link"), () => Editor()?.Session.RemoveHyperlink())
         {
-            Icon = "x", CanExecute = OnLink, Description = "Macht aus dem Link wieder gewöhnlichen Text.",
+            Icon = "x", CanExecute = OnLink, Description = T("Macht aus dem Link wieder gewöhnlichen Text.", "Turns the link back into ordinary text."),
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.HyperlinkOpen, "Link öffnen", () => Editor() is { Session.LinkAtCaret: { } link } editor ? Follow(window, editor, link) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.HyperlinkOpen, T("Link öffnen", "Open Link"), () => Editor() is { Session.LinkAtCaret: { } link } editor ? Follow(window, editor, link) : Task.CompletedTask)
         {
-            Icon = "external", CanExecute = OnLink, Description = "Öffnet die Adresse des Links im Browser oder E-Mail-Programm.",
+            Icon = "external", CanExecute = OnLink, Description = T("Öffnet die Adresse des Links im Browser oder E-Mail-Programm.", "Opens the address of the link in the browser or email program."),
         });
     }
 
@@ -46,7 +46,7 @@ public static class LinkCommands
 
     /// <summary>Opens a link's address through the business layer (only web pages and e-mail); a refusal shows a message.</summary>
     public static Task Open(OfficeWindow window, string? address) =>
-        OfficeWindow.RunAsync(window, "Link öffnen", () =>
+        OfficeWindow.RunAsync(window, T("Link öffnen", "Open Link"), () =>
         {
             LinkService.Open(address, Ui.OpenExternal);
             return Task.FromResult(true);

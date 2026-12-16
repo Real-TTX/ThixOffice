@@ -75,7 +75,7 @@ public sealed class MailPim : IAsyncDisposable
     {
         if (_peopleSync is null && _calendarSync is null)
         {
-            throw new BusinessException("ThixMail ist nicht bei der MatCloud angemeldet: Kalender und Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).");
+            throw new BusinessException(T("ThixMail ist nicht bei der MatCloud angemeldet: Kalender und Kontakte sind nur auf diesem Computer (Datei › Einstellungen › Cloud).", "ThixMail is not signed in to MatCloud: calendar and contacts are only on this computer (File › Settings › Cloud)."));
         }
 
         string? switchedOff = null;

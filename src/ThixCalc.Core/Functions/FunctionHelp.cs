@@ -155,20 +155,20 @@ public static class FunctionHelp
     };
 
     /// <summary>The German names of the categories, in the order of Excel's dialog.</summary>
-    public static IReadOnlyList<(FunctionCategory Category, string Name)> Categories { get; } =
+    public static IReadOnlyList<(FunctionCategory Category, string Name)> Categories =>
     [
-        (FunctionCategory.Financial, "Finanzmathematik"),
-        (FunctionCategory.DateTime, "Datum & Uhrzeit"),
-        (FunctionCategory.Math, "Math. & Trigonom."),
-        (FunctionCategory.Statistical, "Statistik"),
-        (FunctionCategory.Lookup, "Nachschlagen und Verweisen"),
-        (FunctionCategory.Database, "Datenbank"),
+        (FunctionCategory.Financial, T("Finanzmathematik", "Financial")),
+        (FunctionCategory.DateTime, T("Datum & Uhrzeit", "Date & Time")),
+        (FunctionCategory.Math, T("Math. & Trigonom.", "Math & Trig")),
+        (FunctionCategory.Statistical, T("Statistik", "Statistical")),
+        (FunctionCategory.Lookup, T("Nachschlagen und Verweisen", "Lookup & Reference")),
+        (FunctionCategory.Database, T("Datenbank", "Database")),
         (FunctionCategory.Text, "Text"),
-        (FunctionCategory.Logical, "Logisch"),
+        (FunctionCategory.Logical, T("Logisch", "Logical")),
         (FunctionCategory.Information, "Information"),
-        (FunctionCategory.Engineering, "Konstruktion"),
+        (FunctionCategory.Engineering, T("Konstruktion", "Engineering")),
         (FunctionCategory.Cube, "Cube"),
-        (FunctionCategory.Compatibility, "Kompatibilität"),
+        (FunctionCategory.Compatibility, T("Kompatibilität", "Compatibility")),
         (FunctionCategory.Web, "Web"),
     ];
 
@@ -231,6 +231,6 @@ public static class FunctionHelp
             var label = definition.KindOf(index) == ArgumentKind.Any ? $"Wert{index + 1}" : $"Argument{index + 1}";
             return index < definition.MinArguments ? label : $"[{label}]";
         }).ToList();
-        return new FunctionInfo(definition.Name, name, definition.Category, $"Funktion der Kategorie {CategoryName(definition.Category)}.", arguments, repeats);
+        return new FunctionInfo(definition.Name, name, definition.Category, F("Funktion der Kategorie {0}.", "A function of the category {0}.", CategoryName(definition.Category)), arguments, repeats);
     }
 }

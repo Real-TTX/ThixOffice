@@ -116,7 +116,7 @@ public static class AccessSql
         ];
         if (!DateTime.TryParseExact(text, formats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault, out var date))
         {
-            throw new AccessSqlException($"Syntaxfehler im Datum in Abfrageausdruck „#{text}#“.");
+            throw new AccessSqlException(T($"Syntaxfehler im Datum in Abfrageausdruck „#{text}#“.", $"Syntax error in date in query expression “#{text}#”."));
         }
 
         return date.Year == 1 && date.Month == 1 && date.Day == 1 ? (FieldValues.DayZero + date.TimeOfDay).ToOADate() : date.ToOADate();
@@ -171,7 +171,7 @@ public static class AccessSql
         {
             if (!Accept(word))
             {
-                throw Error($"„{word}“ erwartet");
+                throw Error(T($"„{word}“ erwartet", $"“{word}” expected"));
             }
         }
 
@@ -179,7 +179,7 @@ public static class AccessSql
         {
             if (!AcceptSymbol(symbol))
             {
-                throw Error($"„{symbol}“ erwartet");
+                throw Error(T($"„{symbol}“ erwartet", $"“{symbol}” expected"));
             }
         }
 
@@ -188,12 +188,13 @@ public static class AccessSql
             AcceptSymbol(";");
             if (Current.Kind != TokenKind.End)
             {
-                throw Error("Zeichen am Ende der SQL-Anweisung gefunden");
+                throw Error(T("Zeichen am Ende der SQL-Anweisung gefunden", "characters found after end of SQL statement"));
             }
         }
 
         private AccessSqlException Error(string what) =>
-            new($"Syntaxfehler: {what}{(Current.Kind == TokenKind.End ? " (am Ende)" : $" bei „{Current}“")}.");
+            new(T($"Syntaxfehler: {what}{(Current.Kind == TokenKind.End ? " (am Ende)" : $" bei „{Current}“")}.",
+                $"Syntax error: {what}{(Current.Kind == TokenKind.End ? " (at the end)" : $" at “{Current}”")}."));
 
         // ---------------------------------------------------------------- statements
 
@@ -230,11 +231,11 @@ public static class AccessSql
             }
             else if (Current.Is("CREATE") || Current.Is("ALTER") || Current.Is("DROP"))
             {
-                throw new AccessSqlException("Datendefinitionsabfragen (CREATE, ALTER, DROP) führt ThixData in Access-Datenbanken noch nicht aus – ändern Sie den Entwurf in der Entwurfsansicht.");
+                throw new AccessSqlException(T("Datendefinitionsabfragen (CREATE, ALTER, DROP) führt ThixData in Access-Datenbanken noch nicht aus – ändern Sie den Entwurf in der Entwurfsansicht.", "ThixData doesn’t run data-definition queries (CREATE, ALTER, DROP) in Access databases yet – change the design in Design View."));
             }
             else
             {
-                throw new AccessSqlException("Ungültige SQL-Anweisung; „DELETE“, „INSERT“, „PROCEDURE“, „SELECT“ oder „UPDATE“ erwartet.");
+                throw new AccessSqlException(T("Ungültige SQL-Anweisung; „DELETE“, „INSERT“, „PROCEDURE“, „SELECT“ oder „UPDATE“ erwartet.", "Invalid SQL statement; expected “DELETE”, “INSERT”, “PROCEDURE”, “SELECT” or “UPDATE”."));
             }
 
             Accept("WITH");
@@ -306,7 +307,7 @@ public static class AccessSql
             var percent = false;
             if (Accept("TOP"))
             {
-                top = Next() is { Kind: TokenKind.Number } count ? count.Text : throw Error("Zahl nach TOP erwartet");
+                top = Next() is { Kind: TokenKind.Number } count ? count.Text : throw Error(T("Zahl nach TOP erwartet", "number expected after TOP"));
                 percent = Accept("PERCENT");
             }
 
@@ -317,7 +318,7 @@ public static class AccessSql
                 into = Next().Text;
                 if (Accept("IN"))
                 {
-                    throw new AccessSqlException("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.");
+                    throw new AccessSqlException(T("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.", "ThixData doesn’t support tables in other databases (IN …)."));
                 }
             }
 
@@ -494,13 +495,13 @@ public static class AccessSql
 
             if (Current.Kind is not (TokenKind.Name or TokenKind.QuotedName))
             {
-                throw Error("Tabellenname erwartet");
+                throw Error(T("Tabellenname erwartet", "table name expected"));
             }
 
             var name = Quote(Next().Text);
             if (Accept("IN"))
             {
-                throw new AccessSqlException("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.");
+                throw new AccessSqlException(T("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.", "ThixData doesn’t support tables in other databases (IN …)."));
             }
 
             if (Accept("AS") || Current.Kind is TokenKind.Name or TokenKind.QuotedName && !Reserved.Contains(Current.Text))
@@ -554,7 +555,7 @@ public static class AccessSql
             var aggregateStart = _at;
             if (Current.Kind is not (TokenKind.Name or TokenKind.QuotedName) || !Peek().IsSymbol("("))
             {
-                throw Error("Aggregatfunktion nach TRANSFORM erwartet");
+                throw Error(T("Aggregatfunktion nach TRANSFORM erwartet", "aggregate function expected after TRANSFORM"));
             }
 
             var function = Next().Text;
@@ -567,7 +568,7 @@ public static class AccessSql
             }
             if (Current.Kind == TokenKind.Symbol && Current.Text is not ("," or ";") && !Current.Is("SELECT"))
             {
-                throw new AccessSqlException("ThixData führt Kreuztabellen mit einer einfachen Aggregatfunktion nach TRANSFORM aus (z. B. Sum([Betrag])).");
+                throw new AccessSqlException(T("ThixData führt Kreuztabellen mit einer einfachen Aggregatfunktion nach TRANSFORM aus (z. B. Sum([Betrag])).", "ThixData runs crosstab queries with a simple aggregate function after TRANSFORM (for example Sum([Betrag]))."));
             }
 
             _ = aggregateStart;
@@ -575,7 +576,7 @@ public static class AccessSql
             {
                 "sum" or "avg" or "count" or "min" or "max" => function.ToLowerInvariant(),
                 "first" or "last" or "stdev" or "stdevp" or "var" or "varp" => "access_" + function.ToLowerInvariant(),
-                _ => throw new AccessSqlException($"Undefinierte Funktion „{function}“ in Ausdruck."),
+                _ => throw new AccessSqlException(T($"Undefinierte Funktion „{function}“ in Ausdruck.", $"Undefined function “{function}” in expression.")),
             };
 
             Expect("SELECT");
@@ -618,7 +619,7 @@ public static class AccessSql
             var target = Next().Text;
             if (Accept("IN"))
             {
-                throw new AccessSqlException("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.");
+                throw new AccessSqlException(T("Tabellen in anderen Datenbanken (IN …) unterstützt ThixData nicht.", "ThixData doesn’t support tables in other databases (IN …)."));
             }
 
             List<string>? columns = null;
@@ -1082,12 +1083,12 @@ public static class AccessSql
 
                     if (token.Kind == TokenKind.Name && Reserved.Contains(token.Text))
                     {
-                        throw Error("Ausdruck erwartet");
+                        throw Error(T("Ausdruck erwartet", "expression expected"));
                     }
 
                     return Name();
                 default:
-                    throw Error("Ausdruck erwartet");
+                    throw Error(T("Ausdruck erwartet", "expression expected"));
             }
         }
 
@@ -1125,7 +1126,7 @@ public static class AccessSql
                 if (AcceptSymbol("*"))
                 {
                     ExpectSymbol(")");
-                    return function == "count" ? "count(*)" : throw Error("* ist nur in Count(*) erlaubt");
+                    return function == "count" ? "count(*)" : throw Error(T("* ist nur in Count(*) erlaubt", "* is allowed only in Count(*)"));
                 }
 
                 var distinct = Accept("DISTINCT") ? "DISTINCT " : string.Empty;
@@ -1141,14 +1142,14 @@ public static class AccessSql
                 case "iif":
                     if (arguments.Count != 3)
                     {
-                        throw new AccessSqlException("Falsche Anzahl an Argumenten für IIf: drei erwartet.");
+                        throw new AccessSqlException(T("Falsche Anzahl an Argumenten für IIf: drei erwartet.", "Wrong number of arguments for IIf: three expected."));
                     }
 
                     return $"(CASE WHEN {arguments[0]} THEN {arguments[1]} ELSE {arguments[2]} END)";
                 case "switch":
                     if (arguments.Count < 2 || arguments.Count % 2 != 0)
                     {
-                        throw new AccessSqlException("Switch erwartet Paare aus Bedingung und Wert.");
+                        throw new AccessSqlException(T("Switch erwartet Paare aus Bedingung und Wert.", "Switch expects pairs of condition and value."));
                     }
 
                     var cases = new StringBuilder("(CASE");
@@ -1176,7 +1177,7 @@ public static class AccessSql
 
             if (!KnownFunctions.Contains(lower))
             {
-                throw new AccessSqlException($"Undefinierte Funktion „{name}“ in Ausdruck.");
+                throw new AccessSqlException(T($"Undefinierte Funktion „{name}“ in Ausdruck.", $"Undefined function “{name}” in expression."));
             }
 
             return $"access_{lower}({string.Join(", ", arguments)})";
@@ -1187,7 +1188,7 @@ public static class AccessSql
         {
             if (arguments.Count is < 2 or > 3 || arguments.Any(a => !a.StartsWith('\'')))
             {
-                throw new AccessSqlException($"{function} versteht ThixData nur mit festen Texten als Argumenten (z. B. DLookup(\"[Preis]\"; \"Artikel\"; \"[Nr]=5\")).");
+                throw new AccessSqlException(T($"{function} versteht ThixData nur mit festen Texten als Argumenten (z. B. DLookup(\"[Preis]\"; \"Artikel\"; \"[Nr]=5\")).", $"ThixData understands {function} only with fixed texts as arguments (for example DLookup(\"[Preis]\"; \"Artikel\"; \"[Nr]=5\"))."));
             }
 
             static string Unquote(string literal) => literal[1..^1].Replace("''", "'", StringComparison.Ordinal);

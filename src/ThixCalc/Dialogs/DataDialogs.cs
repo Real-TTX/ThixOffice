@@ -39,7 +39,7 @@ public abstract class CalcDialog(string title, double width) : OfficeDialog(titl
         Enumerable.Range(range.FirstColumn, range.ColumnCount)
             .Select(column => hasHeader && sheet.GetValue(range.FirstRow, column) is { IsBlank: false } value
                 ? NumberFormatter.Format(value, "General", locale ?? CalcLocale.German).Text
-                : $"Spalte {A1.ColumnName(column)}")
+                : F("Spalte {0}", "Column {0}", A1.ColumnName(column)))
             .ToList();
 }
 
@@ -51,12 +51,12 @@ public sealed class SortDialog : CalcDialog
 {
     private readonly CalcEditor _editor;
     private readonly CellRange _range;
-    private readonly CheckBox _header = new() { Content = "Daten haben Überschriften" };
-    private readonly CheckBox _caseSensitive = new() { Content = "Groß-/Kleinschreibung beachten" };
+    private readonly CheckBox _header = new() { Content = T("Daten haben Überschriften", "My data has headers") };
+    private readonly CheckBox _caseSensitive = new() { Content = T("Groß-/Kleinschreibung beachten", "Case sensitive") };
     private readonly StackPanel _levels = new() { Spacing = 8 };
 
     private SortDialog(CalcEditor editor)
-        : base("Sortieren", 560)
+        : base(T("Sortieren", "Sort"), 560)
     {
         _editor = editor;
         var session = editor.Session;
@@ -64,9 +64,9 @@ public sealed class SortDialog : CalcDialog
         _header.IsChecked = LooksLikeHeader(session.ActiveSheet, _range);
         _header.IsCheckedChanged += (_, _) => RefreshNames();
         AddLevel(session.ActiveCell.Column - _range.FirstColumn);
-        var add = new Button { Content = new IconLabel { Icon = "plus", Text = "Ebene hinzufügen" } };
+        var add = new Button { Content = new IconLabel { Icon = "plus", Text = T("Ebene hinzufügen", "Add Level") } };
         add.Click += (_, _) => AddLevel(0);
-        var remove = new Button { Content = new IconLabel { Icon = "trash", Text = "Ebene löschen" } };
+        var remove = new Button { Content = new IconLabel { Icon = "trash", Text = T("Ebene löschen", "Delete Level") } };
         remove.Click += (_, _) =>
         {
             if (_levels.Children.Count > 1)
@@ -108,11 +108,11 @@ public sealed class SortDialog : CalcDialog
     private void AddLevel(int column)
     {
         var names = ColumnNames(_editor.Session.ActiveSheet, _range, _header.IsChecked == true, _editor.Session.Locale);
-        var label = new TextBlock { Text = _levels.Children.Count == 0 ? "Sortieren nach" : "Dann nach", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Width = 110 };
+        var label = new TextBlock { Text = _levels.Children.Count == 0 ? T("Sortieren nach", "Sort by") : T("Dann nach", "Then by"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Width = 110 };
         var columns = new ComboBox { ItemsSource = names, SelectedIndex = Math.Clamp(column, 0, names.Count - 1), MinWidth = 200 };
-        AutomationProperties.SetName(columns, "Spalte");
-        var order = new ComboBox { ItemsSource = new[] { "A bis Z (aufsteigend)", "Z bis A (absteigend)" }, SelectedIndex = 0, MinWidth = 190 };
-        AutomationProperties.SetName(order, "Reihenfolge");
+        AutomationProperties.SetName(columns, T("Spalte", "Column"));
+        var order = new ComboBox { ItemsSource = new[] { T("A bis Z (aufsteigend)", "A to Z (ascending)"), T("Z bis A (absteigend)", "Z to A (descending)") }, SelectedIndex = 0, MinWidth = 190 };
+        AutomationProperties.SetName(order, T("Reihenfolge", "Order"));
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 8 };
         Grid.SetColumn(columns, 1);
         Grid.SetColumn(order, 2);
@@ -145,22 +145,22 @@ public sealed class SortDialog : CalcDialog
 public sealed class TextToColumnsDialog : CalcDialog
 {
     private readonly CalcEditor _editor;
-    private readonly CheckBox _tab = new() { Content = "Tabstopp" };
-    private readonly CheckBox _semicolon = new() { Content = "Semikolon", IsChecked = true };
-    private readonly CheckBox _comma = new() { Content = "Komma" };
-    private readonly CheckBox _space = new() { Content = "Leerzeichen" };
+    private readonly CheckBox _tab = new() { Content = T("Tabstopp", "Tab") };
+    private readonly CheckBox _semicolon = new() { Content = T("Semikolon", "Semicolon"), IsChecked = true };
+    private readonly CheckBox _comma = new() { Content = T("Komma", "Comma") };
+    private readonly CheckBox _space = new() { Content = T("Leerzeichen", "Space") };
     private readonly TextBox _other = new() { Width = 60, MaxLength = 1 };
-    private readonly CheckBox _consecutive = new() { Content = "Aufeinanderfolgende Trennzeichen als ein Zeichen behandeln" };
+    private readonly CheckBox _consecutive = new() { Content = T("Aufeinanderfolgende Trennzeichen als ein Zeichen behandeln", "Treat consecutive delimiters as one") };
 
     private TextToColumnsDialog(CalcEditor editor)
-        : base("Text in Spalten", 480)
+        : base(T("Text in Spalten", "Text to Columns"), 480)
     {
         _editor = editor;
-        var other = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = "Andere:", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, _other } };
+        var other = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { new TextBlock { Text = T("Andere:", "Other:"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, _other } };
         SetBody(new StackPanel
         {
             Spacing = 10,
-            Children = { Field("Trennzeichen", new StackPanel { Spacing = 6, Children = { _tab, _semicolon, _comma, _space, other } }), _consecutive },
+            Children = { Field(T("Trennzeichen", "Delimiters"), new StackPanel { Spacing = 6, Children = { _tab, _semicolon, _comma, _space, other } }), _consecutive },
         });
     }
 
@@ -208,11 +208,11 @@ public sealed class RemoveDuplicatesDialog : CalcDialog
 {
     private readonly CalcEditor _editor;
     private readonly CellRange _range;
-    private readonly CheckBox _header = new() { Content = "Daten haben Überschriften" };
+    private readonly CheckBox _header = new() { Content = T("Daten haben Überschriften", "My data has headers") };
     private readonly StackPanel _columns = new() { Spacing = 4 };
 
     private RemoveDuplicatesDialog(CalcEditor editor)
-        : base("Duplikate entfernen", 460)
+        : base(T("Duplikate entfernen", "Remove Duplicates"), 460)
     {
         _editor = editor;
         var session = editor.Session;
@@ -220,7 +220,7 @@ public sealed class RemoveDuplicatesDialog : CalcDialog
         _header.IsChecked = SortDialog.LooksLikeHeader(session.ActiveSheet, _range);
         _header.IsCheckedChanged += (_, _) => Fill();
         Fill();
-        SetBody(new StackPanel { Spacing = 10, Children = { _header, Field("Spalten", new ScrollViewer { Content = _columns, MaxHeight = 220 }) } });
+        SetBody(new StackPanel { Spacing = 10, Children = { _header, Field(T("Spalten", "Columns"), new ScrollViewer { Content = _columns, MaxHeight = 220 }) } });
     }
 
     /// <summary>How many rows the last OK removed.</summary>
@@ -232,9 +232,9 @@ public sealed class RemoveDuplicatesDialog : CalcDialog
         if (await dialog.ShowAsync(owner))
         {
             var removed = dialog.Removed;
-            await QuestionDialog.ShowMessageAsync(owner, "Duplikate entfernen", removed == 0
-                ? "Es wurden keine doppelten Werte gefunden."
-                : removed == 1 ? "1 doppelter Wert wurde entfernt." : $"{removed} doppelte Werte wurden entfernt.");
+            await QuestionDialog.ShowMessageAsync(owner, T("Duplikate entfernen", "Remove Duplicates"), removed == 0
+                ? T("Es wurden keine doppelten Werte gefunden.", "No duplicate values were found.")
+                : removed == 1 ? T("1 doppelter Wert wurde entfernt.", "1 duplicate value was removed.") : F("{0} doppelte Werte wurden entfernt.", "{0} duplicate values were removed.", removed));
         }
     }
 
@@ -267,17 +267,17 @@ public sealed class RemoveDuplicatesDialog : CalcDialog
 /// </summary>
 public sealed class ValidationDialog : CalcDialog
 {
-    private static readonly (string Label, ValidationType Type)[] Types =
+    private static (string Label, ValidationType Type)[] Types =>
     [
-        ("Jeden Wert", ValidationType.Any), ("Ganze Zahl", ValidationType.WholeNumber), ("Dezimal", ValidationType.Decimal),
-        ("Liste", ValidationType.List), ("Datum", ValidationType.Date), ("Zeit", ValidationType.Time), ("Textlänge", ValidationType.TextLength),
+        (T("Jeden Wert", "Any value"), ValidationType.Any), (T("Ganze Zahl", "Whole number"), ValidationType.WholeNumber), (T("Dezimal", "Decimal"), ValidationType.Decimal),
+        (T("Liste", "List"), ValidationType.List), (T("Datum", "Date"), ValidationType.Date), (T("Zeit", "Time"), ValidationType.Time), (T("Textlänge", "Text length"), ValidationType.TextLength),
     ];
 
-    private static readonly (string Label, ComparisonOperator Operator)[] Operators =
+    private static (string Label, ComparisonOperator Operator)[] Operators =>
     [
-        ("zwischen", ComparisonOperator.Between), ("nicht zwischen", ComparisonOperator.NotBetween), ("gleich", ComparisonOperator.Equal),
-        ("ungleich", ComparisonOperator.NotEqual), ("größer als", ComparisonOperator.GreaterThan), ("kleiner als", ComparisonOperator.LessThan),
-        ("größer oder gleich", ComparisonOperator.GreaterThanOrEqual), ("kleiner oder gleich", ComparisonOperator.LessThanOrEqual),
+        (T("zwischen", "between"), ComparisonOperator.Between), (T("nicht zwischen", "not between"), ComparisonOperator.NotBetween), (T("gleich", "equal to"), ComparisonOperator.Equal),
+        (T("ungleich", "not equal to"), ComparisonOperator.NotEqual), (T("größer als", "greater than"), ComparisonOperator.GreaterThan), (T("kleiner als", "less than"), ComparisonOperator.LessThan),
+        (T("größer oder gleich", "greater than or equal to"), ComparisonOperator.GreaterThanOrEqual), (T("kleiner oder gleich", "less than or equal to"), ComparisonOperator.LessThanOrEqual),
     ];
 
     private readonly CalcEditor _editor;
@@ -285,10 +285,10 @@ public sealed class ValidationDialog : CalcDialog
     private readonly ComboBox _operator = new() { ItemsSource = Operators.Select(entry => entry.Label).ToList(), SelectedIndex = 0, MinWidth = 220 };
     private readonly TextBox _first = new();
     private readonly TextBox _second = new();
-    private readonly CheckBox _ignoreBlank = new() { Content = "Leere Zellen ignorieren", IsChecked = true };
+    private readonly CheckBox _ignoreBlank = new() { Content = T("Leere Zellen ignorieren", "Ignore blank"), IsChecked = true };
     private readonly TextBox _promptTitle = new();
     private readonly TextBox _prompt = new() { AcceptsReturn = true, Height = 70, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
-    private readonly ComboBox _errorStyle = new() { ItemsSource = new[] { "Stopp", "Warnung", "Information" }, SelectedIndex = 0, MinWidth = 160 };
+    private readonly ComboBox _errorStyle = new() { ItemsSource = new[] { T("Stopp", "Stop"), T("Warnung", "Warning"), T("Information", "Information") }, SelectedIndex = 0, MinWidth = 160 };
     private readonly TextBox _errorTitle = new();
     private readonly TextBox _error = new() { AcceptsReturn = true, Height = 70, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly MatDesktop.MatFormField _firstField;
@@ -296,25 +296,25 @@ public sealed class ValidationDialog : CalcDialog
     private readonly MatDesktop.MatFormField _operatorField;
 
     private ValidationDialog(CalcEditor editor)
-        : base("Datenüberprüfung", 520)
+        : base(T("Datenüberprüfung", "Data Validation"), 520)
     {
         _editor = editor;
-        _firstField = Field("Minimum", _first);
-        _secondField = Field("Maximum", _second);
-        _operatorField = Field("Daten", _operator);
-        AutomationProperties.SetName(_type, "Zulassen");
+        _firstField = Field(T("Minimum", "Minimum"), _first);
+        _secondField = Field(T("Maximum", "Maximum"), _second);
+        _operatorField = Field(T("Daten", "Data"), _operator);
+        AutomationProperties.SetName(_type, T("Zulassen", "Allow"));
         _type.SelectionChanged += (_, _) => UpdateFields();
         _operator.SelectionChanged += (_, _) => UpdateFields();
-        var settings = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field("Zulassen", _type), _operatorField, _firstField, _secondField, _ignoreBlank } };
-        var input = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field("Titel", _promptTitle), Field("Eingabemeldung", _prompt) } };
-        var error = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field("Typ", _errorStyle), Field("Titel", _errorTitle), Field("Fehlermeldung", _error) } };
+        var settings = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field(T("Zulassen", "Allow"), _type), _operatorField, _firstField, _secondField, _ignoreBlank } };
+        var input = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field(T("Titel", "Title"), _promptTitle), Field(T("Eingabemeldung", "Input Message"), _prompt) } };
+        var error = new StackPanel { Spacing = 10, Margin = new Thickness(0, 12, 0, 0), Children = { Field(T("Typ", "Style"), _errorStyle), Field(T("Titel", "Title"), _errorTitle), Field(T("Fehlermeldung", "Error Alert"), _error) } };
         SetBody(new TabControl
         {
             Items =
             {
-                new TabItem { Header = "Einstellungen", Content = settings },
-                new TabItem { Header = "Eingabemeldung", Content = input },
-                new TabItem { Header = "Fehlermeldung", Content = error },
+                new TabItem { Header = T("Einstellungen", "Settings"), Content = settings },
+                new TabItem { Header = T("Eingabemeldung", "Input Message"), Content = input },
+                new TabItem { Header = T("Fehlermeldung", "Error Alert"), Content = error },
             },
         });
         Load();
@@ -359,7 +359,7 @@ public sealed class ValidationDialog : CalcDialog
         _operatorField.IsVisible = type is not (ValidationType.Any or ValidationType.List);
         _firstField.IsVisible = type != ValidationType.Any;
         _secondField.IsVisible = _operatorField.IsVisible && between;
-        _firstField.Label = type == ValidationType.List ? "Quelle (z. B. Ja;Nein oder =$A$1:$A$5)" : between ? "Minimum" : "Wert";
+        _firstField.Label = type == ValidationType.List ? T("Quelle (z. B. Ja;Nein oder =$A$1:$A$5)", "Source (for example Yes;No or =$A$1:$A$5)") : between ? T("Minimum", "Minimum") : T("Wert", "Value");
     }
 
     protected override bool Apply()
@@ -405,7 +405,7 @@ public sealed class ValidationDialog : CalcDialog
         };
         if (type != ValidationType.Any && rule.Formula1 is null)
         {
-            _firstField.Error = "Bitte geben Sie einen Wert ein.";
+            _firstField.Error = T("Bitte geben Sie einen Wert ein.", "Please enter a value.");
             return false;
         }
 

@@ -77,7 +77,7 @@ public sealed partial class EditingSession
     {
         if (SelectedRanges.Count > 1)
         {
-            throw new BusinessException("Dieser Befehl kann nicht für Mehrfachauswahlen verwendet werden.");
+            throw new BusinessException(T("Dieser Befehl kann nicht für Mehrfachauswahlen verwendet werden.", "This command can't be used on multiple selections."));
         }
 
         var sheet = ActiveSheet;
@@ -89,7 +89,7 @@ public sealed partial class EditingSession
 
         if (range.CellCount > 5_000_000)
         {
-            throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+            throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
         }
 
         var cells = new Cell[range.RowCount, range.ColumnCount];
@@ -144,11 +144,11 @@ public sealed partial class EditingSession
         var area = new CellRange(first.Row, first.Column, first.Row + rows * repeatRows - 1, first.Column + columns * repeatColumns - 1);
         if (area.LastRow > SheetLimits.LastRow || area.LastColumn > SheetLimits.LastColumn)
         {
-            throw new BusinessException("Die Daten können nicht eingefügt werden, weil der Kopierbereich und der Einfügebereich nicht dieselbe Größe haben.");
+            throw new BusinessException(T("Die Daten können nicht eingefügt werden, weil der Kopierbereich und der Einfügebereich nicht dieselbe Größe haben.", "The data can't be pasted because the copy area and the paste area aren't the same size."));
         }
 
         var sameWorkbook = content.Sheet.Workbook == Workbook;
-        Execute("Einfügen", () =>
+        Execute(T("Einfügen", "Paste"), () =>
         {
             GuardArrays(sheet, area);
             for (var repeatRow = 0; repeatRow < repeatRows; repeatRow++)
@@ -304,10 +304,10 @@ public sealed partial class EditingSession
         var target = new CellRange(first.Row, first.Column, first.Row + source.RowCount - 1, first.Column + source.ColumnCount - 1);
         if (target.LastRow > SheetLimits.LastRow || target.LastColumn > SheetLimits.LastColumn)
         {
-            throw new BusinessException("Die Daten können hier nicht eingefügt werden.");
+            throw new BusinessException(T("Die Daten können hier nicht eingefügt werden.", "The data can't be pasted here."));
         }
 
-        Execute("Ausschneiden und einfügen", () =>
+        Execute(T("Ausschneiden und einfügen", "Cut and Paste"), () =>
         {
             var snapshot = new WorkbookSnapshot(Workbook);
             List<(int Row, int Column, Cell Cell)> overwritten = [];
@@ -359,7 +359,7 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         var first = Selection.First;
         var lines = Formats.Csv.CsvFormat.Parse(text.TrimEnd('\r', '\n'), '\t').ToList();
-        Execute("Einfügen", () =>
+        Execute(T("Einfügen", "Paste"), () =>
         {
             for (var row = 0; row < lines.Count; row++)
             {
@@ -387,7 +387,7 @@ public sealed partial class EditingSession
     private void Fill(bool vertical)
     {
         var sheet = ActiveSheet;
-        Execute(vertical ? "Unten ausfüllen" : "Rechts ausfüllen", () =>
+        Execute(vertical ? T("Unten ausfüllen", "Fill Down") : T("Rechts ausfüllen", "Fill Right"), () =>
         {
             foreach (var range in SelectedRanges)
             {
@@ -428,12 +428,12 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         if (!target.Contains(source))
         {
-            throw new BusinessException("Der Zielbereich muss den Ausgangsbereich enthalten.");
+            throw new BusinessException(T("Der Zielbereich muss den Ausgangsbereich enthalten.", "The destination range must contain the source range."));
         }
 
         var vertical = target.ColumnCount == source.ColumnCount;
         var backwards = vertical ? target.FirstRow < source.FirstRow : target.FirstColumn < source.FirstColumn;
-        Execute("AutoAusfüllen", () =>
+        Execute(T("AutoAusfüllen", "AutoFill"), () =>
         {
             GuardArrays(sheet, target);
             var lines = vertical ? source.ColumnCount : source.RowCount;

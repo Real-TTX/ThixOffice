@@ -19,7 +19,7 @@ public static partial class AccessFiles
         var needsBigInt = session.Schema.Tables.SelectMany(t => t.Fields).Any(f => f.Type == FieldType.BigInt && f.Source is null);
         if (format == DatabaseFormat.Mdb && needsBigInt)
         {
-            throw new BusinessException("Großzahl-Felder kann eine Access-2000-Datenbank (.mdb) nicht speichern. Speichern Sie als .accdb.");
+            throw new BusinessException(T("Großzahl-Felder kann eine Access-2000-Datenbank (.mdb) nicht speichern. Speichern Sie als .accdb.", "An Access 2000 database (.mdb) can’t store Large Number fields. Save as .accdb."));
         }
 
         var editor = sameFamily
@@ -67,7 +67,7 @@ public static partial class AccessFiles
         }
         catch (InvalidDataException exception)
         {
-            throw new BusinessException("Die Access-Datei konnte nicht geschrieben werden: " + exception.Message);
+            throw new BusinessException(T("Die Access-Datei konnte nicht geschrieben werden: ", "The Access file could not be written: ") + exception.Message);
         }
     }
 
@@ -106,7 +106,7 @@ public static partial class AccessFiles
         }
 
         return query.Kind == QueryKind.PassThrough
-            ? "Pass-Through-Abfragen (an einen anderen Datenbankserver) schreibt ThixData nicht."
+            ? T("Pass-Through-Abfragen (an einen anderen Datenbankserver) schreibt ThixData nicht.", "ThixData doesn’t write pass-through queries (to another database server).")
             : AccessEditor.QueryProblem(query.Sql);
     }
 

@@ -23,7 +23,7 @@ public static class Validation
             return;
         }
 
-        throw new BusinessException(rule.Error ?? "Dieser Wert entspricht nicht den für diese Zelle definierten Einschränkungen zur Datenüberprüfung.", "value");
+        throw new BusinessException(rule.Error ?? T("Dieser Wert entspricht nicht den für diese Zelle definierten Einschränkungen zur Datenüberprüfung.", "This value doesn't match the data validation restrictions defined for this cell."), "value");
     }
 
     public static bool IsValid(Worksheet sheet, CellAddress cell, CellValue value, DataValidation rule)

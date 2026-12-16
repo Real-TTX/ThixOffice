@@ -30,13 +30,13 @@ public sealed class ZoomDialog : WriteDialog
             MinWidth = 140,
             HorizontalAlignment = HorizontalAlignment.Left,
         };
-        AutomationProperties.SetName(Percent, "Prozent");
+        AutomationProperties.SetName(Percent, T("Prozent", "Percent"));
 
         var presets = new StackPanel { Spacing = 6 };
         foreach (var (label, percent, fit) in new (string, double?, Action?)[]
                  {
-                     ("200 %", 200, null), ("100 %", 100, null), ("75 %", 75, null),
-                     ("Seitenbreite", null, editor.ZoomToPageWidth), ("Ganze Seite", null, editor.ZoomToWholePage),
+                     (T("200 %", "200%"), 200, null), (T("100 %", "100%"), 100, null), (T("75 %", "75%"), 75, null),
+                     (T("Seitenbreite", "Page width"), null, editor.ZoomToPageWidth), (T("Ganze Seite", "Whole page"), null, editor.ZoomToWholePage),
                  })
         {
             var button = new RadioButton { Content = label, GroupName = "zoom", IsChecked = percent == editor.Zoom };
@@ -64,9 +64,9 @@ public sealed class ZoomDialog : WriteDialog
         };
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,*") };
-        var custom = Field("Prozent", Percent);
+        var custom = Field(T("Prozent", "Percent"), Percent);
         Grid.SetColumn(custom, 2);
-        body.Children.Add(Field("Zoomen auf", presets));
+        body.Children.Add(Field(T("Zoomen auf", "Zoom to"), presets));
         body.Children.Add(custom);
         SetBody(body);
     }

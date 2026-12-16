@@ -41,9 +41,9 @@ public sealed class CalcEditor : OfficeEditor
     public const string MaximumItem = "maximum";
 
     /// <summary>The aggregates the status bar can show, in Excel's order (its context menu chooses).</summary>
-    public static IReadOnlyList<(string Id, string Label)> Aggregates { get; } =
+    public static IReadOnlyList<(string Id, string Label)> Aggregates =>
     [
-        (AverageItem, "Mittelwert"), (CountItem, "Anzahl"), (NumericCountItem, "Numerische Anzahl"), (MinimumItem, "Minimum"), (MaximumItem, "Maximum"), (SumItem, "Summe"),
+        (AverageItem, T("Mittelwert", "Average")), (CountItem, T("Anzahl", "Count")), (NumericCountItem, T("Numerische Anzahl", "Numerical Count")), (MinimumItem, T("Minimum", "Minimum")), (MaximumItem, T("Maximum", "Maximum")), (SumItem, T("Summe", "Sum")),
     ];
 
     private readonly OfficeWindow _window;
@@ -64,11 +64,11 @@ public sealed class CalcEditor : OfficeEditor
         Document = document;
         Metrics = new GridMetrics(CalcFonts.Grid, document.Workbook, document.Locale);
         Surface = new GridSurface(this);
-        Avalonia.Automation.AutomationProperties.SetName(Surface, "Tabelle");
+        Avalonia.Automation.AutomationProperties.SetName(Surface, T("Tabelle", "Sheet"));
 
         var cellBox = new FormulaTextBox { GrowsWithText = true };
         cellBox.FieldBackground = new Avalonia.Media.SolidColorBrush(GridPalette.SheetColor);
-        Avalonia.Automation.AutomationProperties.SetName(cellBox, "Zelle bearbeiten");
+        Avalonia.Automation.AutomationProperties.SetName(cellBox, T("Zelle bearbeiten", "Edit cell"));
         var barBox = new FormulaTextBox();
         Editing = new CellEditing(this, cellBox, barBox);
         Editing.Changed += (_, _) => OnEditingChanged();
@@ -78,7 +78,7 @@ public sealed class CalcEditor : OfficeEditor
         _overlay.Children.Add(cellBox);
         _overlay.Children.Add(_assist);
         _listButton.Click += (_, _) => ShowValidationList();
-        Avalonia.Automation.AutomationProperties.SetName(_listButton, "Auswahlliste");
+        Avalonia.Automation.AutomationProperties.SetName(_listButton, T("Auswahlliste", "Drop-down list"));
         _overlay.Children.Add(_listButton);
 
         var gridArea = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("*") };
@@ -207,7 +207,7 @@ public sealed class CalcEditor : OfficeEditor
         {
             var workbook = Document.Workbook;
             var notes = workbook.UnsupportedContent.Select(note => "• " + note).ToList();
-            var macros = workbook.HasMacros ? "Diese Arbeitsmappe enthält Makros. Makros werden nicht ausgeführt, bleiben aber erhalten." : null;
+            var macros = workbook.HasMacros ? T("Diese Arbeitsmappe enthält Makros. Makros werden nicht ausgeführt, bleiben aber erhalten.", "This workbook contains macros. Macros are not run, but they are kept.") : null;
             if (notes.Count == 0)
             {
                 return macros;
@@ -215,10 +215,10 @@ public sealed class CalcEditor : OfficeEditor
 
             if (Document.LoadedFormat == WorkbookFileFormat.Ods)
             {
-                return $"Diese OpenDocument-Tabelle enthält Inhalte, die ThixCalc nicht übernimmt. Sie werden nicht angezeigt und sind nach dem Speichern nicht mehr enthalten:{Environment.NewLine}{string.Join(Environment.NewLine, notes)}";
+                return T("Diese OpenDocument-Tabelle enthält Inhalte, die ThixCalc nicht übernimmt. Sie werden nicht angezeigt und sind nach dem Speichern nicht mehr enthalten:", "This OpenDocument spreadsheet contains content that ThixCalc does not take over. It is not shown and is gone after saving:") + $"{Environment.NewLine}{string.Join(Environment.NewLine, notes)}";
             }
 
-            var text =$"Diese Arbeitsmappe enthält Inhalte, die ThixCalc noch nicht anzeigt oder bearbeitet. Sie bleiben beim Speichern als Excel-Arbeitsmappe erhalten:{Environment.NewLine}{string.Join(Environment.NewLine, notes)}";
+            var text = T("Diese Arbeitsmappe enthält Inhalte, die ThixCalc noch nicht anzeigt oder bearbeitet. Sie bleiben beim Speichern als Excel-Arbeitsmappe erhalten:", "This workbook contains content that ThixCalc does not show or edit yet. It is kept when you save as an Excel workbook:") + $"{Environment.NewLine}{string.Join(Environment.NewLine, notes)}";
             return macros is null ? text : macros + Environment.NewLine + text;
         }
     }
@@ -297,12 +297,12 @@ public sealed class CalcEditor : OfficeEditor
         }
 
         var showsNumbers = many && statistics.NumericCount > 0;
-        Item(AverageItem, showsNumbers && statistics.Average is { } average ? $"Mittelwert: {Number(average)}" : null);
-        Item(CountItem, many && statistics.Count > 1 ? $"Anzahl: {statistics.Count.ToString(CultureInfo.CurrentCulture)}" : null);
-        Item(NumericCountItem, showsNumbers ? $"Numerische Anzahl: {statistics.NumericCount.ToString(CultureInfo.CurrentCulture)}" : null);
-        Item(MinimumItem, showsNumbers && statistics.Minimum is { } minimum ? $"Minimum: {Number(minimum)}" : null);
-        Item(MaximumItem, showsNumbers && statistics.Maximum is { } maximum ? $"Maximum: {Number(maximum)}" : null);
-        Item(SumItem, showsNumbers ? $"Summe: {Number(statistics.Sum)}" : null);
+        Item(AverageItem, showsNumbers && statistics.Average is { } average ? F("Mittelwert: {0}", "Average: {0}", Number(average)) : null);
+        Item(CountItem, many && statistics.Count > 1 ? F("Anzahl: {0}", "Count: {0}", statistics.Count.ToString(CultureInfo.CurrentCulture)) : null);
+        Item(NumericCountItem, showsNumbers ? F("Numerische Anzahl: {0}", "Numerical Count: {0}", statistics.NumericCount.ToString(CultureInfo.CurrentCulture)) : null);
+        Item(MinimumItem, showsNumbers && statistics.Minimum is { } minimum ? F("Minimum: {0}", "Minimum: {0}", Number(minimum)) : null);
+        Item(MaximumItem, showsNumbers && statistics.Maximum is { } maximum ? F("Maximum: {0}", "Maximum: {0}", Number(maximum)) : null);
+        Item(SumItem, showsNumbers ? F("Summe: {0}", "Sum: {0}", Number(statistics.Sum)) : null);
     }
 
     public override void Detach()
@@ -356,10 +356,10 @@ public sealed class CalcEditor : OfficeEditor
         var workbook = Document.Workbook;
         if (extension == ".csv" && !_csvConfirmed && (workbook.Sheets.Count > 1 || workbook.Sheets.Any(sheet => sheet.GetCells().Any(entry => entry.Cell.HasFormula || entry.Cell.StyleId != 0))))
         {
-            var keep = await QuestionDialog.AskAsync(_window, "Als CSV speichern",
-                $"Eine CSV-Datei enthält nur das aktive Blatt „{Session.ActiveSheet.Name}“ und nur dessen Werte. Formeln, Formate und weitere Blätter gehen in dieser Datei verloren. Möchten Sie im CSV-Format speichern?",
-                new DialogChoice("Als CSV speichern", "save", "MatButton.Primary", IsDefault: true),
-                new DialogChoice("Abbrechen", "x", IsCancel: true));
+            var keep = await QuestionDialog.AskAsync(_window, T("Als CSV speichern", "Save as CSV"),
+                F("Eine CSV-Datei enthält nur das aktive Blatt „{0}“ und nur dessen Werte. Formeln, Formate und weitere Blätter gehen in dieser Datei verloren. Möchten Sie im CSV-Format speichern?", "A CSV file holds only the active sheet “{0}” and only its values. Formulas, formats and other sheets are lost in this file. Do you want to save in CSV format?", Session.ActiveSheet.Name),
+                new DialogChoice(T("Als CSV speichern", "Save as CSV"), "save", "MatButton.Primary", IsDefault: true),
+                new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
             if (keep != 0)
             {
                 return false;
@@ -371,10 +371,11 @@ public sealed class CalcEditor : OfficeEditor
         if (extension == ".ods" && OdsWriter.Losses(workbook) is { Count: > 0 } losses && losses.Except(_odsConfirmed).Any())
         {
             var lost = string.Join(Environment.NewLine, losses.Select(loss => "• " + loss));
-            var keep = await QuestionDialog.AskAsync(_window, "Als OpenDocument speichern",
-                $"Diese Arbeitsmappe enthält Inhalte, die eine OpenDocument-Tabelle in ThixCalc nicht aufnehmen kann. Sie sind in der .ods-Datei nicht enthalten:{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}Möchten Sie trotzdem als OpenDocument speichern?",
-                new DialogChoice("Als OpenDocument speichern", "save", "MatButton.Primary", IsDefault: true),
-                new DialogChoice("Abbrechen", "x", IsCancel: true));
+            var keep = await QuestionDialog.AskAsync(_window, T("Als OpenDocument speichern", "Save as OpenDocument"),
+                T("Diese Arbeitsmappe enthält Inhalte, die eine OpenDocument-Tabelle in ThixCalc nicht aufnehmen kann. Sie sind in der .ods-Datei nicht enthalten:", "This workbook contains content that an OpenDocument spreadsheet in ThixCalc cannot hold. It is not included in the .ods file:")
+                    + $"{Environment.NewLine}{lost}{Environment.NewLine}{Environment.NewLine}" + T("Möchten Sie trotzdem als OpenDocument speichern?", "Do you want to save as OpenDocument anyway?"),
+                new DialogChoice(T("Als OpenDocument speichern", "Save as OpenDocument"), "save", "MatButton.Primary", IsDefault: true),
+                new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
             if (keep != 0)
             {
                 return false;
@@ -385,10 +386,10 @@ public sealed class CalcEditor : OfficeEditor
 
         if (extension == ".xlsx" && workbook.HasMacros)
         {
-            var save = await QuestionDialog.AskAsync(_window, "Makros gehen verloren",
-                "Diese Arbeitsmappe enthält Makros. Eine .xlsx-Datei kann sie nicht speichern – wählen Sie „Excel-Arbeitsmappe mit Makros (.xlsm)“, um sie zu behalten.",
-                new DialogChoice("Ohne Makros speichern", "save", "MatButton.Primary"),
-                new DialogChoice("Abbrechen", "x", IsDefault: true, IsCancel: true));
+            var save = await QuestionDialog.AskAsync(_window, T("Makros gehen verloren", "Macros will be lost"),
+                T("Diese Arbeitsmappe enthält Makros. Eine .xlsx-Datei kann sie nicht speichern – wählen Sie „Excel-Arbeitsmappe mit Makros (.xlsm)“, um sie zu behalten.", "This workbook contains macros. An .xlsx file cannot save them – choose “Excel Macro-Enabled Workbook (.xlsm)” to keep them."),
+                new DialogChoice(T("Ohne Makros speichern", "Save without Macros"), "save", "MatButton.Primary"),
+                new DialogChoice(T("Abbrechen", "Cancel"), "x", IsDefault: true, IsCancel: true));
             return save == 0;
         }
 
@@ -412,11 +413,11 @@ public sealed class CalcEditor : OfficeEditor
     {
         if (link.Location is { Length: > 0 } location && link.Target is null)
         {
-            await RunAsync("Link", () => GoTo(location));
+            await RunAsync(T("Link", "Link"), () => GoTo(location));
             return;
         }
 
-        await OfficeWindow.RunAsync(_window, "Link öffnen", () =>
+        await OfficeWindow.RunAsync(_window, T("Link öffnen", "Open Link"), () =>
         {
             Ui.OpenExternal(ThixOffice.Core.Business.LinkService.Normalize(link.Target));
             return Task.FromResult(true);
@@ -458,7 +459,7 @@ public sealed class CalcEditor : OfficeEditor
         {
             var text = NumberFormatter.Format(value, "General", Session.Locale, Session.Workbook.Date1904).Text;
             var item = new MenuItem { Header = text };
-            item.Click += (_, _) => _ = RunAsync("Eingabe", () => Session.EnterInput(text));
+            item.Click += (_, _) => _ = RunAsync(T("Eingabe", "Typing"), () => Session.EnterInput(text));
             flyout.Items.Add(item);
         }
 
@@ -497,7 +498,7 @@ public sealed class CalcEditor : OfficeEditor
         {
             if (sheetName is not null)
             {
-                var sheet = workbook.FindSheet(sheetName) ?? throw new BusinessException($"Das Blatt „{sheetName}“ gibt es nicht.");
+                var sheet = workbook.FindSheet(sheetName) ?? throw new BusinessException(F("Das Blatt „{0}“ gibt es nicht.", "The sheet “{0}” does not exist.", sheetName));
                 Session.ActivateSheet(sheet.Index);
             }
 
@@ -528,12 +529,12 @@ public sealed class CalcEditor : OfficeEditor
     public async Task DeleteSheetAsync(int index)
     {
         var sheet = Session.Workbook.Sheets[index];
-        if (sheet.CellCount > 0 && !await QuestionDialog.ConfirmAsync(_window, "Blatt löschen", $"Das Blatt „{sheet.Name}“ enthält Daten. Möchten Sie es löschen?", "Löschen", isDestructive: true))
+        if (sheet.CellCount > 0 && !await QuestionDialog.ConfirmAsync(_window, T("Blatt löschen", "Delete Sheet"), F("Das Blatt „{0}“ enthält Daten. Möchten Sie es löschen?", "The sheet “{0}” contains data. Do you want to delete it?", sheet.Name), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
 
-        await RunAsync("Blatt löschen", () => Session.DeleteSheet(index));
+        await RunAsync(T("Blatt löschen", "Delete Sheet"), () => Session.DeleteSheet(index));
     }
 
     /// <summary>Verschieben oder kopieren: before which sheet, a copy or not.</summary>
@@ -544,7 +545,7 @@ public sealed class CalcEditor : OfficeEditor
             return;
         }
 
-        await RunAsync(choice.Copy ? "Blatt kopieren" : "Blatt verschieben", () =>
+        await RunAsync(choice.Copy ? T("Blatt kopieren", "Copy Sheet") : T("Blatt verschieben", "Move Sheet"), () =>
         {
             if (choice.Copy)
             {
@@ -623,7 +624,7 @@ public sealed class CalcEditor : OfficeEditor
             return;
         }
 
-        await RunAsync("Eingabe", () => Session.EnterInput("=" + call));
+        await RunAsync(T("Eingabe", "Typing"), () => Session.EnterInput("=" + call));
         FocusDocument();
     }
 
@@ -656,7 +657,7 @@ public sealed class CalcEditor : OfficeEditor
         }
 
         _painted = null;
-        _ = RunAsync("Format übertragen", () => Session.ApplyStyle(_ => style, "Format übertragen"));
+        _ = RunAsync(T("Format übertragen", "Format Painter"), () => Session.ApplyStyle(_ => style, T("Format übertragen", "Format Painter")));
     }
 
     /// <summary>AutoSumme: on one cell the proposed formula to confirm (Excel's way), on a range the totals below it.</summary>
@@ -677,7 +678,7 @@ public sealed class CalcEditor : OfficeEditor
             return;
         }
 
-        _ = RunAsync("AutoSumme", () => Session.AutoSum(function));
+        _ = RunAsync(T("AutoSumme", "AutoSum"), () => Session.AutoSum(function));
     }
 
     // ===== Charts =====
@@ -690,7 +691,7 @@ public sealed class CalcEditor : OfficeEditor
     /// Einfügen › Diagramm: a chart of the selection (a single cell: its region) right of the data, selected and in view, the
     /// tab Diagrammentwurf open.
     /// </summary>
-    public Task InsertChartAsync(ThixOffice.Charts.ChartTemplate template) => RunAsync("Diagramm einfügen", () =>
+    public Task InsertChartAsync(ThixOffice.Charts.ChartTemplate template) => RunAsync(T("Diagramm einfügen", "Insert Chart"), () =>
     {
         if (!Editing.Commit())
         {
@@ -731,7 +732,7 @@ public sealed class CalcEditor : OfficeEditor
         var rect = ChartLayer.SheetRect(layout, chart.Anchor, 1);
         var pixels = Math.Min(value, 500) * CalcChartCommands.PointsPerCentimetre * ChartLayer.PixelsPerPoint;
         rect = height ? rect with { Height = pixels } : rect with { Width = pixels };
-        _ = RunAsync("Größe", () => Session.SetChartAnchor(chart.Id, ChartLayer.AnchorOf(layout, rect, 1), "Größe ändern"));
+        _ = RunAsync(T("Größe", "Size"), () => Session.SetChartAnchor(chart.Id, ChartLayer.AnchorOf(layout, rect, 1), T("Größe ändern", "Resize")));
     }
 
     /// <summary>Suchen / Ersetzen: the bar at the top right.</summary>

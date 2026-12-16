@@ -19,7 +19,7 @@ public sealed class AddressField : UserControl
 
     public AddressField()
     {
-        Box = new TextBox { Watermark = "Name oder E-Mail-Adresse" };
+        Box = new TextBox { Watermark = T("Name oder E-Mail-Adresse", "Name or email address") };
         _popup = new Popup { PlacementTarget = Box, Placement = PlacementMode.BottomEdgeAlignedLeft, Child = new Border { Child = _list, MinWidth = 280 }, IsLightDismissEnabled = true };
         Box.TextChanged += (_, _) => Refresh();
         Box.AddHandler(KeyDownEvent, OnKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);

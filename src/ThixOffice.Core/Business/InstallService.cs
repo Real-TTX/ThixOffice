@@ -62,20 +62,20 @@ public static class InstallService
         var name = AppInfo.ProductName;
         var isUpdate = IsInstalled;
         var wanted = (choices ?? new InstallChoices()).Over(isUpdate ? InstallerOptions.Current() : InstallerOptions.Defaults);
-        log(isUpdate ? $"Aktualisiere {name} in {ProgramFolder}" : $"Installiere {name} nach {ProgramFolder}");
+        log(isUpdate ? F("Aktualisiere {0} in {1}", "Updating {0} in {1}", name, ProgramFolder) : F("Installiere {0} nach {1}", "Installing {0} to {1}", name, ProgramFolder));
         StopRunningInstances(log);
 
         Directory.CreateDirectory(ProgramFolder);
         if (!IsInstalledExecutable(sourceExecutable))
         {
             CopyWithRetry(sourceExecutable, InstalledExecutable);
-            log("Programmdatei kopiert");
+            log(T("Programmdatei kopiert", "Program file copied"));
         }
 
         WriteDocumentIcon();
 
         CreateShortcut(StartMenuShortcut);
-        log("Startmenü-Eintrag angelegt");
+        log(T("Startmenü-Eintrag angelegt", "Start menu entry created"));
         if (AppInfo.Definition.ShowsNotifications)
         {
             RegisterUrlScheme(UserRegistry.Current, InstalledExecutable);
@@ -92,8 +92,8 @@ public static class InstallService
         }
 
         UninstallEntry.Write(UserRegistry.Current, AppInfo.Definition, InstalledExecutable, ProgramFolder, AppInfo.Version, new FileInfo(InstalledExecutable).Length);
-        log("Eintrag unter „Installierte Apps“ geschrieben");
-        log(isUpdate ? "Update abgeschlossen" : "Installation abgeschlossen");
+        log(T("Eintrag unter „Installierte Apps“ geschrieben", "Entry under “Installed apps” written"));
+        log(isUpdate ? T("Update abgeschlossen", "Update complete") : T("Installation abgeschlossen", "Installation complete"));
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public static class InstallService
     /// </summary>
     public static bool Uninstall(bool deleteUserData, Action<string> log)
     {
-        log($"Entferne {AppInfo.ProductName}");
+        log(F("Entferne {0}", "Removing {0}", AppInfo.ProductName));
         StopRunningInstances(log);
 
         AutostartService.RemoveEntry();
@@ -114,27 +114,27 @@ public static class InstallService
 
         DeleteFile(StartMenuShortcut);
         DeleteFile(DesktopShortcut);
-        log("Verknüpfungen entfernt");
+        log(T("Verknüpfungen entfernt", "Shortcuts removed"));
         FileAssociations.Unregister(UserRegistry.Current, AppInfo.Definition);
-        log("Dateitypen abgemeldet");
+        log(T("Dateitypen abgemeldet", "File types unregistered"));
         UninstallEntry.Remove(UserRegistry.Current, AppInfo.Definition);
-        log("Eintrag unter „Installierte Apps“ entfernt");
+        log(T("Eintrag unter „Installierte Apps“ entfernt", "Entry under “Installed apps” removed"));
 
         if (deleteUserData)
         {
             DeleteFolder(AppPaths.DataDirectory);
-            log("Einstellungen, „Zuletzt verwendet“ und Protokolle gelöscht");
+            log(T("Einstellungen, „Zuletzt verwendet“ und Protokolle gelöscht", "Settings, “Recent” and logs deleted"));
         }
 
         var runsFromProgramFolder = (Environment.ProcessPath ?? "").StartsWith(ProgramFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         if (runsFromProgramFolder)
         {
-            log("Programmordner wird nach dem Schließen gelöscht");
+            log(T("Programmordner wird nach dem Schließen gelöscht", "The program folder is deleted after closing"));
             return true;
         }
 
         DeleteFolder(ProgramFolder);
-        log("Programmordner gelöscht");
+        log(T("Programmordner gelöscht", "Program folder deleted"));
         return false;
     }
 
@@ -181,7 +181,7 @@ public static class InstallService
             return;
         }
 
-        log($"Beende das laufende {AppInfo.ProductName} (ungespeicherte Änderungen bleiben zur Wiederherstellung erhalten)");
+        log(F("Beende das laufende {0} (ungespeicherte Änderungen bleiben zur Wiederherstellung erhalten)", "Closing the running {0} (unsaved changes are kept for recovery)", AppInfo.ProductName));
         if (_testLocations is null && EventWaitHandle.TryOpenExisting(ExitSignalName, out var exitSignal))
         {
             exitSignal.Set();

@@ -21,9 +21,9 @@ public sealed class ZoomDialog : OfficeDialog
     {
         _editor = editor;
         Percent = new NumericUpDown { Value = (decimal)editor.Zoom, Minimum = 10, Maximum = 400, Increment = 10, FormatString = "0", MinWidth = 140, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-        AutomationProperties.SetName(Percent, "Prozent");
+        AutomationProperties.SetName(Percent, T("Prozent", "Percent"));
         var presets = new StackPanel { Spacing = 6 };
-        foreach (var (label, percent) in new (string, double?)[] { ("Anpassen", null), ("400 %", 400), ("200 %", 200), ("100 %", 100), ("66 %", 66), ("50 %", 50), ("33 %", 33) })
+        foreach (var (label, percent) in new (string, double?)[] { (T("Anpassen", "Fit"), null), ("400 %", 400), ("200 %", 200), ("100 %", 100), ("66 %", 66), ("50 %", 50), ("33 %", 33) })
         {
             var button = new RadioButton { Content = label, GroupName = "zoom", IsChecked = percent is null ? editor.FitsWindow : !editor.FitsWindow && percent == editor.Zoom };
             var value = percent;
@@ -39,9 +39,9 @@ public sealed class ZoomDialog : OfficeDialog
         }
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,*") };
-        var custom = Field("Prozent", Percent);
+        var custom = Field(T("Prozent", "Percent"), Percent);
         Grid.SetColumn(custom, 2);
-        body.Children.Add(Field("Vergrößerung", presets));
+        body.Children.Add(Field(T("Vergrößerung", "Zoom to"), presets));
         body.Children.Add(custom);
         SetBody(body);
     }
@@ -82,7 +82,7 @@ internal static class LinkDialog
         var text = "https://";
         while (true)
         {
-            var answer = await TextInputDialog.AskAsync(window, "Link einfügen", "Adresse", text, "Einfügen", error);
+            var answer = await TextInputDialog.AskAsync(window, T("Link einfügen", "Insert Link"), T("Adresse", "Address"), text, T("Einfügen", "Insert"), error);
             if (answer is null)
             {
                 return;
@@ -112,10 +112,10 @@ internal static class SectionDialogs
             return;
         }
 
-        var name = await TextInputDialog.AskAsync(window, "Abschnitt hinzufügen", "Abschnittsname", "Unbenannter Abschnitt", "Hinzufügen");
+        var name = await TextInputDialog.AskAsync(window, T("Abschnitt hinzufügen", "Add Section"), T("Abschnittsname", "Section name"), "Unbenannter Abschnitt", T("Hinzufügen", "Add"));
         if (!string.IsNullOrWhiteSpace(name))
         {
-            await editor.RunAsync("Abschnitt hinzufügen", () => editor.Session.AddSection(name.Trim(), slideId));
+            await editor.RunAsync(T("Abschnitt hinzufügen", "Add Section"), () => editor.Session.AddSection(name.Trim(), slideId));
         }
     }
 
@@ -126,10 +126,10 @@ internal static class SectionDialogs
             return;
         }
 
-        var name = await TextInputDialog.AskAsync(window, "Abschnitt umbenennen", "Abschnittsname", section.Name, "Umbenennen");
+        var name = await TextInputDialog.AskAsync(window, T("Abschnitt umbenennen", "Rename Section"), T("Abschnittsname", "Section name"), section.Name, T("Umbenennen", "Rename"));
         if (!string.IsNullOrWhiteSpace(name))
         {
-            await editor.RunAsync("Abschnitt umbenennen", () => editor.Session.RenameSection(section.Id, name.Trim()));
+            await editor.RunAsync(T("Abschnitt umbenennen", "Rename Section"), () => editor.Session.RenameSection(section.Id, name.Trim()));
         }
     }
 }
@@ -143,22 +143,22 @@ public sealed class HeaderFooterDialog : OfficeDialog
     private readonly ShowEditor _editor;
 
     public HeaderFooterDialog(ShowEditor editor, bool date = false, bool slideNumber = false)
-        : base("Kopf- und Fußzeile", 480)
+        : base(T("Kopf- und Fußzeile", "Header and Footer"), 480)
     {
         _editor = editor;
         var current = editor.Session.CurrentSlide is { } slide ? editor.Session.HeaderFooterOf(slide) : new HeaderFooterSettings();
-        Date = new CheckBox { Content = "Datum und Uhrzeit", IsChecked = current.Date || date };
-        Automatic = new RadioButton { Content = "Automatisch aktualisieren", GroupName = "date", IsChecked = current.DateAutomatic, Margin = new Avalonia.Thickness(26, 0, 0, 0) };
-        Fixed = new RadioButton { Content = "Fest", GroupName = "date", IsChecked = !current.DateAutomatic, Margin = new Avalonia.Thickness(26, 0, 0, 0) };
+        Date = new CheckBox { Content = T("Datum und Uhrzeit", "Date and time"), IsChecked = current.Date || date };
+        Automatic = new RadioButton { Content = T("Automatisch aktualisieren", "Update automatically"), GroupName = "date", IsChecked = current.DateAutomatic, Margin = new Avalonia.Thickness(26, 0, 0, 0) };
+        Fixed = new RadioButton { Content = T("Fest", "Fixed"), GroupName = "date", IsChecked = !current.DateAutomatic, Margin = new Avalonia.Thickness(26, 0, 0, 0) };
         FixedDate = new TextBox { Text = current.FixedDate.Length > 0 ? current.FixedDate : DateTime.Now.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.GetCultureInfo("de-DE")), Margin = new Avalonia.Thickness(52, 0, 0, 0) };
-        SlideNumber = new CheckBox { Content = "Foliennummer", IsChecked = current.SlideNumber || slideNumber };
-        Footer = new CheckBox { Content = "Fußzeile", IsChecked = current.Footer };
+        SlideNumber = new CheckBox { Content = T("Foliennummer", "Slide number"), IsChecked = current.SlideNumber || slideNumber };
+        Footer = new CheckBox { Content = T("Fußzeile", "Footer"), IsChecked = current.Footer };
         FooterText = new TextBox { Text = current.FooterText, Margin = new Avalonia.Thickness(26, 0, 0, 0) };
-        NotOnTitle = new CheckBox { Content = "Auf Titelfolie nicht anzeigen", IsChecked = current.NotOnTitleSlide };
-        ForAll = new CheckBox { Content = "Für alle Folien übernehmen", IsChecked = true };
-        AutomationProperties.SetName(FixedDate, "Festes Datum");
-        AutomationProperties.SetName(FooterText, "Text der Fußzeile");
-        OkButton.Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "check", Text = "Übernehmen" };
+        NotOnTitle = new CheckBox { Content = T("Auf Titelfolie nicht anzeigen", "Don’t show on title slide"), IsChecked = current.NotOnTitleSlide };
+        ForAll = new CheckBox { Content = T("Für alle Folien übernehmen", "Apply to all slides"), IsChecked = true };
+        AutomationProperties.SetName(FixedDate, T("Festes Datum", "Fixed date"));
+        AutomationProperties.SetName(FooterText, T("Text der Fußzeile", "Footer text"));
+        OkButton.Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "check", Text = T("Übernehmen", "Apply") };
         SetBody(new StackPanel
         {
             Spacing = 8,
@@ -198,7 +198,7 @@ public sealed class HeaderFooterDialog : OfficeDialog
             FooterText: FooterText.Text ?? "",
             NotOnTitleSlide: NotOnTitle.IsChecked == true);
         var slides = ForAll.IsChecked == true ? [.. _editor.Session.Presentation.Slides.Select(slide => slide.Id)] : _editor.SelectedSlideIds;
-        _ = _editor.RunAsync("Kopf- und Fußzeile", () => _editor.Session.SetHeaderFooter(settings, slides));
+        _ = _editor.RunAsync(T("Kopf- und Fußzeile", "Header and Footer"), () => _editor.Session.SetHeaderFooter(settings, slides));
         return true;
     }
 }
@@ -213,7 +213,7 @@ public sealed class CropDialog : OfficeDialog
     private readonly int _shapeId;
 
     public CropDialog(ShowEditor editor, PictureShape picture)
-        : base("Zuschneiden", 420)
+        : base(T("Zuschneiden", "Crop"), 420)
     {
         _editor = editor;
         _shapeId = picture.Id;
@@ -225,11 +225,11 @@ public sealed class CropDialog : OfficeDialog
             return field;
         }
 
-        Left = Percent(crop.Left, "Links");
-        Top = Percent(crop.Top, "Oben");
-        Right = Percent(crop.Right, "Rechts");
-        Bottom = Percent(crop.Bottom, "Unten");
-        var reset = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "restore", Text = "Zurücksetzen" }, Margin = new Avalonia.Thickness(0, 8, 0, 0) };
+        Left = Percent(crop.Left, T("Links", "Left"));
+        Top = Percent(crop.Top, T("Oben", "Top"));
+        Right = Percent(crop.Right, T("Rechts", "Right"));
+        Bottom = Percent(crop.Bottom, T("Unten", "Bottom"));
+        var reset = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "restore", Text = T("Zurücksetzen", "Reset") }, Margin = new Avalonia.Thickness(0, 8, 0, 0) };
         reset.Click += (_, _) =>
         {
             foreach (var field in new[] { Left, Top, Right, Bottom })
@@ -245,10 +245,10 @@ public sealed class CropDialog : OfficeDialog
             grid.Children.Add(control);
         }
 
-        Place(Field("Links (%)", Left), 0, 0);
-        Place(Field("Rechts (%)", Right), 0, 2);
-        Place(Field("Oben (%)", Top), 1, 0);
-        Place(Field("Unten (%)", Bottom), 1, 2);
+        Place(Field(T("Links (%)", "Left (%)"), Left), 0, 0);
+        Place(Field(T("Rechts (%)", "Right (%)"), Right), 0, 2);
+        Place(Field(T("Oben (%)", "Top (%)"), Top), 1, 0);
+        Place(Field(T("Unten (%)", "Bottom (%)"), Bottom), 1, 2);
         SetBody(new StackPanel { Children = { grid, reset } });
     }
 
@@ -266,7 +266,7 @@ public sealed class CropDialog : OfficeDialog
     {
         static int Thousandths(NumericUpDown field) => (int)Math.Round((double)(field.Value ?? 0) * 1000);
         var crop = new RelativeRect(Thousandths(Left), Thousandths(Top), Thousandths(Right), Thousandths(Bottom));
-        _ = _editor.RunAsync("Zuschneiden", () => _editor.Session.CropPicture(_shapeId, crop));
+        _ = _editor.RunAsync(T("Zuschneiden", "Crop"), () => _editor.Session.CropPicture(_shapeId, crop));
         return true;
     }
 }

@@ -272,10 +272,10 @@ internal static class ParagraphLayouter
 
     private static string CaptionOf(PreservedKind kind) => kind switch
     {
-        PreservedKind.Table => "Verschachtelte Tabelle – wird angezeigt, ist in dieser Version noch nicht bearbeitbar",
-        PreservedKind.ContentControl => "Inhaltssteuerelement – nicht bearbeitbar",
-        PreservedKind.Math => "Formel – nicht bearbeitbar",
-        _ => "Nicht unterstützter Inhalt – wird beim Speichern erhalten",
+        PreservedKind.Table => T("Verschachtelte Tabelle – wird angezeigt, ist in dieser Version noch nicht bearbeitbar", "Nested table – shown, not yet editable in this version"),
+        PreservedKind.ContentControl => T("Inhaltssteuerelement – nicht bearbeitbar", "Content control – not editable"),
+        PreservedKind.Math => T("Formel – nicht bearbeitbar", "Equation – not editable"),
+        _ => T("Nicht unterstützter Inhalt – wird beim Speichern erhalten", "Unsupported content – kept when saving"),
     };
 
     private static (LabelItem Label, double TextStart) PlaceLabel(Paragraph paragraph, ListLabel label, EffectiveParagraphFormat format, string styleId, LayoutContext context)

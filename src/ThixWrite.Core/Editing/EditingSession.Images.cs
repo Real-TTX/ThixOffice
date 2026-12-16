@@ -38,7 +38,7 @@ public sealed partial class EditingSession
     public void InsertImage(ImageData image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        Run("Bild einfügen", EditKind.Other, null, () =>
+        Run(T("Bild einfügen", "Insert Picture"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             var (properties, link) = TypingFormat();
@@ -52,11 +52,11 @@ public sealed partial class EditingSession
 
     /// <summary>The size of the selected picture in points (Bildformat › Größe, the handles); nothing without a selected picture.</summary>
     public void SetImageSize(double width, double height) =>
-        ChangeImage("Bildgröße", image => image.WithSize(Math.Clamp(width, 1, 22 * 72), Math.Clamp(height, 1, 22 * 72)));
+        ChangeImage(T("Bildgröße", "Picture Size"), image => image.WithSize(Math.Clamp(width, 1, 22 * 72), Math.Clamp(height, 1, 22 * 72)));
 
     /// <summary>"Größe zurücksetzen": the picture's own size (fitted to the text width).</summary>
     public void ResetImageSize() =>
-        ChangeImage("Größe zurücksetzen", image =>
+        ChangeImage(T("Größe zurücksetzen", "Reset Size"), image =>
         {
             var (width, height) = Fit(image.Image.NaturalSize, AvailableWidth(_selection.Start.Block));
             return image.WithSize(width, height);
@@ -64,13 +64,13 @@ public sealed partial class EditingSession
 
     /// <summary>The alternative text of the selected picture (null or empty removes it).</summary>
     public void SetImageDescription(string? description) =>
-        ChangeImage("Alternativtext", image => image with { Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim() });
+        ChangeImage(T("Alternativtext", "Alt Text"), image => image with { Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim() });
 
     /// <summary>"Bild ändern": another picture in the place of the selected one, as wide as it was (the height follows the new picture).</summary>
     public void ReplaceImage(ImageData replacement)
     {
         ArgumentNullException.ThrowIfNull(replacement);
-        ChangeImage("Bild ändern", image =>
+        ChangeImage(T("Bild ändern", "Change Picture"), image =>
         {
             var (naturalWidth, naturalHeight) = replacement.NaturalSize;
             var height = naturalWidth > 0 ? image.Width * naturalHeight / naturalWidth : image.Height;
@@ -95,7 +95,7 @@ public sealed partial class EditingSession
     /// so that it does not jump; one already floating keeps its place.
     /// </summary>
     public void SetImageWrap(PictureWrap wrap, (double X, double Y)? at = null) =>
-        ChangeImage("Textumbruch", image =>
+        ChangeImage(T("Textumbruch", "Wrap Text"), image =>
         {
             if (wrap == PictureWrap.InLine)
             {
@@ -116,7 +116,7 @@ public sealed partial class EditingSession
 
     /// <summary>Puts the selected floating picture at new offsets from its frames (dragged with the mouse); an alignment becomes an offset.</summary>
     public void MoveImage(double offsetX, double offsetY) =>
-        ChangeImage("Bild verschieben", image => image.Anchor is { } anchor
+        ChangeImage(T("Bild verschieben", "Move Picture"), image => image.Anchor is { } anchor
             ? image with { Anchor = anchor with { OffsetX = Math.Round(offsetX, 2), OffsetY = Math.Round(offsetY, 2), AlignX = null, AlignY = null } }
             : image);
 

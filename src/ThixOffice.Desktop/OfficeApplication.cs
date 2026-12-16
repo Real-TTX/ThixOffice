@@ -303,10 +303,12 @@ public abstract class OfficeApplication : Application
     /// </summary>
     public virtual async Task<bool> SignOutAsync(Window owner)
     {
-        if (!await QuestionDialog.ConfirmAsync(owner, "Von der MatCloud abmelden?",
-                "Dieser Computer wird aus Ihrem Konto der MatCloud entfernt. Dokumente in MatDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
+        if (!await QuestionDialog.ConfirmAsync(owner, T("Von der MatCloud abmelden?", "Sign out of MatCloud?"),
+                T("Dieser Computer wird aus Ihrem Konto der MatCloud entfernt. Dokumente in MatDrive öffnen und speichern Sie erst nach einer neuen Anmeldung wieder; " +
                 "die Arbeitskopien auf diesem Computer bleiben erhalten.",
-                "Abmelden", isDestructive: true))
+                "This computer will be removed from your MatCloud account. You can open and save documents in MatDrive again after you sign in again; " +
+                "the working copies on this computer are kept."),
+                T("Abmelden", "Sign out"), isDestructive: true))
         {
             return false;
         }
@@ -460,11 +462,11 @@ public abstract class OfficeApplication : Application
         var owner = into ?? _windows.LastOrDefault();
         if (owner is not null)
         {
-            await QuestionDialog.ShowMessageAsync(owner, "Öffnen nicht möglich", exception.Message);
+            await QuestionDialog.ShowMessageAsync(owner, T("Öffnen nicht möglich", "Could not open"), exception.Message);
         }
         else
         {
-            MatNotification.Show("Öffnen nicht möglich", exception.Message, isWarning: true);
+            MatNotification.Show(T("Öffnen nicht möglich", "Could not open"), exception.Message, isWarning: true);
         }
     }
 
@@ -644,7 +646,7 @@ public abstract class OfficeApplication : Application
             await ReopenAsync(reopen);
             if (_windows.LastOrDefault() is { } owner)
             {
-                await QuestionDialog.ShowMessageAsync(owner, "Update nicht möglich", exception.Message);
+                await QuestionDialog.ShowMessageAsync(owner, T("Update nicht möglich", "Could not update"), exception.Message);
             }
 
             return false;
@@ -1191,7 +1193,7 @@ public abstract class OfficeApplication : Application
     {
         Log.Error("Unhandled error", e.Exception);
         e.Handled = true;
-        var text = e.Exception is BusinessException ? e.Exception.Message : $"{e.Exception.Message} – Details im Protokoll ({AppPaths.LogDirectory}).";
-        MatNotification.Show(e.Exception is BusinessException ? Definition.Name : "Unerwarteter Fehler", text, isWarning: true);
+        var text = e.Exception is BusinessException ? e.Exception.Message : F("{0} – Details im Protokoll ({1}).", "{0} – details in the log ({1}).", e.Exception.Message, AppPaths.LogDirectory);
+        MatNotification.Show(e.Exception is BusinessException ? Definition.Name : T("Unerwarteter Fehler", "Unexpected error"), text, isWarning: true);
     }
 }

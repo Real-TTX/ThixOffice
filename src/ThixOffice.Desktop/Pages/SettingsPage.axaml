@@ -9,79 +9,79 @@
     has none, the file types outside Windows, the update switches in a local build.
   -->
   <DockPanel Margin="32,26,32,16">
-    <TextBlock DockPanel.Dock="Top" Text="Einstellungen" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,6" />
+    <TextBlock DockPanel.Dock="Top" Text="{mat:T Einstellungen, Settings}" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,6" />
     <controls:InfoBar DockPanel.Dock="Top" x:Name="PolicyNote" Margin="0,8,0,0" />
     <controls:InfoBar DockPanel.Dock="Top" x:Name="Message" Margin="0,8,0,0" />
 
     <TabControl x:Name="Tabs">
       <!-- ===== Allgemein ===== -->
-      <TabItem x:Name="GeneralTabItem" Header="Allgemein">
+      <TabItem x:Name="GeneralTabItem" Header="{mat:T Allgemein, General}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,16,0">
-            <mat:MatSettingRow Title="Erscheinungsbild" Description="Hell, dunkel oder wie das System.">
-              <ComboBox x:Name="ThemeChoice" MinWidth="190" AutomationProperties.Name="Erscheinungsbild">
-                <ComboBoxItem Content="Wie das System" />
-                <ComboBoxItem Content="Hell" />
-                <ComboBoxItem Content="Dunkel" />
+            <mat:MatSettingRow Title="{mat:T Erscheinungsbild, Appearance}" Description="{mat:T 'Hell, dunkel oder wie das System.', 'Light, dark or like the system.'}">
+              <ComboBox x:Name="ThemeChoice" MinWidth="190" AutomationProperties.Name="{mat:T Erscheinungsbild, Appearance}">
+                <ComboBoxItem Content="{mat:T Wie das System, Like the system}" />
+                <ComboBoxItem Content="{mat:T Hell, Light}" />
+                <ComboBoxItem Content="{mat:T Dunkel, Dark}" />
               </ComboBox>
             </mat:MatSettingRow>
             <mat:MatLanguageRow x:Name="LanguageRow" />
-            <mat:MatSettingRow Title="Benutzername" Description="So erscheinen Sie als Autor von Kommentaren. Leer: Ihr Name aus dem System.">
-              <TextBox x:Name="UserNameBox" MinWidth="220" MaxLength="80" AutomationProperties.Name="Benutzername" />
+            <mat:MatSettingRow Title="{mat:T Benutzername, User name}" Description="{mat:T 'So erscheinen Sie als Autor von Kommentaren. Leer: Ihr Name aus dem System.', 'How you appear as the author of comments. Empty: your name from the system.'}">
+              <TextBox x:Name="UserNameBox" MinWidth="220" MaxLength="80" AutomationProperties.Name="{mat:T Benutzername, User name}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow Title="Initialen" Description="Kurz für Kommentare. Leer: aus dem Namen.">
-              <TextBox x:Name="UserInitialsBox" MinWidth="80" MaxLength="9" AutomationProperties.Name="Initialen" />
+            <mat:MatSettingRow Title="{mat:T Initialen, Initials}" Description="{mat:T 'Kurz für Kommentare. Leer: aus dem Namen.', 'Short for comments. Empty: from the name.'}">
+              <TextBox x:Name="UserInitialsBox" MinWidth="80" MaxLength="9" AutomationProperties.Name="{mat:T Initialen, Initials}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow x:Name="SpellingRow" Title="Rechtschreibung während der Eingabe prüfen" Description="Unbekannte Wörter bekommen eine rote Wellenlinie. Mit der Rechtschreibprüfung des Systems; Texte verlassen den Computer nicht." IsVisible="False">
-              <ToggleSwitch x:Name="SpellingSwitch" OnContent="" OffContent="" AutomationProperties.Name="Rechtschreibung während der Eingabe prüfen" />
+            <mat:MatSettingRow x:Name="SpellingRow" Title="{mat:T Rechtschreibung während der Eingabe prüfen, Check spelling as you type}" Description="{mat:T 'Unbekannte Wörter bekommen eine rote Wellenlinie. Mit der Rechtschreibprüfung des Systems; Texte verlassen den Computer nicht.', 'Unknown words get a red wavy line. Uses the spelling checker of the system; texts don’t leave the computer.'}" IsVisible="False">
+              <ToggleSwitch x:Name="SpellingSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Rechtschreibung während der Eingabe prüfen, Check spelling as you type}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow Title="Menüband reduziert anzeigen" Description="Nur die Registerkarten; ein Klick auf eine Karte klappt sie auf (Strg+F1).">
-              <ToggleSwitch x:Name="RibbonSwitch" OnContent="" OffContent="" AutomationProperties.Name="Menüband reduziert anzeigen" />
+            <mat:MatSettingRow Title="{mat:T Menüband reduziert anzeigen, Show the ribbon collapsed}" Description="{mat:T 'Nur die Registerkarten; ein Klick auf eine Karte klappt sie auf (Strg+F1).', 'Only the tabs; a click on a tab opens it (Ctrl+F1).'}">
+              <ToggleSwitch x:Name="RibbonSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Menüband reduziert anzeigen, Show the ribbon collapsed}" />
             </mat:MatSettingRow>
             <!-- the description says what a start at sign-in shows, with or without the tray (SettingsPage.AutostartDescription) -->
-            <mat:MatSettingRow x:Name="AutostartRow" Title="Mit der Anmeldung starten">
-              <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Mit der Anmeldung starten" />
+            <mat:MatSettingRow x:Name="AutostartRow" Title="{mat:T Mit der Anmeldung starten, Start at sign-in}">
+              <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Mit der Anmeldung starten, Start at sign-in}" />
             </mat:MatSettingRow>
             <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
-            <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren" BorderThickness="0">
-              <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
+            <mat:MatSettingRow x:Name="TrayRow" Title="{mat:T Anwendung ins Tray minimieren, Minimize to tray}" BorderThickness="0">
+              <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Anwendung ins Tray minimieren, Minimize to tray}" />
             </mat:MatSettingRow>
           </StackPanel>
         </ScrollViewer>
       </TabItem>
 
       <!-- ===== Speichern ===== -->
-      <TabItem x:Name="SaveTabItem" Header="Speichern">
+      <TabItem x:Name="SaveTabItem" Header="{mat:T Speichern, Save}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,16,0">
-            <mat:MatFormField Label="Standardspeicherort" controls:FormErrors.Field="DefaultSaveFolder"
-                              Hint="Hier beginnt „Speichern unter“ für neue Dokumente." Margin="0,4,0,8">
+            <mat:MatFormField Label="{mat:T Standardspeicherort, Default save location}" controls:FormErrors.Field="DefaultSaveFolder"
+                              Hint="{mat:T 'Hier beginnt „Speichern unter“ für neue Dokumente.', 'This is where “Save As” starts for new documents.'}" Margin="0,4,0,8">
               <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBox x:Name="SaveFolderBox" IsReadOnly="True" AutomationProperties.Name="Standardspeicherort" />
+                <TextBox x:Name="SaveFolderBox" IsReadOnly="True" AutomationProperties.Name="{mat:T Standardspeicherort, Default save location}" />
                 <Button Grid.Column="1" x:Name="ChooseFolderButton" Margin="8,0,0,0" Click="OnChooseFolderClick">
-                  <controls:IconLabel Icon="folder-open" Text="Ändern …" />
+                  <controls:IconLabel Icon="folder-open" Text="{mat:T Ändern …, Change …}" />
                 </Button>
                 <Button Grid.Column="2" x:Name="ResetFolderButton" Margin="8,0,0,0" Click="OnResetFolderClick">
-                  <controls:IconLabel Icon="restore" Text="Zurücksetzen" />
+                  <controls:IconLabel Icon="restore" Text="{mat:T Zurücksetzen, Reset}" />
                 </Button>
               </Grid>
             </mat:MatFormField>
-            <mat:MatSettingRow Title="Sicherungskopie anlegen" Description="Beim Speichern bleibt die vorige Fassung als „Name.bak“ neben dem Dokument.">
-              <ToggleSwitch x:Name="BackupSwitch" OnContent="" OffContent="" AutomationProperties.Name="Sicherungskopie anlegen" />
+            <mat:MatSettingRow Title="{mat:T Sicherungskopie anlegen, Keep a backup copy}" Description="{mat:T 'Beim Speichern bleibt die vorige Fassung als „Name.bak“ neben dem Dokument.', 'When saving, the previous version stays next to the document as “Name.bak”.'}">
+              <ToggleSwitch x:Name="BackupSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Sicherungskopie anlegen, Keep a backup copy}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow Title="Wiederherstellungsdaten speichern" Description="Ungespeicherte Änderungen werden regelmäßig gesichert und nach einem Absturz beim nächsten Start angeboten.">
-              <ComboBox x:Name="RecoverChoice" MinWidth="190" AutomationProperties.Name="Wiederherstellungsdaten speichern" />
+            <mat:MatSettingRow Title="{mat:T Wiederherstellungsdaten speichern, Save AutoRecover information}" Description="{mat:T Ungespeicherte Änderungen werden regelmäßig gesichert und nach einem Absturz beim nächsten Start angeboten., Unsaved changes are saved regularly and offered at the next start after a crash.}">
+              <ComboBox x:Name="RecoverChoice" MinWidth="190" AutomationProperties.Name="{mat:T Wiederherstellungsdaten speichern, Save AutoRecover information}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow Title="Länge von „Zuletzt verwendet“" Description="Angeheftete Dokumente zählen nicht mit und bleiben immer.">
-              <ComboBox x:Name="RecentChoice" MinWidth="190" AutomationProperties.Name="Länge von Zuletzt verwendet" />
+            <mat:MatSettingRow Title="{mat:T 'Länge von „Zuletzt verwendet“', 'Length of “Recent”'}" Description="{mat:T Angeheftete Dokumente zählen nicht mit und bleiben immer., 'Pinned documents don’t count and always stay.'}">
+              <ComboBox x:Name="RecentChoice" MinWidth="190" AutomationProperties.Name="{mat:T Länge von Zuletzt verwendet, Length of Recent}" />
             </mat:MatSettingRow>
-            <mat:MatSettingRow x:Name="FileTypesRow" Title="Dateitypen" BorderThickness="0">
+            <mat:MatSettingRow x:Name="FileTypesRow" Title="{mat:T Dateitypen, File types}" BorderThickness="0">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Name="RepairTypesButton" Click="OnRepairTypesClick">
-                  <controls:IconLabel Icon="refresh" Text="Erneut eintragen" />
+                  <controls:IconLabel Icon="refresh" Text="{mat:T Erneut eintragen, Register again}" />
                 </Button>
                 <Button x:Name="DefaultAppsButton" Click="OnDefaultAppsClick">
-                  <controls:IconLabel Icon="external" Text="Standard-Apps …" />
+                  <controls:IconLabel Icon="external" Text="{mat:T Standard-Apps …, Default apps …}" />
                 </Button>
               </StackPanel>
             </mat:MatSettingRow>
@@ -104,7 +104,7 @@
               <TextBlock x:Name="CloudSignedOutText" TextWrapping="Wrap" Theme="{StaticResource MatText.Muted}" />
               <controls:ActionBar>
                 <Button x:Name="LeaveAccountButton" Theme="{StaticResource MatButton.Danger}" Click="OnDisconnectClick">
-                  <controls:IconLabel Icon="logout" Text="Abmelden" />
+                  <controls:IconLabel Icon="logout" Text="{mat:T Abmelden, Sign out}" />
                 </Button>
               </controls:ActionBar>
             </StackPanel>
@@ -115,9 +115,9 @@
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                   <TextBlock Text="MatCloud" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
                   <SelectableTextBlock Grid.Column="1" x:Name="CloudServerText" Margin="0,4" />
-                  <TextBlock Grid.Row="1" Text="Konto" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
+                  <TextBlock Grid.Row="1" Text="{mat:T Konto, Account}" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
                   <TextBlock Grid.Row="1" Grid.Column="1" x:Name="CloudAccountText" Margin="0,4" />
-                  <TextBlock Grid.Row="2" Text="Dieses Gerät" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
+                  <TextBlock Grid.Row="2" Text="{mat:T Dieses Gerät, This device}" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
                   <TextBlock Grid.Row="2" Grid.Column="1" x:Name="CloudDeviceText" Margin="0,4" />
                   <TextBlock Grid.Row="3" Text="Status" Theme="{StaticResource MatText.Muted}" Margin="0,4,24,4" />
                   <TextBlock Grid.Row="3" Grid.Column="1" x:Name="CloudStateText" Margin="0,4" TextWrapping="Wrap" />
@@ -127,10 +127,10 @@
               </Border>
               <controls:ActionBar>
                 <Button Theme="{StaticResource MatButton.Primary}" Click="OnOpenCloudClick">
-                  <controls:IconLabel Icon="external" Text="MatDrive im Browser öffnen" />
+                  <controls:IconLabel Icon="external" Text="{mat:T MatDrive im Browser öffnen, Open MatDrive in the browser}" />
                 </Button>
                 <Button x:Name="DisconnectButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnDisconnectClick">
-                  <controls:IconLabel Icon="logout" Text="Abmelden" />
+                  <controls:IconLabel Icon="logout" Text="{mat:T Abmelden, Sign out}" />
                 </Button>
               </controls:ActionBar>
             </StackPanel>
@@ -143,32 +143,32 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,16,0">
             <StackPanel x:Name="UpdateSwitches">
-              <mat:MatSettingRow Title="Automatisch nach Updates suchen" Description="Kurz nach dem Start und alle 6 Stunden, nur im eigenen Kanal.">
-                <ToggleSwitch x:Name="CheckUpdatesSwitch" OnContent="" OffContent="" AutomationProperties.Name="Nach Updates suchen" />
+              <mat:MatSettingRow Title="{mat:T Automatisch nach Updates suchen, Check for updates automatically}" Description="{mat:T 'Kurz nach dem Start und alle 6 Stunden, nur im eigenen Kanal.', 'Shortly after the start and every 6 hours, only in its own channel.'}">
+                <ToggleSwitch x:Name="CheckUpdatesSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Nach Updates suchen, Check for updates}" />
               </mat:MatSettingRow>
-              <mat:MatSettingRow x:Name="AutoInstallRow" Title="Updates automatisch installieren" Description="Neue Versionen werden geladen und installiert, wenn Sie das Programm schließen – nie mitten in der Arbeit.">
-                <ToggleSwitch x:Name="AutoInstallSwitch" OnContent="" OffContent="" AutomationProperties.Name="Updates automatisch installieren" />
+              <mat:MatSettingRow x:Name="AutoInstallRow" Title="{mat:T Updates automatisch installieren, Install updates automatically}" Description="{mat:T 'Neue Versionen werden geladen und installiert, wenn Sie das Programm schließen – nie mitten in der Arbeit.', New versions are downloaded and installed when you close the program – never in the middle of your work.}">
+                <ToggleSwitch x:Name="AutoInstallSwitch" OnContent="" OffContent="" AutomationProperties.Name="{mat:T Updates automatisch installieren, Install updates automatically}" />
               </mat:MatSettingRow>
             </StackPanel>
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,14,0,10">
-              <TextBlock Text="Installiert" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Text="{mat:T Installiert, Installed}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Column="1" x:Name="InstalledText" Margin="0,3" />
-              <TextBlock Grid.Row="1" Text="Kanal" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Grid.Row="1" Text="{mat:T Kanal, Channel}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ChannelText" Margin="0,3" />
-              <TextBlock Grid.Row="2" Text="Zuletzt geprüft" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Grid.Row="2" Text="{mat:T Zuletzt geprüft, Last checked}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LastCheckText" Margin="0,3" />
             </Grid>
             <controls:InfoBar x:Name="UpdateMessage" />
             <ProgressBar x:Name="UpdateProgress" Minimum="0" Maximum="1" Height="6" IsVisible="False" Margin="0,0,0,12" />
             <controls:ActionBar>
               <Button x:Name="InstallUpdateButton" Theme="{StaticResource MatButton.Primary}" Click="OnInstallUpdateClick" IsVisible="False">
-                <controls:IconLabel Icon="download" Text="Jetzt installieren" />
+                <controls:IconLabel Icon="download" Text="{mat:T Jetzt installieren, Install now}" />
               </Button>
               <Button x:Name="CheckUpdateButton" Click="OnCheckUpdateClick">
-                <controls:IconLabel Icon="refresh" Text="Jetzt suchen" />
+                <controls:IconLabel Icon="refresh" Text="{mat:T Jetzt suchen, Check now}" />
               </Button>
               <Button Click="OnReleasePageClick">
-                <controls:IconLabel Icon="external" Text="Versionen auf GitHub" />
+                <controls:IconLabel Icon="external" Text="{mat:T Versionen auf GitHub, Versions on GitHub}" />
               </Button>
             </controls:ActionBar>
           </StackPanel>
@@ -176,20 +176,20 @@
       </TabItem>
 
       <!-- ===== Erweitert ===== -->
-      <TabItem x:Name="AdvancedTabItem" Header="Erweitert">
+      <TabItem x:Name="AdvancedTabItem" Header="{mat:T Erweitert, Advanced}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,16,0">
-            <mat:MatSettingRow Title="Datenordner" x:Name="DataFolderRow">
+            <mat:MatSettingRow Title="{mat:T Datenordner, Data folder}" x:Name="DataFolderRow">
               <Button Click="OnOpenDataFolderClick">
-                <controls:IconLabel Icon="folder" Text="Öffnen" />
+                <controls:IconLabel Icon="folder" Text="{mat:T Öffnen, Open}" />
               </Button>
             </mat:MatSettingRow>
-            <mat:MatSettingRow Title="Protokolle" Description="Fehler, Abstürze und Hänger. Dokumentinhalte und Dateinamen stehen nie darin.">
+            <mat:MatSettingRow Title="{mat:T Protokolle, Logs}" Description="{mat:T 'Fehler, Abstürze und Hänger. Dokumentinhalte und Dateinamen stehen nie darin.', 'Errors, crashes and hangs. Document contents and file names are never in them.'}">
               <Button Click="OnOpenLogFolderClick">
-                <controls:IconLabel Icon="folder" Text="Öffnen" />
+                <controls:IconLabel Icon="folder" Text="{mat:T Öffnen, Open}" />
               </Button>
             </mat:MatSettingRow>
-            <mat:MatSettingRow x:Name="PoliciesRow" Title="Richtlinien (Administratoren)" BorderThickness="0" />
+            <mat:MatSettingRow x:Name="PoliciesRow" Title="{mat:T 'Richtlinien (Administratoren)', 'Policies (administrators)'}" BorderThickness="0" />
           </StackPanel>
         </ScrollViewer>
       </TabItem>

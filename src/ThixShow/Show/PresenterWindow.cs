@@ -36,7 +36,7 @@ internal sealed class PresenterWindow : Window
     {
         _controller = controller;
         Now = now ?? (() => DateTime.Now);
-        Title = "Referentenansicht";
+        Title = T("Referentenansicht", "Presenter View");
         Width = 1280;
         Height = 760;
         MinWidth = 820;
@@ -46,13 +46,13 @@ internal sealed class PresenterWindow : Window
         // ----- header: elapsed time · position · clock, the progress line under it
         TimerText = new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         TimerText.Use(TextBlock.ForegroundProperty, "Mat.Text");
-        _pause = ShowButtons.Icon("pause", "Zeitgeber anhalten", TogglePause);
-        var reset = ShowButtons.Icon("refresh", "Zeitgeber zurücksetzen", controller.ResetTimer);
+        _pause = ShowButtons.Icon("pause", T("Zeitgeber anhalten", "Pause the timer"), TogglePause);
+        var reset = ShowButtons.Icon("refresh", T("Zeitgeber zurücksetzen", "Restart the timer"), controller.ResetTimer);
         var timer = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { Caption("Verstrichen", TimerText), _pause, reset },
+            Children = { Caption(T("Verstrichen", "Elapsed"), TimerText), _pause, reset },
         };
 
         PositionText = new TextBlock { FontSize = 15, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
@@ -73,7 +73,7 @@ internal sealed class PresenterWindow : Window
 
         ClockText = new TextBlock { FontSize = 22, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         ClockText.Use(TextBlock.ForegroundProperty, "Mat.Text");
-        var clock = Caption("Uhrzeit", ClockText);
+        var clock = Caption(T("Uhrzeit", "Time"), ClockText);
         clock.HorizontalAlignment = HorizontalAlignment.Right;
 
         var headerGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,*") };
@@ -108,9 +108,9 @@ internal sealed class PresenterWindow : Window
         NotesText = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = ShowSettings.NotesSize, LineHeight = double.NaN };
         _notesSizeText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
         _notesSizeText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
-        var smaller = ShowButtons.Icon("font-shrink", "Notizen verkleinern", () => SetNotesSize(NotesText.FontSize - 2));
-        var bigger = ShowButtons.Icon("font-grow", "Notizen vergrößern", () => SetNotesSize(NotesText.FontSize + 2));
-        var notesTitle = new TextBlock { Text = "Notizen", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        var smaller = ShowButtons.Icon("font-shrink", T("Notizen verkleinern", "Make the notes smaller"), () => SetNotesSize(NotesText.FontSize - 2));
+        var bigger = ShowButtons.Icon("font-grow", T("Notizen vergrößern", "Make the notes larger"), () => SetNotesSize(NotesText.FontSize + 2));
+        var notesTitle = new TextBlock { Text = T("Notizen", "Notes"), FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         notesTitle.Use(TextBlock.ForegroundProperty, "Mat.Text");
         var notesTools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Children = { _notesSizeText, smaller, bigger } };
         DockPanel.SetDock(notesTools, Dock.Right);
@@ -143,14 +143,14 @@ internal sealed class PresenterWindow : Window
         var middle = new Panel { Children = { content, Navigator } };
 
         // ----- the toolbar
-        var previous = ShowButtons.Labeled("chevron-left", "Zurück", controller.Previous, "Zurück (←)");
-        var next = ShowButtons.Labeled("chevron-right", "Weiter", controller.Next, "Weiter (→, Leertaste)");
-        AllSlides = ShowButtons.Labeled("grid", "Alle Folien", ShowNavigator, "Alle Folien – zu einer Folie springen");
-        _black = ShowButtons.Labeled("moon", "Bildschirm schwarz", () => controller.ToggleBlank(BlankScreen.Black), "Bildschirm schwarz (B)");
-        _white = ShowButtons.Labeled("sun", "Bildschirm weiß", () => controller.ToggleBlank(BlankScreen.White), "Bildschirm weiß (W)");
-        SwapButton = ShowButtons.Labeled("monitor", "Anzeige tauschen", () => _swapDisplays?.Invoke(), "Anzeige tauschen – Präsentation und Referentenansicht wechseln den Bildschirm");
+        var previous = ShowButtons.Labeled("chevron-left", T("Zurück", "Previous"), controller.Previous, T("Zurück (←)", "Previous (←)"));
+        var next = ShowButtons.Labeled("chevron-right", T("Weiter", "Next"), controller.Next, T("Weiter (→, Leertaste)", "Next (→, Spacebar)"));
+        AllSlides = ShowButtons.Labeled("grid", T("Alle Folien", "See All Slides"), ShowNavigator, T("Alle Folien – zu einer Folie springen", "See All Slides – jump to a slide"));
+        _black = ShowButtons.Labeled("moon", T("Bildschirm schwarz", "Black Screen"), () => controller.ToggleBlank(BlankScreen.Black), T("Bildschirm schwarz (B)", "Black Screen (B)"));
+        _white = ShowButtons.Labeled("sun", T("Bildschirm weiß", "White Screen"), () => controller.ToggleBlank(BlankScreen.White), T("Bildschirm weiß (W)", "White Screen (W)"));
+        SwapButton = ShowButtons.Labeled("monitor", T("Anzeige tauschen", "Swap Displays"), () => _swapDisplays?.Invoke(), T("Anzeige tauschen – Präsentation und Referentenansicht wechseln den Bildschirm", "Swap Displays – the presentation and Presenter View change monitors"));
         SwapButton.IsVisible = false;
-        var end = ShowButtons.Labeled("x", "Präsentation beenden", controller.End, "Präsentation beenden (Esc)").Themed("MatButton.Danger");
+        var end = ShowButtons.Labeled("x", T("Präsentation beenden", "End Show"), controller.End, T("Präsentation beenden (Esc)", "End Show (Esc)")).Themed("MatButton.Danger");
         DockPanel.SetDock(end, Dock.Right);
         var tools = new StackPanel
         {
@@ -272,39 +272,39 @@ internal sealed class PresenterWindow : Window
     {
         var show = _controller.Show;
         var view = show.Presenter(_controller.Now, Now());
-        PositionText.Text = $"Folie {view.Position.ToString(CultureInfo.CurrentCulture)} von {view.Count.ToString(CultureInfo.CurrentCulture)}";
+        PositionText.Text = F("Folie {0} von {1}", "Slide {0} of {1}", view.Position, view.Count);
         _progress.Value = view.Count == 0 ? 0 : (double)view.Position / view.Count;
         CurrentTitle.Text = SlideTitles.TitleOf(_controller.Presentation, show.CurrentSlide);
-        NotesText.Text = view.Notes.Length == 0 ? "Keine Notizen zu dieser Folie" : view.Notes;
+        NotesText.Text = view.Notes.Length == 0 ? T("Keine Notizen zu dieser Folie", "No notes for this slide") : view.Notes;
         NotesText.Use(TextBlock.ForegroundProperty, view.Notes.Length == 0 ? "Mat.TextMuted" : "Mat.Text");
         if (view.NextIsBuildStep)
         {
-            NextLabel.Text = "Nächster Schritt";
+            NextLabel.Text = T("Nächster Schritt", "Next Step");
             Next.Page = show.Thumbnail(show.SlideIndex, 360);
             Next.IsVisible = true;
             NextHint.Text = view.RemainingClicks == 1
-                ? "Diese Folie baut noch einen Schritt auf."
-                : $"Diese Folie baut noch {view.RemainingClicks.ToString(CultureInfo.CurrentCulture)} Schritte auf.";
+                ? T("Diese Folie baut noch einen Schritt auf.", "This slide has one more build step.")
+                : F("Diese Folie baut noch {0} Schritte auf.", "This slide has {0} more build steps.", view.RemainingClicks);
             NextHint.IsVisible = true;
         }
         else if (view.NextSlideIndex is { } nextIndex)
         {
-            NextLabel.Text = "Nächste Folie";
+            NextLabel.Text = T("Nächste Folie", "Next Slide");
             Next.Page = show.Thumbnail(nextIndex, 360);
             Next.IsVisible = true;
             NextHint.IsVisible = false;
         }
         else
         {
-            NextLabel.Text = "Ende der Präsentation";
+            NextLabel.Text = T("Ende der Präsentation", "End of Presentation");
             Next.Page = null;
             Next.IsVisible = false;
-            NextHint.Text = "Mit „Weiter“ endet die Bildschirmpräsentation.";
+            NextHint.Text = T("Mit „Weiter“ endet die Bildschirmpräsentation.", "“Next” ends the slide show.");
             NextHint.IsVisible = true;
         }
 
         _blankBadge.IsVisible = _controller.Blank != BlankScreen.None;
-        _blankText.Text = _controller.Blank == BlankScreen.White ? "Bildschirm weiß" : "Bildschirm schwarz";
+        _blankText.Text = _controller.Blank == BlankScreen.White ? T("Bildschirm weiß", "White Screen") : T("Bildschirm schwarz", "Black Screen");
         _black.Theme = _controller.Blank == BlankScreen.Black ? Ui.Theme("MatButton.Primary") : null;
         _white.Theme = _controller.Blank == BlankScreen.White ? Ui.Theme("MatButton.Primary") : null;
         UpdateTimes();
@@ -315,9 +315,9 @@ internal sealed class PresenterWindow : Window
         var elapsed = _controller.Elapsed;
         TimerText.Text = $"{(int)elapsed.TotalHours}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
         TimerText.Use(TextBlock.ForegroundProperty, _controller.IsTimerPaused ? "Mat.TextMuted" : "Mat.Text");
-        ClockText.Text = Now().ToString("HH:mm", CultureInfo.CurrentCulture);
+        ClockText.Text = Now().ToString(IsGerman ? "HH:mm" : "t", CultureInfo.CurrentCulture);
         var paused = _controller.IsTimerPaused;
-        var name = paused ? "Zeitgeber fortsetzen" : "Zeitgeber anhalten";
+        var name = paused ? T("Zeitgeber fortsetzen", "Resume the timer") : T("Zeitgeber anhalten", "Pause the timer");
         ((MatIcon)_pause.Content!).Icon = paused ? "play" : "pause";
         Avalonia.Automation.AutomationProperties.SetName(_pause, name);
         ToolTip.SetTip(_pause, name);

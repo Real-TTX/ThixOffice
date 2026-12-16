@@ -55,7 +55,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
     public override void Redo() => _session.Redo();
 
     /// <summary>The name of a blank database's first table.</summary>
-    public const string FirstTableName = "Tabelle1";
+    public static string FirstTableName => T("Tabelle1", "Table1");
 
     private DataSession CreateBlank()
     {
@@ -171,7 +171,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
             return;
         }
 
-        throw new InvalidDataException("Die Datei ist weder eine Access- noch eine SQLite-Datenbank.");
+        throw new InvalidDataException(T("Die Datei ist weder eine Access- noch eine SQLite-Datenbank.", "The file is neither an Access nor a SQLite database."));
     }
 
     private bool _writeAheadLog;
@@ -251,17 +251,27 @@ public sealed class DataDocument : OfficeDocument, IDisposable
             return null;
         }
 
-        var groups = schema.Objects.GroupBy(o => o.KindName).Select(g => $"{g.Count()} {(g.Count() == 1 ? g.Key : Plural(g.Key))}");
-        return $"Diese Datenbank enthält {string.Join(", ", groups)}. ThixData zeigt sie nicht an, behält sie beim Speichern aber unverändert.";
+        var groups = schema.Objects.GroupBy(o => o.Kind).Select(g => $"{g.Count()} {(g.Count() == 1 ? Singular(g.Key) : Plural(g.Key))}");
+        return T($"Diese Datenbank enthält {string.Join(", ", groups)}. ThixData zeigt sie nicht an, behält sie beim Speichern aber unverändert.",
+            $"This database contains {string.Join(", ", groups)}. ThixData doesn’t show them, but keeps them unchanged when saving.");
     }
 
-    private static string Plural(string kind) => kind switch
+    private static string Singular(DatabaseObjectKind kind) => kind switch
     {
-        "Formular" => "Formulare",
-        "Bericht" => "Berichte",
-        "Makro" => "Makros",
-        "Modul" => "Module",
-        _ => "Verknüpfte Tabellen",
+        DatabaseObjectKind.Form => T("Formular", "form"),
+        DatabaseObjectKind.Report => T("Bericht", "report"),
+        DatabaseObjectKind.Macro => T("Makro", "macro"),
+        DatabaseObjectKind.Module => T("Modul", "module"),
+        _ => T("Verknüpfte Tabelle", "linked table"),
+    };
+
+    private static string Plural(DatabaseObjectKind kind) => kind switch
+    {
+        DatabaseObjectKind.Form => T("Formulare", "forms"),
+        DatabaseObjectKind.Report => T("Berichte", "reports"),
+        DatabaseObjectKind.Macro => T("Makros", "macros"),
+        DatabaseObjectKind.Module => T("Module", "modules"),
+        _ => T("Verknüpfte Tabellen", "linked tables"),
     };
 
     /// <summary>
@@ -280,14 +290,15 @@ public sealed class DataDocument : OfficeDocument, IDisposable
 
         var format = string.Equals(type.Extension, ".mdb", StringComparison.OrdinalIgnoreCase) ? DatabaseFormat.Mdb : DatabaseFormat.Accdb;
         var losses = new List<string>();
-        static string Names(IReadOnlyCollection<string> names) => string.Join(", ", names.Take(5).Select(n => $"„{n}“")) + (names.Count > 5 ? " …" : string.Empty);
+        static string Names(IReadOnlyCollection<string> names) => string.Join(", ", names.Take(5).Select(n => T($"„{n}“", $"“{n}”"))) + (names.Count > 5 ? " …" : string.Empty);
         var sameFile = _accessFile is not null && _session.Format == format;
         if (!schema.UsesAccessSql)
         {
             var views = schema.Queries.Select(q => q.Name).ToList();
             if (views.Count > 0)
             {
-                losses.Add($"{views.Count} {(views.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(views)}) – SQLite-Sichten übernimmt ThixData nicht als Access-Abfragen");
+                losses.Add(T($"{views.Count} {(views.Count == 1 ? "Abfrage" : "Abfragen")} ({Names(views)}) – SQLite-Sichten übernimmt ThixData nicht als Access-Abfragen",
+                    $"{views.Count} {(views.Count == 1 ? "query" : "queries")} ({Names(views)}) – ThixData doesn’t take over SQLite views as Access queries"));
             }
         }
         else
@@ -298,15 +309,15 @@ public sealed class DataDocument : OfficeDocument, IDisposable
                 if (AccessFiles.QueryProblem(query, source) is { } problem)
                 {
                     losses.Add(source is not null
-                        ? $"Abfrage „{query.Name}“ – die Datei behält ihren alten Stand: {problem}"
-                        : $"Abfrage „{query.Name}“ fehlt in der Datei: {problem}");
+                        ? T($"Abfrage „{query.Name}“ – die Datei behält ihren alten Stand: {problem}", $"Query “{query.Name}” – the file keeps its old version: {problem}")
+                        : T($"Abfrage „{query.Name}“ fehlt in der Datei: {problem}", $"Query “{query.Name}” is left out of the file: {problem}"));
                 }
             }
         }
 
         if (!sameFile && schema.Objects.Count > 0)
         {
-            losses.Add($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module");
+            losses.Add(T($"{schema.Objects.Count} Formulare, Berichte, Makros oder Module", $"{schema.Objects.Count} forms, reports, macros or modules"));
         }
 
         return losses;
@@ -317,7 +328,7 @@ public sealed class DataDocument : OfficeDocument, IDisposable
     {
         if (!ThixDataApp.Definition.SupportedTypes.Contains(type))
         {
-            throw new BusinessException($"ThixData kann nicht als {type.Description} speichern.");
+            throw new BusinessException(T($"ThixData kann nicht als {type.Description} speichern.", $"ThixData can’t save as {type.Description}."));
         }
     }
 }

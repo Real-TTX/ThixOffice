@@ -62,7 +62,7 @@ public partial class DriveBrowser : UserControl
         _documentTypes = definition.SupportedTypes;
         _saveTypes = definition.SaveAsTypes; // PDF last: a copy, the document stays as it is
         var extensions = string.Join(", ", _documentTypes.Select(type => type.Extension));
-        TypeChoice.ItemsSource = new[] { $"Dokumente ({extensions})", "Alle Dateien" };
+        TypeChoice.ItemsSource = new[] { F("Dokumente ({0})", "Documents ({0})", extensions), T("Alle Dateien", "All files") };
         TypeChoice.SelectedIndex = 0;
         SortChoice.SelectedIndex = 0;
 
@@ -70,7 +70,7 @@ public partial class DriveBrowser : UserControl
         {
             SaveFields.IsVisible = true;
             PrimaryLabel.Icon = "save";
-            PrimaryLabel.Text = "Speichern";
+            PrimaryLabel.Text = T("Speichern", "Save");
             SaveTypeChoice.ItemsSource = _saveTypes.Select(type => $"{type.Description} (*{type.Extension})").ToList();
             var document = window.Document;
             var type = document.FileType ?? definition.SaveType;
@@ -337,12 +337,12 @@ public partial class DriveBrowser : UserControl
         Rows = items.Select(item => ToRow(item, showsLocation: _search is not null)).ToList();
         List.ItemsSource = Rows;
         List.SelectedItem = Rows.FirstOrDefault(row => row.Item.Id == selectedId);
-        EmptyText.Text = _search is not null ? $"Nichts in MatDrive passt zu „{_search}“."
-            : _loaded.Count > 0 ? "In diesem Ordner liegt nichts von diesem Typ. „Alle Dateien“ zeigt alles."
-            : FolderId is null ? "Ihr MatDrive ist noch leer. Was Sie hier speichern, erscheint in dieser Liste." : "Dieser Ordner ist leer.";
+        EmptyText.Text = _search is not null ? F("Nichts in MatDrive passt zu „{0}“.", "Nothing in MatDrive matches “{0}”.", _search)
+            : _loaded.Count > 0 ? T("In diesem Ordner liegt nichts von diesem Typ. „Alle Dateien“ zeigt alles.", "This folder has nothing of this type. “All files” shows everything.")
+            : FolderId is null ? T("Ihr MatDrive ist noch leer. Was Sie hier speichern, erscheint in dieser Liste.", "Your MatDrive is still empty. What you save here appears in this list.") : T("Dieser Ordner ist leer.", "This folder is empty.");
         EmptyText.IsVisible = Rows.Count == 0 && !Message.IsVisible;
         MoreButton.IsVisible = _loaded.Count < _total;
-        CountText.Text = _loaded.Count < _total ? $"{_loaded.Count} von {_total} geladen" : "";
+        CountText.Text = _loaded.Count < _total ? F("{0} von {1} geladen", "{0} of {1} loaded", _loaded.Count, _total) : "";
         UpdateActions();
     }
 
@@ -383,7 +383,7 @@ public partial class DriveBrowser : UserControl
             }
 
             var button = new Button { Content = new TextBlock { Text = name }, Theme = Ui.Theme("MatButton.Ghost"), Padding = new Avalonia.Thickness(8, 4) };
-            Avalonia.Automation.AutomationProperties.SetName(button, $"Zu {name}");
+            Avalonia.Automation.AutomationProperties.SetName(button, F("Zu {0}", "Go to {0}", name));
             button.Click += async (_, _) => await NavigateAsync(id);
             Crumbs.Children.Add(button);
         }
@@ -391,7 +391,7 @@ public partial class DriveBrowser : UserControl
         if (_search is not null)
         {
             Crumbs.Children.Add(Separator());
-            Crumbs.Children.Add(new TextBlock { Text = $"Suche: „{_search}“", FontWeight = FontWeight.SemiBold, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Avalonia.Thickness(8, 4) });
+            Crumbs.Children.Add(new TextBlock { Text = F("Suche: „{0}“", "Search: “{0}”", _search), FontWeight = FontWeight.SemiBold, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Avalonia.Thickness(8, 4) });
         }
 
         static TextBlock Separator() => new TextBlock { Text = "›", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -421,10 +421,10 @@ public partial class DriveBrowser : UserControl
     /// <summary>"820 Byte", "48 KB", "2,2 MB".</summary>
     internal static string FormatSize(long bytes)
     {
-        var culture = CultureInfo.GetCultureInfo("de-DE");
+        var culture = IsGerman ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.CurrentCulture;
         return bytes switch
         {
-            < 1024 => $"{bytes} Byte",
+            < 1024 => F("{0} Byte", "{0} bytes", bytes),
             < 1024 * 1024 => $"{Math.Max(1, (int)Math.Round(bytes / 1024.0))} KB",
             < 1024L * 1024 * 1024 => (bytes / 1024.0 / 1024.0).ToString("0.#", culture) + " MB",
             _ => (bytes / 1024.0 / 1024.0 / 1024.0).ToString("0.#", culture) + " GB",
@@ -452,7 +452,7 @@ public partial class DriveBrowser : UserControl
     {
         var selected = List.SelectedItem as DriveRow;
         PrimaryButton.IsEnabled = !_isBusy && (Mode == DriveBrowserMode.Save || selected is not null && (selected.IsFolder || DriveService.CanOpen(selected.Item)));
-        PrimaryLabel.Text = Mode == DriveBrowserMode.Save ? "Speichern" : selected?.IsFolder == true ? "Ordner öffnen" : "Öffnen";
+        PrimaryLabel.Text = Mode == DriveBrowserMode.Save ? T("Speichern", "Save") : selected?.IsFolder == true ? T("Ordner öffnen", "Open folder") : T("Öffnen", "Open");
         NewFolderButton.IsEnabled = !_isBusy && _search is null;
         RenameButton.IsEnabled = !_isBusy && selected is not null;
         TrashButton.IsEnabled = !_isBusy && selected is not null;
@@ -488,7 +488,7 @@ public partial class DriveBrowser : UserControl
 
         if (!DriveService.CanOpen(item))
         {
-            Message.Show($"{AppInfo.ProductName} kann „{item.Name}“ nicht öffnen.", InfoSeverity.Warning);
+            Message.Show(F("{0} kann „{1}“ nicht öffnen.", "{0} can’t open “{1}”.", AppInfo.ProductName, item.Name), InfoSeverity.Warning);
             return;
         }
 
@@ -527,8 +527,8 @@ public partial class DriveBrowser : UserControl
         }
 
         string? error = null;
-        var name = "Neuer Ordner";
-        while (await TextInputDialog.AskAsync(owner, "Neuer Ordner", "Name des Ordners", name, "Anlegen", error) is { } typed)
+        var name = T("Neuer Ordner", "New folder");
+        while (await TextInputDialog.AskAsync(owner, T("Neuer Ordner", "New Folder"), T("Name des Ordners", "Folder name"), name, T("Anlegen", "Create"), error) is { } typed)
         {
             name = typed;
             try
@@ -554,7 +554,7 @@ public partial class DriveBrowser : UserControl
 
         string? error = null;
         var name = row.Name;
-        while (await TextInputDialog.AskAsync(owner, "Umbenennen", row.IsFolder ? "Name des Ordners" : "Name der Datei", name, "Umbenennen", error) is { } typed)
+        while (await TextInputDialog.AskAsync(owner, T("Umbenennen", "Rename"), row.IsFolder ? T("Name des Ordners", "Folder name") : T("Name der Datei", "File name"), name, T("Umbenennen", "Rename"), error) is { } typed)
         {
             name = typed;
             try
@@ -578,10 +578,12 @@ public partial class DriveBrowser : UserControl
             return;
         }
 
-        var what = row.IsFolder ? $"Den Ordner „{row.Name}“ mit allem, was darin liegt," : $"„{row.Name}“";
-        if (!await QuestionDialog.ConfirmAsync(owner, "In den Papierkorb legen?",
-                $"{what} in den Papierkorb von MatDrive legen? Dort bleibt es {DriveContract.TrashDays} Tage und lässt sich im Browser wiederherstellen.",
-                "In den Papierkorb", isDestructive: true))
+        var question = row.IsFolder
+            ? F("Den Ordner „{0}“ mit allem, was darin liegt, in den Papierkorb von MatDrive legen? Dort bleibt es {1} Tage und lässt sich im Browser wiederherstellen.", "Move the folder “{0}” with everything in it to the MatDrive trash? It stays there for {1} days and can be restored in the browser.", row.Name, DriveContract.TrashDays)
+            : F("„{0}“ in den Papierkorb von MatDrive legen? Dort bleibt es {1} Tage und lässt sich im Browser wiederherstellen.", "Move “{0}” to the MatDrive trash? It stays there for {1} days and can be restored in the browser.", row.Name, DriveContract.TrashDays);
+        if (!await QuestionDialog.ConfirmAsync(owner, T("In den Papierkorb legen?", "Move to trash?"),
+                question,
+                T("In den Papierkorb", "Move to Trash"), isDestructive: true))
         {
             return;
         }
@@ -590,7 +592,7 @@ public partial class DriveBrowser : UserControl
         {
             await DriveService.TrashAsync(row.Item.Id);
             await ReloadAsync();
-            Message.Show($"„{row.Name}“ liegt im Papierkorb von MatDrive.", InfoSeverity.Info);
+            Message.Show(F("„{0}“ liegt im Papierkorb von MatDrive.", "“{0}” is in the MatDrive trash.", row.Name), InfoSeverity.Info);
         }
         catch (BusinessException exception)
         {

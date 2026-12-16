@@ -80,22 +80,22 @@ public partial class App : OfficeApplication
         ReviewCommands.Add(window);
         LayoutCommands.Add(window);
         // Layout › Umbrüche › Seite: the Seitenumbruch of Einfügen in a second place.
-        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand($"{WriteCommandIds.PageBreak}.layout", "Seitenumbruch", () => window.Commands.ExecuteAsync(WriteCommandIds.PageBreak))
+        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand($"{WriteCommandIds.PageBreak}.layout", T("Seitenumbruch", "Page Break"), () => window.Commands.ExecuteAsync(WriteCommandIds.PageBreak))
         {
             Icon = "page-break", IsSearchable = false, CanExecute = () => window.Commands.Find(WriteCommandIds.PageBreak)?.IsEnabled == true,
         });
-        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand(WriteCommandIds.Print, "Drucken", () => window.ShowBackstage(PrintPage.PageId))
+        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand(WriteCommandIds.Print, T("Drucken", "Print"), () => window.ShowBackstage(PrintPage.PageId))
         {
             Icon = "print",
             Shortcut = "Ctrl+P",
-            Description = "Druckt das Dokument – mit Vorschau, Druckerwahl, Exemplaren und Seitenauswahl.",
-            Keywords = ["drucken", "ausdrucken", "drucker", "papier", "vorschau"],
+            Description = T("Druckt das Dokument – mit Vorschau, Druckerwahl, Exemplaren und Seitenauswahl.", "Prints the document – with preview, choice of printer, copies and pages."),
+            Keywords = IsGerman ? ["drucken", "ausdrucken", "drucker", "papier", "vorschau"] : ["print", "printout", "printer", "paper", "preview"],
         });
-        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand(WriteCommandIds.ExportPdf, "Als PDF exportieren", () => window.ShowBackstage(ExportPage.PageId))
+        window.Commands.Add(new ThixOffice.Core.Commands.OfficeCommand(WriteCommandIds.ExportPdf, T("Als PDF exportieren", "Export as PDF"), () => window.ShowBackstage(ExportPage.PageId))
         {
             Icon = "export",
-            Description = "Speichert die Seiten als PDF-Datei – zum Weitergeben und Archivieren.",
-            Keywords = ["pdf", "exportieren", "weitergeben"],
+            Description = T("Speichert die Seiten als PDF-Datei – zum Weitergeben und Archivieren.", "Saves the pages as a PDF file – for sharing and archiving."),
+            Keywords = IsGerman ? ["pdf", "exportieren", "weitergeben"] : ["pdf", "export", "share"],
         });
     }
 

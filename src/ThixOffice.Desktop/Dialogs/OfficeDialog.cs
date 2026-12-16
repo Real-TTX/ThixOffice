@@ -28,7 +28,7 @@ public abstract class OfficeDialog : MatWindow
         this.Use(BackgroundProperty, "Mat.Surface");
 
         OkButton = new Button { Content = new IconLabel { Icon = "check", Text = "OK" }, IsDefault = true }.Themed("MatButton.Primary");
-        CancelButton = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        CancelButton = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         OkButton.Click += (_, _) => Confirm();
         CancelButton.Click += (_, _) => Close();
         KeyDown += (_, e) =>

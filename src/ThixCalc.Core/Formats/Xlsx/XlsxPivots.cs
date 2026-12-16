@@ -64,7 +64,7 @@ internal static class XlsxPivots
 
                 if (cache is not { } found)
                 {
-                    context.Note("PivotTables, die ThixCalc nicht lesen kann (bleiben erhalten)");
+                    context.Note(T("PivotTables, die ThixCalc nicht lesen kann (bleiben erhalten)", "PivotTables ThixCalc can't read (kept)"));
                     continue;
                 }
 
@@ -74,12 +74,12 @@ internal static class XlsxPivots
                     sheet.PivotTables.Add(pivot);
                     if (pivot.Unsupported is { } reason)
                     {
-                        context.Note($"PivotTable „{pivot.Name}“ mit {reason} (wird angezeigt und erhalten, nicht bearbeitet)");
+                        context.Note(F("PivotTable „{0}“ mit {1} (wird angezeigt und erhalten, nicht bearbeitet)", "PivotTable “{0}” with {1} (shown and kept, not edited)", pivot.Name, reason));
                     }
                 }
                 catch (Exception exception) when (exception is XmlException or FormatException or InvalidOperationException or IndexOutOfRangeException or ArgumentException)
                 {
-                    context.Note("PivotTables, die ThixCalc nicht lesen kann (bleiben erhalten)");
+                    context.Note(T("PivotTables, die ThixCalc nicht lesen kann (bleiben erhalten)", "PivotTables ThixCalc can't read (kept)"));
                 }
             }
         }
@@ -102,7 +102,7 @@ internal static class XlsxPivots
         var worksheetSource = source?.Element(Main + "worksheetSource");
         if (source?.Attribute("type")?.Value is "external" or "consolidation" or "scenario" || worksheetSource is null)
         {
-            unsupported = "einer externen oder OLAP-Datenquelle";
+            unsupported = T("einer externen oder OLAP-Datenquelle", "an external or OLAP data source");
         }
 
         var table = worksheetSource?.Attribute("name")?.Value;
@@ -134,7 +134,7 @@ internal static class XlsxPivots
             baseOf[index] = index;
             if (field.Attribute("formula") is not null)
             {
-                unsupported ??= "berechneten Feldern";
+                unsupported ??= T("berechneten Feldern", "calculated fields");
             }
 
             var group = field.Element(Main + "fieldGroup");
@@ -145,7 +145,7 @@ internal static class XlsxPivots
                 baseOf[index] = int.TryParse(group.Attribute("base")?.Value, out var baseField) ? baseField : index;
                 if (group.Element(Main + "discretePr") is not null)
                 {
-                    unsupported ??= "manuell gruppierten Elementen";
+                    unsupported ??= T("manuell gruppierten Elementen", "manually grouped items");
                 }
 
                 var by = range2?.Attribute("groupBy")?.Value ?? "range";
@@ -159,7 +159,7 @@ internal static class XlsxPivots
                 };
                 if (by is "hours" or "minutes" or "seconds")
                 {
-                    unsupported ??= "nach Uhrzeit gruppierten Feldern";
+                    unsupported ??= T("nach Uhrzeit gruppierten Feldern", "fields grouped by time");
                 }
 
                 if (by == "range" && range2 is not null)
@@ -291,7 +291,7 @@ internal static class XlsxPivots
         var unsupported = file.Unsupported;
         if (root.Element(Main + "calculatedItems") is not null)
         {
-            unsupported ??= "berechneten Elementen";
+            unsupported ??= T("berechneten Elementen", "calculated items");
         }
 
         int ModelOf(int fileField) => fileField == PivotTable.ValuesField ? fileField : file.ModelField[file.BaseOf[fileField]];
@@ -426,7 +426,7 @@ internal static class XlsxPivots
             };
             if (showAs is null)
             {
-                unsupported ??= "„Werte anzeigen als“-Einstellungen, die ThixCalc nicht kennt";
+                unsupported ??= T("„Werte anzeigen als“-Einstellungen, die ThixCalc nicht kennt", "“Show Values As” settings ThixCalc doesn't know");
             }
 
             var baseField = int.TryParse(element.Attribute("baseField")?.Value, out var fileBase) ? ModelOf(fileBase) : -1;
@@ -457,7 +457,7 @@ internal static class XlsxPivots
             var field = ModelOf(int.Parse(filter.Attribute("fld")?.Value ?? "0", CultureInfo.InvariantCulture));
             if (field < 0 || ReadFilter(filter) is not { } read)
             {
-                unsupported ??= "Filtern, die ThixCalc nicht kennt";
+                unsupported ??= T("Filtern, die ThixCalc nicht kennt", "filters ThixCalc doesn't know");
                 continue;
             }
 

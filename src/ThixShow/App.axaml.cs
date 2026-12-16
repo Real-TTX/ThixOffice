@@ -93,7 +93,7 @@ public partial class App : OfficeApplication
             case ShapesScene:
                 session.GoToSlide(session.Presentation.Slides[3].Id);
                 Dispatcher.UIThread.RunJobs();
-                window.GetVisualDescendantsOf<ThixOffice.Desktop.Controls.RibbonFlyoutButton>().FirstOrDefault(button => Avalonia.Automation.AutomationProperties.GetName(button) == "Formen")?.Open();
+                window.GetVisualDescendantsOf<ThixOffice.Desktop.Controls.RibbonFlyoutButton>().FirstOrDefault(button => Avalonia.Automation.AutomationProperties.GetName(button) == T("Formen", "Shapes"))?.Open();
                 break;
             case TransitionsScene:
                 session.GoToSlide(session.Presentation.Slides[1].Id);
@@ -145,7 +145,7 @@ public partial class App : OfficeApplication
                 ];
                 window.Ribbon.SelectTab("slideShow");
                 Dispatcher.UIThread.RunJobs();
-                window.GetVisualDescendantsOf<ThixOffice.Desktop.Controls.RibbonFlyoutButton>().FirstOrDefault(button => button.Label.StartsWith("Bildschirm", StringComparison.Ordinal))?.Open();
+                window.GetVisualDescendantsOf<ThixOffice.Desktop.Controls.RibbonFlyoutButton>().FirstOrDefault(button => button.Label.StartsWith(T("Bildschirm", "Monitor"), StringComparison.Ordinal))?.Open();
                 break;
             case PrintScene:
                 window.ShowBackstage(ShowPrintPage.PageId);

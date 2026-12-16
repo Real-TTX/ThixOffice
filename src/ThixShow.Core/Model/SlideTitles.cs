@@ -9,6 +9,6 @@ public static class SlideTitles
         var title = ShapeTree.All(slide.Shapes).OfType<AutoShape>()
             .FirstOrDefault(shape => shape.Placeholder?.IsTitle == true && shape.Text is { IsEmpty: false });
         var text = title?.Text?.PlainText.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim();
-        return string.IsNullOrEmpty(text) ? $"Folie {presentation.IndexOf(slide.Id) + 1}" : text;
+        return string.IsNullOrEmpty(text) ? F("Folie {0}", "Slide {0}", presentation.IndexOf(slide.Id) + 1) : text;
     }
 }

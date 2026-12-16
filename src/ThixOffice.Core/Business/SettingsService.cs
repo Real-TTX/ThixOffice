@@ -115,32 +115,32 @@ public static class SettingsService
     {
         if (!Enum.IsDefined(settings.Theme))
         {
-            throw new BusinessException("Dieses Erscheinungsbild gibt es nicht.", nameof(AppSettings.Theme));
+            throw new BusinessException(T("Dieses Erscheinungsbild gibt es nicht.", "This appearance doesn’t exist."), nameof(AppSettings.Theme));
         }
 
         if (settings.RecentListSize is < 1 or > MaximumRecentListSize)
         {
-            throw new BusinessException($"Die Liste „Zuletzt verwendet“ hält zwischen 1 und {MaximumRecentListSize} Dokumente.", nameof(AppSettings.RecentListSize));
+            throw new BusinessException(F("Die Liste „Zuletzt verwendet“ hält zwischen 1 und {0} Dokumente.", "The “Recent” list holds between 1 and {0} documents.", MaximumRecentListSize), nameof(AppSettings.RecentListSize));
         }
 
         if (settings.AutoRecoverMinutes is < 0 or > 120)
         {
-            throw new BusinessException("Wiederherstellungsdaten werden höchstens alle 120 Minuten gespeichert (0 = nie).", nameof(AppSettings.AutoRecoverMinutes));
+            throw new BusinessException(T("Wiederherstellungsdaten werden höchstens alle 120 Minuten gespeichert (0 = nie).", "AutoRecover information is saved at most every 120 minutes (0 = never)."), nameof(AppSettings.AutoRecoverMinutes));
         }
 
         if (settings.UserName.Length > 80 || settings.UserName.Any(char.IsControl))
         {
-            throw new BusinessException("Der Benutzername darf höchstens 80 Zeichen lang sein.", nameof(AppSettings.UserName));
+            throw new BusinessException(T("Der Benutzername darf höchstens 80 Zeichen lang sein.", "The user name can be at most 80 characters long."), nameof(AppSettings.UserName));
         }
 
         if (settings.UserInitials.Length > 9 || settings.UserInitials.Any(character => char.IsControl(character) || char.IsWhiteSpace(character)))
         {
-            throw new BusinessException("Initialen sind bis zu 9 Zeichen ohne Leerzeichen.", nameof(AppSettings.UserInitials));
+            throw new BusinessException(T("Initialen sind bis zu 9 Zeichen ohne Leerzeichen.", "Initials are up to 9 characters without spaces."), nameof(AppSettings.UserInitials));
         }
 
         if (settings.DefaultSaveFolder.Length > 0 && (!Path.IsPathFullyQualified(settings.DefaultSaveFolder) || !Directory.Exists(settings.DefaultSaveFolder)))
         {
-            throw new BusinessException("Diesen Ordner gibt es nicht.", nameof(AppSettings.DefaultSaveFolder));
+            throw new BusinessException(T("Diesen Ordner gibt es nicht.", "This folder doesn’t exist."), nameof(AppSettings.DefaultSaveFolder));
         }
     }
 }

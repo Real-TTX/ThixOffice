@@ -38,7 +38,7 @@ internal sealed partial class SlideCanvas : Control
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
         DragDrop.SetAllowDrop(this, true);
-        Avalonia.Automation.AutomationProperties.SetName(this, "Folie");
+        Avalonia.Automation.AutomationProperties.SetName(this, T("Folie", "Slide"));
     }
 
     public EditingSession Session => _editor.Session;

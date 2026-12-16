@@ -31,45 +31,45 @@ public static class MailNewItems
         bool HasCalendar() => Editor() is { Document.IsClosed: false, Document.Pim.Calendar: not null };
         var commands = window.Commands;
 
-        commands.Add(new OfficeCommand(Mail, "E-Mail-Nachricht", () => MailCommands.NewMailAsync(window))
+        commands.Add(new OfficeCommand(Mail, T("E-Mail-Nachricht", "Email Message"), () => MailCommands.NewMailAsync(window))
         {
             Icon = "mail",
             Shortcut = "Ctrl+Shift+M",
             MacShortcut = "Ctrl+Alt+N", // ⇧⌘M moves messages on the Mac (Outlook for Mac's key)
-            Description = "Schreibt eine neue E-Mail – aus jeder Ansicht.",
-            Keywords = ["neu", "e-mail", "nachricht", "schreiben", "neue elemente"],
+            Description = T("Schreibt eine neue E-Mail – aus jeder Ansicht.", "Writes a new email – from any view."),
+            Keywords = IsGerman ? ["neu", "e-mail", "nachricht", "schreiben", "neue elemente"] : ["new", "email", "message", "write", "new items"],
             CanExecute = HasAccount,
         });
-        commands.Add(new OfficeCommand(Appointment, "Termin", () => CalendarCommands.NewAsync(window, Editor()!, NextStart(Editor()!), allDay: false, meeting: false))
+        commands.Add(new OfficeCommand(Appointment, T("Termin", "Appointment"), () => CalendarCommands.NewAsync(window, Editor()!, NextStart(Editor()!), allDay: false, meeting: false))
         {
             Icon = "calendar",
             Shortcut = "Ctrl+Shift+A",
-            Description = "Trägt einen neuen Termin in den Kalender ein – aus jeder Ansicht.",
-            Keywords = ["neu", "termin", "kalender", "neue elemente"],
+            Description = T("Trägt einen neuen Termin in den Kalender ein – aus jeder Ansicht.", "Adds a new appointment to the calendar – from any view."),
+            Keywords = IsGerman ? ["neu", "termin", "kalender", "neue elemente"] : ["new", "appointment", "calendar", "new items"],
             CanExecute = HasCalendar,
         });
-        commands.Add(new OfficeCommand(Meeting, "Besprechung", () => CalendarCommands.NewAsync(window, Editor()!, NextStart(Editor()!), allDay: false, meeting: true))
+        commands.Add(new OfficeCommand(Meeting, T("Besprechung", "Meeting"), () => CalendarCommands.NewAsync(window, Editor()!, NextStart(Editor()!), allDay: false, meeting: true))
         {
             Icon = "users",
             Shortcut = "Ctrl+Shift+Q",
-            Description = "Lädt zu einer Besprechung ein – aus jeder Ansicht: der Termin kommt in Ihren Kalender, die Teilnehmer bekommen eine Einladung.",
-            Keywords = ["neu", "besprechung", "einladung", "meeting", "neue elemente"],
+            Description = T("Lädt zu einer Besprechung ein – aus jeder Ansicht: der Termin kommt in Ihren Kalender, die Teilnehmer bekommen eine Einladung.", "Invites to a meeting – from any view: the appointment goes into your calendar, the attendees get an invitation."),
+            Keywords = IsGerman ? ["neu", "besprechung", "einladung", "meeting", "neue elemente"] : ["new", "meeting", "invitation", "invite", "new items"],
             CanExecute = () => HasCalendar() && HasAccount(),
         });
-        commands.Add(new OfficeCommand(Contact, "Kontakt", () => NewContactAsync(window, Editor()!))
+        commands.Add(new OfficeCommand(Contact, T("Kontakt", "Contact"), () => NewContactAsync(window, Editor()!))
         {
             Icon = "user",
             Shortcut = "Ctrl+Shift+C",
             MacShortcut = "Ctrl+Alt+C",
-            Description = "Legt einen neuen Kontakt an – aus jeder Ansicht.",
-            Keywords = ["neu", "kontakt", "person", "neue elemente"],
+            Description = T("Legt einen neuen Kontakt an – aus jeder Ansicht.", "Creates a new contact – from any view."),
+            Keywords = IsGerman ? ["neu", "kontakt", "person", "neue elemente"] : ["new", "contact", "person", "new items"],
             CanExecute = () => Editor() is { Document.IsClosed: false, Document.Pim.People: not null },
         });
-        commands.Add(new OfficeCommand(PeopleRibbon.MeetingCommandId, "Besprechung", () => MeetingWithPeopleAsync(window, Editor()!))
+        commands.Add(new OfficeCommand(PeopleRibbon.MeetingCommandId, T("Besprechung", "Meeting"), () => MeetingWithPeopleAsync(window, Editor()!))
         {
             Icon = "calendar",
-            Description = "Lädt die ausgewählten Personen zu einer Besprechung ein.",
-            Keywords = ["besprechung", "einladen", "termin", "kontakt"],
+            Description = T("Lädt die ausgewählten Personen zu einer Besprechung ein.", "Invites the selected people to a meeting."),
+            Keywords = IsGerman ? ["besprechung", "einladen", "termin", "kontakt"] : ["meeting", "invite", "appointment", "contact"],
             CanExecute = () => Editor() is { ActiveView: MailArea.People, PeopleView.Selected.Count: > 0 } && HasCalendar() && HasAccount(),
             IsSearchable = false,
         });
@@ -86,10 +86,10 @@ public static class MailNewItems
             items.Add(Button(MailCommandIds.NewFromTemplate));
         }
 
-        return new MatRibbonMenuButton(Id(Menu), "Neue Elemente", "plus", [.. items])
+        return new MatRibbonMenuButton(Id(Menu), T("Neue Elemente", "New Items"), "plus", [.. items])
         {
             Size = MatRibbonSize.Large,
-            ToolTip = "Eine neue E-Mail, einen Termin, eine Besprechung oder einen Kontakt anlegen.",
+            ToolTip = T("Eine neue E-Mail, einen Termin, eine Besprechung oder einen Kontakt anlegen.", "Create a new email, appointment, meeting or contact."),
         };
     }
 
@@ -154,7 +154,7 @@ public static class MailNewItems
         if (await dialog.ShowAsync(window))
         {
             editor.PeopleView?.Refresh();
-            window.ShowMessage("Der Kontakt wurde gespeichert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage(T("Der Kontakt wurde gespeichert.", "The contact was saved."), InfoSeverity.Success, isClosable: true);
         }
     }
 
@@ -165,7 +165,7 @@ public static class MailNewItems
         var addresses = people.Where(p => p.Email.Length > 0).Select(p => $"{p.Name} <{p.Email}>").ToList();
         if (addresses.Count == 0)
         {
-            await QuestionDialog.ShowMessageAsync(window, "Besprechung", "Die ausgewählten Personen haben keine E-Mail-Adresse.");
+            await QuestionDialog.ShowMessageAsync(window, T("Besprechung", "Meeting"), T("Die ausgewählten Personen haben keine E-Mail-Adresse.", "The selected people have no email address."));
             return;
         }
 

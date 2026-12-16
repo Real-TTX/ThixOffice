@@ -35,7 +35,7 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Inserts a row above or below <paramref name="row"/> (same height, empty cells with the row's cell properties).</summary>
-    public void InsertTableRow(int shapeId, int row, bool below) => EditTable(below ? "Zeile unterhalb einfügen" : "Zeile oberhalb einfügen", shapeId, table =>
+    public void InsertTableRow(int shapeId, int row, bool below) => EditTable(below ? T("Zeile unterhalb einfügen", "Insert Row Below") : T("Zeile oberhalb einfügen", "Insert Row Above"), shapeId, table =>
     {
         var source = table.Rows[Math.Clamp(row, 0, table.RowCount - 1)];
         var cells = source.Cells.Select(cell => new TableCell(TextBody.Empty, cell.Properties)).ToList();
@@ -43,7 +43,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Inserts a column left or right of <paramref name="column"/> (as wide as it; the table grows).</summary>
-    public void InsertTableColumn(int shapeId, int column, bool right) => EditTable(right ? "Spalte rechts einfügen" : "Spalte links einfügen", shapeId, table =>
+    public void InsertTableColumn(int shapeId, int column, bool right) => EditTable(right ? T("Spalte rechts einfügen", "Insert Column to the Right") : T("Spalte links einfügen", "Insert Column to the Left"), shapeId, table =>
     {
         var reference = Math.Clamp(column, 0, table.ColumnCount - 1);
         var at = Math.Clamp(right ? reference + 1 : reference, 0, table.ColumnCount);
@@ -55,7 +55,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Deletes rows (never all of them; merges crossing them are undone).</summary>
-    public void DeleteTableRows(int shapeId, int first, int count) => EditTable("Zeilen löschen", shapeId, table =>
+    public void DeleteTableRows(int shapeId, int first, int count) => EditTable(T("Zeilen löschen", "Delete Rows"), shapeId, table =>
     {
         count = Math.Min(count, table.RowCount - first);
         if (count <= 0 || count >= table.RowCount)
@@ -67,7 +67,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Deletes columns (never all of them).</summary>
-    public void DeleteTableColumns(int shapeId, int first, int count) => EditTable("Spalten löschen", shapeId, table =>
+    public void DeleteTableColumns(int shapeId, int first, int count) => EditTable(T("Spalten löschen", "Delete Columns"), shapeId, table =>
     {
         count = Math.Min(count, table.ColumnCount - first);
         if (count <= 0 || count >= table.ColumnCount)
@@ -84,7 +84,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Merges the cell rectangle into its top-left cell (the texts join there).</summary>
-    public void MergeTableCells(int shapeId, int firstRow, int firstColumn, int lastRow, int lastColumn) => EditTable("Zellen verbinden", shapeId, table =>
+    public void MergeTableCells(int shapeId, int firstRow, int firstColumn, int lastRow, int lastColumn) => EditTable(T("Zellen verbinden", "Merge Cells"), shapeId, table =>
     {
         (firstRow, lastRow) = (Math.Min(firstRow, lastRow), Math.Max(firstRow, lastRow));
         (firstColumn, lastColumn) = (Math.Min(firstColumn, lastColumn), Math.Max(firstColumn, lastColumn));
@@ -127,7 +127,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Splits a merged cell back into its cells (the text stays in the first).</summary>
-    public void SplitTableCell(int shapeId, int row, int column) => EditTable("Zellen teilen", shapeId, table =>
+    public void SplitTableCell(int shapeId, int row, int column) => EditTable(T("Zellen teilen", "Split Cells"), shapeId, table =>
     {
         var cell = table.CellAt(row, column);
         if (cell.GridSpan <= 1 && cell.RowSpan <= 1)
@@ -149,7 +149,7 @@ public sealed partial class EditingSession
     });
 
     /// <summary>Sets the fill of cells (null: the table style's).</summary>
-    public void SetTableCellFill(int shapeId, IEnumerable<(int Row, int Column)> cells, Fill? fill) => EditTable("Schattierung", shapeId, table =>
+    public void SetTableCellFill(int shapeId, IEnumerable<(int Row, int Column)> cells, Fill? fill) => EditTable(T("Schattierung", "Shading"), shapeId, table =>
         cells.Aggregate(table, (current, cell) => current.WithCell(cell.Row, cell.Column, current.CellAt(cell.Row, cell.Column) with
         {
             Properties = current.CellAt(cell.Row, cell.Column).Properties with { Fill = fill },
@@ -157,10 +157,10 @@ public sealed partial class EditingSession
 
     /// <summary>Tabellenformatoptionen: header row, total row, banded rows, first/last column, banded columns.</summary>
     public void SetTableStyleOptions(int shapeId, Func<TableProperties, TableProperties> change) =>
-        EditTable("Tabellenformatoptionen", shapeId, table => table with { Properties = change(table.Properties) });
+        EditTable(T("Tabellenformatoptionen", "Table Style Options"), shapeId, table => table with { Properties = change(table.Properties) });
 
     /// <summary>Sets the width of a column (EMU; the table grows or shrinks).</summary>
-    public void SetTableColumnWidth(int shapeId, int column, long width) => EditTable("Spaltenbreite", shapeId, table =>
+    public void SetTableColumnWidth(int shapeId, int column, long width) => EditTable(T("Spaltenbreite", "Column Width"), shapeId, table =>
         table with { ColumnWidths = table.ColumnWidths.SetItem(column, Math.Max(Units.EmuPerPoint * 4, width)) });
 
     private static Table Unmerged(Table table) => table with

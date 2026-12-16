@@ -241,18 +241,18 @@ public static class WriteCommandIds
 public static class WriteRibbon
 {
     /// <summary>The Formatvorlagen gallery: Word's quick styles with a sample of their look.</summary>
-    public static IReadOnlyList<MatRibbonGalleryEntry> StyleEntries { get; } =
+    public static IReadOnlyList<MatRibbonGalleryEntry> StyleEntries =>
     [
-        new(BuiltInStyles.Normal, "Standard") { Sample = "AaBbCcDd", SampleSize = 12 },
-        new(BuiltInStyles.NoSpacing, "Kein Leerraum") { Sample = "AaBbCcDd", SampleSize = 12 },
-        new(BuiltInStyles.Heading1, "Überschrift 1") { Sample = "AaBbCc", SampleSize = 15, SampleIsAccent = true },
-        new(BuiltInStyles.Heading2, "Überschrift 2") { Sample = "AaBbCcD", SampleSize = 13, SampleIsAccent = true },
-        new(BuiltInStyles.Heading3, "Überschrift 3") { Sample = "AaBbCcD", SampleSize = 12, SampleIsAccent = true },
-        new(BuiltInStyles.Title, "Titel") { Sample = "AaBb", SampleSize = 20 },
-        new(BuiltInStyles.Subtitle, "Untertitel") { Sample = "AaBbCcD", SampleSize = 12 },
-        new(BuiltInStyles.Quote, "Zitat") { Sample = "AaBbCcD", SampleSize = 12, SampleIsItalic = true },
-        new(BuiltInStyles.IntenseQuote, "Intensives Zitat") { Sample = "AaBbCcD", SampleSize = 12, SampleIsItalic = true, SampleIsAccent = true },
-        new(BuiltInStyles.ListParagraph, "Listenabsatz") { Sample = "AaBbCcDd", SampleSize = 12 },
+        new(BuiltInStyles.Normal, T("Standard", "Normal")) { Sample = "AaBbCcDd", SampleSize = 12 },
+        new(BuiltInStyles.NoSpacing, T("Kein Leerraum", "No Spacing")) { Sample = "AaBbCcDd", SampleSize = 12 },
+        new(BuiltInStyles.Heading1, T("Überschrift 1", "Heading 1")) { Sample = "AaBbCc", SampleSize = 15, SampleIsAccent = true },
+        new(BuiltInStyles.Heading2, T("Überschrift 2", "Heading 2")) { Sample = "AaBbCcD", SampleSize = 13, SampleIsAccent = true },
+        new(BuiltInStyles.Heading3, T("Überschrift 3", "Heading 3")) { Sample = "AaBbCcD", SampleSize = 12, SampleIsAccent = true },
+        new(BuiltInStyles.Title, T("Titel", "Title")) { Sample = "AaBb", SampleSize = 20 },
+        new(BuiltInStyles.Subtitle, T("Untertitel", "Subtitle")) { Sample = "AaBbCcD", SampleSize = 12 },
+        new(BuiltInStyles.Quote, T("Zitat", "Quote")) { Sample = "AaBbCcD", SampleSize = 12, SampleIsItalic = true },
+        new(BuiltInStyles.IntenseQuote, T("Intensives Zitat", "Intense Quote")) { Sample = "AaBbCcD", SampleSize = 12, SampleIsItalic = true, SampleIsAccent = true },
+        new(BuiltInStyles.ListParagraph, T("Listenabsatz", "List Paragraph")) { Sample = "AaBbCcDd", SampleSize = 12 },
     ];
 
     /// <summary>
@@ -297,7 +297,7 @@ public static class WriteRibbon
     public static MatRibbonDefinition Create(OfficeWindow window)
     {
         var theme = (window.Document as WordDocument)?.Content.Theme ?? Theme.Office;
-        var definition = new MatRibbonDefinition { FileLabel = "Datei" };
+        var definition = new MatRibbonDefinition { FileLabel = T("Datei", "File") };
         void Launch(string id)
         {
             if (window.Commands.Find(id) is { } command)
@@ -312,16 +312,16 @@ public static class WriteRibbon
     }
 
     private static MatRibbonTab HomeTab(Theme theme, Action<string> launch, IReadOnlyList<MatRibbonGalleryEntry> styles) =>
-        new MatRibbonTab("home", "Start").Add(
-            new MatRibbonGroup("undo", "Rückgängig") { Icon = "undo" }.Add(
+        new MatRibbonTab("home", T("Start", "Home")).Add(
+            new MatRibbonGroup("undo", T("Rückgängig", "Undo")) { Icon = "undo" }.Add(
                 Button(CommonCommandIds.Undo, MatRibbonSize.Small),
                 Button(CommonCommandIds.Redo, MatRibbonSize.Small)),
-            new MatRibbonGroup("clipboard", "Zwischenablage") { Icon = "paste", ShrinkOrder = 1 }.Add(
+            new MatRibbonGroup("clipboard", T("Zwischenablage", "Clipboard")) { Icon = "paste", ShrinkOrder = 1 }.Add(
                 new MatRibbonSplitButton(WriteCommandIds.Paste, "", menu: [Button(WriteCommandIds.PasteText)]) { Size = MatRibbonSize.Large, MinSize = MatRibbonSize.Large },
                 Button(WriteCommandIds.Cut),
                 Button(WriteCommandIds.Copy),
                 Toggle(WriteCommandIds.FormatPainter)),
-            new MatRibbonGroup("font", "Schriftart") { Icon = "type", ShrinkOrder = 4, Launcher = () => launch(WriteCommandIds.FontDialog) }.Add(
+            new MatRibbonGroup("font", T("Schriftart", "Font")) { Icon = "type", ShrinkOrder = 4, Launcher = () => launch(WriteCommandIds.FontDialog) }.Add(
                 new MatRibbonStack("font-rows",
                     new MatRibbonRow("font-row-1",
                         ComboBox(WriteCommandIds.FontName, width: 136, isEditable: true),
@@ -339,9 +339,9 @@ public static class WriteRibbon
                         Toggle(WriteCommandIds.Subscript, size: MatRibbonSize.Small),
                         Toggle(WriteCommandIds.Superscript, size: MatRibbonSize.Small),
                         new MatRibbonSeparator("font-separator"),
-                        ColorPicker(WriteCommandIds.Highlight, DocumentPalette.HighlightColors, "Keine Farbe"),
+                        ColorPicker(WriteCommandIds.Highlight, DocumentPalette.HighlightColors, T("Keine Farbe", "No Color")),
                         ColorPicker(WriteCommandIds.FontColor, DocumentPalette.FontColors(theme))))),
-            new MatRibbonGroup("paragraph", "Absatz") { Icon = "align-left", ShrinkOrder = 3, Launcher = () => launch(WriteCommandIds.ParagraphDialog) }.Add(
+            new MatRibbonGroup("paragraph", T("Absatz", "Paragraph")) { Icon = "align-left", ShrinkOrder = 3, Launcher = () => launch(WriteCommandIds.ParagraphDialog) }.Add(
                 new MatRibbonStack("paragraph-rows",
                     new MatRibbonRow("paragraph-row-1",
                         Toggle(WriteCommandIds.Bullets, size: MatRibbonSize.Small),
@@ -363,34 +363,34 @@ public static class WriteRibbon
                         Toggle(WriteCommandIds.Justify, "align", MatRibbonSize.Small),
                         new MatRibbonMenuButton(WriteCommandIds.LineSpacing, "", null,
                             [.. WriteCommands.LineSpacings.Select(spacing => Toggle(WriteCommands.LineSpacingId(spacing), "lineSpacing"))]) { Size = MatRibbonSize.Small },
-                        ColorPicker(WriteCommandIds.ParagraphShading, DocumentPalette.FontColors(theme), "Keine Farbe"),
+                        ColorPicker(WriteCommandIds.ParagraphShading, DocumentPalette.FontColors(theme), T("Keine Farbe", "No Color")),
                         new MatRibbonMenuButton(WriteCommandIds.Borders, "", null,
                         [
                             .. HomeCommands.BorderChoices.Select(choice => Button($"{WriteCommandIds.Borders}.{choice.Id}")),
                             new MatRibbonSeparator("borders-separator"),
                             Button(WriteCommandIds.BordersDialog),
                         ]) { Size = MatRibbonSize.Small }))),
-            new MatRibbonGroup("styles", "Formatvorlagen") { Icon = "template", ShrinkOrder = 5 }.Add(
+            new MatRibbonGroup("styles", T("Formatvorlagen", "Styles")) { Icon = "template", ShrinkOrder = 5 }.Add(
                 StylesGallery(styles)),
-            new MatRibbonGroup("editing", "Bearbeiten") { Icon = "search", ShrinkOrder = 2 }.Add(
+            new MatRibbonGroup("editing", T("Bearbeiten", "Editing")) { Icon = "search", ShrinkOrder = 2 }.Add(
                 Button(WriteCommandIds.Find),
                 Button(WriteCommandIds.Replace),
                 Button(WriteCommandIds.SelectAll)));
 
     private static MatRibbonTab InsertTab() =>
-        new MatRibbonTab("insert", "Einfügen").Add(
-            new MatRibbonGroup("tables", "Tabellen") { Icon = "table" }.Add(
-                new MatRibbonCustom(WriteCommandIds.TablePicker, "Tabelle") { IsTall = true }),
-            new MatRibbonGroup("illustrations", "Illustrationen") { Icon = "image" }.Add(
+        new MatRibbonTab("insert", T("Einfügen", "Insert")).Add(
+            new MatRibbonGroup("tables", T("Tabellen", "Tables")) { Icon = "table" }.Add(
+                new MatRibbonCustom(WriteCommandIds.TablePicker, T("Tabelle", "Table")) { IsTall = true }),
+            new MatRibbonGroup("illustrations", T("Illustrationen", "Illustrations")) { Icon = "image" }.Add(
                 Button(WriteCommandIds.InsertPicture, MatRibbonSize.Large),
                 new MatRibbonMenuButton(WriteCommandIds.InsertShape, "", null,
                     [.. ShapeCommands.Presets.Select(shape => Button($"{WriteCommandIds.InsertShape}.{shape.Preset}"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("pages", "Seiten") { Icon = "page-break" }.Add(
+            new MatRibbonGroup("pages", T("Seiten", "Pages")) { Icon = "page-break" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.CoverPage, "", null,
                     [.. InsertCommands.CoverDesigns.Select(design => Button($"{WriteCommandIds.CoverPage}.{design.Id}"))]) { Size = MatRibbonSize.Large },
                 Button(WriteCommandIds.BlankPage, MatRibbonSize.Large),
                 Button(WriteCommandIds.PageBreak, MatRibbonSize.Large)),
-            new MatRibbonGroup("header-footer", "Kopf- und Fußzeile") { Icon = "header" }.Add(
+            new MatRibbonGroup("header-footer", T("Kopf- und Fußzeile", "Header & Footer")) { Icon = "header" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Header, "", null,
                     Button($"{WriteCommandIds.Header}.edit"),
                     Button($"{WriteCommandIds.Header}.remove")) { Size = MatRibbonSize.Large },
@@ -407,7 +407,7 @@ public static class WriteRibbon
                 new MatRibbonMenuButton(WriteCommandIds.DropCap, "", null,
                     Toggle($"{WriteCommandIds.DropCap}.none", "dropCap"), Toggle($"{WriteCommandIds.DropCap}.drop", "dropCap")) { Size = MatRibbonSize.Large },
                 Button(WriteCommandIds.InsertDateTime, MatRibbonSize.Large)),
-            new MatRibbonGroup("symbols", "Symbole") { Icon = "symbol" }.Add(
+            new MatRibbonGroup("symbols", T("Symbole", "Symbols")) { Icon = "symbol" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Symbol, "", null,
                 [
                     .. TextCommands.FrequentSymbols.Select(symbol => Button(TextCommands.SymbolId(symbol), MatRibbonSize.Small)),
@@ -417,15 +417,15 @@ public static class WriteRibbon
 
     /// <summary>Entwurf: Dokumentformatierung (Designs, Farben, Schriftarten), Seitenhintergrund (Wasserzeichen, Seitenfarbe, Seitenränder).</summary>
     private static MatRibbonTab DesignTab(Theme theme) =>
-        new MatRibbonTab("design", "Entwurf").Add(
-            new MatRibbonGroup("document-formatting", "Dokumentformatierung") { Icon = "sparkles" }.Add(
+        new MatRibbonTab("design", T("Entwurf", "Design")).Add(
+            new MatRibbonGroup("document-formatting", T("Dokumentformatierung", "Document Formatting")) { Icon = "sparkles" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Design, "", null,
                     [.. DocumentDesign.All.Select((_, index) => Toggle(DesignCommands.DesignId(index), "design"))]) { Size = MatRibbonSize.Large },
                 new MatRibbonMenuButton(WriteCommandIds.ThemeColors, "", null,
                     [.. ThemeColorSet.All.Select((_, index) => Toggle(DesignCommands.ColorsId(index), "themeColors"))]) { Size = MatRibbonSize.Large },
                 new MatRibbonMenuButton(WriteCommandIds.ThemeFonts, "", null,
                     [.. ThemeFontSet.All.Select((_, index) => Toggle(DesignCommands.FontsId(index), "themeFonts"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("page-background", "Seitenhintergrund") { Icon = "palette" }.Add(
+            new MatRibbonGroup("page-background", T("Seitenhintergrund", "Page Background")) { Icon = "palette" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Watermark, "", null,
                 [
                     .. Watermark.Texts.Select((_, index) => Toggle(DesignCommands.WatermarkId(index), "watermark")),
@@ -433,12 +433,12 @@ public static class WriteRibbon
                     Button(WriteCommandIds.WatermarkCustom),
                     Button(WriteCommandIds.WatermarkRemove),
                 ]) { Size = MatRibbonSize.Large },
-                ColorPicker(WriteCommandIds.PageColor, DocumentPalette.FontColors(theme), "Keine Farbe"),
+                ColorPicker(WriteCommandIds.PageColor, DocumentPalette.FontColors(theme), T("Keine Farbe", "No Color")),
                 Button(WriteCommandIds.PageBorders, MatRibbonSize.Large)));
 
     private static MatRibbonTab LayoutTab() =>
         new MatRibbonTab("layout", "Layout").Add(
-            new MatRibbonGroup("page-setup", "Seite einrichten") { Icon = "margins" }.Add(
+            new MatRibbonGroup("page-setup", T("Seite einrichten", "Page Setup")) { Icon = "margins" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.PageMargins, "", null,
                 [
                     .. WriteCommands.MarginPresets.Select(preset => Toggle($"{WriteCommandIds.PageMargins}.{preset.Id}", "margins")),
@@ -460,13 +460,13 @@ public static class WriteRibbon
                     .. LayoutCommands.SectionBreaks.Select(entry => Button($"{WriteCommandIds.SectionBreak}.{entry.Id}")),
                 ]) { Size = MatRibbonSize.Large },
                 Button(WriteCommandIds.PageSetup)),
-            new MatRibbonGroup("layout-paragraph", "Absatz") { Icon = "indent" }.Add(
+            new MatRibbonGroup("layout-paragraph", T("Absatz", "Paragraph")) { Icon = "indent" }.Add(
                 new MatRibbonStack("indents",
-                    Labelled(Number(WriteCommandIds.IndentLeft, 0, 50, 0.25, "cm", 2), "Einzug links"),
-                    Labelled(Number(WriteCommandIds.IndentRight, 0, 50, 0.25, "cm", 2), "Einzug rechts")),
+                    Labelled(Number(WriteCommandIds.IndentLeft, 0, 50, 0.25, "cm", 2), T("Einzug links", "Indent Left")),
+                    Labelled(Number(WriteCommandIds.IndentRight, 0, 50, 0.25, "cm", 2), T("Einzug rechts", "Indent Right"))),
                 new MatRibbonStack("spacing",
-                    Labelled(Number(WriteCommandIds.SpacingBefore, 0, 1584, 6, "Pt."), "Abstand vor"),
-                    Labelled(Number(WriteCommandIds.SpacingAfter, 0, 1584, 6, "Pt."), "Abstand nach"))));
+                    Labelled(Number(WriteCommandIds.SpacingBefore, 0, 1584, 6, T("Pt.", "pt")), T("Abstand vor", "Spacing Before")),
+                    Labelled(Number(WriteCommandIds.SpacingAfter, 0, 1584, 6, T("Pt.", "pt")), T("Abstand nach", "Spacing After")))));
 
     /// <summary>The Formatvorlagen gallery: three styles in the ribbon (Word's width at a normal window), all in its menu.</summary>
     private static MatRibbonGallery StylesGallery(IReadOnlyList<MatRibbonGalleryEntry> styles)
@@ -489,22 +489,22 @@ public static class WriteRibbon
 
     /// <summary>Tabellenentwurf (contextual): Rahmen and Schattierung of the selected cells.</summary>
     private static MatRibbonTab TableDesignTab(Theme theme) =>
-        new MatRibbonTab("tableDesign", "Tabellenentwurf") { Context = TableCommands.Context }.Add(
-            new MatRibbonGroup("table-borders", "Rahmen") { Icon = "borders" }.Add(
-                ColorPicker(WriteCommandIds.TableShading, DocumentPalette.FontColors(theme), "Keine Farbe"),
+        new MatRibbonTab("tableDesign", T("Tabellenentwurf", "Table Design")) { Context = TableCommands.Context }.Add(
+            new MatRibbonGroup("table-borders", T("Rahmen", "Borders")) { Icon = "borders" }.Add(
+                ColorPicker(WriteCommandIds.TableShading, DocumentPalette.FontColors(theme), T("Keine Farbe", "No Color")),
                 new MatRibbonMenuButton(WriteCommandIds.TableBorders, "", null,
                     [.. TableCommands.BorderChoices.Select(choice => Button($"{WriteCommandIds.TableBorders}.{choice.Id}"))]) { Size = MatRibbonSize.Large }));
 
     /// <summary>Layout (contextual, Word's second "Layout"): select, delete, insert, merge, size, alignment, heading rows.</summary>
     private static MatRibbonTab TableLayoutTab() =>
         new MatRibbonTab("tableLayout", "Layout") { Context = TableCommands.Context, KeyTip = "T" }.Add(
-            new MatRibbonGroup("table-table", "Tabelle") { Icon = "grid" }.Add(
+            new MatRibbonGroup("table-table", T("Tabelle", "Table")) { Icon = "grid" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.TableSelect, "", null,
                     Button(WriteCommandIds.TableSelectCell),
                     Button(WriteCommandIds.TableSelectColumn),
                     Button(WriteCommandIds.TableSelectRow),
                     Button(WriteCommandIds.TableSelectTable)) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("table-rows", "Zeilen und Spalten") { Icon = "row-insert" }.Add(
+            new MatRibbonGroup("table-rows", T("Zeilen und Spalten", "Rows & Columns")) { Icon = "row-insert" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.TableDelete, "", null,
                     Button(WriteCommandIds.TableDeleteCells),
                     Button(WriteCommandIds.TableDeleteColumns),
@@ -515,81 +515,81 @@ public static class WriteRibbon
                     Button(WriteCommandIds.TableInsertBelow),
                     Button(WriteCommandIds.TableInsertLeft),
                     Button(WriteCommandIds.TableInsertRight))),
-            new MatRibbonGroup("table-merge", "Zusammenführen") { Icon = "merge-cells" }.Add(
+            new MatRibbonGroup("table-merge", T("Zusammenführen", "Merge")) { Icon = "merge-cells" }.Add(
                 Button(WriteCommandIds.TableMerge),
                 Button(WriteCommandIds.TableSplit)),
-            new MatRibbonGroup("table-size", "Zellengröße") { Icon = "columns" }.Add(
+            new MatRibbonGroup("table-size", T("Zellengröße", "Cell Size")) { Icon = "columns" }.Add(
                 Button(WriteCommandIds.TableDistributeRows),
                 Button(WriteCommandIds.TableDistributeColumns)),
-            new MatRibbonGroup("table-align", "Ausrichtung") { Icon = "align-center" }.Add(
+            new MatRibbonGroup("table-align", T("Ausrichtung", "Alignment")) { Icon = "align-center" }.Add(
                 new MatRibbonStack("table-align-rows",
                     new MatRibbonRow("table-align-top", [.. TableCommands.CellAlignments.Take(3).Select(Align)]),
                     new MatRibbonRow("table-align-center", [.. TableCommands.CellAlignments.Skip(3).Take(3).Select(Align)]),
                     new MatRibbonRow("table-align-bottom", [.. TableCommands.CellAlignments.Skip(6).Select(Align)]))),
-            new MatRibbonGroup("table-data", "Daten") { Icon = "header" }.Add(
+            new MatRibbonGroup("table-data", T("Daten", "Data")) { Icon = "header" }.Add(
                 Toggle(WriteCommandIds.TableRepeatHeader)));
 
     /// <summary>Bildformat (contextual): alternative text, change and reset, the alignment of the picture's paragraph, its size.</summary>
     private static MatRibbonTab PictureTab() =>
-        new MatRibbonTab("pictureFormat", "Bildformat") { Context = PictureCommands.Context }.Add(
-            new MatRibbonGroup("picture-accessibility", "Barrierefreiheit") { Icon = "text-box" }.Add(
+        new MatRibbonTab("pictureFormat", T("Bildformat", "Picture Format")) { Context = PictureCommands.Context }.Add(
+            new MatRibbonGroup("picture-accessibility", T("Barrierefreiheit", "Accessibility")) { Icon = "text-box" }.Add(
                 Button(WriteCommandIds.PictureAltText, MatRibbonSize.Large)),
-            new MatRibbonGroup("picture-adjust", "Anpassen") { Icon = "refresh" }.Add(
+            new MatRibbonGroup("picture-adjust", T("Anpassen", "Adjust")) { Icon = "refresh" }.Add(
                 Button(WriteCommandIds.PictureChange),
                 Button(WriteCommandIds.PictureResetSize)),
-            new MatRibbonGroup("picture-arrange", "Anordnen") { Icon = "align-center" }.Add(
+            new MatRibbonGroup("picture-arrange", T("Anordnen", "Arrange")) { Icon = "align-center" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.PictureWrap, "", null,
                     [.. PictureCommands.WrapChoices.Select(choice => Toggle($"{WriteCommandIds.PictureWrap}.{choice.Id}", "pictureWrap"))]) { Size = MatRibbonSize.Large },
                 new MatRibbonRow("picture-align",
                     Toggle(WriteCommandIds.PictureAlignLeft, "pictureAlign", MatRibbonSize.Small),
                     Toggle(WriteCommandIds.PictureAlignCenter, "pictureAlign", MatRibbonSize.Small),
                     Toggle(WriteCommandIds.PictureAlignRight, "pictureAlign", MatRibbonSize.Small))),
-            new MatRibbonGroup("picture-size", "Größe") { Icon = "crop" }.Add(
+            new MatRibbonGroup("picture-size", T("Größe", "Size")) { Icon = "crop" }.Add(
                 new MatRibbonStack("picture-size-fields",
-                    Labelled(Number(WriteCommandIds.PictureHeight, 0.1, 55.87, 0.1, "cm", 2), "Höhe"),
-                    Labelled(Number(WriteCommandIds.PictureWidth, 0.1, 55.87, 0.1, "cm", 2), "Breite"))));
+                    Labelled(Number(WriteCommandIds.PictureHeight, 0.1, 55.87, 0.1, "cm", 2), T("Höhe", "Height")),
+                    Labelled(Number(WriteCommandIds.PictureWidth, 0.1, 55.87, 0.1, "cm", 2), T("Breite", "Width")))));
 
     /// <summary>Formformat (contextual): fill, outline, text, wrap, size of the selected shape.</summary>
     private static MatRibbonTab ShapeTab(Theme theme) =>
-        new MatRibbonTab("shapeFormat", "Formformat") { Context = ShapeCommands.Context }.Add(
-            new MatRibbonGroup("shape-styles", "Formenarten") { Icon = "fill" }.Add(
-                ColorPicker(WriteCommandIds.ShapeFill, DocumentPalette.FontColors(theme), "Keine Füllung"),
-                ColorPicker(WriteCommandIds.ShapeLine, DocumentPalette.FontColors(theme), "Keine Kontur")),
+        new MatRibbonTab("shapeFormat", T("Formformat", "Shape Format")) { Context = ShapeCommands.Context }.Add(
+            new MatRibbonGroup("shape-styles", T("Formenarten", "Shape Styles")) { Icon = "fill" }.Add(
+                ColorPicker(WriteCommandIds.ShapeFill, DocumentPalette.FontColors(theme), T("Keine Füllung", "No Fill")),
+                ColorPicker(WriteCommandIds.ShapeLine, DocumentPalette.FontColors(theme), T("Keine Kontur", "No Outline"))),
             new MatRibbonGroup("shape-text", "Text") { Icon = "type" }.Add(
                 Button(WriteCommandIds.ShapeEditText, MatRibbonSize.Large)),
-            new MatRibbonGroup("shape-arrange", "Anordnen") { Icon = "wrap-text" }.Add(
+            new MatRibbonGroup("shape-arrange", T("Anordnen", "Arrange")) { Icon = "wrap-text" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.ShapeWrap, "", null,
                     [.. PictureCommands.WrapChoices.Select(choice => Toggle($"{WriteCommandIds.ShapeWrap}.{choice.Id}", "shapeWrap"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("shape-size", "Größe") { Icon = "crop" }.Add(
+            new MatRibbonGroup("shape-size", T("Größe", "Size")) { Icon = "crop" }.Add(
                 new MatRibbonStack("shape-size-fields",
-                    Labelled(Number(WriteCommandIds.ShapeHeight, 0.1, 55.87, 0.1, "cm", 2), "Höhe"),
-                    Labelled(Number(WriteCommandIds.ShapeWidth, 0.1, 55.87, 0.1, "cm", 2), "Breite"))));
+                    Labelled(Number(WriteCommandIds.ShapeHeight, 0.1, 55.87, 0.1, "cm", 2), T("Höhe", "Height")),
+                    Labelled(Number(WriteCommandIds.ShapeWidth, 0.1, 55.87, 0.1, "cm", 2), T("Breite", "Width")))));
 
     /// <summary>Kopf- und Fußzeile (contextual, while one is edited): fields, options, close.</summary>
     private static MatRibbonTab HeaderFooterTab() =>
-        new MatRibbonTab("headerFooterTab", "Kopf- und Fußzeile") { Context = HeaderFooterCommands.Context }.Add(
-            new MatRibbonGroup("hf-insert", "Einfügen") { Icon = "page-number" }.Add(
+        new MatRibbonTab("headerFooterTab", T("Kopf- und Fußzeile", "Header & Footer")) { Context = HeaderFooterCommands.Context }.Add(
+            new MatRibbonGroup("hf-insert", T("Einfügen", "Insert")) { Icon = "page-number" }.Add(
                 Button(WriteCommandIds.HeaderFooterPage, MatRibbonSize.Large),
                 Button(WriteCommandIds.HeaderFooterPages),
                 Button(WriteCommandIds.HeaderFooterDate)),
-            new MatRibbonGroup("hf-options", "Optionen") { Icon = "file" }.Add(
+            new MatRibbonGroup("hf-options", T("Optionen", "Options")) { Icon = "file" }.Add(
                 Toggle(WriteCommandIds.HeaderFooterFirstPage),
                 Toggle(WriteCommandIds.HeaderFooterEvenOdd)),
-            new MatRibbonGroup("hf-close", "Schließen") { Icon = "x" }.Add(
-                new MatRibbonButton(WriteCommandIds.HeaderFooterClose, "Schließen") { Size = MatRibbonSize.Large }));
+            new MatRibbonGroup("hf-close", T("Schließen", "Close")) { Icon = "x" }.Add(
+                new MatRibbonButton(WriteCommandIds.HeaderFooterClose, T("Schließen", "Close")) { Size = MatRibbonSize.Large }));
 
     private static MatRibbonItem Align((string Id, string Label, Core.Model.CellVerticalAlignment Vertical, ParagraphAlignment Horizontal) alignment) =>
         Toggle($"{WriteCommandIds.TableAlign}.{alignment.Id}", "cellAlign", MatRibbonSize.Small);
 
     /// <summary>Referenzen, like Word's: Inhaltsverzeichnis, Fußnoten.</summary>
     private static MatRibbonTab ReferencesTab() =>
-        new MatRibbonTab("references", "Referenzen").Add(
-            new MatRibbonGroup("toc", "Inhaltsverzeichnis") { Icon = "toc" }.Add(
+        new MatRibbonTab("references", T("Referenzen", "References")).Add(
+            new MatRibbonGroup("toc", T("Inhaltsverzeichnis", "Table of Contents")) { Icon = "toc" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Toc, "", null,
                     Button(WriteCommandIds.TocInsert),
                     Button(WriteCommandIds.TocRemove)) { Size = MatRibbonSize.Large },
                 Button(WriteCommandIds.TocUpdate)),
-            new MatRibbonGroup("footnotes", "Fußnoten") { Icon = "footnote" }.Add(
+            new MatRibbonGroup("footnotes", T("Fußnoten", "Footnotes")) { Icon = "footnote" }.Add(
                 Button(WriteCommandIds.InsertFootnote, MatRibbonSize.Large),
                 new MatRibbonStack("footnote-more",
                     Button(WriteCommandIds.InsertEndnote),
@@ -598,14 +598,14 @@ public static class WriteRibbon
 
     /// <summary>Überprüfen, like Word's: Dokumentprüfung, Sprache, Kommentare, Nachverfolgung, Änderungen, Schützen (Mit Kennwort verschlüsseln).</summary>
     private static MatRibbonTab ReviewTab() =>
-        new MatRibbonTab("review", "Überprüfen").Add(
-            new MatRibbonGroup("proofing", "Dokumentprüfung") { Icon = "spell-check" }.Add(
+        new MatRibbonTab("review", T("Überprüfen", "Review")).Add(
+            new MatRibbonGroup("proofing", T("Dokumentprüfung", "Proofing")) { Icon = "spell-check" }.Add(
                 Button(WriteCommandIds.Spelling, MatRibbonSize.Large),
                 Button(WriteCommandIds.WordCount)),
-            new MatRibbonGroup("language", "Sprache") { Icon = "globe" }.Add(
+            new MatRibbonGroup("language", T("Sprache", "Language")) { Icon = "globe" }.Add(
                 new MatRibbonMenuButton(WriteCommandIds.Language, "", null,
                     [.. ReviewCommands.LanguageChoices().Select(tag => Toggle($"{WriteCommandIds.Language}.{tag}", "language"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("comments", "Kommentare") { Icon = "comment" }.Add(
+            new MatRibbonGroup("comments", T("Kommentare", "Comments")) { Icon = "comment" }.Add(
                 Button(WriteCommandIds.NewComment, MatRibbonSize.Large),
                 new MatRibbonMenuButton(WriteCommandIds.DeleteComment, "", null,
                     Button(WriteCommandIds.DeleteCommentOne),
@@ -614,22 +614,22 @@ public static class WriteRibbon
                     Button(WriteCommandIds.PreviousComment),
                     Button(WriteCommandIds.NextComment)),
                 Toggle(WriteCommandIds.ShowComments, size: MatRibbonSize.Large)),
-            new MatRibbonGroup("tracking", "Nachverfolgung") { Icon = "edit" }.Add(
+            new MatRibbonGroup("tracking", T("Nachverfolgung", "Tracking")) { Icon = "edit" }.Add(
                 Toggle(WriteCommandIds.TrackChanges, size: MatRibbonSize.Large),
                 new MatRibbonMenuButton(WriteCommandIds.Markup, "", null,
                     [.. ReviewCommands.MarkupViews.Select(view => Toggle($"{WriteCommandIds.Markup}.{view.Id}", "markup"))]) { Size = MatRibbonSize.Large }),
-            new MatRibbonGroup("changes", "Änderungen") { Icon = "check-circle" }.Add(
+            new MatRibbonGroup("changes", T("Änderungen", "Changes")) { Icon = "check-circle" }.Add(
                 new MatRibbonSplitButton(WriteCommandIds.AcceptRevision, "", menu: [Button(WriteCommandIds.AcceptAllRevisions)]) { Size = MatRibbonSize.Large },
                 new MatRibbonSplitButton(WriteCommandIds.RejectRevision, "", menu: [Button(WriteCommandIds.RejectAllRevisions)]) { Size = MatRibbonSize.Large },
                 new MatRibbonStack("revision-steps",
                     Button(WriteCommandIds.PreviousRevision),
                     Button(WriteCommandIds.NextRevision))),
-            new MatRibbonGroup("protect", "Schützen") { Icon = "lock" }.Add(
+            new MatRibbonGroup("protect", T("Schützen", "Protect")) { Icon = "lock" }.Add(
                 Toggle(CommonCommandIds.Encrypt, size: MatRibbonSize.Large)));
 
     private static MatRibbonTab ViewTab() =>
-        new MatRibbonTab("view", "Ansicht").Add(
-            new MatRibbonGroup("show", "Anzeigen") { Icon = "ruler" }.Add(
+        new MatRibbonTab("view", T("Ansicht", "View")).Add(
+            new MatRibbonGroup("show", T("Anzeigen", "Show")) { Icon = "ruler" }.Add(
                 Toggle(WriteCommandIds.Ruler),
                 Toggle(WriteCommandIds.NavigationPane),
                 Toggle(WriteCommandIds.ShowMarksView)),
@@ -643,6 +643,6 @@ public static class WriteRibbon
                 new MatRibbonStack("zoom-steps",
                     Button(CommonCommandIds.ZoomIn),
                     Button(CommonCommandIds.ZoomOut))),
-            new MatRibbonGroup("ribbon", "Menüband") { Icon = "chevron-up" }.Add(
+            new MatRibbonGroup("ribbon", T("Menüband", "Ribbon")) { Icon = "chevron-up" }.Add(
                 Toggle(CommonCommandIds.ToggleRibbon)));
 }

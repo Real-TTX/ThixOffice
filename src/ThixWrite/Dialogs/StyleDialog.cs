@@ -23,13 +23,13 @@ namespace ThixWrite.Dialogs;
 public sealed class StyleDialog : WriteDialog
 {
     private const double PointsPerCm = 72 / 2.54;
-    private const string NoStyle = "(keine Formatvorlage)";
-    private static readonly NumberFormatInfo German = CultureInfo.GetCultureInfo("de-DE").NumberFormat;
-    private static readonly string[] Alignments = ["Links", "Zentriert", "Rechts", "Blocksatz"];
-    private static readonly (string Label, LineSpacing Spacing)[] Spacings =
+    private static string NoStyle => T("(keine Formatvorlage)", "(no style)");
+    private static NumberFormatInfo Numbers => MatLanguage.Culture.NumberFormat;
+    private static string[] Alignments => [T("Links", "Left"), T("Zentriert", "Center"), T("Rechts", "Right"), T("Blocksatz", "Justified")];
+    private static (string Label, LineSpacing Spacing)[] Spacings =>
     [
-        ("Einfach", Core.Model.LineSpacing.Single), ("1,08", new LineSpacing(LineSpacingRule.Multiple, 259 / 240.0)), ("1,15", new LineSpacing(LineSpacingRule.Multiple, 1.15)),
-        ("1,5 Zeilen", new LineSpacing(LineSpacingRule.Multiple, 1.5)), ("Doppelt", new LineSpacing(LineSpacingRule.Multiple, 2)),
+        (T("Einfach", "Single"), Core.Model.LineSpacing.Single), (T("1,08", "1.08"), new LineSpacing(LineSpacingRule.Multiple, 259 / 240.0)), (T("1,15", "1.15"), new LineSpacing(LineSpacingRule.Multiple, 1.15)),
+        (T("1,5 Zeilen", "1.5 lines"), new LineSpacing(LineSpacingRule.Multiple, 1.5)), (T("Doppelt", "Double"), new LineSpacing(LineSpacingRule.Multiple, 2)),
     ];
 
     private readonly WriteEditor _editor;
@@ -37,10 +37,10 @@ public sealed class StyleDialog : WriteDialog
     private readonly List<Style> _choices;
     private readonly EffectiveParagraphFormat _paragraph;
     private readonly EffectiveCharacterFormat _character;
-    private readonly TextBlock _preview = new() { Text = "Beispieltext Beispieltext Beispieltext", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10) };
+    private readonly TextBlock _preview = new() { Text = T("Beispieltext Beispieltext Beispieltext", "Sample Text Sample Text Sample Text"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10) };
 
     private StyleDialog(WriteEditor editor, Style? style)
-        : base(style is null ? "Neue Formatvorlage" : "Formatvorlage ändern", 600)
+        : base(style is null ? T("Neue Formatvorlage", "New Style") : T("Formatvorlage ändern", "Modify Style"), 600)
     {
         _editor = editor;
         _style = style;
@@ -52,27 +52,27 @@ public sealed class StyleDialog : WriteDialog
         _character = session.Resolver.ResolveCharacter(_paragraph.StyleKey, style?.Type == StyleType.Character ? new CharacterProperties { StyleId = style.Id } : CharacterProperties.Empty);
 
         NameField = new TextBox { Text = style is null ? "" : BuiltInStyles.DisplayName(style), Width = 260, IsReadOnly = style is not null && !style.IsCustom };
-        TypeChoice = new ComboBox { ItemsSource = new[] { "Absatz", "Zeichen" }, SelectedIndex = style?.Type == StyleType.Character ? 1 : 0, Width = 160, IsEnabled = style is null };
+        TypeChoice = new ComboBox { ItemsSource = new[] { T("Absatz", "Paragraph"), T("Zeichen", "Character") }, SelectedIndex = style?.Type == StyleType.Character ? 1 : 0, Width = 160, IsEnabled = style is null };
         BasedOn = new ComboBox { ItemsSource = new[] { NoStyle }.Concat(_choices.Select(BuiltInStyles.DisplayName)).ToList(), Width = 260 };
         var basedOnId = style is null ? styleId : style.BasedOn;
         BasedOn.SelectedIndex = basedOnId is null ? 0 : _choices.FindIndex(choice => choice.Id == basedOnId) + 1;
-        NextStyle = new ComboBox { ItemsSource = new[] { "(diese Formatvorlage)" }.Concat(_choices.Select(BuiltInStyles.DisplayName)).ToList(), Width = 260 };
+        NextStyle = new ComboBox { ItemsSource = new[] { T("(diese Formatvorlage)", "(this style)") }.Concat(_choices.Select(BuiltInStyles.DisplayName)).ToList(), Width = 260 };
         NextStyle.SelectedIndex = style?.Next is { } next && next != style.Id ? _choices.FindIndex(choice => choice.Id == next) + 1 : 0;
 
         Family = new ComboBox { ItemsSource = WriteFonts.Families, SelectedItem = _character.FontFamily, Width = 200 };
-        SizeField = new NumericUpDown { Minimum = 1, Maximum = 1638, Increment = 0.5m, FormatString = "0.#", NumberFormat = German, Width = 100, Value = (decimal)_character.FontSize };
+        SizeField = new NumericUpDown { Minimum = 1, Maximum = 1638, Increment = 0.5m, FormatString = "0.#", NumberFormat = Numbers, Width = 100, Value = (decimal)_character.FontSize };
         Bold = new ToggleButton { Content = new MatIcon { Icon = "bold", Size = 16 }, IsChecked = _character.Bold };
         Italic = new ToggleButton { Content = new MatIcon { Icon = "italic", Size = 16 }, IsChecked = _character.Italic };
         Underline = new ToggleButton { Content = new MatIcon { Icon = "underline", Size = 16 }, IsChecked = _character.Underline != UnderlineStyle.None };
-        AutomationProperties.SetName(Bold, "Fett");
-        AutomationProperties.SetName(Italic, "Kursiv");
-        AutomationProperties.SetName(Underline, "Unterstrichen");
-        ToolTip.SetTip(Bold, "Fett");
-        ToolTip.SetTip(Italic, "Kursiv");
-        ToolTip.SetTip(Underline, "Unterstrichen");
-        var colors = new[] { "Automatisch" }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList();
+        AutomationProperties.SetName(Bold, T("Fett", "Bold"));
+        AutomationProperties.SetName(Italic, T("Kursiv", "Italic"));
+        AutomationProperties.SetName(Underline, T("Unterstrichen", "Underline"));
+        ToolTip.SetTip(Bold, T("Fett", "Bold"));
+        ToolTip.SetTip(Italic, T("Kursiv", "Italic"));
+        ToolTip.SetTip(Underline, T("Unterstrichen", "Underline"));
+        var colors = new[] { T("Automatisch", "Automatic") }.Concat(DocumentPalette.FontColors(session.Document.Theme)).Distinct().ToList();
         FontColor = new ComboBox { ItemsSource = colors, Width = 160, ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((hex, _) => ColorItem(hex)) };
-        var currentColor = _character.IsAutoColor ? "Automatisch" : "#" + _character.Color.ToUpperInvariant();
+        var currentColor = _character.IsAutoColor ? T("Automatisch", "Automatic") : "#" + _character.Color.ToUpperInvariant();
         if (!colors.Contains(currentColor))
         {
             colors.Add(currentColor);
@@ -87,7 +87,7 @@ public sealed class StyleDialog : WriteDialog
         Before = Number(_paragraph.SpacingBefore, 6);
         After = Number(_paragraph.SpacingAfter, 6);
         IndentLeft = Number(Math.Round(_paragraph.IndentLeft / PointsPerCm, 2), 0.25);
-        QuickFormat = new CheckBox { Content = "Zum Formatvorlagenkatalog hinzufügen", IsChecked = style?.QuickFormat ?? true };
+        QuickFormat = new CheckBox { Content = T("Zum Formatvorlagenkatalog hinzufügen", "Add to the Styles gallery"), IsChecked = style?.QuickFormat ?? true };
 
         AutomationProperties.SetName(NameField, "Name");
         foreach (var control in new Control[] { Family, SizeField, Bold, Italic, Underline, FontColor, Alignment, LineSpacing, Before, After, IndentLeft, TypeChoice })
@@ -113,13 +113,13 @@ public sealed class StyleDialog : WriteDialog
             Spacing = 10,
             Children =
             {
-                Row(_nameField = Field("Name", NameField), Field("Formatvorlagentyp", TypeChoice)),
-                Row(Field("Formatvorlage basiert auf", BasedOn), Field("Formatvorlage für Folgeabsatz", NextStyle)),
-                Row(Field("Schriftart", Family), Field("Schriftgrad", SizeField),
-                    Field("Auszeichnung", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Bold, Italic, Underline } }), Field("Farbe", FontColor)),
-                Row(Field("Ausrichtung", Alignment), Field("Zeilenabstand", LineSpacing)),
-                Row(Field("Abstand vor (Pt.)", Before), Field("Abstand nach (Pt.)", After), Field("Einzug links (cm)", IndentLeft)),
-                Field("Vorschau", preview),
+                Row(_nameField = Field("Name", NameField), Field(T("Formatvorlagentyp", "Style type"), TypeChoice)),
+                Row(Field(T("Formatvorlage basiert auf", "Style based on"), BasedOn), Field(T("Formatvorlage für Folgeabsatz", "Style for following paragraph"), NextStyle)),
+                Row(Field(T("Schriftart", "Font"), Family), Field(T("Schriftgrad", "Size"), SizeField),
+                    Field(T("Auszeichnung", "Emphasis"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Bold, Italic, Underline } }), Field(T("Farbe", "Color"), FontColor)),
+                Row(Field(T("Ausrichtung", "Alignment"), Alignment), Field(T("Zeilenabstand", "Line spacing"), LineSpacing)),
+                Row(Field(T("Abstand vor (Pt.)", "Before (pt)"), Before), Field(T("Abstand nach (Pt.)", "After (pt)"), After), Field(T("Einzug links (cm)", "Left indent (cm)"), IndentLeft)),
+                Field(T("Vorschau", "Preview"), preview),
                 QuickFormat,
             },
         });
@@ -230,10 +230,10 @@ public sealed class StyleDialog : WriteDialog
             result = result with { Underline = Underline.IsChecked == true ? UnderlineStyle.Single : UnderlineStyle.None };
         }
 
-        var shownColor = _character.IsAutoColor ? "Automatisch" : "#" + _character.Color.ToUpperInvariant();
+        var shownColor = _character.IsAutoColor ? T("Automatisch", "Automatic") : "#" + _character.Color.ToUpperInvariant();
         if (FontColor.SelectedItem is string color && color != shownColor)
         {
-            result = result with { Color = color == "Automatisch" ? TextColor.Auto : TextColor.FromHex(color) };
+            result = result with { Color = color == T("Automatisch", "Automatic") ? TextColor.Auto : TextColor.FromHex(color) };
         }
 
         return result;
@@ -304,7 +304,7 @@ public sealed class StyleDialog : WriteDialog
         Maximum = 1584,
         Increment = (decimal)increment,
         FormatString = "0.##",
-        NumberFormat = German,
+        NumberFormat = Numbers,
         Width = 120,
     };
 

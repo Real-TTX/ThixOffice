@@ -60,7 +60,7 @@ public abstract class OfficeDocument
     public bool IsInDrive => Drive is not null;
 
     /// <summary>Where the document lives, for people: the file path, "MatDrive: /Projekte/Bericht.docx" or "Noch nicht gespeichert".</summary>
-    public string LocationText => Drive is { } drive ? $"MatDrive: {drive.DisplayPath}" : FilePath ?? "Noch nicht gespeichert";
+    public string LocationText => Drive is { } drive ? $"MatDrive: {drive.DisplayPath}" : FilePath ?? T("Noch nicht gespeichert", "Not saved yet");
 
     /// <summary>
     /// True for a document protected with "Mit Kennwort verschlüsseln": its saves (and recovery files) are encrypted. The password
@@ -80,7 +80,7 @@ public abstract class OfficeDocument
         password = string.IsNullOrEmpty(password) ? null : password;
         if (password is { Length: > OfficeEncryption.MaxPasswordLength })
         {
-            throw new BusinessException(OfficeEncryption.TooLongText, OfficeEncryption.PasswordField);
+            throw new BusinessException(OfficeEncryption.TooLongMessage, OfficeEncryption.PasswordField);
         }
 
         if (password == Password)

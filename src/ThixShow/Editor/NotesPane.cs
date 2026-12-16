@@ -26,14 +26,14 @@ internal sealed class NotesPane : Border
         {
             AcceptsReturn = true,
             TextWrapping = TextWrapping.Wrap,
-            Watermark = "Klicken Sie, um Notizen hinzuzufügen",
+            Watermark = T("Klicken Sie, um Notizen hinzuzufügen", "Click to add notes"),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(14, 10),
             FontSize = 14,
             VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Top,
         };
         Box.Use(TextBox.BackgroundProperty, "Mat.Surface");
-        Avalonia.Automation.AutomationProperties.SetName(Box, "Notizen");
+        Avalonia.Automation.AutomationProperties.SetName(Box, T("Notizen", "Notes"));
         Box.LostFocus += (_, _) => Commit();
         Box.GotFocus += (_, _) => _editor.FocusedArea = EditorArea.Notes;
         Box.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
@@ -91,7 +91,7 @@ internal sealed class NotesPane : Border
         _loaded = text;
         if (_editor.Session.Presentation.FindSlide(id) is { } slide && slide.NotesText != text)
         {
-            _ = _editor.RunAsync("Notizen", () => _editor.Session.SetNotesText(id, text));
+            _ = _editor.RunAsync(T("Notizen", "Notes"), () => _editor.Session.SetNotesText(id, text));
         }
     }
 

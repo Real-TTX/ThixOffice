@@ -164,7 +164,7 @@ internal static class XlsxSheetReader
         {
             if (type == X.CellFormulaValues.DataTable)
             {
-                context.Note("Datentabellen (Was-wäre-wenn-Analyse; Werte bleiben erhalten)");
+                context.Note(T("Datentabellen (Was-wäre-wenn-Analyse; Werte bleiben erhalten)", "Data tables (what-if analysis; values are kept)"));
             }
 
             sheet.LoadValue(address.Row, address.Column, value, style);
@@ -202,7 +202,7 @@ internal static class XlsxSheetReader
         }
         catch (FormulaParseException)
         {
-            context.Note("Formeln, die ThixCalc nicht lesen kann (ihre Werte bleiben erhalten)");
+            context.Note(T("Formeln, die ThixCalc nicht lesen kann (ihre Werte bleiben erhalten)", "Formulas ThixCalc can't read (their values are kept)"));
             return null;
         }
     }

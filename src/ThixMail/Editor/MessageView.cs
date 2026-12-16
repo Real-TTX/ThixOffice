@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -29,15 +28,13 @@ namespace ThixMail.Editor;
 /// </summary>
 public sealed class MessageView : UserControl
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
-
     private readonly TextBlock _subject = new() { TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsXl, FontWeight = FontWeight.SemiBold };
     private readonly PersonAvatar _avatar = new(40);
     private readonly TextBlock _from = new() { FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly SelectableTextBlock _fromAddress = new() { FontSize = MatTokens.Type.FsSm };
     private readonly TextBlock _date = new() { FontSize = MatTokens.Type.FsSm, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly SelectableTextBlock _recipients = new() { FontSize = MatTokens.Type.FsSm, TextWrapping = TextWrapping.Wrap, MaxLines = 1 };
-    private readonly Button _moreRecipients = new() { Content = "Mehr", Padding = new Thickness(6, 0), MinHeight = 0 };
+    private readonly Button _moreRecipients = new() { Content = T("Mehr", "More"), Padding = new Thickness(6, 0), MinHeight = 0 };
     private readonly Border _imagesBar = new() { IsVisible = false, CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8), Margin = new Thickness(0, 10, 0, 0), BorderThickness = new Thickness(1) };
     private readonly TextBlock _imagesText = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, FontSize = MatTokens.Type.FsSm };
     private readonly InfoBar _note = new() { Margin = new Thickness(0, 10, 0, 0) };
@@ -67,7 +64,7 @@ public sealed class MessageView : UserControl
         {
             _recipientsOpen = !_recipientsOpen;
             _recipients.MaxLines = _recipientsOpen ? 0 : 1;
-            _moreRecipients.Content = _recipientsOpen ? "Weniger" : "Mehr";
+            _moreRecipients.Content = _recipientsOpen ? T("Weniger", "Less") : T("Mehr", "More");
         };
 
         var names = new StackPanel { Margin = new Thickness(12, 0), VerticalAlignment = VerticalAlignment.Center, Children = { _from, _fromAddress } };
@@ -85,8 +82,8 @@ public sealed class MessageView : UserControl
         // remote pictures blocked: "Bilder laden" / "Immer für diesen Absender"
         _imagesBar.Use(Border.BackgroundProperty, "Mat.WarningBg");
         _imagesBar.Use(Border.BorderBrushProperty, "Mat.Border");
-        LoadImagesButton = new Button { Content = new IconLabel { Icon = "image", Text = "Bilder laden" }, Padding = new Thickness(10, 3) };
-        TrustSenderButton = new Button { Content = "Immer für diesen Absender", Padding = new Thickness(10, 3) }.Themed("MatButton.Ghost");
+        LoadImagesButton = new Button { Content = new IconLabel { Icon = "image", Text = T("Bilder laden", "Download pictures") }, Padding = new Thickness(10, 3) };
+        TrustSenderButton = new Button { Content = T("Immer für diesen Absender", "Always for this sender"), Padding = new Thickness(10, 3) }.Themed("MatButton.Ghost");
         LoadImagesButton.Click += (_, _) => LoadImagesRequested?.Invoke(this, false);
         TrustSenderButton.Click += (_, _) => LoadImagesRequested?.Invoke(this, true);
         var imagesRow = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,Auto") };
@@ -112,7 +109,7 @@ public sealed class MessageView : UserControl
         _invitationBar.Use(Border.BackgroundProperty, "Mat.AccentSoft");
         _invitationBar.Use(Border.BorderBrushProperty, "Mat.Border");
         _invitationBar.Child = _invitationContent;
-        AutomationProperties.SetName(_invitationBar, "Einladung");
+        AutomationProperties.SetName(_invitationBar, T("Einladung", "Invitation"));
         _content.Children.Add(_invitationBar);
         _content.Children.Add(_note);
         _content.Children.Add(_attachments);
@@ -126,7 +123,7 @@ public sealed class MessageView : UserControl
             }
         };
 
-        var emptyText = new TextBlock { Text = "Wählen Sie ein Element aus, um es zu lesen.", HorizontalAlignment = HorizontalAlignment.Center };
+        var emptyText = new TextBlock { Text = T("Wählen Sie ein Element aus, um es zu lesen.", "Select an item to read it."), HorizontalAlignment = HorizontalAlignment.Center };
         emptyText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         _empty.Children.Add(new MatIcon { Icon = "mail", Size = 40, HorizontalAlignment = HorizontalAlignment.Center });
         _empty.Children.Add(emptyText);
@@ -183,15 +180,15 @@ public sealed class MessageView : UserControl
         }
 
         var meeting = view.Invitation;
-        var head = view.IsCancelled ? "Abgesagt: " : view.IsReply ? "Antwort auf Ihre Einladung: " : "Einladung: ";
-        var title = new TextBlock { Text = head + (meeting.Summary.Length > 0 ? meeting.Summary : "Besprechung"), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
+        var head = view.IsCancelled ? T("Abgesagt: ", "Canceled: ") : view.IsReply ? T("Antwort auf Ihre Einladung: ", "Reply to your invitation: ") : T("Einladung: ", "Invitation: ");
+        var title = new TextBlock { Text = head + (meeting.Summary.Length > 0 ? meeting.Summary : T("Besprechung", "Meeting")), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
         var icon = new MatIcon { Icon = "calendar", Size = 18, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         icon.Use(MatIcon.ForegroundProperty, "Mat.Accent");
         _invitationContent.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, title } });
-        var details = MailInvitations.When(meeting) + (meeting.Location.Length > 0 ? " · " + meeting.Location : "");
+        var details = MailInvitations.WhenShown(meeting) + (meeting.Location.Length > 0 ? " · " + meeting.Location : "");
         if (meeting.Organizer.Email.Length > 0 && !view.IsReply)
         {
-            details += " · von " + (meeting.Organizer.Name.Length > 0 ? meeting.Organizer.Name : meeting.Organizer.Email);
+            details += T(" · von ", " · from ") + (meeting.Organizer.Name.Length > 0 ? meeting.Organizer.Name : meeting.Organizer.Email);
         }
 
         _invitationContent.Children.Add(Line(details, "Mat.Text"));
@@ -207,24 +204,24 @@ public sealed class MessageView : UserControl
 
         if (meeting.IsRecurring && !view.IsCancelled)
         {
-            _invitationContent.Children.Add(Line("Serientermin – in den Kalender kommt nur der erste Termin (die eigenen Kalender kennen keine Serien).", "Mat.TextMuted"));
+            _invitationContent.Children.Add(Line(T("Serientermin – in den Kalender kommt nur der erste Termin (die eigenen Kalender kennen keine Serien).", "Recurring appointment – only the first one goes into the calendar (your own calendars know no series)."), "Mat.TextMuted"));
         }
 
         if (!view.HasCalendar)
         {
-            _invitationContent.Children.Add(Line("Der Kalender konnte nicht geöffnet werden: eine Antwort geht an den Organisator, der Termin wird nicht eingetragen.", "Mat.WarningText"));
+            _invitationContent.Children.Add(Line(T("Der Kalender konnte nicht geöffnet werden: eine Antwort geht an den Organisator, der Termin wird nicht eingetragen.", "The calendar couldn’t be opened: a reply goes to the organizer, the appointment isn’t entered."), "Mat.WarningText"));
         }
         else if (view.Entered is { } entered)
         {
-            _invitationContent.Children.Add(Line(view.IsCancelled ? "Der Termin steht noch in Ihrem Kalender." : entered.Status == MatCloud.Contract.Calendar.CalendarEventStatus.Tentative
-                ? "Im Kalender: mit Vorbehalt angenommen." : "Im Kalender: zugesagt.", "Mat.SuccessText"));
+            _invitationContent.Children.Add(Line(view.IsCancelled ? T("Der Termin steht noch in Ihrem Kalender.", "The appointment is still in your calendar.") : entered.Status == MatCloud.Contract.Calendar.CalendarEventStatus.Tentative
+                ? T("Im Kalender: mit Vorbehalt angenommen.", "In the calendar: tentatively accepted.") : T("Im Kalender: zugesagt.", "In the calendar: accepted."), "Mat.SuccessText"));
         }
         else if (!view.IsCancelled)
         {
             _invitationContent.Children.Add(view.Conflicts.Count == 0
-                ? Line("Keine Überschneidung in Ihrem Kalender.", "Mat.TextMuted")
-                : Line("Überschneidet sich mit: " + string.Join(", ", view.Conflicts.Take(3).Select(c => $"{c.Title} ({(c.IsAllDay ? "ganztägig" : $"{c.StartLocal:HH:mm}–{c.EndLocal:HH:mm}")})"))
-                       + (view.Conflicts.Count > 3 ? $" und {view.Conflicts.Count - 3} weitere" : ""), "Mat.WarningText"));
+                ? Line(T("Keine Überschneidung in Ihrem Kalender.", "No conflicts in your calendar."), "Mat.TextMuted")
+                : Line(T("Überschneidet sich mit: ", "Conflicts with: ") + string.Join(", ", view.Conflicts.Take(3).Select(c => $"{c.Title} ({(c.IsAllDay ? T("ganztägig", "all day") : F("{0:t}–{1:t}", "{0:t}–{1:t}", c.StartLocal, c.EndLocal))})"))
+                       + (view.Conflicts.Count > 3 ? F(" und {0} weitere", " and {0} more", view.Conflicts.Count - 3) : ""), "Mat.WarningText"));
         }
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 6, 0, 0) };
@@ -232,7 +229,7 @@ public sealed class MessageView : UserControl
         {
             if (view.Entered is not null)
             {
-                var remove = new Button { Content = new IconLabel { Icon = "trash", Text = "Aus Kalender entfernen" } };
+                var remove = new Button { Content = new IconLabel { Icon = "trash", Text = T("Aus Kalender entfernen", "Remove from Calendar") } };
                 remove.Click += (_, _) => InvitationRemoveRequested?.Invoke(this, EventArgs.Empty);
                 actions.Children.Add(remove);
             }
@@ -241,9 +238,9 @@ public sealed class MessageView : UserControl
         {
             foreach (var (answer, label, iconName, theme) in new[]
                      {
-                         (InvitationAnswer.Accept, "Zusagen", "check", "MatButton.Primary"),
-                         (InvitationAnswer.Tentative, "Mit Vorbehalt", "help-circle", (string?)null),
-                         (InvitationAnswer.Decline, "Absagen", "x", null),
+                         (InvitationAnswer.Accept, T("Zusagen", "Accept"), "check", "MatButton.Primary"),
+                         (InvitationAnswer.Tentative, T("Mit Vorbehalt", "Tentative"), "help-circle", (string?)null),
+                         (InvitationAnswer.Decline, T("Absagen", "Decline"), "x", null),
                      })
             {
                 var button = new Button { Content = new IconLabel { Icon = iconName, Text = label } };
@@ -332,13 +329,13 @@ public sealed class MessageView : UserControl
         _empty.IsVisible = false;
         _recipientsOpen = false;
         _recipients.MaxLines = 1;
-        _moreRecipients.Content = "Mehr";
+        _moreRecipients.Content = T("Mehr", "More");
         FillHeader(mail.Subject, mail.From, mail.To, mail.Cc, mail.Date == DateTimeOffset.MinValue ? header?.Date ?? DateTimeOffset.Now : mail.Date);
         FillAttachments(mail);
         ShowInvitation(null);
         if (mail.Calendar is not null)
         {
-            _note.Show("Diese Nachricht enthält eine Kalendereinladung.", InfoSeverity.Info);
+            _note.Show(T("Diese Nachricht enthält eine Kalendereinladung.", "This message contains a calendar invitation."), InfoSeverity.Info);
         }
         else if (mail.Problems.Count > 0)
         {
@@ -356,15 +353,16 @@ public sealed class MessageView : UserControl
 
     private void FillHeader(string subject, MailAddress from, IReadOnlyList<MailAddress> to, IReadOnlyList<MailAddress> cc, DateTimeOffset date)
     {
-        _subject.Text = subject.Length > 0 ? subject : "(Kein Betreff)";
+        _subject.Text = subject.Length > 0 ? subject : T("(Kein Betreff)", "(No subject)");
         _from.Text = from.Display;
         _fromAddress.Text = from.Name.Length > 0 ? from.Address : "";
         _avatar.ShowName(from.Display);
-        _date.Text = date.ToLocalTime().ToString("ddd dd.MM.yyyy HH:mm", German);
-        var line = "An: " + string.Join("; ", to.Select(a => a.Display));
+        var local = date.ToLocalTime();
+        _date.Text = IsGerman ? local.ToString("ddd dd.MM.yyyy HH:mm", Culture) : local.ToString("ddd ", Culture) + local.ToString("g", Culture);
+        var line = T("An: ", "To: ") + string.Join("; ", to.Select(a => a.Display));
         if (cc.Count > 0)
         {
-            line += "   Cc: " + string.Join("; ", cc.Select(a => a.Display));
+            line += T("   Cc: ", "   Cc: ") + string.Join("; ", cc.Select(a => a.Display));
         }
 
         _recipients.Text = line;
@@ -385,13 +383,13 @@ public sealed class MessageView : UserControl
             };
             AutomationProperties.SetName(button, attachment.FileName);
             ToolTip.SetTip(button, AttachmentSafety.IsExecutable(attachment.FileName)
-                ? "Diese Datei kann ein Programm starten. Öffnen nur, wenn Sie dem Absender vertrauen."
-                : "Klicken: öffnen · Rechtsklick: speichern");
+                ? T("Diese Datei kann ein Programm starten. Öffnen nur, wenn Sie dem Absender vertrauen.", "This file can start a program. Open it only if you trust the sender.")
+                : T("Klicken: öffnen · Rechtsklick: speichern", "Click: open · Right-click: save"));
             button.Click += (_, _) => AttachmentRequested?.Invoke(this, (attachment, true));
             var menu = new ContextMenu();
-            var open = new MenuItem { Header = "Öffnen" };
+            var open = new MenuItem { Header = T("Öffnen", "Open") };
             open.Click += (_, _) => AttachmentRequested?.Invoke(this, (attachment, true));
-            var save = new MenuItem { Header = "Speichern unter …" };
+            var save = new MenuItem { Header = T("Speichern unter …", "Save As …") };
             save.Click += (_, _) => AttachmentRequested?.Invoke(this, (attachment, false));
             menu.Items.Add(open);
             menu.Items.Add(save);
@@ -401,7 +399,7 @@ public sealed class MessageView : UserControl
 
         if (mail.Attachments.Count > 1)
         {
-            var all = new Button { Content = new IconLabel { Icon = "download", Text = "Alle speichern" }, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 4) }.Themed("MatButton.Ghost");
+            var all = new Button { Content = new IconLabel { Icon = "download", Text = T("Alle speichern", "Save All") }, Margin = new Thickness(0, 0, 8, 8), Padding = new Thickness(10, 4) }.Themed("MatButton.Ghost");
             all.Click += (_, _) => SaveAllRequested?.Invoke(this, EventArgs.Empty);
             _attachments.Children.Add(all);
         }
@@ -412,9 +410,9 @@ public sealed class MessageView : UserControl
     /// <summary>"1,2 MB", "340 KB".</summary>
     public static string Size(long bytes) => bytes switch
     {
-        >= 1024 * 1024 => $"{(bytes / 1024.0 / 1024.0).ToString("0.0", German)} MB",
-        >= 1024 => $"{(bytes / 1024.0).ToString("0", German)} KB",
-        _ => $"{bytes} Byte",
+        >= 1024 * 1024 => $"{(bytes / 1024.0 / 1024.0).ToString("0.0", Culture)} MB",
+        >= 1024 => $"{(bytes / 1024.0).ToString("0", Culture)} KB",
+        _ => F("{0} Byte", "{0} bytes", bytes),
     };
 
     private void QueueRelayout()
@@ -452,15 +450,15 @@ public sealed class MessageView : UserControl
         var view = MailHtml.ToView(mail, points, _remote, WriteFonts.Default);
         View = view;
         _imagesText.Text = view.BlockedImages.Count == 1
-            ? "Ein Bild aus dem Internet wurde blockiert – der Absender soll nicht erfahren, dass Sie die Nachricht lesen."
-            : $"{view.BlockedImages.Count} Bilder aus dem Internet wurden blockiert – der Absender soll nicht erfahren, dass Sie die Nachricht lesen.";
+            ? T("Ein Bild aus dem Internet wurde blockiert – der Absender soll nicht erfahren, dass Sie die Nachricht lesen.", "A picture from the internet was blocked – the sender shouldn’t learn that you are reading the message.")
+            : F("{0} Bilder aus dem Internet wurden blockiert – der Absender soll nicht erfahren, dass Sie die Nachricht lesen.", "{0} pictures from the internet were blocked – the sender shouldn’t learn that you are reading the message.", view.BlockedImages.Count);
         _imagesBar.IsVisible = view.HasBlockedImages;
         var session = new EditingSession(view.Document);
         var layout = new DocumentLayout(view.Document, WriteFonts.Measurer, LayoutOptions.Default, session.Resolver);
         session.Navigator = layout;
         layout.Update();
         var surface = new DocumentSurface(session, layout) { IsStory = true, IsReadOnly = true, MinimumHeight = 24 };
-        AutomationProperties.SetName(surface, "Nachrichtentext");
+        AutomationProperties.SetName(surface, T("Nachrichtentext", "Message text"));
         surface.LinkClicked += (_, link) =>
         {
             if (link.Uri is { } uri)

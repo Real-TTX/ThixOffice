@@ -66,7 +66,7 @@ public sealed class ChangeChartTypeDialog : OfficeDialog
     private ChartTemplate _chosen;
 
     private ChangeChartTypeDialog(CalcEditor editor, SheetChart chart)
-        : base("Diagrammtyp ändern", 720)
+        : base(T("Diagrammtyp ändern", "Change Chart Type"), 720)
     {
         _editor = editor;
         _chart = chart;
@@ -79,7 +79,7 @@ public sealed class ChangeChartTypeDialog : OfficeDialog
             Width = 170,
         };
         _families.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<IconLabelItem>((item, _) => new ThixOffice.Desktop.Controls.IconLabel { Icon = item.Icon, Text = item.Label });
-        AutomationProperties.SetName(_families, "Diagrammfamilie");
+        AutomationProperties.SetName(_families, T("Diagrammfamilie", "Chart family"));
         _families.SelectionChanged += (_, _) =>
         {
             if (_families.SelectedIndex >= 0)
@@ -143,7 +143,7 @@ public sealed class ChangeChartTypeDialog : OfficeDialog
     protected override bool Apply()
     {
         var template = _chosen;
-        _ = _editor.RunAsync("Diagrammtyp ändern", () => _editor.Session.ChangeChartType(_chart.Id, template));
+        _ = _editor.RunAsync(T("Diagrammtyp ändern", "Change Chart Type"), () => _editor.Session.ChangeChartType(_chart.Id, template));
         return true;
     }
 
@@ -159,17 +159,17 @@ public sealed class SelectDataDialog : OfficeDialog
     private readonly CalcEditor _editor;
     private readonly SheetChart _chart;
     private readonly TextBox _range = new() { MinWidth = 320 };
-    private readonly CheckBox _rows = new() { Content = "Datenreihen in Zeilen" };
+    private readonly CheckBox _rows = new() { Content = T("Datenreihen in Zeilen", "Series in rows") };
     private readonly MatFormField _rangeField;
     private readonly TextBlock _series = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _categories = new() { TextWrapping = TextWrapping.Wrap };
 
     private SelectDataDialog(CalcEditor editor, SheetChart chart)
-        : base("Datenquelle auswählen", 560)
+        : base(T("Datenquelle auswählen", "Select Data Source"), 560)
     {
         _editor = editor;
         _chart = chart;
-        AutomationProperties.SetName(_range, "Diagrammdatenbereich");
+        AutomationProperties.SetName(_range, T("Diagrammdatenbereich", "Chart data range"));
         if (ChartSources.RangeOf(editor.Session.Workbook, chart.Chart) is { } source)
         {
             _range.Text = "=" + ChartReferences.Of(source.Sheet, source.Range);
@@ -179,7 +179,7 @@ public sealed class SelectDataDialog : OfficeDialog
             ? ChartReferences.Resolve(editor.Session.Workbook, formula).FirstOrDefault()
             : default;
         _rows.IsChecked = first.Sheet is not null && first.Range.RowCount == 1 && first.Range.ColumnCount > 1;
-        _rangeField = Field("Diagrammdatenbereich", _range);
+        _rangeField = Field(T("Diagrammdatenbereich", "Chart data range"), _range);
         _range.TextChanged += (_, _) => Describe();
         _rows.IsCheckedChanged += (_, _) => Describe();
         _series.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
@@ -187,7 +187,7 @@ public sealed class SelectDataDialog : OfficeDialog
         SetBody(new StackPanel
         {
             Spacing = 12,
-            Children = { _rangeField, _rows, Field("Legendeneinträge (Reihen)", _series), Field("Horizontale Achsenbeschriftungen (Kategorien)", _categories) },
+            Children = { _rangeField, _rows, Field(T("Legendeneinträge (Reihen)", "Legend Entries (Series)"), _series), Field(T("Horizontale Achsenbeschriftungen (Kategorien)", "Horizontal (Category) Axis Labels"), _categories) },
         });
         Describe();
     }
@@ -211,7 +211,7 @@ public sealed class SelectDataDialog : OfficeDialog
             var layout = ChartSources.Analyze(areas.Sheet, areas.Range, _rows.IsChecked == true, scatter);
             var workbook = _editor.Session.Workbook;
             var source = new WorkbookChartSource(workbook, _editor.Session.Locale);
-            _series.Text = string.Join(", ", layout.Series.Select((series, index) => ChartDataResolver.TextOf(series.Name, source) is { Length: > 0 } name ? name : $"Datenreihe{index + 1}"));
+            _series.Text = string.Join(", ", layout.Series.Select((series, index) => ChartDataResolver.TextOf(series.Name, source) is { Length: > 0 } name ? name : F("Datenreihe{0}", "Series{0}", index + 1)));
             var categories = layout.Series.FirstOrDefault()?.Categories is { Formula: { } formula } ? source.Resolve(formula) : null;
             _categories.Text = categories is null ? "1, 2, 3 …" : string.Join(", ", categories.Take(12).Select(value => value.Text ?? string.Empty)) + (categories.Count > 12 ? " …" : string.Empty);
         }
@@ -232,7 +232,7 @@ public sealed class SelectDataDialog : OfficeDialog
         }
 
         var areas = ChartReferences.Resolve(_editor.Session.Workbook, text);
-        return areas.Count == 1 ? areas[0] : throw new BusinessException("Geben Sie einen zusammenhängenden Bereich ein, z. B. =Tabelle1!$A$1:$C$13.", "range");
+        return areas.Count == 1 ? areas[0] : throw new BusinessException(T("Geben Sie einen zusammenhängenden Bereich ein, z. B. =Tabelle1!$A$1:$C$13.", "Enter a contiguous range, for example =Tabelle1!$A$1:$C$13."), "range");
     }
 
     protected override bool Apply()

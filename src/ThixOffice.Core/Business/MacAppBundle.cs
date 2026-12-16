@@ -31,7 +31,7 @@ public static class MacAppBundle
     [SupportedOSPlatform("macos")]
     internal static void StartReplacement(string zipFile, bool reopen)
     {
-        var bundle = Current ?? throw new BusinessException($"Nur die installierte {AppInfo.ProductName}.app kann sich aktualisieren.");
+        var bundle = Current ?? throw new BusinessException(F("Nur die installierte {0}.app kann sich aktualisieren.", "Only the installed {0}.app can update itself.", AppInfo.ProductName));
         var unpacked = Path.Combine(AppPaths.UpdateDirectory, "unpacked");
         if (Directory.Exists(unpacked))
         {
@@ -40,7 +40,7 @@ public static class MacAppBundle
 
         Run("/usr/bin/ditto", "-x", "-k", zipFile, unpacked);
         var newBundle = Directory.GetDirectories(unpacked, "*.app").FirstOrDefault()
-                        ?? throw new BusinessException($"Das Update enthält keine {AppInfo.ProductName}.app.");
+                        ?? throw new BusinessException(F("Das Update enthält keine {0}.app.", "The update contains no {0}.app.", AppInfo.ProductName));
 
         var script = Path.Combine(AppPaths.UpdateDirectory, "replace-app.sh");
         File.WriteAllText(script, ReplacementScript(Environment.ProcessId, bundle, newBundle, Path.Combine(AppPaths.LogDirectory, "update.log"), reopen));
@@ -84,7 +84,7 @@ public static class MacAppBundle
         process.WaitForExit();
         if (process.ExitCode != 0)
         {
-            throw new BusinessException($"Das Update konnte nicht entpackt werden: {errors.Trim()}");
+            throw new BusinessException(F("Das Update konnte nicht entpackt werden: {0}", "The update could not be unpacked: {0}", errors.Trim()));
         }
     }
 }

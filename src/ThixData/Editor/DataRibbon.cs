@@ -19,24 +19,24 @@ public static class DataRibbon
 
     public static MatRibbonDefinition Create(OfficeWindow window)
     {
-        var definition = new MatRibbonDefinition { FileLabel = "Datei" };
+        var definition = new MatRibbonDefinition { FileLabel = T("Datei", "File") };
         definition.Add(HomeTab(), CreateTab(), ExternalTab(), ToolsTab(), FieldsTab(), DesignTab(), QueryTab(), RelationshipsTab());
         _ = window;
         return definition;
     }
 
     private static MatRibbonTab HomeTab() =>
-        new MatRibbonTab("home", "Start").Add(
-            new MatRibbonGroup("views", "Ansichten") { Icon = "eye" }.Add(
+        new MatRibbonTab("home", T("Start", "Home")).Add(
+            new MatRibbonGroup("views", T("Ansichten", "Views")) { Icon = "eye" }.Add(
                 new MatRibbonSplitButton(DataCommandIds.View, "", menu:
                 [
                     Button(DataCommandIds.ViewDatasheet), Button(DataCommandIds.ViewDesign), Button(DataCommandIds.ViewSql),
                 ]) { Size = MatRibbonSize.Large, MinSize = MatRibbonSize.Large }),
-            new MatRibbonGroup("clipboard", "Zwischenablage") { Icon = "paste", ShrinkOrder = 1 }.Add(
+            new MatRibbonGroup("clipboard", T("Zwischenablage", "Clipboard")) { Icon = "paste", ShrinkOrder = 1 }.Add(
                 Button(DataCommandIds.Paste, MatRibbonSize.Large),
                 Button(DataCommandIds.Cut),
                 Button(DataCommandIds.Copy)),
-            new MatRibbonGroup("sortFilter", "Sortieren und Filtern") { Icon = "filter", ShrinkOrder = 3 }.Add(
+            new MatRibbonGroup("sortFilter", T("Sortieren und Filtern", "Sort & Filter")) { Icon = "filter", ShrinkOrder = 3 }.Add(
                 Button(DataCommandIds.FilterColumn, MatRibbonSize.Large),
                 new MatRibbonStack("sort-rows",
                     Button(DataCommandIds.SortAscending),
@@ -46,43 +46,43 @@ public static class DataRibbon
                     new MatRibbonSplitButton(DataCommandIds.FilterSelection, "", menu: [Button(DataCommandIds.FilterSelectionNot)]),
                     Toggle(DataCommandIds.FilterToggle),
                     Button(DataCommandIds.FilterClear))),
-            new MatRibbonGroup("records", "Datensätze") { Icon = "list", ShrinkOrder = 2 }.Add(
+            new MatRibbonGroup("records", T("Datensätze", "Records")) { Icon = "list", ShrinkOrder = 2 }.Add(
                 Button(DataCommandIds.Refresh, MatRibbonSize.Large),
                 new MatRibbonStack("record-rows",
                     Button(DataCommandIds.NewRecord),
                     Button(DataCommandIds.SaveRecord),
                     Button(DataCommandIds.DeleteRecord))),
-            new MatRibbonGroup("find", "Suchen") { Icon = "search", ShrinkOrder = 4 }.Add(
+            new MatRibbonGroup("find", T("Suchen", "Find")) { Icon = "search", ShrinkOrder = 4 }.Add(
                 Button(DataCommandIds.Find, MatRibbonSize.Large),
                 new MatRibbonStack("find-rows",
                     Button(DataCommandIds.Replace),
                     Button(DataCommandIds.SelectAll))));
 
     private static MatRibbonTab CreateTab() =>
-        new MatRibbonTab("create", "Erstellen").Add(
-            new MatRibbonGroup("tables", "Tabellen") { Icon = "table" }.Add(
+        new MatRibbonTab("create", T("Erstellen", "Create")).Add(
+            new MatRibbonGroup("tables", T("Tabellen", "Tables")) { Icon = "table" }.Add(
                 Button(DataCommandIds.CreateTable, MatRibbonSize.Large),
                 Button(DataCommandIds.CreateTableDesign, MatRibbonSize.Large)),
-            new MatRibbonGroup("queries", "Abfragen") { Icon = "search" }.Add(
+            new MatRibbonGroup("queries", T("Abfragen", "Queries")) { Icon = "search" }.Add(
                 Button(DataCommandIds.CreateQuery, MatRibbonSize.Large)));
 
     private static MatRibbonTab ExternalTab() =>
-        new MatRibbonTab("external", "Externe Daten").Add(
-            new MatRibbonGroup("import", "Importieren und Verknüpfen") { Icon = "download" }.Add(
+        new MatRibbonTab("external", T("Externe Daten", "External Data")).Add(
+            new MatRibbonGroup("import", T("Importieren und Verknüpfen", "Import & Link")) { Icon = "download" }.Add(
                 Button(DataCommandIds.ImportCsv, MatRibbonSize.Large)),
-            new MatRibbonGroup("export", "Exportieren") { Icon = "upload" }.Add(
+            new MatRibbonGroup("export", T("Exportieren", "Export")) { Icon = "upload" }.Add(
                 Button(DataCommandIds.ExportCsv, MatRibbonSize.Large)));
 
     private static MatRibbonTab ToolsTab() =>
-        new MatRibbonTab("tools", "Datenbanktools").Add(
-            new MatRibbonGroup("relationships", "Beziehungen") { Icon = "network" }.Add(
+        new MatRibbonTab("tools", T("Datenbanktools", "Database Tools")).Add(
+            new MatRibbonGroup("relationships", T("Beziehungen", "Relationships")) { Icon = "network" }.Add(
                 Button(DataCommandIds.Relationships, MatRibbonSize.Large)),
-            new MatRibbonGroup("show", "Einblenden/Ausblenden") { Icon = "sidebar" }.Add(
+            new MatRibbonGroup("show", T("Einblenden/Ausblenden", "Show/Hide")) { Icon = "sidebar" }.Add(
                 Toggle(DataCommandIds.NavigationPane, size: MatRibbonSize.Large)));
 
     private static MatRibbonTab FieldsTab() =>
-        new MatRibbonTab("fields", "Tabellenfelder") { Context = TableContext }.Add(
-            new MatRibbonGroup("add", "Hinzufügen und Löschen") { Icon = "column-insert" }.Add(
+        new MatRibbonTab("fields", T("Tabellenfelder", "Table Fields")) { Context = TableContext }.Add(
+            new MatRibbonGroup("add", T("Hinzufügen und Löschen", "Add & Delete")) { Icon = "column-insert" }.Add(
                 Button(DataCommandIds.AddTextField, MatRibbonSize.Large),
                 Button(DataCommandIds.AddNumberField, MatRibbonSize.Large),
                 Button(DataCommandIds.AddCurrencyField, MatRibbonSize.Large),
@@ -91,15 +91,15 @@ public static class DataRibbon
                     Button(DataCommandIds.AddYesNoField),
                     Button(DataCommandIds.AddLongTextField)),
                 Button(DataCommandIds.DeleteField, MatRibbonSize.Large)),
-            new MatRibbonGroup("properties", "Eigenschaften") { Icon = "sliders" }.Add(
+            new MatRibbonGroup("properties", T("Eigenschaften", "Properties")) { Icon = "sliders" }.Add(
                 Button(DataCommandIds.RenameField, MatRibbonSize.Large)),
-            new MatRibbonGroup("validation", "Feldüberprüfung") { Icon = "check-circle" }.Add(
+            new MatRibbonGroup("validation", T("Feldüberprüfung", "Field Validation")) { Icon = "check-circle" }.Add(
                 new MatRibbonStack("validation-rows",
                     Toggle(DataCommandIds.FieldRequired),
                     Toggle(DataCommandIds.FieldUnique))));
 
     private static MatRibbonTab DesignTab() =>
-        new MatRibbonTab("tableDesign", "Entwurf") { Context = DesignContext }.Add(
+        new MatRibbonTab("tableDesign", T("Entwurf", "Design")) { Context = DesignContext }.Add(
             new MatRibbonGroup("tools", "Tools") { Icon = "wrench" }.Add(
                 Toggle(DataCommandIds.PrimaryKey, size: MatRibbonSize.Large),
                 new MatRibbonStack("row-tools",
@@ -107,12 +107,12 @@ public static class DataRibbon
                     Button(DataCommandIds.DeleteRows))));
 
     private static MatRibbonTab QueryTab() =>
-        new MatRibbonTab("queryDesign", "Abfrageentwurf") { Context = QueryContext }.Add(
-            new MatRibbonGroup("results", "Ergebnisse") { Icon = "play" }.Add(
+        new MatRibbonTab("queryDesign", T("Abfrageentwurf", "Query Design")) { Context = QueryContext }.Add(
+            new MatRibbonGroup("results", T("Ergebnisse", "Results")) { Icon = "play" }.Add(
                 Button(DataCommandIds.RunQuery, MatRibbonSize.Large)));
 
     private static MatRibbonTab RelationshipsTab() =>
-        new MatRibbonTab("relationshipsDesign", "Beziehungsentwurf") { Context = RelationshipsContext }.Add(
+        new MatRibbonTab("relationshipsDesign", T("Beziehungsentwurf", "Relationship Design")) { Context = RelationshipsContext }.Add(
             new MatRibbonGroup("relationship-tools", "Tools") { Icon = "network" }.Add(
                 Button(DataCommandIds.AddRelationship, MatRibbonSize.Large),
                 Button(DataCommandIds.EditRelationship, MatRibbonSize.Large),

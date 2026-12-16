@@ -17,18 +17,18 @@ namespace ThixWrite.Dialogs;
 /// </summary>
 public sealed class FontDialog : WriteDialog
 {
-    private static readonly string[] FontStyles = ["Standard", "Kursiv", "Fett", "Fett Kursiv"];
-    private static readonly (string Label, UnderlineStyle Style)[] Underlines =
+    private static string[] FontStyles => [T("Standard", "Regular"), T("Kursiv", "Italic"), T("Fett", "Bold"), T("Fett Kursiv", "Bold Italic")];
+    private static (string Label, UnderlineStyle Style)[] Underlines =>
     [
-        ("(ohne)", UnderlineStyle.None), ("Einfach", UnderlineStyle.Single), ("Doppelt", UnderlineStyle.Double), ("Dick", UnderlineStyle.Thick),
-        ("Punktiert", UnderlineStyle.Dotted), ("Gestrichelt", UnderlineStyle.Dash), ("Wellenlinie", UnderlineStyle.Wave), ("Nur Wörter", UnderlineStyle.Words),
+        (T("(ohne)", "(none)"), UnderlineStyle.None), (T("Einfach", "Single"), UnderlineStyle.Single), (T("Doppelt", "Double"), UnderlineStyle.Double), (T("Dick", "Thick"), UnderlineStyle.Thick),
+        (T("Punktiert", "Dotted"), UnderlineStyle.Dotted), (T("Gestrichelt", "Dashed"), UnderlineStyle.Dash), (T("Wellenlinie", "Wave"), UnderlineStyle.Wave), (T("Nur Wörter", "Words only"), UnderlineStyle.Words),
     ];
 
     private readonly WriteEditor _editor;
-    private readonly TextBlock _preview = new() { Text = "AaBbYyZz – Größe", VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _preview = new() { Text = T("AaBbYyZz – Größe", "AaBbYyZz – Size"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
     public FontDialog(WriteEditor editor)
-        : base("Schriftart", 520)
+        : base(T("Schriftart", "Font"), 520)
     {
         _editor = editor;
         var format = editor.Session.GetFormatting();
@@ -46,15 +46,15 @@ public sealed class FontDialog : WriteDialog
             Underline.SelectedIndex = Math.Max(0, Array.FindIndex(Underlines, item => item.Style == format.Underline.Value));
         }
 
-        Strikethrough = Check("Durchgestrichen", format.Strikethrough);
-        Superscript = Check("Hochgestellt", format.Superscript);
-        Subscript = Check("Tiefgestellt", format.Subscript);
+        Strikethrough = Check(T("Durchgestrichen", "Strikethrough"), format.Strikethrough);
+        Superscript = Check(T("Hochgestellt", "Superscript"), format.Superscript);
+        Subscript = Check(T("Tiefgestellt", "Subscript"), format.Subscript);
         Superscript.IsCheckedChanged += (_, _) => Subscript.IsChecked = Superscript.IsChecked == true ? false : Subscript.IsChecked;
         Subscript.IsCheckedChanged += (_, _) => Superscript.IsChecked = Subscript.IsChecked == true ? false : Superscript.IsChecked;
-        AutomationProperties.SetName(Family, "Schriftart");
-        AutomationProperties.SetName(StyleChoice, "Schriftschnitt");
-        AutomationProperties.SetName(SizeField, "Schriftgrad");
-        AutomationProperties.SetName(Underline, "Unterstreichung");
+        AutomationProperties.SetName(Family, T("Schriftart", "Font"));
+        AutomationProperties.SetName(StyleChoice, T("Schriftschnitt", "Font style"));
+        AutomationProperties.SetName(SizeField, T("Schriftgrad", "Size"));
+        AutomationProperties.SetName(Underline, T("Unterstreichung", "Underline style"));
 
         var preview = new Border { Height = 64, BorderThickness = new Thickness(1), Child = _preview }.Use(Border.BorderBrushProperty, "Mat.Border");
         Family.SelectionChanged += (_, _) => Preview();
@@ -67,10 +67,10 @@ public sealed class FontDialog : WriteDialog
             Spacing = 12,
             Children =
             {
-                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { Field("Schriftart", Family), Field("Schriftschnitt", StyleChoice), Field("Schriftgrad", SizeField) } },
-                Field("Unterstreichung", Underline),
-                Field("Effekte", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Strikethrough, Superscript, Subscript } }),
-                Field("Vorschau", preview),
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { Field(T("Schriftart", "Font"), Family), Field(T("Schriftschnitt", "Font style"), StyleChoice), Field(T("Schriftgrad", "Size"), SizeField) } },
+                Field(T("Unterstreichung", "Underline style"), Underline),
+                Field(T("Effekte", "Effects"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { Strikethrough, Superscript, Subscript } }),
+                Field(T("Vorschau", "Preview"), preview),
             },
         });
     }
@@ -100,7 +100,7 @@ public sealed class FontDialog : WriteDialog
         var strike = Strikethrough.IsChecked;
         var position = Superscript.IsChecked == true ? VerticalPosition.Superscript : Subscript.IsChecked == true ? VerticalPosition.Subscript
             : Superscript.IsChecked == false && Subscript.IsChecked == false ? VerticalPosition.Baseline : (VerticalPosition?)null;
-        _editor.Session.FormatCharacters("Schriftart", (_, props) =>
+        _editor.Session.FormatCharacters(T("Schriftart", "Font"), (_, props) =>
         {
             var result = family is null ? props : props.WithFont(family);
             if (style >= 0)
@@ -160,20 +160,20 @@ public sealed class ParagraphDialog : WriteDialog
     public const int TabsTab = 2;
 
     private const double PointsPerCm = 72 / 2.54;
-    private static readonly NumberFormatInfo German = CultureInfo.GetCultureInfo("de-DE").NumberFormat;
-    private static readonly string[] Alignments = ["Links", "Zentriert", "Rechts", "Blocksatz"];
-    private static readonly string[] Specials = ["(ohne)", "Erste Zeile", "Hängend"];
-    private static readonly string[] Spacings = ["Einfach", "1,5 Zeilen", "Doppelt", "Mindestens", "Genau", "Mehrfach"];
-    private static readonly (string Label, TabAlignment Alignment)[] TabKinds =
-        [("Links", TabAlignment.Left), ("Zentriert", TabAlignment.Center), ("Rechts", TabAlignment.Right), ("Dezimal", TabAlignment.Decimal)];
-    private static readonly (string Label, TabLeader Leader)[] Leaders =
-        [("Ohne", TabLeader.None), ("Punkte ……", TabLeader.Dot), ("Striche ----", TabLeader.Hyphen), ("Linie ____", TabLeader.Underscore)];
+    private static NumberFormatInfo Numbers => MatLanguage.Culture.NumberFormat;
+    private static string[] Alignments => [T("Links", "Left"), T("Zentriert", "Center"), T("Rechts", "Right"), T("Blocksatz", "Justified")];
+    private static string[] Specials => [T("(ohne)", "(none)"), T("Erste Zeile", "First line"), T("Hängend", "Hanging")];
+    private static string[] Spacings => [T("Einfach", "Single"), T("1,5 Zeilen", "1.5 lines"), T("Doppelt", "Double"), T("Mindestens", "At least"), T("Genau", "Exactly"), T("Mehrfach", "Multiple")];
+    private static (string Label, TabAlignment Alignment)[] TabKinds =>
+        [(T("Links", "Left"), TabAlignment.Left), (T("Zentriert", "Center"), TabAlignment.Center), (T("Rechts", "Right"), TabAlignment.Right), (T("Dezimal", "Decimal"), TabAlignment.Decimal)];
+    private static (string Label, TabLeader Leader)[] Leaders =>
+        [(T("Ohne", "None"), TabLeader.None), (T("Punkte ……", "Dots ……"), TabLeader.Dot), (T("Striche ----", "Dashes ----"), TabLeader.Hyphen), (T("Linie ____", "Line ____"), TabLeader.Underscore)];
 
     private readonly WriteEditor _editor;
     private readonly List<TabStop> _tabs;
 
     public ParagraphDialog(WriteEditor editor, int tab = IndentsTab)
-        : base("Absatz", 560)
+        : base(T("Absatz", "Paragraph"), 560)
     {
         _editor = editor;
         var session = editor.Session;
@@ -198,20 +198,20 @@ public sealed class ParagraphDialog : WriteDialog
             var spacing => (5, spacing.Value),
         };
         LineSpacing = new ComboBox { ItemsSource = Spacings, SelectedIndex = spacingIndex, Width = 160 };
-        LineSpacingValue = new NumericUpDown { Value = (decimal)Math.Round(spacingValue, 2), Minimum = 0.25m, Maximum = 1584, Increment = 0.25m, FormatString = "0.##", NumberFormat = German, Width = 110 };
+        LineSpacingValue = new NumericUpDown { Value = (decimal)Math.Round(spacingValue, 2), Minimum = 0.25m, Maximum = 1584, Increment = 0.25m, FormatString = "0.##", NumberFormat = Numbers, Width = 110 };
 
-        WidowControl = new CheckBox { Content = "Absatzkontrolle", IsChecked = format.WidowControl };
-        KeepWithNext = new CheckBox { Content = "Nicht vom nächsten Absatz trennen", IsChecked = format.KeepWithNext };
-        KeepTogether = new CheckBox { Content = "Diesen Absatz zusammenhalten", IsChecked = format.KeepLinesTogether };
-        PageBreakBefore = new CheckBox { Content = "Seitenumbruch oberhalb", IsChecked = format.PageBreakBefore };
+        WidowControl = new CheckBox { Content = T("Absatzkontrolle", "Widow/Orphan control"), IsChecked = format.WidowControl };
+        KeepWithNext = new CheckBox { Content = T("Nicht vom nächsten Absatz trennen", "Keep with next"), IsChecked = format.KeepWithNext };
+        KeepTogether = new CheckBox { Content = T("Diesen Absatz zusammenhalten", "Keep lines together"), IsChecked = format.KeepLinesTogether };
+        PageBreakBefore = new CheckBox { Content = T("Seitenumbruch oberhalb", "Page break before"), IsChecked = format.PageBreakBefore };
 
         TabList = new ListBox { Height = 120, Width = 200 };
         TabPosition = Centimetres(0, maximum: 55);
         TabKind = new ComboBox { ItemsSource = TabKinds.Select(item => item.Label).ToList(), SelectedIndex = 0, Width = 140 };
         TabLeaderChoice = new ComboBox { ItemsSource = Leaders.Select(item => item.Label).ToList(), SelectedIndex = 0, Width = 140 };
-        var set = new Button { Content = new IconLabel { Icon = "plus", Text = "Festlegen" } };
-        var remove = new Button { Content = new IconLabel { Icon = "minus", Text = "Löschen" } };
-        var clear = new Button { Content = new IconLabel { Icon = "trash", Text = "Alle löschen" } };
+        var set = new Button { Content = new IconLabel { Icon = "plus", Text = T("Festlegen", "Set") } };
+        var remove = new Button { Content = new IconLabel { Icon = "minus", Text = T("Löschen", "Clear") } };
+        var clear = new Button { Content = new IconLabel { Icon = "trash", Text = T("Alle löschen", "Clear All") } };
         ActionBar.SetSeparated(clear, true);
         set.Click += (_, _) => SetTab();
         remove.Click += (_, _) => RemoveTab();
@@ -238,11 +238,11 @@ public sealed class ParagraphDialog : WriteDialog
             Margin = new Thickness(0, 14, 0, 0),
             Children =
             {
-                Field("Ausrichtung", Alignment),
-                Row(Field("Links (cm)", IndentLeft), Field("Rechts (cm)", IndentRight)),
-                Row(Field("Sondereinzug", Special), Field("Um (cm)", SpecialBy)),
-                Row(Field("Abstand vor (Pt.)", Before), Field("Abstand nach (Pt.)", After)),
-                Row(Field("Zeilenabstand", LineSpacing), Field("Maß", LineSpacingValue)),
+                Field(T("Ausrichtung", "Alignment"), Alignment),
+                Row(Field(T("Links (cm)", "Left (cm)"), IndentLeft), Field(T("Rechts (cm)", "Right (cm)"), IndentRight)),
+                Row(Field(T("Sondereinzug", "Special"), Special), Field(T("Um (cm)", "By (cm)"), SpecialBy)),
+                Row(Field(T("Abstand vor (Pt.)", "Before (pt)"), Before), Field(T("Abstand nach (Pt.)", "After (pt)"), After)),
+                Row(Field(T("Zeilenabstand", "Line spacing"), LineSpacing), Field(T("Maß", "At"), LineSpacingValue)),
             },
         };
         var breaks = new StackPanel { Spacing = 10, Margin = new Thickness(0, 14, 0, 0), Children = { WidowControl, KeepWithNext, KeepTogether, PageBreakBefore } };
@@ -252,7 +252,7 @@ public sealed class ParagraphDialog : WriteDialog
             Margin = new Thickness(0, 14, 0, 0),
             Children =
             {
-                Row(Field("Tabstopps", TabList), new StackPanel { Spacing = 12, Children = { Field("Position (cm)", TabPosition), Field("Ausrichtung", TabKind), Field("Füllzeichen", TabLeaderChoice) } }),
+                Row(Field(T("Tabstopps", "Tab stops"), TabList), new StackPanel { Spacing = 12, Children = { Field("Position (cm)", TabPosition), Field(T("Ausrichtung", "Alignment"), TabKind), Field(T("Füllzeichen", "Leader"), TabLeaderChoice) } }),
                 new ActionBar { Children = { set, remove, clear } },
             },
         };
@@ -261,9 +261,9 @@ public sealed class ParagraphDialog : WriteDialog
             SelectedIndex = tab,
             Items =
             {
-                new TabItem { Header = "Einzüge und Abstände", Content = indents },
-                new TabItem { Header = "Zeilen- und Seitenumbruch", Content = breaks },
-                new TabItem { Header = "Tabstopps", Content = tabs },
+                new TabItem { Header = T("Einzüge und Abstände", "Indents and Spacing"), Content = indents },
+                new TabItem { Header = T("Zeilen- und Seitenumbruch", "Line and Page Breaks"), Content = breaks },
+                new TabItem { Header = T("Tabstopps", "Tabs"), Content = tabs },
             },
         };
         SetBody(Tabs);
@@ -327,7 +327,7 @@ public sealed class ParagraphDialog : WriteDialog
     }
 
     private void ShowTabs() =>
-        TabList.ItemsSource = _tabs.Select(stop => $"{(stop.Position / PointsPerCm).ToString("0.00", German)} cm – {TabKinds.FirstOrDefault(item => item.Alignment == stop.Alignment).Label}").ToList();
+        TabList.ItemsSource = _tabs.Select(stop => $"{(stop.Position / PointsPerCm).ToString("0.00", Numbers)} cm – {TabKinds.FirstOrDefault(item => item.Alignment == stop.Alignment).Label}").ToList();
 
     protected override bool Apply()
     {
@@ -344,7 +344,7 @@ public sealed class ParagraphDialog : WriteDialog
             _ => Core.Model.LineSpacing.Single,
         };
         var tabs = new EquatableArray<TabStop>(_tabs);
-        _editor.Session.FormatParagraphs("Absatz", props => props with
+        _editor.Session.FormatParagraphs(T("Absatz", "Paragraph"), props => props with
         {
             Alignment = (ParagraphAlignment)Math.Max(0, Alignment.SelectedIndex),
             IndentLeft = (double)(IndentLeft.Value ?? 0) * PointsPerCm,
@@ -369,7 +369,7 @@ public sealed class ParagraphDialog : WriteDialog
         Maximum = (decimal)maximum,
         Increment = 0.1m,
         FormatString = "0.00",
-        NumberFormat = German,
+        NumberFormat = Numbers,
         Width = 140,
     };
 
@@ -380,7 +380,7 @@ public sealed class ParagraphDialog : WriteDialog
         Maximum = 1584,
         Increment = 6,
         FormatString = "0.#",
-        NumberFormat = German,
+        NumberFormat = Numbers,
         Width = 140,
     };
 

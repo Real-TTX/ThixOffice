@@ -31,11 +31,11 @@ public static class MailSettings
 
     public static IEnumerable<SettingsTab> Tabs(OfficeWindow window) =>
     [
-        new(ReadingTab, "Lesen", () => Reading(window)),
-        new(ComposeTab, "Verfassen", Compose),
-        new(SignaturesTab, "Signaturen", () => new SignaturesPanel(((MailEditor)window.Editor).Document)),
-        new(RulesTab, "Regeln", () => new RulesPanel(window, ((MailEditor)window.Editor).Document)),
-        new(NotificationsTab, "Benachrichtigungen", Notifications),
+        new(ReadingTab, T("Lesen", "Reading"), () => Reading(window)),
+        new(ComposeTab, T("Verfassen", "Compose"), Compose),
+        new(SignaturesTab, T("Signaturen", "Signatures"), () => new SignaturesPanel(((MailEditor)window.Editor).Document)),
+        new(RulesTab, T("Regeln", "Rules"), () => new RulesPanel(window, ((MailEditor)window.Editor).Document)),
+        new(NotificationsTab, T("Benachrichtigungen", "Notifications"), Notifications),
     ];
 
     private static StackPanel Panel() => new() { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 16, 0) };
@@ -45,30 +45,30 @@ public static class MailSettings
     private static Control Reading(OfficeWindow window)
     {
         var editor = (MailEditor)window.Editor;
-        var pane = new ComboBox { ItemsSource = new[] { "Rechts", "Unten", "Aus" }, SelectedIndex = (int)editor.Pane, MinWidth = 160 };
-        AutomationProperties.SetName(pane, "Lesebereich");
+        var pane = new ComboBox { ItemsSource = new[] { T("Rechts", "Right"), T("Unten", "Bottom"), T("Aus", "Off") }, SelectedIndex = (int)editor.Pane, MinWidth = 160 };
+        AutomationProperties.SetName(pane, T("Lesebereich", "Reading pane"));
         pane.SelectionChanged += (_, _) => editor.Pane = (ReadingPanePosition)Math.Max(0, pane.SelectedIndex);
-        var seconds = new ComboBox { ItemsSource = new[] { "Sofort beim Anzeigen", "Nach 5 Sekunden", "Nach 15 Sekunden" }, MinWidth = 200 };
+        var seconds = new ComboBox { ItemsSource = new[] { T("Sofort beim Anzeigen", "As soon as shown"), T("Nach 5 Sekunden", "After 5 seconds"), T("Nach 15 Sekunden", "After 15 seconds") }, MinWidth = 200 };
         seconds.SelectedIndex = SettingsService.AppValue(MailDocument.Settings.MarkReadSeconds) switch { "5" => 1, "15" => 2, _ => 0 };
-        AutomationProperties.SetName(seconds, "Als gelesen markieren");
+        AutomationProperties.SetName(seconds, T("Als gelesen markieren", "Mark as read"));
         seconds.SelectionChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.MarkReadSeconds, seconds.SelectedIndex switch { 1 => "5", 2 => "15", _ => null });
         var budget = new ComboBox { ItemsSource = new[] { "250 MB", "500 MB", "1 GB", "5 GB" }, MinWidth = 120 };
         budget.SelectedIndex = SettingsService.AppValue(MailDocument.Settings.CacheBudgetMb) switch { "250" => 0, "1024" => 2, "5120" => 3, _ => 1 };
-        AutomationProperties.SetName(budget, "Offline-Speicher");
+        AutomationProperties.SetName(budget, T("Offline-Speicher", "Offline storage"));
         budget.SelectionChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.CacheBudgetMb, budget.SelectedIndex switch { 0 => "250", 2 => "1024", 3 => "5120", _ => null });
-        var used = new TextBlock { Text = $"Belegt: {MessageView.Size(editor.Document.Store.CachedBytes)}", FontSize = MatTokens.Type.FsSm };
+        var used = new TextBlock { Text = F("Belegt: {0}", "Used: {0}", MessageView.Size(editor.Document.Store.CachedBytes)), FontSize = MatTokens.Type.FsSm };
         used.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var images = new TextBlock
         {
-            Text = "Bilder aus dem Internet werden nie von selbst geladen: der Absender erführe sonst, dass und wann Sie die Nachricht lesen. Laden Sie sie je Nachricht mit „Bilder laden“ oder für vertraute Absender immer.",
+            Text = T("Bilder aus dem Internet werden nie von selbst geladen: der Absender erführe sonst, dass und wann Sie die Nachricht lesen. Laden Sie sie je Nachricht mit „Bilder laden“ oder für vertraute Absender immer.", "Pictures from the internet are never downloaded by themselves: otherwise the sender would learn that and when you read the message. Download them per message with “Download pictures” or always for trusted senders."),
             TextWrapping = TextWrapping.Wrap,
         };
         images.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var panel = Panel();
-        panel.Children.Add(Row("Lesebereich", "Wo die ausgewählte Nachricht angezeigt wird.", pane));
-        panel.Children.Add(Row("Als gelesen markieren", "Wann eine Nachricht im Lesebereich als gelesen gilt.", seconds));
-        panel.Children.Add(Row("Bilder aus dem Internet", "", images));
-        panel.Children.Add(Row("Offline-Speicher", "Wie viel Platz die Texte und Anlagen geöffneter Nachrichten auf diesem Computer belegen dürfen. Ältere werden bei Bedarf wieder geladen.", new StackPanel { Spacing = 4, Children = { budget, used } }));
+        panel.Children.Add(Row(T("Lesebereich", "Reading pane"), T("Wo die ausgewählte Nachricht angezeigt wird.", "Where the selected message is shown."), pane));
+        panel.Children.Add(Row(T("Als gelesen markieren", "Mark as read"), T("Wann eine Nachricht im Lesebereich als gelesen gilt.", "When a message in the reading pane counts as read."), seconds));
+        panel.Children.Add(Row(T("Bilder aus dem Internet", "Pictures from the internet"), "", images));
+        panel.Children.Add(Row(T("Offline-Speicher", "Offline storage"), T("Wie viel Platz die Texte und Anlagen geöffneter Nachrichten auf diesem Computer belegen dürfen. Ältere werden bei Bedarf wieder geladen.", "How much room the texts and attachments of opened messages may take on this computer. Older ones are downloaded again when needed."), new StackPanel { Spacing = 4, Children = { budget, used } }));
         return panel;
     }
 
@@ -76,34 +76,36 @@ public static class MailSettings
     {
         var fonts = ThixWrite.Editor.WriteFonts.Families;
         var font = new ComboBox { ItemsSource = fonts, MinWidth = 200, SelectedItem = SettingsService.AppValue(MailDocument.Settings.ComposeFont) ?? ThixWrite.Editor.WriteFonts.Default.Body };
-        AutomationProperties.SetName(font, "Schriftart neuer Nachrichten");
+        AutomationProperties.SetName(font, T("Schriftart neuer Nachrichten", "Font of new messages"));
         font.SelectionChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.ComposeFont, font.SelectedItem as string);
         var size = new ComboBox { ItemsSource = new[] { "10", "11", "12", "14" }, MinWidth = 80, SelectedItem = SettingsService.AppValue(MailDocument.Settings.ComposeSize) ?? "11" };
-        AutomationProperties.SetName(size, "Schriftgrad neuer Nachrichten");
+        AutomationProperties.SetName(size, T("Schriftgrad neuer Nachrichten", "Font size of new messages"));
         size.SelectionChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.ComposeSize, size.SelectedItem as string);
         var format = new TextBlock
         {
-            Text = "ThixMail sendet HTML mit einer Textfassung für Programme, die kein HTML zeigen. Antworten zitieren die ursprüngliche Nachricht unter einem Kopfblock wie Outlook.",
+            Text = T("ThixMail sendet HTML mit einer Textfassung für Programme, die kein HTML zeigen. Antworten zitieren die ursprüngliche Nachricht unter einem Kopfblock wie Outlook.", "ThixMail sends HTML with a plain-text version for programs that show no HTML. Replies quote the original message under a header block, like Outlook."),
             TextWrapping = TextWrapping.Wrap,
         };
         format.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var panel = Panel();
-        panel.Children.Add(Row("Schriftart", "Für neue Nachrichten, Antworten und Weiterleitungen.", font));
-        panel.Children.Add(Row("Schriftgrad", "In Punkt.", size));
-        panel.Children.Add(Row("Format", "", format));
+        panel.Children.Add(Row(T("Schriftart", "Font"), T("Für neue Nachrichten, Antworten und Weiterleitungen.", "For new messages, replies and forwards."), font));
+        panel.Children.Add(Row(T("Schriftgrad", "Font size"), T("In Punkt.", "In points."), size));
+        panel.Children.Add(Row(T("Format", "Format"), "", format));
         return panel;
     }
 
     private static Control Notifications()
     {
         var notify = new ToggleSwitch { IsChecked = SettingsService.AppValue(MailDocument.Settings.Notifications) != "false" };
-        AutomationProperties.SetName(notify, "Benachrichtigung bei neuer E-Mail");
+        AutomationProperties.SetName(notify, T("Benachrichtigung bei neuer E-Mail", "Notification of new email"));
         notify.IsCheckedChanged += (_, _) => SettingsService.RememberAppValue(MailDocument.Settings.Notifications, notify.IsChecked == true ? null : "false");
         var panel = Panel();
         // whether ThixMail keeps fetching with its window closed is "Anwendung ins Tray minimieren" in Allgemein (every app of the suite has it)
-        panel.Children.Add(Row("Benachrichtigung bei neuer E-Mail",
-            "Zeigt Absender und Betreff neuer Nachrichten im Posteingang – nicht, solange das Fenster von ThixMail vorn ist. Mit „Anwendung ins Tray minimieren“ " +
-            "(Allgemein) auch bei geschlossenem Fenster.", notify));
+        panel.Children.Add(Row(T("Benachrichtigung bei neuer E-Mail", "Notification of new email"),
+            T("Zeigt Absender und Betreff neuer Nachrichten im Posteingang – nicht, solange das Fenster von ThixMail vorn ist. Mit „Anwendung ins Tray minimieren“ " +
+            "(Allgemein) auch bei geschlossenem Fenster.",
+            "Shows the sender and subject of new messages in the Inbox – not while the ThixMail window is in front. With “Minimize to tray” " +
+            "(General) also with the window closed."), notify));
         return panel;
     }
 }
@@ -121,13 +123,13 @@ public sealed class SignaturesPanel : UserControl
     public SignaturesPanel(MailDocument document)
     {
         _document = document;
-        AutomationProperties.SetName(_list, "Signaturen");
-        AutomationProperties.SetName(_editor, "Text der Signatur");
+        AutomationProperties.SetName(_list, T("Signaturen", "Signatures"));
+        AutomationProperties.SetName(_editor, T("Text der Signatur", "Text of the signature"));
         _list.SelectionChanged += (_, _) => ShowSelected();
         _editor.LostFocus += (_, _) => SaveText();
-        NewButton = new Button { Content = new IconLabel { Icon = "plus", Text = "Neu" } }.Themed("MatButton.Primary");
+        NewButton = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neu", "New") } }.Themed("MatButton.Primary");
         NewButton.Click += (_, _) => New();
-        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = "Löschen" } }.Themed("MatButton.Danger");
+        var delete = new Button { Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") } }.Themed("MatButton.Danger");
         ActionBar.SetSeparated(delete, true);
         delete.Click += (_, _) =>
         {
@@ -138,7 +140,7 @@ public sealed class SignaturesPanel : UserControl
             }
         };
         DeleteButton = delete;
-        var hint = new TextBlock { Text = "Der Text steht unter neuen Nachrichten oder über dem Zitat einer Antwort. Leere Zeilen bleiben erhalten.", TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm };
+        var hint = new TextBlock { Text = T("Der Text steht unter neuen Nachrichten oder über dem Zitat einer Antwort. Leere Zeilen bleiben erhalten.", "The text goes under new messages or above the quote of a reply. Empty lines are kept."), TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm };
         hint.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         Content = new StackPanel
         {
@@ -150,9 +152,9 @@ public sealed class SignaturesPanel : UserControl
             {
                 _list,
                 new ActionBar { Children = { NewButton, DeleteButton } },
-                new MatFormField { Label = "Signatur bearbeiten", Content = _editor },
+                new MatFormField { Label = T("Signatur bearbeiten", "Edit signature"), Content = _editor },
                 hint,
-                new TextBlock { Text = "Standardsignaturen" }.Themed("MatText.SectionTitle"),
+                new TextBlock { Text = T("Standardsignaturen", "Default signatures") }.Themed("MatText.SectionTitle"),
                 _defaults,
             },
         };
@@ -196,7 +198,7 @@ public sealed class SignaturesPanel : UserControl
     public void New()
     {
         SaveText();
-        var name = $"Signatur {_signatures.Count + 1}";
+        var name = F("Signatur {0}", "Signature {0}", _signatures.Count + 1);
         var text = $"Viele Grüße\n{SettingsService.AuthorName}";
         _document.Accounts.Save(new MailSignature(Guid.NewGuid().ToString("N"), name, MailHtml.TextAsHtml(text), text));
         Load();
@@ -217,7 +219,7 @@ public sealed class SignaturesPanel : UserControl
     private void BuildDefaults()
     {
         _defaults.Children.Clear();
-        var options = new List<string> { "(keine)" };
+        var options = new List<string> { T("(keine)", "(none)") };
         options.AddRange(_signatures.Select(s => s.Name));
         foreach (var account in _document.Accounts.Accounts)
         {
@@ -236,15 +238,15 @@ public sealed class SignaturesPanel : UserControl
             var row = new MatSettingRow
             {
                 Title = account.DisplayName,
-                Description = "Neue Nachrichten · Antworten und Weiterleitungen",
+                Description = T("Neue Nachrichten · Antworten und Weiterleitungen", "New messages · Replies and forwards"),
                 Content = new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 8,
                     Children =
                     {
-                        Choice(account.NewSignatureId, (a, id) => a with { NewSignatureId = id }, "Neue Nachrichten"),
-                        Choice(account.ReplySignatureId, (a, id) => a with { ReplySignatureId = id }, "Antworten"),
+                        Choice(account.NewSignatureId, (a, id) => a with { NewSignatureId = id }, T("Neue Nachrichten", "New messages")),
+                        Choice(account.ReplySignatureId, (a, id) => a with { ReplySignatureId = id }, T("Antworten", "Replies and forwards")),
                     },
                 },
             };

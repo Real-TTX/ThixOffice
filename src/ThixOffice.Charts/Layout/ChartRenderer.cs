@@ -90,7 +90,7 @@ public static partial class ChartRenderer
         canvas.Clip(bounds.X, bounds.Y, bounds.Width, bounds.Height);
         if (!data.Chart.IsSupported)
         {
-            Placeholder(canvas, bounds, data.Chart.UnsupportedType ?? "Unbekannt");
+            Placeholder(canvas, bounds, data.Chart.UnsupportedType ?? T("Unbekannt", "Unknown"));
         }
         else
         {
@@ -134,8 +134,8 @@ public static partial class ChartRenderer
             .LineTo(bounds.Right - margin, bounds.Bottom - margin).LineTo(bounds.X + margin, bounds.Bottom - margin).Close();
         var width = canvas.LineWidth(1);
         canvas.Path(path, ChartColors.Lighten(ChartColors.Gridline, 0.7), ChartColors.Gridline, width, StrokeJoin.Miter, [width * 4, width * 3]);
-        var title = $"Diagramm: {type}";
-        var note = "Bleibt beim Speichern erhalten, wird aber nicht angezeigt.";
+        var title = F("Diagramm: {0}", "Chart: {0}", type);
+        var note = T("Bleibt beim Speichern erhalten, wird aber nicht angezeigt.", "Kept when saving, but not shown.");
         var lineHeight = canvas.LineHeight(LabelSize + 2);
         var y = bounds.CenterY - lineHeight;
         canvas.Text(Fit(canvas, title, LabelSize + 2, bounds.Width - 4 * margin, bold: true), bounds.CenterX, y, LabelSize + 2, ChartColors.Text, TextAlign.Center, bold: true);
@@ -155,7 +155,7 @@ public static partial class ChartRenderer
                 return data.TextOf(text) ?? string.Empty;
             }
 
-            return data.AutoTitle ?? "Diagrammtitel";
+            return data.AutoTitle ?? T("Diagrammtitel", "Chart Title");
         }
 
         return !chart.AutoTitleDeleted && data.AutoTitle is { } auto ? auto : null;

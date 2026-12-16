@@ -25,6 +25,13 @@ public sealed class FormatCellsDialog : OfficeDialog
 {
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
     private static readonly string[] Categories = ["Standard", "Zahl", "Währung", "Buchhaltung", "Datum", "Uhrzeit", "Prozent", "Bruch", "Wissenschaft", "Text", "Benutzerdefiniert"];
+
+    // The categories as shown (Categories are the keys the code switches on).
+    private static string[] CategoryLabels =>
+    [
+        T("Standard", "General"), T("Zahl", "Number"), T("Währung", "Currency"), T("Buchhaltung", "Accounting"), T("Datum", "Date"), T("Uhrzeit", "Time"),
+        T("Prozent", "Percentage"), T("Bruch", "Fraction"), T("Wissenschaft", "Scientific"), T("Text", "Text"), T("Benutzerdefiniert", "Custom"),
+    ];
     private static readonly (string Label, string Code)[] DateFormats =
     [
         ("14.03.2025", "TT.MM.JJJJ"), ("14.03.25", "TT.MM.JJ"), ("14. Mrz", "T. MMM"), ("14. März 2025", "T. MMMM JJJJ"),
@@ -39,9 +46,9 @@ public sealed class FormatCellsDialog : OfficeDialog
     private readonly CellStyle _start;
 
     // Zahlen
-    private readonly ListBox _category = new() { ItemsSource = Categories, Height = 330, Width = 170 };
+    private readonly ListBox _category = new() { ItemsSource = CategoryLabels, Height = 330, Width = 170 };
     private readonly NumericUpDown _decimals = new() { Minimum = 0, Maximum = 30, Value = 2, Increment = 1, FormatString = "0", Width = 120, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-    private readonly CheckBox _thousands = new() { Content = "1.000er-Trennzeichen verwenden (.)" };
+    private readonly CheckBox _thousands = new() { Content = T("1.000er-Trennzeichen verwenden (.)", "Use 1000 separator (,)") };
     private readonly ComboBox _type = new() { MinWidth = 240 };
     private readonly TextBox _custom = new() { MinWidth = 240 };
     private readonly TextBlock _sample = new() { FontSize = 14 };
@@ -49,58 +56,58 @@ public sealed class FormatCellsDialog : OfficeDialog
     private bool _numberChanged;
 
     // Ausrichtung
-    private readonly ComboBox _horizontal = Combo("Standard", "Links (Einzug)", "Zentriert", "Rechts (Einzug)", "Ausfüllen", "Blocksatz", "Über Auswahl zentrieren", "Verteilt (Einzug)");
-    private readonly ComboBox _vertical = Combo("Unten", "Oben", "Zentriert", "Blocksatz", "Verteilt");
+    private readonly ComboBox _horizontal = Combo(T("Standard", "General"), T("Links (Einzug)", "Left (Indent)"), T("Zentriert", "Center"), T("Rechts (Einzug)", "Right (Indent)"), T("Ausfüllen", "Fill"), T("Blocksatz", "Justify"), T("Über Auswahl zentrieren", "Center Across Selection"), T("Verteilt (Einzug)", "Distributed (Indent)"));
+    private readonly ComboBox _vertical = Combo(T("Unten", "Bottom"), T("Oben", "Top"), T("Zentriert", "Center"), T("Blocksatz", "Justify"), T("Verteilt", "Distributed"));
     private readonly NumericUpDown _indent = new() { Minimum = 0, Maximum = 250, Increment = 1, FormatString = "0", Width = 120, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-    private readonly CheckBox _wrap = new() { Content = "Zeilenumbruch" };
-    private readonly CheckBox _shrink = new() { Content = "An Zellgröße anpassen" };
-    private readonly CheckBox _merge = new() { Content = "Zellen verbinden" };
+    private readonly CheckBox _wrap = new() { Content = T("Zeilenumbruch", "Wrap text") };
+    private readonly CheckBox _shrink = new() { Content = T("An Zellgröße anpassen", "Shrink to fit") };
+    private readonly CheckBox _merge = new() { Content = T("Zellen verbinden", "Merge cells") };
     private readonly NumericUpDown _rotation = new() { Minimum = -90, Maximum = 90, Increment = 15, FormatString = "0", Width = 120 };
 
     // Schrift
     private readonly ComboBox _fontName = new() { MinWidth = 220, IsTextSearchEnabled = true };
-    private readonly ComboBox _fontStyle = Combo("Standard", "Kursiv", "Fett", "Fett Kursiv");
+    private readonly ComboBox _fontStyle = Combo(T("Standard", "Regular"), T("Kursiv", "Italic"), T("Fett", "Bold"), T("Fett Kursiv", "Bold Italic"));
     private readonly ComboBox _fontSize = new() { MinWidth = 90 };
-    private readonly ComboBox _underline = Combo("Keine", "Einfach", "Doppelt", "Einfach (Buchhaltung)", "Doppelt (Buchhaltung)");
+    private readonly ComboBox _underline = Combo(T("Keine", "None"), T("Einfach", "Single"), T("Doppelt", "Double"), T("Einfach (Buchhaltung)", "Single Accounting"), T("Doppelt (Buchhaltung)", "Double Accounting"));
     private readonly ColorChoice _fontColor;
-    private readonly CheckBox _strike = new() { Content = "Durchgestrichen" };
-    private readonly CheckBox _superscript = new() { Content = "Hochgestellt" };
-    private readonly CheckBox _subscript = new() { Content = "Tiefgestellt" };
+    private readonly CheckBox _strike = new() { Content = T("Durchgestrichen", "Strikethrough") };
+    private readonly CheckBox _superscript = new() { Content = T("Hochgestellt", "Superscript") };
+    private readonly CheckBox _subscript = new() { Content = T("Tiefgestellt", "Subscript") };
 
     // Rahmen
-    private readonly ComboBox _lineStyle = Combo("Dünn", "Mittel", "Dick", "Doppelt", "Gestrichelt", "Gepunktet");
+    private readonly ComboBox _lineStyle = Combo(T("Dünn", "Thin"), T("Mittel", "Medium"), T("Dick", "Thick"), T("Doppelt", "Double"), T("Gestrichelt", "Dashed"), T("Gepunktet", "Dotted"));
     private readonly ColorChoice _lineColor;
-    private readonly CheckBox _top = new() { Content = "Oben" };
-    private readonly CheckBox _bottom = new() { Content = "Unten" };
-    private readonly CheckBox _left = new() { Content = "Links" };
-    private readonly CheckBox _right = new() { Content = "Rechts" };
-    private readonly CheckBox _insideHorizontal = new() { Content = "Innen waagrecht" };
-    private readonly CheckBox _insideVertical = new() { Content = "Innen senkrecht" };
+    private readonly CheckBox _top = new() { Content = T("Oben", "Top") };
+    private readonly CheckBox _bottom = new() { Content = T("Unten", "Bottom") };
+    private readonly CheckBox _left = new() { Content = T("Links", "Left") };
+    private readonly CheckBox _right = new() { Content = T("Rechts", "Right") };
+    private readonly CheckBox _insideHorizontal = new() { Content = T("Innen waagrecht", "Inside horizontal") };
+    private readonly CheckBox _insideVertical = new() { Content = T("Innen senkrecht", "Inside vertical") };
     private bool _bordersChanged;
 
     // Ausfüllen
     private readonly ColorChoice _fill;
 
     public FormatCellsDialog(CalcEditor editor)
-        : base("Zellen formatieren", 640)
+        : base(T("Zellen formatieren", "Format Cells"), 640)
     {
         _editor = editor;
         var session = editor.Session;
         _start = session.ActiveStyle;
         var palette = GridPalette.Colors(session.Workbook.Theme);
-        _fontColor = new ColorChoice(palette, "Automatisch");
-        _lineColor = new ColorChoice(palette, "Automatisch");
-        _fill = new ColorChoice(palette, "Keine Farbe");
+        _fontColor = new ColorChoice(palette, T("Automatisch", "Automatic"));
+        _lineColor = new ColorChoice(palette, T("Automatisch", "Automatic"));
+        _fill = new ColorChoice(palette, T("Keine Farbe", "No Color"));
 
         Tabs = new TabControl
         {
             Items =
             {
-                new TabItem { Header = "Zahlen", Content = NumberTab() },
-                new TabItem { Header = "Ausrichtung", Content = AlignmentTab() },
-                new TabItem { Header = "Schrift", Content = FontTab() },
-                new TabItem { Header = "Rahmen", Content = BorderTab() },
-                new TabItem { Header = "Ausfüllen", Content = FillTab() },
+                new TabItem { Header = T("Zahlen", "Number"), Content = NumberTab() },
+                new TabItem { Header = T("Ausrichtung", "Alignment"), Content = AlignmentTab() },
+                new TabItem { Header = T("Schrift", "Font"), Content = FontTab() },
+                new TabItem { Header = T("Rahmen", "Border"), Content = BorderTab() },
+                new TabItem { Header = T("Ausfüllen", "Fill"), Content = FillTab() },
             },
         };
         SetBody(Tabs);
@@ -137,7 +144,7 @@ public sealed class FormatCellsDialog : OfficeDialog
 
     private Control NumberTab()
     {
-        AutomationProperties.SetName(_category, "Kategorie");
+        AutomationProperties.SetName(_category, T("Kategorie", "Category"));
         _category.SelectionChanged += (_, _) => OnNumberChanged(categoryChanged: true);
         _decimals.ValueChanged += (_, _) => OnNumberChanged();
         _thousands.IsCheckedChanged += (_, _) => OnNumberChanged();
@@ -145,10 +152,10 @@ public sealed class FormatCellsDialog : OfficeDialog
         _custom.TextChanged += (_, _) => OnNumberChanged();
         var sampleBox = new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Child = _sample };
         sampleBox.Use(Border.BorderBrushProperty, "Mat.Border");
-        var right = new StackPanel { Spacing = 12, Children = { Field("Beispiel", sampleBox), _numberOptions } };
+        var right = new StackPanel { Spacing = 12, Children = { Field(T("Beispiel", "Sample"), sampleBox), _numberOptions } };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,20,*"), Margin = new Thickness(0, 12, 0, 0) };
         Grid.SetColumn(right, 2);
-        grid.Children.Add(Field("Kategorie", _category));
+        grid.Children.Add(Field(T("Kategorie", "Category"), _category));
         grid.Children.Add(right);
         return grid;
     }
@@ -176,22 +183,22 @@ public sealed class FormatCellsDialog : OfficeDialog
         switch (category)
         {
             case "Zahl":
-                _numberOptions.Children.Add(Field("Dezimalstellen", _decimals));
+                _numberOptions.Children.Add(Field(T("Dezimalstellen", "Decimal places"), _decimals));
                 _numberOptions.Children.Add(_thousands);
                 break;
             case "Währung" or "Buchhaltung" or "Prozent" or "Wissenschaft":
-                _numberOptions.Children.Add(Field("Dezimalstellen", _decimals));
+                _numberOptions.Children.Add(Field(T("Dezimalstellen", "Decimal places"), _decimals));
                 break;
             case "Datum":
                 Fill(_type, DateFormats);
-                _numberOptions.Children.Add(Field("Typ", _type));
+                _numberOptions.Children.Add(Field(T("Typ", "Type"), _type));
                 break;
             case "Uhrzeit":
                 Fill(_type, TimeFormats);
-                _numberOptions.Children.Add(Field("Typ", _type));
+                _numberOptions.Children.Add(Field(T("Typ", "Type"), _type));
                 break;
             case "Benutzerdefiniert":
-                _numberOptions.Children.Add(Field("Typ (Formatcode)", _custom));
+                _numberOptions.Children.Add(Field(T("Typ (Formatcode)", "Type (format code)"), _custom));
                 break;
         }
 
@@ -211,14 +218,14 @@ public sealed class FormatCellsDialog : OfficeDialog
 
     private static string Explanation(string category) => category switch
     {
-        "Standard" => "Zellen im Standardformat haben kein bestimmtes Zahlenformat.",
-        "Zahl" => "Für die allgemeine Darstellung von Zahlen.",
-        "Währung" => "Für Geldbeträge mit Währungssymbol.",
-        "Buchhaltung" => "Richtet Währungssymbole und Dezimalkommas in einer Spalte untereinander aus.",
-        "Datum" or "Uhrzeit" => "Zeigt fortlaufende Zahlen als Datum bzw. Uhrzeit.",
-        "Prozent" => "Multipliziert den Wert mit 100 und zeigt ihn mit Prozentzeichen.",
-        "Text" => "Zellen im Textformat zeigen genau das, was eingegeben wurde – auch Zahlen.",
-        "Benutzerdefiniert" => "Ein Formatcode wie #.##0,00 €;[Rot]-#.##0,00 € oder TT.MM.JJJJ.",
+        "Standard" => T("Zellen im Standardformat haben kein bestimmtes Zahlenformat.", "General format cells have no specific number format."),
+        "Zahl" => T("Für die allgemeine Darstellung von Zahlen.", "For the general display of numbers."),
+        "Währung" => T("Für Geldbeträge mit Währungssymbol.", "For monetary values with a currency symbol."),
+        "Buchhaltung" => T("Richtet Währungssymbole und Dezimalkommas in einer Spalte untereinander aus.", "Lines up the currency symbols and decimal points in a column."),
+        "Datum" or "Uhrzeit" => T("Zeigt fortlaufende Zahlen als Datum bzw. Uhrzeit.", "Shows serial numbers as dates or times."),
+        "Prozent" => T("Multipliziert den Wert mit 100 und zeigt ihn mit Prozentzeichen.", "Multiplies the value by 100 and shows it with a percent sign."),
+        "Text" => T("Zellen im Textformat zeigen genau das, was eingegeben wurde – auch Zahlen.", "Text format cells show exactly what was entered – numbers too."),
+        "Benutzerdefiniert" => T("Ein Formatcode wie #.##0,00 €;[Rot]-#.##0,00 € oder TT.MM.JJJJ.", "A format code like #.##0,00 €;[Rot]-#.##0,00 € or TT.MM.JJJJ."),
         _ => string.Empty,
     };
 
@@ -259,7 +266,7 @@ public sealed class FormatCellsDialog : OfficeDialog
         }
         catch (FormatException)
         {
-            _sample.Text = "Ungültiger Formatcode";
+            _sample.Text = T("Ungültiger Formatcode", "Invalid format code");
         }
     }
 
@@ -272,10 +279,10 @@ public sealed class FormatCellsDialog : OfficeDialog
             Changed(box);
         }
 
-        AutomationProperties.SetName(_horizontal, "Horizontal");
-        AutomationProperties.SetName(_vertical, "Vertikal");
-        var left = new StackPanel { Spacing = 10, Children = { Field("Horizontal", _horizontal), Field("Vertikal", _vertical), Field("Einzug", _indent) } };
-        var right = new StackPanel { Spacing = 10, Children = { Heading("Textsteuerung"), _wrap, _shrink, _merge, Field("Ausrichtung (Grad)", _rotation) } };
+        AutomationProperties.SetName(_horizontal, T("Horizontal", "Horizontal"));
+        AutomationProperties.SetName(_vertical, T("Vertikal", "Vertical"));
+        var left = new StackPanel { Spacing = 10, Children = { Field(T("Horizontal", "Horizontal"), _horizontal), Field(T("Vertikal", "Vertical"), _vertical), Field(T("Einzug", "Indent"), _indent) } };
+        var right = new StackPanel { Spacing = 10, Children = { Heading(T("Textsteuerung", "Text control")), _wrap, _shrink, _merge, Field(T("Ausrichtung (Grad)", "Orientation (degrees)"), _rotation) } };
         return TwoColumns(left, right);
     }
 
@@ -291,10 +298,10 @@ public sealed class FormatCellsDialog : OfficeDialog
         }
 
         _fontColor.Changed += (_, _) => _fontTouched |= !_loading;
-        AutomationProperties.SetName(_fontName, "Schriftart");
-        AutomationProperties.SetName(_fontStyle, "Schriftschnitt");
-        var left = new StackPanel { Spacing = 10, Children = { Field("Schriftart", _fontName), Field("Schriftschnitt", _fontStyle), Field("Schriftgrad", _fontSize) } };
-        var right = new StackPanel { Spacing = 10, Children = { Field("Unterstreichung", _underline), Field("Farbe", _fontColor), Heading("Effekte"), _strike, _superscript, _subscript } };
+        AutomationProperties.SetName(_fontName, T("Schriftart", "Font"));
+        AutomationProperties.SetName(_fontStyle, T("Schriftschnitt", "Font style"));
+        var left = new StackPanel { Spacing = 10, Children = { Field(T("Schriftart", "Font"), _fontName), Field(T("Schriftschnitt", "Font style"), _fontStyle), Field(T("Schriftgrad", "Size"), _fontSize) } };
+        var right = new StackPanel { Spacing = 10, Children = { Field(T("Unterstreichung", "Underline"), _underline), Field(T("Farbe", "Color"), _fontColor), Heading(T("Effekte", "Effects")), _strike, _superscript, _subscript } };
         return TwoColumns(left, right);
     }
 
@@ -346,16 +353,16 @@ public sealed class FormatCellsDialog : OfficeDialog
 
         _lineStyle.SelectionChanged += (_, _) => _bordersChanged |= !_loading;
         _lineColor.Changed += (_, _) => _bordersChanged |= !_loading;
-        var none = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "x", Text = "Keine" } };
+        var none = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "x", Text = T("Keine", "None") } };
         none.Click += (_, _) => SetEdges(false, false);
-        var outline = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "borders", Text = "Außen" } };
+        var outline = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "borders", Text = T("Außen", "Outline") } };
         outline.Click += (_, _) => SetEdges(true, null);
-        var inside = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "grid", Text = "Innen" } };
+        var inside = new Button { Content = new ThixOffice.Desktop.Controls.IconLabel { Icon = "grid", Text = T("Innen", "Inside") } };
         inside.Click += (_, _) => SetEdges(null, true);
         var presets = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { none, outline, inside } };
         var edges = new UniformGrid { Columns = 2, Children = { _top, _bottom, _left, _right, _insideHorizontal, _insideVertical } };
-        var left = new StackPanel { Spacing = 10, Children = { Field("Linienart", _lineStyle), Field("Farbe", _lineColor) } };
-        var right = new StackPanel { Spacing = 10, Children = { Field("Voreinstellungen", presets), Field("Rahmen", edges) } };
+        var left = new StackPanel { Spacing = 10, Children = { Field(T("Linienart", "Style"), _lineStyle), Field(T("Farbe", "Color"), _lineColor) } };
+        var right = new StackPanel { Spacing = 10, Children = { Field(T("Voreinstellungen", "Presets"), presets), Field(T("Rahmen", "Border"), edges) } };
         return TwoColumns(left, right);
     }
 
@@ -384,7 +391,7 @@ public sealed class FormatCellsDialog : OfficeDialog
     private Control FillTab()
     {
         _fill.Changed += (_, _) => _fillTouched |= !_loading;
-        return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Spacing = 10, Children = { Field("Hintergrundfarbe", _fill) } };
+        return new StackPanel { Margin = new Thickness(0, 12, 0, 0), Spacing = 10, Children = { Field(T("Hintergrundfarbe", "Background Color"), _fill) } };
     }
 
     private bool _fillTouched;
@@ -409,18 +416,13 @@ public sealed class FormatCellsDialog : OfficeDialog
         var format = NumberFormat.Parse(style.NumberFormat);
         var label = CalcCommands.NumberFormatLabel(_editor.Session);
         var local = FormatCodes.ToLocal(style.NumberFormat, _editor.Session.Locale);
-        _category.SelectedIndex = label switch
+        // The label is one of Start › Zahl's list (shown in the language in force): its index there gives the category.
+        var listed = CalcCommands.NumberFormats.Select(entry => entry.Label).ToList().IndexOf(label);
+        _category.SelectedIndex = listed switch
         {
-            "Standard" => 0,
-            "Zahl" => 1,
-            "Währung" => 2,
-            "Buchhaltung" => 3,
-            "Datum, kurz" or "Datum, lang" => 4,
-            "Uhrzeit" => 5,
-            "Prozent" => 6,
-            "Bruch" => 7,
-            "Wissenschaft" => 8,
-            "Text" => 9,
+            >= 0 and <= 3 => listed,
+            4 or 5 => 4,
+            >= 6 => listed - 1,
             _ => format.IsDateTime ? 4 : 10,
         };
         var comma = local.IndexOf(',');
@@ -579,7 +581,7 @@ public sealed class FormatCellsDialog : OfficeDialog
                 }
 
                 return style;
-            }, "Zellen formatieren"));
+            }, T("Zellen formatieren", "Format Cells")));
         }
 
         if (alignmentTouched && (_merge.IsChecked == true) != (session.ActiveSheet.Merges.Find(session.ActiveCell.Row, session.ActiveCell.Column) is not null))
@@ -625,7 +627,7 @@ public sealed class FormatCellsDialog : OfficeDialog
         }
         catch (ThixOffice.Core.Models.BusinessException exception)
         {
-            _ = QuestionDialog.ShowMessageAsync(this, "Zellen formatieren", exception.Message);
+            _ = QuestionDialog.ShowMessageAsync(this, T("Zellen formatieren", "Format Cells"), exception.Message);
             return false;
         }
     }
@@ -666,7 +668,7 @@ public sealed class ColorChoice : Button
             Flyout?.Hide();
         };
         Flyout = new Flyout { Content = new StackPanel { Margin = new Thickness(6), Children = { none, grid } } };
-        AutomationProperties.SetName(this, "Farbe");
+        AutomationProperties.SetName(this, T("Farbe", "Color"));
         Show();
     }
 

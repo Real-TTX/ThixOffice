@@ -42,14 +42,20 @@ public static class OdfEncryption
     internal const string BlowfishText = "Diese OpenDocument-Datei ist mit einem älteren Verfahren (Blowfish) verschlüsselt, das nicht unterstützt wird. "
         + "Öffnen Sie sie in LibreOffice und speichern Sie sie dort erneut mit Kennwort – LibreOffice verschlüsselt sie dann mit AES.";
 
+    internal static string BlowfishMessage => T(BlowfishText, "This OpenDocument file is encrypted with an older method (Blowfish) that isn’t supported. Open it in LibreOffice and save it there again with a password – LibreOffice then encrypts it with AES.");
+
     internal const string ModernText = "Diese OpenDocument-Datei ist mit einem neueren Verfahren von LibreOffice verschlüsselt (AES-GCM, Argon2), "
         + "das noch nicht unterstützt wird. Speichern Sie sie in LibreOffice im Format ODF 1.2 mit Kennwort "
         + "(Extras › Optionen › Laden/Speichern › Allgemein › ODF-Formatversion) oder als .docx, .xlsx oder .pptx mit Kennwort.";
 
+    internal static string ModernMessage => T(ModernText, "This OpenDocument file is encrypted with a newer method of LibreOffice (AES-GCM, Argon2) that isn’t supported yet. In LibreOffice, save it in the ODF 1.2 format with a password (Tools › Options › Load/Save › General › ODF format version) or as .docx, .xlsx or .pptx with a password.");
+
     internal const string OtherText = "Diese OpenDocument-Datei ist mit einem Verfahren verschlüsselt, das nicht unterstützt wird. "
         + "Entfernen Sie das Kennwort in dem Programm, mit dem die Datei erstellt wurde.";
 
-    private const string DamagedText = "Die verschlüsselte OpenDocument-Datei ist beschädigt.";
+    internal static string OtherMessage => T(OtherText, "This OpenDocument file is encrypted with a method that isn’t supported. Remove the password in the program the file was created with.");
+
+    private static string DamagedText => T("Die verschlüsselte OpenDocument-Datei ist beschädigt.", "The encrypted OpenDocument file is damaged.");
     private const string ManifestPath = "META-INF/manifest.xml";
     private const string MimeTypePath = "mimetype";
     private const int ChecksumLength = 1024;
@@ -86,9 +92,9 @@ public static class OdfEncryption
     /// <summary>The refusal of an OpenDocument kind that cannot be opened (null for the others).</summary>
     internal static BusinessException? Refusal(EncryptedFileKind kind) => kind switch
     {
-        EncryptedFileKind.OdfBlowfish => new BusinessException(BlowfishText),
-        EncryptedFileKind.OdfModern => new BusinessException(ModernText),
-        EncryptedFileKind.OdfOther => new BusinessException(OtherText),
+        EncryptedFileKind.OdfBlowfish => new BusinessException(BlowfishMessage),
+        EncryptedFileKind.OdfModern => new BusinessException(ModernMessage),
+        EncryptedFileKind.OdfOther => new BusinessException(OtherMessage),
         _ => null,
     };
 
@@ -133,7 +139,7 @@ public static class OdfEncryption
 
         if (kind != EncryptedFileKind.OdfEncrypted)
         {
-            throw new BusinessException(OfficeEncryption.NotEncryptedText);
+            throw new BusinessException(OfficeEncryption.NotEncryptedMessage);
         }
 
         var encryption = new Dictionary<string, (XElement Entry, XElement Data)>(StringComparer.Ordinal);

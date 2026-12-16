@@ -10,10 +10,10 @@ public sealed partial class EditingSession
     private const string PrintTitlesName = "_xlnm.Print_Titles";
 
     /// <summary>Seitenlayout of the active sheet changed (paper, orientation, margins, scaling, options, header/footer): one undo step.</summary>
-    public void SetPageSetup(Func<PageSetup, PageSetup> change, string label = "Seite einrichten")
+    public void SetPageSetup(Func<PageSetup, PageSetup> change, string? label = null)
     {
         var sheet = ActiveSheet;
-        Execute(label, () => ChangeSheetState(sheet, () => sheet.PageSetup = change(sheet.PageSetup)));
+        Execute(label ?? T("Seite einrichten", "Page Setup"), () => ChangeSheetState(sheet, () => sheet.PageSetup = change(sheet.PageSetup)));
     }
 
     /// <summary>The print area of a sheet (its built-in name _xlnm.Print_Area), or null.</summary>
@@ -23,11 +23,11 @@ public sealed partial class EditingSession
     public static CellRange? PrintTitlesOf(Worksheet sheet) => ReferenceOfName(sheet, PrintTitlesName) is { IsWholeRows: true } rows ? rows : null;
 
     /// <summary>Druckbereich festlegen (the selection) or aufheben (null).</summary>
-    public void SetPrintArea(CellRange? range) => SetSheetName(PrintAreaName, range, range is null ? "Druckbereich aufheben" : "Druckbereich festlegen");
+    public void SetPrintArea(CellRange? range) => SetSheetName(PrintAreaName, range, range is null ? T("Druckbereich aufheben", "Clear Print Area") : T("Druckbereich festlegen", "Set Print Area"));
 
     /// <summary>Drucktitel: the rows that repeat at the top of every page (null: none).</summary>
     public void SetPrintTitles(int? firstRow, int? lastRow) =>
-        SetSheetName(PrintTitlesName, firstRow is { } first ? CellRange.Rows(first, lastRow ?? first) : null, "Drucktitel");
+        SetSheetName(PrintTitlesName, firstRow is { } first ? CellRange.Rows(first, lastRow ?? first) : null, T("Drucktitel", "Print Titles"));
 
     private static CellRange? ReferenceOfName(Worksheet sheet, string name)
     {

@@ -160,15 +160,15 @@ public sealed record AutoShape : SlideElement
     /// <summary>Extra non-visual shape properties as read (p:cNvSpPr locks) – kept.</summary>
     public XmlFragment? ShapeLocks { get; init; }
 
-    public override string KindLabel => Placeholder is not null ? "Platzhalter" : IsTextBox ? "Textfeld" : Geometry?.Preset switch
+    public override string KindLabel => Placeholder is not null ? T("Platzhalter", "Placeholder") : IsTextBox ? T("Textfeld", "Text Box") : Geometry?.Preset switch
     {
-        "rect" => "Rechteck",
-        "roundRect" => "Abgerundetes Rechteck",
-        "ellipse" => "Ellipse",
-        "triangle" => "Dreieck",
-        "line" => "Linie",
-        null => "Freihandform",
-        _ => "Form",
+        "rect" => T("Rechteck", "Rectangle"),
+        "roundRect" => T("Abgerundetes Rechteck", "Rounded Rectangle"),
+        "ellipse" => T("Ellipse", "Oval"),
+        "triangle" => T("Dreieck", "Triangle"),
+        "line" => T("Linie", "Line"),
+        null => T("Freihandform", "Freeform"),
+        _ => T("Form", "Shape"),
     };
 }
 
@@ -189,7 +189,7 @@ public sealed record ConnectorShape : SlideElement
 
     public Connection? End { get; init; }
 
-    public override string KindLabel => "Verbinder";
+    public override string KindLabel => T("Verbinder", "Connector");
 }
 
 /// <summary>The media a picture stands for (p:nvPr's a:videoFile / a:audioFile / p14:media – kept, the poster frame shows).</summary>
@@ -225,7 +225,7 @@ public sealed record PictureShape : SlideElement
     {
         MediaKind.Video => "Video",
         MediaKind.Audio => "Audio",
-        _ => "Bild",
+        _ => T("Bild", "Picture"),
     };
 }
 
@@ -238,7 +238,7 @@ public sealed record GroupShape : SlideElement
 
     public ShapeEffects? Effects { get; init; }
 
-    public override string KindLabel => "Gruppe";
+    public override string KindLabel => T("Gruppe", "Group");
 }
 
 /// <summary>What a graphic frame holds.</summary>
@@ -279,11 +279,11 @@ public sealed record GraphicFrame : SlideElement
 
     public override string KindLabel => Kind switch
     {
-        GraphicKind.Table => "Tabelle",
-        GraphicKind.Chart => "Diagramm",
-        GraphicKind.Diagram => "SmartArt-Grafik",
-        GraphicKind.OleObject => "Objekt",
-        _ => "Grafik",
+        GraphicKind.Table => T("Tabelle", "Table"),
+        GraphicKind.Chart => T("Diagramm", "Chart"),
+        GraphicKind.Diagram => T("SmartArt-Grafik", "SmartArt Graphic"),
+        GraphicKind.OleObject => T("Objekt", "Object"),
+        _ => T("Grafik", "Graphic"),
     };
 }
 
@@ -293,5 +293,5 @@ public sealed record GraphicFrame : SlideElement
 /// </summary>
 public sealed record PreservedElement : SlideElement
 {
-    public override string KindLabel => "Unbekannter Inhalt";
+    public override string KindLabel => T("Unbekannter Inhalt", "Unknown Content");
 }

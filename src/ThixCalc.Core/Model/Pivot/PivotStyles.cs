@@ -12,10 +12,10 @@ public static class PivotStyles
     public const string DefaultStyle = "PivotStyleLight16";
 
     /// <summary>The Formatvorlagen gallery of the tab Entwurf: (style, German label).</summary>
-    public static IReadOnlyList<(string Id, string Label)> Gallery { get; } =
+    public static IReadOnlyList<(string Id, string Label)> Gallery =>
     [
-        ("PivotStyleLight1", "Hell 1"), ("PivotStyleLight8", "Hell 8"), ("PivotStyleLight15", "Hell 15"), ("PivotStyleLight16", "Hell 16"),
-        ("PivotStyleLight17", "Hell 17"), ("PivotStyleMedium2", "Mittel 2"), ("PivotStyleMedium3", "Mittel 3"), ("PivotStyleMedium9", "Mittel 9"),
+        ("PivotStyleLight1", T("Hell 1", "Light 1")), ("PivotStyleLight8", T("Hell 8", "Light 8")), ("PivotStyleLight15", T("Hell 15", "Light 15")), ("PivotStyleLight16", T("Hell 16", "Light 16")),
+        ("PivotStyleLight17", T("Hell 17", "Light 17")), ("PivotStyleMedium2", T("Mittel 2", "Medium 2")), ("PivotStyleMedium3", T("Mittel 3", "Medium 3")), ("PivotStyleMedium9", T("Mittel 9", "Medium 9")),
     ];
 
     /// <summary>Header fill, header text, band fill, total line colour of a style.</summary>

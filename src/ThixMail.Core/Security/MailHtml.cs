@@ -102,7 +102,7 @@ public static class MailHtml
 
         if (uri.Scheme == "mailto")
         {
-            return "E-Mail an " + WebUtility.UrlDecode(uri.OriginalString[7..].Split('?')[0]);
+            return T("E-Mail an ", "Email to ") + WebUtility.UrlDecode(uri.OriginalString[7..].Split('?')[0]);
         }
 
         var host = uri.IdnHost;

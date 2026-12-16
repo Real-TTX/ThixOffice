@@ -75,41 +75,59 @@ public enum FieldIndexing
 /// <summary>German names and properties of the field types (the Entwurfsansicht, the status bar, validation).</summary>
 public static class FieldTypes
 {
-    /// <summary>The choices of the column "Felddatentyp", in Access's order.</summary>
-    public static IReadOnlyList<string> DataTypeChoices { get; } =
+    private static readonly string[] GermanDataTypes =
     [
         "AutoWert", "Kurzer Text", "Langer Text", "Zahl", "Großzahl", "Datum/Uhrzeit", "Währung", "Ja/Nein", "OLE-Objekt", "Link", "Anlage", "Berechnet",
     ];
 
-    /// <summary>The choices of "Feldgröße" for a Zahl.</summary>
-    public static IReadOnlyList<string> NumberSizeChoices { get; } = ["Byte", "Integer", "Long Integer", "Single", "Double", "Replikations-ID", "Dezimal"];
+    private static readonly string[] EnglishDataTypes =
+    [
+        "AutoNumber", "Short Text", "Long Text", "Number", "Large Number", "Date/Time", "Currency", "Yes/No", "OLE Object", "Hyperlink", "Attachment", "Calculated",
+    ];
+
+    private static readonly string[] GermanNumberSizes = ["Byte", "Integer", "Long Integer", "Single", "Double", "Replikations-ID", "Dezimal"];
+
+    private static readonly string[] EnglishNumberSizes = ["Byte", "Integer", "Long Integer", "Single", "Double", "Replication ID", "Decimal"];
+
+    /// <summary>The choices of the column "Felddatentyp", in Access's order (in the language in force).</summary>
+    public static IReadOnlyList<string> DataTypeChoices => IsGerman ? GermanDataTypes : EnglishDataTypes;
+
+    /// <summary>The choices of "Feldgröße" for a Zahl (in the language in force).</summary>
+    public static IReadOnlyList<string> NumberSizeChoices => IsGerman ? GermanNumberSizes : EnglishNumberSizes;
+
+    /// <summary>The German choice for a choice in either language (the switches below compare German names).</summary>
+    private static string German(string choice, string[] german, string[] english)
+    {
+        var index = Array.IndexOf(english, choice);
+        return index >= 0 && Array.IndexOf(german, choice) < 0 ? german[index] : choice;
+    }
 
     /// <summary>The name of the column "Felddatentyp" for <paramref name="field"/>.</summary>
     public static string DataTypeName(FieldSchema field)
     {
         if (field.IsAutoNumber)
         {
-            return "AutoWert";
+            return T("AutoWert", "AutoNumber");
         }
 
         if (field.Expression is not null)
         {
-            return "Berechnet";
+            return T("Berechnet", "Calculated");
         }
 
         return field.Type switch
         {
-            FieldType.ShortText => "Kurzer Text",
-            FieldType.LongText => "Langer Text",
-            FieldType.Byte or FieldType.Integer or FieldType.Long or FieldType.Single or FieldType.Double or FieldType.Decimal or FieldType.ReplicationId => "Zahl",
-            FieldType.BigInt => "Großzahl",
-            FieldType.Currency => "Währung",
-            FieldType.DateTime => "Datum/Uhrzeit",
-            FieldType.YesNo => "Ja/Nein",
-            FieldType.OleObject => "OLE-Objekt",
-            FieldType.Hyperlink => "Link",
-            FieldType.Attachment => "Anlage",
-            _ => "Binär",
+            FieldType.ShortText => T("Kurzer Text", "Short Text"),
+            FieldType.LongText => T("Langer Text", "Long Text"),
+            FieldType.Byte or FieldType.Integer or FieldType.Long or FieldType.Single or FieldType.Double or FieldType.Decimal or FieldType.ReplicationId => T("Zahl", "Number"),
+            FieldType.BigInt => T("Großzahl", "Large Number"),
+            FieldType.Currency => T("Währung", "Currency"),
+            FieldType.DateTime => T("Datum/Uhrzeit", "Date/Time"),
+            FieldType.YesNo => T("Ja/Nein", "Yes/No"),
+            FieldType.OleObject => T("OLE-Objekt", "OLE Object"),
+            FieldType.Hyperlink => T("Link", "Hyperlink"),
+            FieldType.Attachment => T("Anlage", "Attachment"),
+            _ => T("Binär", "Binary"),
         };
     }
 
@@ -121,13 +139,13 @@ public static class FieldTypes
         FieldType.Long => "Long Integer",
         FieldType.Single => "Single",
         FieldType.Double => "Double",
-        FieldType.ReplicationId => "Replikations-ID",
-        FieldType.Decimal => "Dezimal",
+        FieldType.ReplicationId => T("Replikations-ID", "Replication ID"),
+        FieldType.Decimal => T("Dezimal", "Decimal"),
         _ => null,
     };
 
-    /// <summary>The type of a choice of "Felddatentyp" (a Zahl is a Long Integer, like a new number field in Access).</summary>
-    public static FieldType TypeOfChoice(string choice) => choice switch
+    /// <summary>The type of a choice of "Felddatentyp" in either language (a Zahl is a Long Integer, like a new number field in Access).</summary>
+    public static FieldType TypeOfChoice(string choice) => German(choice, GermanDataTypes, EnglishDataTypes) switch
     {
         "AutoWert" => FieldType.Long,
         "Kurzer Text" => FieldType.ShortText,
@@ -144,8 +162,8 @@ public static class FieldTypes
         _ => FieldType.ShortText,
     };
 
-    /// <summary>The type of a choice of "Feldgröße".</summary>
-    public static FieldType TypeOfNumberSize(string choice) => choice switch
+    /// <summary>The type of a choice of "Feldgröße" in either language.</summary>
+    public static FieldType TypeOfNumberSize(string choice) => German(choice, GermanNumberSizes, EnglishNumberSizes) switch
     {
         "Byte" => FieldType.Byte,
         "Integer" => FieldType.Integer,

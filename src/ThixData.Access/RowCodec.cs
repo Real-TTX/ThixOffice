@@ -28,7 +28,7 @@ internal static class RowCodec
         var maskLength = (columnCount + 7) / 8;
         if (row.Length < 2 + maskLength + 2)
         {
-            throw new InvalidDataException("Die Access-Datei ist beschädigt (Datensatz zu kurz).");
+            throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Datensatz zu kurz).", "The Access file is damaged (record too short)."));
         }
 
         var mask = row[(row.Length - maskLength)..];
@@ -74,7 +74,7 @@ internal static class RowCodec
                 var end = VariableOffset(row, maskLength, slot + 1);
                 if (start > end || end > row.Length)
                 {
-                    throw new InvalidDataException("Die Access-Datei ist beschädigt (Feldgrenzen).");
+                    throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Feldgrenzen).", "The Access file is damaged (field boundaries)."));
                 }
 
                 data = row[start..end];
@@ -157,7 +157,7 @@ internal static class RowCodec
         var low = BinaryPrimitives.ReadUInt32LittleEndian(data[13..]);
         if (top != 0)
         {
-            throw new InvalidDataException("Die Access-Datei enthält eine Dezimalzahl mit mehr als 28 Stellen.");
+            throw new InvalidDataException(T("Die Access-Datei enthält eine Dezimalzahl mit mehr als 28 Stellen.", "The Access file contains a decimal number with more than 28 digits."));
         }
 
         return new decimal((int)low, (int)middle, (int)high, negative, (byte)Math.Clamp(scale, 0, 28));
@@ -195,7 +195,7 @@ internal static class RowCodec
         {
             if (++hops > 1_000_000)
             {
-                throw new InvalidDataException("Die Access-Datei ist beschädigt (Langtext im Kreis).");
+                throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Langtext im Kreis).", "The Access file is damaged (circular long text)."));
             }
 
             var (page, row) = AccessFile.Pointer(pointer);

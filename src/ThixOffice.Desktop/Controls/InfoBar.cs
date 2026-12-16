@@ -43,8 +43,8 @@ public sealed class InfoBar : Border
             Margin = new Thickness(10, -4, -6, 0),
             IsVisible = false,
         };
-        AutomationProperties.SetName(_close, "Meldung schließen");
-        ToolTip.SetTip(_close, "Schließen");
+        AutomationProperties.SetName(_close, T("Meldung schließen", "Close message"));
+        ToolTip.SetTip(_close, T("Schließen", "Close"));
         _close.Click += (_, _) => Hide();
         _action = new Button
         {

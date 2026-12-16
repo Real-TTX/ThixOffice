@@ -407,7 +407,7 @@ public sealed partial class EditingSession
     {
         var sheet = ActiveSheet;
         var targets = allSelected ? SelectedCells(limit: 1_000_000).ToList() : [ActiveCell];
-        Execute("Eingabe", () =>
+        Execute(T("Eingabe", "Typing"), () =>
         {
             foreach (var cell in targets)
             {
@@ -433,7 +433,7 @@ public sealed partial class EditingSession
 
         if (range.CellCount > 1_000_000)
         {
-            throw new BusinessException("Die Auswahl ist für eine Matrixformel zu groß.");
+            throw new BusinessException(T("Die Auswahl ist für eine Matrixformel zu groß.", "The selection is too large for an array formula."));
         }
 
         var body = text.TrimStart().TrimStart('{').TrimEnd().TrimEnd('}');
@@ -444,7 +444,7 @@ public sealed partial class EditingSession
         }
 
         var formula = ParseInput(body, sheet, range.First);
-        Execute("Matrixformel", () =>
+        Execute(T("Matrixformel", "Array Formula"), () =>
         {
             GuardArrays(sheet, range);
             foreach (var entry in sheet.GetCells(range).ToList())
@@ -513,7 +513,7 @@ public sealed partial class EditingSession
 
     /// <summary>Puts a constant into a cell (API for the app and tests; one undo step).</summary>
     public void SetValue(CellAddress cell, CellValue value) =>
-        Execute("Eingabe", () => SetCell(ActiveSheet, cell.Row, cell.Column, new Cell(value, null, ActiveSheet.GetStyleId(cell.Row, cell.Column))));
+        Execute(T("Eingabe", "Typing"), () => SetCell(ActiveSheet, cell.Row, cell.Column, new Cell(value, null, ActiveSheet.GetStyleId(cell.Row, cell.Column))));
 
     /// <summary>Ein Teil eines Arrays kann nicht geändert werden.</summary>
     private static void GuardArrays(Worksheet sheet, CellRange range)
@@ -522,7 +522,7 @@ public sealed partial class EditingSession
         {
             if (anchor.ArrayRange is { } array && !range.Contains(array))
             {
-                throw new BusinessException("Teile eines Arrays können nicht geändert werden.");
+                throw new BusinessException(T("Teile eines Arrays können nicht geändert werden.", "You can't change part of an array."));
             }
         }
     }
@@ -535,7 +535,7 @@ public sealed partial class EditingSession
         {
             if (range.CellCount > limit)
             {
-                throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
             }
 
             for (var row = range.FirstRow; row <= range.LastRow; row++)
@@ -549,7 +549,7 @@ public sealed partial class EditingSession
 
                     if (++count > limit)
                     {
-                        throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                        throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
                     }
 
                     yield return new CellAddress(row, column);
@@ -560,12 +560,12 @@ public sealed partial class EditingSession
 
     // ---------------------------------------------------------------- clearing
 
-    public void ClearContents() => Clear("Inhalte löschen", contents: true, formats: false);
+    public void ClearContents() => Clear(T("Inhalte löschen", "Clear Contents"), contents: true, formats: false);
 
-    public void ClearFormats() => Clear("Formate löschen", contents: false, formats: true);
+    public void ClearFormats() => Clear(T("Formate löschen", "Clear Formats"), contents: false, formats: true);
 
     /// <summary>Alles löschen: contents, formats, notes and links.</summary>
-    public void ClearAll() => Clear("Alles löschen", contents: true, formats: true, extras: true);
+    public void ClearAll() => Clear(T("Alles löschen", "Clear All"), contents: true, formats: true, extras: true);
 
     private void Clear(string label, bool contents, bool formats, bool extras = false)
     {
@@ -646,7 +646,7 @@ public sealed partial class EditingSession
 
                 if (range.CellCount > 5_000_000)
                 {
-                    throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                    throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
                 }
 
                 for (var row = range.FirstRow; row <= range.LastRow; row++)
@@ -684,41 +684,41 @@ public sealed partial class EditingSession
         Workbook.NoteStructureChanged();
     }
 
-    public void SetNumberFormat(string canonicalCode) => ApplyStyle(style => style with { NumberFormat = canonicalCode }, "Zahlenformat");
+    public void SetNumberFormat(string canonicalCode) => ApplyStyle(style => style with { NumberFormat = canonicalCode }, T("Zahlenformat", "Number Format"));
 
     /// <summary>The number format typed in the locale ("#.##0,00 €", "TT.MM.JJJJ").</summary>
     public void SetLocalNumberFormat(string code) => SetNumberFormat(FormatCodes.ToCanonical(code, Locale));
 
-    public void SetBold(bool bold) => ApplyStyle(style => style with { Font = style.Font with { Bold = bold } }, "Fett");
+    public void SetBold(bool bold) => ApplyStyle(style => style with { Font = style.Font with { Bold = bold } }, T("Fett", "Bold"));
 
-    public void SetItalic(bool italic) => ApplyStyle(style => style with { Font = style.Font with { Italic = italic } }, "Kursiv");
+    public void SetItalic(bool italic) => ApplyStyle(style => style with { Font = style.Font with { Italic = italic } }, T("Kursiv", "Italic"));
 
-    public void SetUnderline(UnderlineKind underline) => ApplyStyle(style => style with { Font = style.Font with { Underline = underline } }, "Unterstrichen");
+    public void SetUnderline(UnderlineKind underline) => ApplyStyle(style => style with { Font = style.Font with { Underline = underline } }, T("Unterstrichen", "Underline"));
 
-    public void SetFont(string name, double size) => ApplyStyle(style => style with { Font = style.Font with { Name = name, Size = size } }, "Schriftart");
+    public void SetFont(string name, double size) => ApplyStyle(style => style with { Font = style.Font with { Name = name, Size = size } }, T("Schriftart", "Font"));
 
-    public void SetFontColor(CalcColor? color) => ApplyStyle(style => style with { Font = style.Font with { Color = color } }, "Schriftfarbe");
+    public void SetFontColor(CalcColor? color) => ApplyStyle(style => style with { Font = style.Font with { Color = color } }, T("Schriftfarbe", "Font Color"));
 
-    public void SetFill(CalcColor? color) => ApplyStyle(style => style with { Fill = color is { } fill ? CellFill.Solid(fill) : CellFill.None }, "Füllfarbe");
+    public void SetFill(CalcColor? color) => ApplyStyle(style => style with { Fill = color is { } fill ? CellFill.Solid(fill) : CellFill.None }, T("Füllfarbe", "Fill Color"));
 
-    public void SetHorizontalAlignment(HorizontalAlignment alignment) => ApplyStyle(style => style with { Alignment = style.Alignment with { Horizontal = alignment } }, "Ausrichtung");
+    public void SetHorizontalAlignment(HorizontalAlignment alignment) => ApplyStyle(style => style with { Alignment = style.Alignment with { Horizontal = alignment } }, T("Ausrichtung", "Alignment"));
 
-    public void SetVerticalAlignment(VerticalAlignment alignment) => ApplyStyle(style => style with { Alignment = style.Alignment with { Vertical = alignment } }, "Ausrichtung");
+    public void SetVerticalAlignment(VerticalAlignment alignment) => ApplyStyle(style => style with { Alignment = style.Alignment with { Vertical = alignment } }, T("Ausrichtung", "Alignment"));
 
-    public void SetWrapText(bool wrap) => ApplyStyle(style => style with { Alignment = style.Alignment with { WrapText = wrap } }, "Textumbruch");
+    public void SetWrapText(bool wrap) => ApplyStyle(style => style with { Alignment = style.Alignment with { WrapText = wrap } }, T("Textumbruch", "Wrap Text"));
 
     /// <summary>Rahmen: all edges of every selected cell, or only the outline of each range.</summary>
     public void SetBorders(BorderStyle border, CalcColor? color = null, bool outlineOnly = false)
     {
         var sheet = ActiveSheet;
         var edge = new BorderEdge(border, color);
-        Execute("Rahmen", () =>
+        Execute(T("Rahmen", "Borders"), () =>
         {
             foreach (var range in SelectedRanges)
             {
                 if (range.CellCount > 1_000_000)
                 {
-                    throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+                    throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
                 }
 
                 for (var row = range.FirstRow; row <= range.LastRow; row++)
@@ -764,7 +764,7 @@ public sealed partial class EditingSession
     public void Merge(bool center = false, bool across = false)
     {
         var sheet = ActiveSheet;
-        Execute(center ? "Verbinden und zentrieren" : "Zellen verbinden", () =>
+        Execute(center ? T("Verbinden und zentrieren", "Merge & Center") : T("Zellen verbinden", "Merge Cells"), () =>
         {
             foreach (var range in SelectedRanges)
             {
@@ -804,7 +804,7 @@ public sealed partial class EditingSession
     public void Unmerge()
     {
         var sheet = ActiveSheet;
-        Execute("Zellverbund aufheben", () =>
+        Execute(T("Zellverbund aufheben", "Unmerge Cells"), () =>
         {
             foreach (var range in SelectedRanges)
             {

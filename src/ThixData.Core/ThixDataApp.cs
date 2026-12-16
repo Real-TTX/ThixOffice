@@ -18,19 +18,22 @@ public static class ThixDataApp
         "Datenbanken mit Tabellen, Abfragen und Beziehungen – Access-Dateien und SQLite.",
         [
             new DocumentType(".accdb", "ThixData.Database", "Access-Datenbank", DocumentTypeSupport.Supported, IsDefault: true,
-                MimeType: "application/msaccess"),
+                MimeType: "application/msaccess") { EnglishDescription = "Access Database" },
             new DocumentType(".mdb", "ThixData.Database2000", "Access 2000-2003-Datenbank", DocumentTypeSupport.Supported,
-                MimeType: "application/x-msaccess"),
+                MimeType: "application/x-msaccess") { EnglishDescription = "Access 2000-2003 Database" },
             new DocumentType(".sqlite", "ThixData.Sqlite", "SQLite-Datenbank", DocumentTypeSupport.Supported,
-                MimeType: "application/vnd.sqlite3"),
+                MimeType: "application/vnd.sqlite3") { EnglishDescription = "SQLite Database" },
             new DocumentType(".sqlite3", "ThixData.Sqlite3", "SQLite-Datenbank", DocumentTypeSupport.Supported,
-                MimeType: "application/vnd.sqlite3"),
+                MimeType: "application/vnd.sqlite3") { EnglishDescription = "SQLite Database" },
             new DocumentType(".db", "ThixData.Db", "Datenbankdatei (SQLite)", DocumentTypeSupport.Supported,
-                MimeType: "application/vnd.sqlite3"),
+                MimeType: "application/vnd.sqlite3") { EnglishDescription = "Database file (SQLite)" },
         ])
     {
+        EnglishDescription = "Databases with tables, queries and relationships – Access files and SQLite.",
         UntitledBaseName = "Datenbank",
+        EnglishUntitledBaseName = "Database",
         BlankDocumentLabel = "Leere Datenbank",
+        EnglishBlankDocumentLabel = "Blank database",
     };
 
     /// <summary>True for the extension of a SQLite file (.sqlite, .sqlite3, .db).</summary>

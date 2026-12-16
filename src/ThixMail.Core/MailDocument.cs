@@ -209,14 +209,14 @@ public sealed class MailDocument : OfficeDocument
     public MailSync? SyncOf(string accountId) => _syncs.GetValueOrDefault(accountId);
 
     public AccountSyncStatus StatusOf(string accountId) =>
-        IsWorkingOffline ? new AccountSyncStatus(accountId, SyncPhase.WorkingOffline, "Offline arbeiten", 0, null)
+        IsWorkingOffline ? new AccountSyncStatus(accountId, SyncPhase.WorkingOffline, T("Offline arbeiten", "Work Offline"), 0, null)
         : _syncs.GetValueOrDefault(accountId)?.Status
           ?? (Accounts.Account(accountId) is { } account && !Accounts.IsConfirmed(account)
               ? new AccountSyncStatus(accountId, SyncPhase.NeedsConfirmation, NeedsConfirmationMessage, 0, null)
               : AccountSyncStatus.Off(accountId));
 
     /// <summary>What an account from another computer (or with servers changed there) says until the connection test passed here.</summary>
-    public const string NeedsConfirmationMessage = "Von einem anderen Computer – bitte prüfen Sie die Verbindung (Konten › Bearbeiten)";
+    public static string NeedsConfirmationMessage => T("Von einem anderen Computer – bitte prüfen Sie die Verbindung (Konten › Bearbeiten)", "From another computer – please check the connection (Accounts › Edit)");
 
     /// <summary>The account still waits for the connection test on this computer (<see cref="AccountStore.IsConfirmed"/>).</summary>
     public bool NeedsConfirmation(MailAccount account) => !Accounts.IsConfirmed(account);
@@ -237,14 +237,14 @@ public sealed class MailDocument : OfficeDocument
         var valid = AccountService.Validate(account) with { Order = Accounts.Accounts.Count };
         if (Accounts.Accounts.Any(a => a.Address.Equals(valid.Address, StringComparison.OrdinalIgnoreCase) && a.ImapUser == valid.ImapUser && a.Imap.Host == valid.Imap.Host))
         {
-            throw new BusinessException("Dieses Konto ist schon eingerichtet.", nameof(MailAccount.Address));
+            throw new BusinessException(T("Dieses Konto ist schon eingerichtet.", "This account is already set up."), nameof(MailAccount.Address));
         }
 
         SaveQuietly(() => Accounts.Save(valid));
         Accounts.Confirm(valid); // the form's connection test passed on this computer
         if (valid.UsesOAuth)
         {
-            AccountService.SetOAuthTokens(Accounts, valid.Id, tokens ?? throw new BusinessException("Bitte melden Sie sich zuerst im Browser an.", "Password"));
+            AccountService.SetOAuthTokens(Accounts, valid.Id, tokens ?? throw new BusinessException(T("Bitte melden Sie sich zuerst im Browser an.", "Please sign in in the browser first."), "Password"));
         }
         else
         {
@@ -357,7 +357,7 @@ public sealed class MailDocument : OfficeDocument
     {
         if (IsWorkingOffline)
         {
-            throw new BusinessException("ThixMail arbeitet offline. Schalten Sie „Offline arbeiten“ aus, um zu senden und zu empfangen.");
+            throw new BusinessException(T("ThixMail arbeitet offline. Schalten Sie „Offline arbeiten“ aus, um zu senden und zu empfangen.", "ThixMail is working offline. Turn off “Work Offline” to send and receive."));
         }
 
         foreach (var account in Accounts.Accounts)
@@ -506,17 +506,17 @@ public sealed class MailDocument : OfficeDocument
     {
         if (Pim.Calendar is not { } book || book.Find(changed.Key) is not { } before)
         {
-            throw new BusinessException("Diesen Termin gibt es nicht mehr.");
+            throw new BusinessException(T("Diesen Termin gibt es nicht mehr.", "This appointment no longer exists."));
         }
 
         if (before.IsReadOnly || book.Calendar(before.CalendarKey) is { IsReadOnly: true })
         {
-            throw new BusinessException("Dieser Kalender wird über die MatCloud abgeglichen – ändern Sie den Termin in ThixCalendar.");
+            throw new BusinessException(T("Dieser Kalender wird über die MatCloud abgeglichen – ändern Sie den Termin in ThixCalendar.", "This calendar is synced through MatCloud – change the appointment in ThixCalendar."));
         }
 
         if (book.MeetingOf(before.Key) is { Attendees.Count: > 0 })
         {
-            throw new BusinessException("Eine Besprechung ändern Sie im Termin selbst (Öffnen) – die Teilnehmer bekommen dann das Update.");
+            throw new BusinessException(T("Eine Besprechung ändern Sie im Termin selbst (Öffnen) – die Teilnehmer bekommen dann das Update.", "Change a meeting in the appointment itself (Open) – the attendees then get the update."));
         }
 
         var saved = book.Save(changed with { CalendarKey = before.CalendarKey });
@@ -534,13 +534,13 @@ public sealed class MailDocument : OfficeDocument
     {
         if (Pim.Calendar is not { } book)
         {
-            throw new BusinessException("Der Kalender konnte auf diesem Computer nicht geöffnet werden.");
+            throw new BusinessException(T("Der Kalender konnte auf diesem Computer nicht geöffnet werden.", "The calendar could not be opened on this computer."));
         }
 
         var before = appointments.Select(a => book.Find(a.Key)).OfType<ThixOffice.Pim.Calendar.CalendarAppointment>().ToList();
         var saved = book.SaveAll(appointments);
         var added = saved.Where(a => before.All(b => b.Key != a.Key)).Select(a => a.Key).ToList();
-        Session.RecordDone(saved.Count == 1 ? "Termin importieren" : "Termine importieren",
+        Session.RecordDone(saved.Count == 1 ? T("Termin importieren", "Import appointment") : T("Termine importieren", "Import appointments"),
             () =>
             {
                 var current = Pim.Calendar ?? book;

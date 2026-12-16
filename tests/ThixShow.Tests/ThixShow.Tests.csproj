@@ -37,4 +37,7 @@
     <Using Include="ThixOffice.Text.Drawing.Geometry" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\ThixOffice.Desktop.Tests\LanguageCheck.cs" Link="LanguageCheck.cs" />
+  </ItemGroup>
 </Project>

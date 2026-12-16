@@ -77,13 +77,13 @@ internal sealed class TableDefinition
     {
         if (file.IsJet3)
         {
-            throw new InvalidDataException("Access-97-Datenbanken (Jet 3) öffnet ThixData noch nicht. Speichern Sie sie in Access als Access-2000-Datenbank.");
+            throw new InvalidDataException(T("Access-97-Datenbanken (Jet 3) öffnet ThixData noch nicht. Speichern Sie sie in Access als Access-2000-Datenbank.", "ThixData doesn’t open Access 97 databases (Jet 3) yet. Save them in Access as an Access 2000 database."));
         }
 
         var first = file.Page(page);
         if (first[0] != 0x02)
         {
-            throw new InvalidDataException($"Die Access-Datei ist beschädigt (Seite {page} ist keine Tabellendefinition).");
+            throw new InvalidDataException(T($"Die Access-Datei ist beschädigt (Seite {page} ist keine Tabellendefinition).", $"The Access file is damaged (page {page} is not a table definition)."));
         }
 
         var buffer = new List<byte>(first.ToArray());
@@ -93,13 +93,13 @@ internal sealed class TableDefinition
         {
             if (pages.Contains(next) || pages.Count > 1000)
             {
-                throw new InvalidDataException("Die Access-Datei ist beschädigt (Tabellendefinition im Kreis).");
+                throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Tabellendefinition im Kreis).", "The Access file is damaged (circular table definition)."));
             }
 
             var continuation = file.Page(next);
             if (continuation[0] != 0x02)
             {
-                throw new InvalidDataException("Die Access-Datei ist beschädigt (Fortsetzung der Tabellendefinition fehlt).");
+                throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Fortsetzung der Tabellendefinition fehlt).", "The Access file is damaged (the continuation of the table definition is missing)."));
             }
 
             pages.Add(next);
@@ -117,7 +117,7 @@ internal sealed class TableDefinition
         var realCount = Int(0x33);
         if (columnCount > 4096 || logicalCount > 1024 || realCount > 1024 || logicalCount < 0 || realCount < 0)
         {
-            throw new InvalidDataException("Die Access-Datei ist beschädigt (Tabellendefinition unlesbar).");
+            throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Tabellendefinition unlesbar).", "The Access file is damaged (unreadable table definition)."));
         }
 
         var at = 0x3F;

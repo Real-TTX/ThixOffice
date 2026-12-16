@@ -33,19 +33,19 @@ public partial class SaveAsPage : UserControl
         _window = window;
         var document = window.Document;
         NameText.Text = DocumentService.SuggestedFileName(document);
-        LocationText.Text = document.IsInDrive ? document.LocationText : document.FilePath is { } path ? Path.GetDirectoryName(path) : "Noch nicht gespeichert";
+        LocationText.Text = document.IsInDrive ? document.LocationText : document.FilePath is { } path ? Path.GetDirectoryName(path) : T("Noch nicht gespeichert", "Not saved yet");
         var type = document.FileType ?? AppInfo.Definition.SaveType;
         FormatText.Text = $"{type.Description} ({type.Extension})";
 
         var folders = RecentDocuments.RecentFolders(FolderCount);
         NoFoldersText.IsVisible = folders.Count == 0;
-        Folders.ItemsSource = folders.Select(folder => FolderButton(folder, $"Speichern in {folder}", () => SaveInAsync(folder))).ToList();
+        Folders.ItemsSource = folders.Select(folder => FolderButton(folder, F("Speichern in {0}", "Save in {0}", folder), () => SaveInAsync(folder))).ToList();
 
         PdfButton.IsVisible = window.Commands.Find(ThixOffice.Core.Commands.CommonCommandIds.SaveAsPdf)?.IsEnabled == true;
         PasswordButton.IsVisible = window.Commands.Find(ThixOffice.Core.Commands.CommonCommandIds.Encrypt)?.IsEnabled == true;
         PasswordText.Text = document.HasPassword
-            ? "Das Dokument ist mit einem Kennwort geschützt – Kennwort ändern oder entfernen"
-            : "Das Dokument mit einem Kennwort schützen – ohne Kennwort lässt es sich nicht öffnen";
+            ? T("Das Dokument ist mit einem Kennwort geschützt – Kennwort ändern oder entfernen", "The document is protected with a password – change or remove the password")
+            : T("Das Dokument mit einem Kennwort schützen – ohne Kennwort lässt es sich nicht öffnen", "Protect the document with a password – it can’t be opened without the password");
         DrivePlaceItem.IsVisible = CloudService.IsAvailable;
         Places.SelectionChanged += (_, _) => ShowPlace(ReferenceEquals(Places.SelectedItem, DrivePlaceItem) ? DocumentPlace.Drive
             : ReferenceEquals(Places.SelectedItem, ComputerPlaceItem) ? DocumentPlace.Computer : DocumentPlace.Recent);

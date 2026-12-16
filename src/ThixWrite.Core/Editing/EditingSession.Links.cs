@@ -97,7 +97,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Link entfernen", EditKind.Other, null, () =>
+        Run(T("Link entfernen", "Remove Link"), EditKind.Other, null, () =>
             ApplyOptional(ContentEdits.MapInlines(Document, range, inline => inline with
             {
                 Link = null,

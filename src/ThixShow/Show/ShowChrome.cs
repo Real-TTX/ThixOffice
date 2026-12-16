@@ -139,8 +139,8 @@ internal sealed class SlideNavigator : Border
     {
         IsVisible = false;
         this.Use(BackgroundProperty, "Mat.Bg");
-        var title = new TextBlock { Text = "Alle Folien", VerticalAlignment = VerticalAlignment.Center }.Themed("MatText.SectionTitle");
-        var close = ShowButtons.Icon("x", "Alle Folien schließen (Esc)", Close);
+        var title = new TextBlock { Text = T("Alle Folien", "All Slides"), VerticalAlignment = VerticalAlignment.Center }.Themed("MatText.SectionTitle");
+        var close = ShowButtons.Icon("x", T("Alle Folien schließen (Esc)", "Close All Slides (Esc)"), Close);
         DockPanel.SetDock(close, Dock.Right);
         var header = new DockPanel { Margin = new Thickness(28, 18, 20, 8), Children = { close, title } };
         _scroll = new ScrollViewer { Content = _tiles, Padding = new Thickness(20, 0, 20, 20), HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -227,7 +227,7 @@ internal sealed class SlideNavigator : Border
             Margin = new Thickness(4),
             HorizontalContentAlignment = HorizontalAlignment.Left,
         }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(tile, $"Folie {(slideIndex + 1).ToString(CultureInfo.CurrentCulture)}: {title.Text}");
+        AutomationProperties.SetName(tile, F("Folie {0}: {1}", "Slide {0}: {1}", slideIndex + 1, title.Text));
         tile.Click += (_, _) => Finish(position);
         return tile;
     }

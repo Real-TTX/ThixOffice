@@ -23,7 +23,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(on ? "Änderungen nachverfolgen" : "Nachverfolgung aus", EditKind.Other, null, () => Apply(DocumentSteps.Settings(Document, Document.Settings with { TrackRevisions = on })));
+        Run(on ? T("Änderungen nachverfolgen", "Track Changes") : T("Nachverfolgung aus", "Stop Tracking Changes"), EditKind.Other, null, () => Apply(DocumentSteps.Settings(Document, Document.Settings with { TrackRevisions = on })));
     }
 
     /// <summary>A change by the author now (to the minute, so that one sitting's typing is one change).</summary>
@@ -160,7 +160,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(accept ? "Änderung annehmen" : "Änderung ablehnen", EditKind.Other, null, () =>
+        Run(accept ? T("Änderung annehmen", "Accept Change") : T("Änderung ablehnen", "Reject Change"), EditKind.Other, null, () =>
         {
             for (var block = target.Start.Block; block <= target.End.Block; block++)
             {

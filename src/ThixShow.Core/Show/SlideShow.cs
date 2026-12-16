@@ -519,8 +519,8 @@ public sealed class SlideShow
     private ShowFrame EndFrame()
     {
         // PowerPoint's words, set quietly in the middle: the line in light grey, the hint under it dimmer.
-        const string title = "Ende der Bildschirmpräsentation";
-        const string hint = "Zum Beenden klicken oder Esc drücken.";
+        var title = T("Ende der Bildschirmpräsentation", "End of slide show");
+        var hint = T("Zum Beenden klicken oder Esc drücken.", "Click or press Esc to exit.");
         var titleFont = new FontSpec("Segoe UI", Math.Max(14, Height / 22));
         var hintFont = new FontSpec("Segoe UI", Math.Max(10, Height / 36));
         var shapedTitle = _measurer.Shape(title, titleFont);

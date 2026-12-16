@@ -58,7 +58,7 @@ public static class CalendarPrinting
         var days = DaysOf(style, anchor, workWeek);
         var items = new List<DisplayItem>();
         Text(items, measurer, Title(style, anchor, days), Margin, Margin + 16, 16, true, CalendarPalette.PrintInk);
-        Text(items, measurer, "ThixMail – Kalender", PageWidth - Margin, Margin + 16, 8, false, CalendarPalette.PrintMuted, alignRight: true);
+        Text(items, measurer, T("ThixMail – Kalender", "ThixMail – Calendar"), PageWidth - Margin, Margin + 16, 8, false, CalendarPalette.PrintMuted, alignRight: true);
         items.Add(new LineItem(Margin, Margin + TitleHeight - 6, PageWidth - Margin, Margin + TitleHeight - 6, CalendarPalette.PrintRule, 0.75));
         var shown = appointments.Where(a => days.Any(a.Touches)).OrderBy(a => a.Start).ToList();
         if (style == CalendarPrintStyle.Month)
@@ -73,7 +73,14 @@ public static class CalendarPrinting
         return [new PageDisplayList(0, PageWidth, PageHeight, items)];
     }
 
-    private static string Title(CalendarPrintStyle style, DateTime anchor, IReadOnlyList<DateTime> days) => style switch
+    private static string Title(CalendarPrintStyle style, DateTime anchor, IReadOnlyList<DateTime> days) => !IsGerman ? style switch
+    {
+        CalendarPrintStyle.Day => anchor.ToString("dddd, MMMM d, yyyy", Culture),
+        CalendarPrintStyle.Month => anchor.ToString("MMMM yyyy", Culture),
+        _ => days[0].Month == days[^1].Month
+            ? $"{days[0].ToString("MMMM d", Culture)}–{days[^1].Day}, {days[^1].Year}"
+            : $"{days[0].ToString("MMMM d", Culture)} – {days[^1].ToString("MMMM d, yyyy", Culture)}",
+    } : style switch
     {
         CalendarPrintStyle.Day => anchor.ToString("dddd, d. MMMM yyyy", German),
         CalendarPrintStyle.Month => anchor.ToString("MMMM yyyy", German),
@@ -95,7 +102,7 @@ public static class CalendarPrinting
         // the day names
         for (var i = 0; i < days.Count; i++)
         {
-            Text(items, measurer, Fit(measurer, days[i].ToString(days.Count == 1 ? "dddd, d. MMMM" : "ddd d.", German), dayWidth - 8, 10, true), left + (i * dayWidth) + 4, top + 13, 10, true, CalendarPalette.PrintInk);
+            Text(items, measurer, Fit(measurer, (IsGerman ? days[i].ToString(days.Count == 1 ? "dddd, d. MMMM" : "ddd d.", German) : days[i].ToString(days.Count == 1 ? "dddd, MMMM d" : "ddd d", Culture)), dayWidth - 8, 10, true), left + (i * dayWidth) + 4, top + 13, 10, true, CalendarPalette.PrintInk);
         }
 
         top += 20;
@@ -126,7 +133,7 @@ public static class CalendarPrinting
         }
 
         var laneHeight = Math.Max(1, lanes.Count) * 15;
-        Text(items, measurer, hidden > 0 ? $"+{hidden}" : "ganztägig", Margin + timeColumn - 4, top + 10, 7, false, CalendarPalette.PrintMuted, alignRight: true);
+        Text(items, measurer, hidden > 0 ? $"+{hidden}" : T("ganztägig", "all day"), Margin + timeColumn - 4, top + 10, 7, false, CalendarPalette.PrintMuted, alignRight: true);
         top += laneHeight + 4;
         items.Add(new LineItem(Margin, top, PageWidth - Margin, top, CalendarPalette.PrintRule, 0.75));
 
@@ -142,7 +149,7 @@ public static class CalendarPrinting
             items.Add(new LineItem(left, y, PageWidth - Margin, y, CalendarPalette.PrintRule, hour == firstHour ? 0.75 : 0.4));
             if (hour < lastHour)
             {
-                Text(items, measurer, $"{hour:00}:00", left - 4, y + 9, 7.5, false, CalendarPalette.PrintMuted, alignRight: true);
+                Text(items, measurer, IsGerman ? $"{hour:00}:00" : DateTime.Today.AddHours(hour).ToString("t", Culture), left - 4, y + 9, 7.5, false, CalendarPalette.PrintMuted, alignRight: true);
             }
         }
 
@@ -161,7 +168,7 @@ public static class CalendarPrinting
                 var start = Math.Max(firstHour, (appointment.StartLocal - day).TotalHours);
                 var end = Math.Min(lastHour, Math.Max(start + 0.25, ((appointment.EndLocal > appointment.StartLocal ? appointment.EndLocal : appointment.StartLocal.AddMinutes(30)) - day).TotalHours));
                 var columnWidth = (dayWidth - 4) / columns;
-                var when = $"{appointment.StartLocal:HH:mm}–{appointment.EndLocal:HH:mm}";
+                var when = IsGerman ? $"{appointment.StartLocal:HH:mm}–{appointment.EndLocal:HH:mm}" : $"{appointment.StartLocal.ToString("t", Culture)}–{appointment.EndLocal.ToString("t", Culture)}";
                 Block(items, measurer, appointment.Title, appointment.Location.Length > 0 ? $"{when} · {appointment.Location}" : when,
                     left + (i * dayWidth) + 2 + (column * columnWidth), top + ((start - firstHour) * hourHeight) + 1, columnWidth - 2, ((end - start) * hourHeight) - 2,
                     colorOf(appointment.CalendarKey));
@@ -177,7 +184,7 @@ public static class CalendarPrinting
         var cellWidth = (PageWidth - (2 * Margin)) / 7;
         for (var column = 0; column < 7; column++)
         {
-            Text(items, measurer, days[column].ToString("dddd", German), Margin + (column * cellWidth) + 4, top + 11, 9, true, CalendarPalette.PrintInk);
+            Text(items, measurer, days[column].ToString("dddd", IsGerman ? German : Culture), Margin + (column * cellWidth) + 4, top + 11, 9, true, CalendarPalette.PrintInk);
         }
 
         top += 16;
@@ -193,21 +200,21 @@ public static class CalendarPrinting
             }
 
             items.Add(new RectangleItem(x, y, cellWidth, cellHeight, null, CalendarPalette.PrintRule, 0.5));
-            Text(items, measurer, day.Day == 1 ? day.ToString("d. MMM", German) : day.Day.ToString(German), x + 4, y + 11, 8.5, day.Month == anchor.Month, day.Month == anchor.Month ? CalendarPalette.PrintInk : CalendarPalette.PrintMuted);
+            Text(items, measurer, day.Day == 1 ? (IsGerman ? day.ToString("d. MMM", German) : day.ToString("MMM d", Culture)) : day.Day.ToString(German), x + 4, y + 11, 8.5, day.Month == anchor.Month, day.Month == anchor.Month ? CalendarPalette.PrintInk : CalendarPalette.PrintMuted);
             var ofDay = shown.Where(a => a.Touches(day)).ToList();
             for (var i = 0; i < Math.Min(lines, ofDay.Count); i++)
             {
                 var lineY = y + 15 + (i * 11);
                 if (i == lines - 1 && ofDay.Count > lines)
                 {
-                    Text(items, measurer, $"+{ofDay.Count - lines + 1} weitere", x + 6, lineY + 8, 7, false, CalendarPalette.PrintMuted);
+                    Text(items, measurer, F("+{0} weitere", "+{0} more", ofDay.Count - lines + 1), x + 6, lineY + 8, 7, false, CalendarPalette.PrintMuted);
                     break;
                 }
 
                 var appointment = ofDay[i];
                 var color = CalendarPalette.PrintColor(colorOf(appointment.CalendarKey));
                 items.Add(new RectangleItem(x + 3, lineY + 1, 2, 9, color));
-                var text = appointment.IsAllDay ? appointment.Title : $"{appointment.StartLocal:HH:mm} {appointment.Title}";
+                var text = appointment.IsAllDay ? appointment.Title : IsGerman ? $"{appointment.StartLocal:HH:mm} {appointment.Title}" : $"{appointment.StartLocal.ToString("t", Culture)} {appointment.Title}";
                 Text(items, measurer, Fit(measurer, text, cellWidth - 12, 7, false), x + 7, lineY + 8, 7, false, CalendarPalette.PrintInk);
             }
         }

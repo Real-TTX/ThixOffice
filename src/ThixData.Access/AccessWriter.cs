@@ -345,7 +345,7 @@ internal static class RowEncoder
         row.AddRange(mask);
         if (row.Count > MaxRowSize)
         {
-            throw new InvalidDataException($"Ein Datensatz ist zu groß für Access ({row.Count} Bytes, höchstens {MaxRowSize}).");
+            throw new InvalidDataException(T($"Ein Datensatz ist zu groß für Access ({row.Count} Bytes, höchstens {MaxRowSize}).", $"A record is too large for Access ({row.Count} bytes, at most {MaxRowSize})."));
         }
 
         return row.ToArray();
@@ -470,7 +470,7 @@ internal static class UsageMapWriter
         {
             if (group.Key >= (RowLength - 1) / 4)
             {
-                throw new InvalidDataException("Die Access-Datei wird zu groß (mehr als 2 GB).");
+                throw new InvalidDataException(T("Die Access-Datei wird zu groß (mehr als 2 GB).", "The Access file is getting too large (more than 2 GB)."));
             }
 
             var mapPage = allocator.Allocate();

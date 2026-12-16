@@ -105,7 +105,7 @@ public sealed class QuestionDialog : MatWindow
     public static async Task<bool> ConfirmAsync(Window owner, string title, string message, string confirmText, bool isDestructive = false) =>
         await AskAsync(owner, title, message,
             new DialogChoice(confirmText, isDestructive ? "trash" : "check", isDestructive ? "MatButton.Danger" : "MatButton.Primary", IsDefault: !isDestructive),
-            new DialogChoice("Abbrechen", "x", IsDefault: isDestructive, IsCancel: true)) == 0;
+            new DialogChoice(T("Abbrechen", "Cancel"), "x", IsDefault: isDestructive, IsCancel: true)) == 0;
 }
 
 /// <summary>The answers of "Änderungen speichern?".</summary>
@@ -122,16 +122,16 @@ public enum SaveChoice
 /// </summary>
 public static class SaveChangesDialog
 {
-    public const string Title = "Änderungen speichern?";
+    public static string Title => T("Änderungen speichern?", "Save changes?");
 
     public static string MessageFor(string documentTitle) =>
-        $"Möchten Sie die Änderungen an „{documentTitle}“ speichern? Ohne Speichern gehen sie verloren.";
+        F("Möchten Sie die Änderungen an „{0}“ speichern? Ohne Speichern gehen sie verloren.", "Do you want to save the changes to “{0}”? If you don’t save, they’ll be lost.", documentTitle);
 
     public static async Task<SaveChoice> AskAsync(Window owner, string documentTitle) =>
         await QuestionDialog.AskAsync(owner, Title, MessageFor(documentTitle),
-            new DialogChoice("Speichern", "save", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "back", IsCancel: true),
-            new DialogChoice("Nicht speichern", "trash", "MatButton.Danger", IsSeparated: true)) switch
+            new DialogChoice(T("Speichern", "Save"), "save", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "back", IsCancel: true),
+            new DialogChoice(T("Nicht speichern", "Don’t Save"), "trash", "MatButton.Danger", IsSeparated: true)) switch
         {
             0 => SaveChoice.Save,
             2 => SaveChoice.DontSave,

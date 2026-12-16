@@ -75,11 +75,11 @@ public static class UpdateCoordinator
             {
                 await UpdateService.DownloadAsync(manifest);
                 Changed?.Invoke(null, EventArgs.Empty);
-                Notify(manifest, $"Version {manifest.Version} wird installiert, wenn Sie {AppInfo.ProductName} schließen. Ihre Dokumente bleiben, wie sie sind.");
+                Notify(manifest, F("Version {0} wird installiert, wenn Sie {1} schließen. Ihre Dokumente bleiben, wie sie sind.", "Version {0} will be installed when you close {1}. Your documents stay as they are.", manifest.Version, AppInfo.ProductName));
             }
             else
             {
-                Notify(manifest, $"Version {manifest.Version} kann installiert werden (Datei › Einstellungen › Updates).");
+                Notify(manifest, F("Version {0} kann installiert werden (Datei › Einstellungen › Updates).", "Version {0} can be installed (File › Settings › Updates).", manifest.Version));
             }
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException or TaskCanceledException or BusinessException)
@@ -97,6 +97,6 @@ public static class UpdateCoordinator
         }
 
         _notifiedBuild = manifest.BuildNumber;
-        MatNotification.Show("Update verfügbar", text, onClick: () => OfficeApplication.Instance.DocumentWindows.LastOrDefault()?.ShowSettings(SettingsPage.UpdatesTab));
+        MatNotification.Show(T("Update verfügbar", "Update available"), text, onClick: () => OfficeApplication.Instance.DocumentWindows.LastOrDefault()?.ShowSettings(SettingsPage.UpdatesTab));
     }
 }

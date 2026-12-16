@@ -24,57 +24,57 @@ public sealed class PageSetupDialog : CalcDialog
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Excel's header/footer presets: label and code.</summary>
-    public static IReadOnlyList<(string Label, string? Code)> HeaderFooterPresets { get; } =
+    public static IReadOnlyList<(string Label, string? Code)> HeaderFooterPresets =>
     [
-        ("(keine)", null),
-        ("Seite 1", "&CSeite &P"),
-        ("Seite 1 von ?", "&CSeite &P von &N"),
-        ("Blattname", "&C&A"),
-        ("Dateiname", "&C&F"),
-        ("Blattname, Seite 1", "&L&A&RSeite &P"),
-        ("Datum und Seite", "&L&D&RSeite &P von &N"),
+        (T("(keine)", "(none)"), null),
+        (T("Seite 1", "Page 1"), "&CSeite &P"),
+        (T("Seite 1 von ?", "Page 1 of ?"), "&CSeite &P von &N"),
+        (T("Blattname", "Sheet name"), "&C&A"),
+        (T("Dateiname", "File name"), "&C&F"),
+        (T("Blattname, Seite 1", "Sheet name, Page 1"), "&L&A&RSeite &P"),
+        (T("Datum und Seite", "Date and page"), "&L&D&RSeite &P von &N"),
     ];
 
     private readonly CalcEditor _editor;
-    private readonly RadioButton _portrait = new() { Content = "Hochformat", GroupName = "orientation" };
-    private readonly RadioButton _landscape = new() { Content = "Querformat", GroupName = "orientation" };
-    private readonly RadioButton _scaleChoice = new() { Content = "Verkleinern/Vergrößern auf", GroupName = "scale" };
-    private readonly RadioButton _fitChoice = new() { Content = "Anpassen an", GroupName = "scale" };
+    private readonly RadioButton _portrait = new() { Content = T("Hochformat", "Portrait"), GroupName = "orientation" };
+    private readonly RadioButton _landscape = new() { Content = T("Querformat", "Landscape"), GroupName = "orientation" };
+    private readonly RadioButton _scaleChoice = new() { Content = T("Verkleinern/Vergrößern auf", "Adjust to"), GroupName = "scale" };
+    private readonly RadioButton _fitChoice = new() { Content = T("Anpassen an", "Fit to"), GroupName = "scale" };
     private readonly NumericUpDown _scale = Number(10, 400, 5, "0");
     private readonly NumericUpDown _wide = Number(0, 100, 1, "0");
     private readonly NumericUpDown _tall = Number(0, 100, 1, "0");
     private readonly ComboBox _paper = new() { ItemsSource = SheetPaper.All.Select(paper => $"{paper.Label} ({paper.WidthMillimetres / 10:0.##} × {paper.HeightMillimetres / 10:0.##} cm)").ToList(), MinWidth = 260 };
-    private readonly TextBox _firstPage = new() { Watermark = "Automatisch", Width = 120, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+    private readonly TextBox _firstPage = new() { Watermark = T("Automatisch", "Auto"), Width = 120, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
     private readonly NumericUpDown _top = Number(0, 20, 0.1m, "0.0#");
     private readonly NumericUpDown _bottom = Number(0, 20, 0.1m, "0.0#");
     private readonly NumericUpDown _left = Number(0, 20, 0.1m, "0.0#");
     private readonly NumericUpDown _right = Number(0, 20, 0.1m, "0.0#");
     private readonly NumericUpDown _header = Number(0, 20, 0.1m, "0.0#");
     private readonly NumericUpDown _footer = Number(0, 20, 0.1m, "0.0#");
-    private readonly CheckBox _centerHorizontally = new() { Content = "Horizontal" };
-    private readonly CheckBox _centerVertically = new() { Content = "Vertikal" };
+    private readonly CheckBox _centerHorizontally = new() { Content = T("Horizontal", "Horizontally") };
+    private readonly CheckBox _centerVertically = new() { Content = T("Vertikal", "Vertically") };
     private readonly ComboBox _headerChoice = PresetBox();
     private readonly ComboBox _footerChoice = PresetBox();
     private readonly TextBox _headerText = new();
     private readonly TextBox _footerText = new();
-    private readonly TextBox _printArea = new() { Watermark = "z. B. A1:H40" };
-    private readonly TextBox _titles = new() { Watermark = "z. B. $1:$2" };
-    private readonly CheckBox _gridLines = new() { Content = "Gitternetzlinien" };
-    private readonly CheckBox _headings = new() { Content = "Zeilen- und Spaltenüberschriften" };
-    private readonly RadioButton _downThenOver = new() { Content = "Seiten nach unten, dann nach rechts", GroupName = "order" };
-    private readonly RadioButton _overThenDown = new() { Content = "Seiten nach rechts, dann nach unten", GroupName = "order" };
+    private readonly TextBox _printArea = new() { Watermark = T("z. B. A1:H40", "for example A1:H40") };
+    private readonly TextBox _titles = new() { Watermark = T("z. B. $1:$2", "for example $1:$2") };
+    private readonly CheckBox _gridLines = new() { Content = T("Gitternetzlinien", "Gridlines") };
+    private readonly CheckBox _headings = new() { Content = T("Zeilen- und Spaltenüberschriften", "Row and column headings") };
+    private readonly RadioButton _downThenOver = new() { Content = T("Seiten nach unten, dann nach rechts", "Down, then over"), GroupName = "order" };
+    private readonly RadioButton _overThenDown = new() { Content = T("Seiten nach rechts, dann nach unten", "Over, then down"), GroupName = "order" };
     private readonly MatDesktop.MatFormField _areaField;
     private readonly MatDesktop.MatFormField _titlesField;
 
     private PageSetupDialog(CalcEditor editor, int tab)
-        : base("Seite einrichten", 600)
+        : base(T("Seite einrichten", "Page Setup"), 600)
     {
         _editor = editor;
-        _areaField = Field("Druckbereich", _printArea);
-        _titlesField = Field("Wiederholungszeilen oben", _titles);
-        AutomationProperties.SetName(_paper, "Papierformat");
-        AutomationProperties.SetName(_headerText, "Kopfzeile");
-        AutomationProperties.SetName(_footerText, "Fußzeile");
+        _areaField = Field(T("Druckbereich", "Print area"), _printArea);
+        _titlesField = Field(T("Wiederholungszeilen oben", "Rows to repeat at top"), _titles);
+        AutomationProperties.SetName(_paper, T("Papierformat", "Paper size"));
+        AutomationProperties.SetName(_headerText, T("Kopfzeile", "Header"));
+        AutomationProperties.SetName(_footerText, T("Fußzeile", "Footer"));
         _headerChoice.SelectionChanged += (_, _) => Preset(_headerChoice, _headerText);
         _footerChoice.SelectionChanged += (_, _) => Preset(_footerChoice, _footerText);
 
@@ -84,37 +84,37 @@ public sealed class PageSetupDialog : CalcDialog
             Margin = new Thickness(0, 12, 0, 0),
             Children =
             {
-                Field("Ausrichtung", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { _portrait, _landscape } }),
-                Field("Skalierung", new StackPanel
+                Field(T("Ausrichtung", "Orientation"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { _portrait, _landscape } }),
+                Field(T("Skalierung", "Scaling"), new StackPanel
                 {
                     Spacing = 8,
                     Children =
                     {
-                        Row(_scaleChoice, _scale, new TextBlock { Text = "% normaler Größe", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }),
-                        Row(_fitChoice, _wide, new TextBlock { Text = "Seite(n) breit und", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, _tall, new TextBlock { Text = "hoch", VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }),
+                        Row(_scaleChoice, _scale, new TextBlock { Text = T("% normaler Größe", "% normal size"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }),
+                        Row(_fitChoice, _wide, new TextBlock { Text = T("Seite(n) breit und", "page(s) wide by"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, _tall, new TextBlock { Text = T("hoch", "tall"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }),
                     },
                 }),
-                Field("Papierformat", _paper),
-                Field("Erste Seitenzahl", _firstPage),
+                Field(T("Papierformat", "Paper size"), _paper),
+                Field(T("Erste Seitenzahl", "First page number"), _firstPage),
             },
         };
         var margins = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*,16,*"), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto"), Margin = new Thickness(0, 12, 0, 0) };
-        Place(margins, Field("Oben (cm)", _top), 0, 2);
-        Place(margins, Field("Kopfzeile (cm)", _header), 0, 4);
-        Place(margins, Field("Links (cm)", _left), 1, 0);
-        Place(margins, Field("Rechts (cm)", _right), 1, 4);
-        Place(margins, Field("Unten (cm)", _bottom), 2, 2);
-        Place(margins, Field("Fußzeile (cm)", _footer), 2, 4);
-        Place(margins, Field("Auf der Seite zentrieren", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { _centerHorizontally, _centerVertically } }), 3, 0, 5);
+        Place(margins, Field(T("Oben (cm)", "Top (cm)"), _top), 0, 2);
+        Place(margins, Field(T("Kopfzeile (cm)", "Header (cm)"), _header), 0, 4);
+        Place(margins, Field(T("Links (cm)", "Left (cm)"), _left), 1, 0);
+        Place(margins, Field(T("Rechts (cm)", "Right (cm)"), _right), 1, 4);
+        Place(margins, Field(T("Unten (cm)", "Bottom (cm)"), _bottom), 2, 2);
+        Place(margins, Field(T("Fußzeile (cm)", "Footer (cm)"), _footer), 2, 4);
+        Place(margins, Field(T("Auf der Seite zentrieren", "Center on page"), new StackPanel { Orientation = Orientation.Horizontal, Spacing = 20, Children = { _centerHorizontally, _centerVertically } }), 3, 0, 5);
         var headerFooter = new StackPanel
         {
             Spacing = 12,
             Margin = new Thickness(0, 12, 0, 0),
             Children =
             {
-                Field("Kopfzeile", _headerChoice), _headerText,
-                Field("Fußzeile", _footerChoice), _footerText,
-                new TextBlock { Text = "Codes: &P Seite, &N Seitenzahl, &D Datum, &T Uhrzeit, &A Blatt, &F Datei; &L &C &R links, mittig, rechts.", TextWrapping = Avalonia.Media.TextWrapping.Wrap }
+                Field(T("Kopfzeile", "Header"), _headerChoice), _headerText,
+                Field(T("Fußzeile", "Footer"), _footerChoice), _footerText,
+                new TextBlock { Text = T("Codes: &P Seite, &N Seitenzahl, &D Datum, &T Uhrzeit, &A Blatt, &F Datei; &L &C &R links, mittig, rechts.", "Codes: &P page, &N number of pages, &D date, &T time, &A sheet, &F file; &L &C &R left, center, right."), TextWrapping = Avalonia.Media.TextWrapping.Wrap }
                     .Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
             },
         };
@@ -125,18 +125,18 @@ public sealed class PageSetupDialog : CalcDialog
             Children =
             {
                 _areaField, _titlesField,
-                Field("Drucken", new StackPanel { Spacing = 6, Children = { _gridLines, _headings } }),
-                Field("Seitenreihenfolge", new StackPanel { Spacing = 6, Children = { _downThenOver, _overThenDown } }),
+                Field(T("Drucken", "Print"), new StackPanel { Spacing = 6, Children = { _gridLines, _headings } }),
+                Field(T("Seitenreihenfolge", "Page order"), new StackPanel { Spacing = 6, Children = { _downThenOver, _overThenDown } }),
             },
         };
         Tabs = new TabControl
         {
             Items =
             {
-                new TabItem { Header = "Seite", Content = page },
-                new TabItem { Header = "Seitenränder", Content = margins },
-                new TabItem { Header = "Kopfzeile/Fußzeile", Content = headerFooter },
-                new TabItem { Header = "Blatt", Content = sheet },
+                new TabItem { Header = T("Seite", "Page"), Content = page },
+                new TabItem { Header = T("Seitenränder", "Margins"), Content = margins },
+                new TabItem { Header = T("Kopfzeile/Fußzeile", "Header/Footer"), Content = headerFooter },
+                new TabItem { Header = T("Blatt", "Sheet"), Content = sheet },
             },
             SelectedIndex = tab,
         };
@@ -244,7 +244,7 @@ public sealed class PageSetupDialog : CalcDialog
             area = CellRange.TryParse(_printArea.Text.Replace("$", "", StringComparison.Ordinal).Trim());
             if (area is null)
             {
-                _areaField.Error = "Geben Sie einen Bereich wie A1:H40 ein.";
+                _areaField.Error = T("Geben Sie einen Bereich wie A1:H40 ein.", "Enter a range like A1:H40.");
                 Tabs.SelectedIndex = SheetTab;
                 return false;
             }
@@ -256,7 +256,7 @@ public sealed class PageSetupDialog : CalcDialog
             var token = FormulaTokens.Scan(_titles.Text.Trim(), CalcLocale.Invariant).FirstOrDefault(candidate => candidate.Kind == FormulaTokenKind.Reference);
             if (token?.Range is not { } range)
             {
-                _titlesField.Error = "Geben Sie Zeilen wie $1:$2 ein.";
+                _titlesField.Error = T("Geben Sie Zeilen wie $1:$2 ein.", "Enter rows like $1:$2.");
                 Tabs.SelectedIndex = SheetTab;
                 return false;
             }

@@ -22,10 +22,10 @@ public partial class CloudSignInPanel : UserControl
     public CloudSignInPanel()
     {
         InitializeComponent();
-        var app = AppInfo.IsInitialized ? AppInfo.ProductName : "Die App";
-        HeadingText.Text = $"Melden Sie sich an, um {(AppInfo.IsInitialized ? AppInfo.Definition.CloudPurpose : "Ihre Dokumente in MatDrive zu öffnen und zu speichern – auf jedem Computer und im Browser")}.";
-        BrowserText.Text = $"Die Anmeldung öffnet sich im Browser: Melden Sie sich dort an – mit Ihrem Konto der MatCloud oder über MatIdentity – und bestätigen Sie den Code, den {app} Ihnen zeigt.";
-        BrowserCodeHint.Text = $"Melden Sie sich auf der Seite der MatCloud an und prüfen Sie, dass dort derselbe Code steht. {app} verbindet sich, sobald Sie bestätigt haben.";
+        var app = AppInfo.IsInitialized ? AppInfo.ProductName : T("Die App", "The app");
+        HeadingText.Text = F("Melden Sie sich an, um {0}.", "Sign in to {0}.", AppInfo.IsInitialized ? AppInfo.Definition.CloudPurpose : T("Ihre Dokumente in MatDrive zu öffnen und zu speichern – auf jedem Computer und im Browser", "open and save your documents in MatDrive – on any computer and in the browser"));
+        BrowserText.Text = F("Die Anmeldung öffnet sich im Browser: Melden Sie sich dort an – mit Ihrem Konto der MatCloud oder über MatIdentity – und bestätigen Sie den Code, den {0} Ihnen zeigt.", "The sign-in opens in the browser: sign in there – with your MatCloud account or through MatIdentity – and confirm the code {0} shows you.", app);
+        BrowserCodeHint.Text = F("Melden Sie sich auf der Seite der MatCloud an und prüfen Sie, dass dort derselbe Code steht. {0} verbindet sich, sobald Sie bestätigt haben.", "Sign in on the MatCloud page and check that it shows the same code. {0} connects as soon as you have confirmed.", app);
         Load();
     }
 

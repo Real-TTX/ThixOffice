@@ -21,28 +21,28 @@ public static class TextCommands
         bool HasEditor() => Editor() is not null;
 
         var commands = window.Commands;
-        commands.Add(new OfficeCommand(WriteCommandIds.FontDialog, "Schriftart …", () => Editor() is { } editor ? FontDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.FontDialog, T("Schriftart …", "Font …"), () => Editor() is { } editor ? FontDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "type", Shortcut = "Ctrl+D", CanExecute = HasEditor,
-            Description = "Schriftart, Schriftschnitt, Größe, Unterstreichung und Effekte in einem Dialog.", Keywords = ["schrift", "font", "effekte", "dialog"],
+            Description = T("Schriftart, Schriftschnitt, Größe, Unterstreichung und Effekte in einem Dialog.", "Font, font style, size, underline and effects in one dialog."), Keywords = IsGerman ? ["schrift", "font", "effekte", "dialog"] : ["font", "typeface", "effects", "dialog"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.ParagraphDialog, "Absatz …", () => Editor() is { } editor ? ParagraphDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.ParagraphDialog, T("Absatz …", "Paragraph …"), () => Editor() is { } editor ? ParagraphDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "align-left", CanExecute = HasEditor,
-            Description = "Einzüge, Abstände, Zeilenabstand, Umbruch und Tabstopps der Absätze.", Keywords = ["absatz", "einzug", "abstand", "zeilenabstand", "tabstopp", "tabulator"],
+            Description = T("Einzüge, Abstände, Zeilenabstand, Umbruch und Tabstopps der Absätze.", "Indents, spacing, line spacing, breaks and tab stops of the paragraphs."), Keywords = IsGerman ? ["absatz", "einzug", "abstand", "zeilenabstand", "tabstopp", "tabulator"] : ["paragraph", "indent", "spacing", "line spacing", "tab stop", "tabs"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.TabsDialog, "Tabstopps …", () => Editor() is { } editor ? ParagraphDialog.ShowAsync(window, editor, ParagraphDialog.TabsTab) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.TabsDialog, T("Tabstopps …", "Tabs …"), () => Editor() is { } editor ? ParagraphDialog.ShowAsync(window, editor, ParagraphDialog.TabsTab) : Task.CompletedTask)
         {
             Icon = "indent", CanExecute = HasEditor,
-            Description = "Legt die Tabstopps der Absätze fest: Position, Ausrichtung, Füllzeichen.", Keywords = ["tabstopp", "tabulator", "tab"],
+            Description = T("Legt die Tabstopps der Absätze fest: Position, Ausrichtung, Füllzeichen.", "Sets the tab stops of the paragraphs: position, alignment, leader."), Keywords = IsGerman ? ["tabstopp", "tabulator", "tab"] : ["tab stop", "tabs", "tab"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.FormatPainter, "Format übertragen", () => Editor()?.ToggleFormatPainter())
+        commands.Add(new OfficeCommand(WriteCommandIds.FormatPainter, T("Format übertragen", "Format Painter"), () => Editor()?.ToggleFormatPainter())
         {
             Icon = "format-painter", Shortcut = "Ctrl+Shift+C", CanExecute = HasEditor, IsChecked = () => Editor()?.IsPainting == true,
-            Description = "Übernimmt das Format der Markierung; die nächste Markierung bekommt es.", Keywords = ["pinsel", "format kopieren", "übertragen"],
+            Description = T("Übernimmt das Format der Markierung; die nächste Markierung bekommt es.", "Picks up the formatting of the selection; the next selection gets it."), Keywords = IsGerman ? ["pinsel", "format kopieren", "übertragen"] : ["brush", "copy formatting", "painter"],
         });
 
-        commands.Add(new OfficeCommand(WriteCommandIds.Ruler, "Lineal", () =>
+        commands.Add(new OfficeCommand(WriteCommandIds.Ruler, T("Lineal", "Ruler"), () =>
         {
             if (Editor() is { } editor)
             {
@@ -51,14 +51,14 @@ public static class TextCommands
         })
         {
             Icon = "ruler", CanExecute = HasEditor, IsChecked = () => Editor()?.ShowRuler == true,
-            Description = "Zeigt das Lineal mit Seitenrändern, Einzügen und Tabstopps; ziehen ändert sie.", Keywords = ["lineal", "einzug", "tabstopp", "ränder"],
+            Description = T("Zeigt das Lineal mit Seitenrändern, Einzügen und Tabstopps; ziehen ändert sie.", "Shows the ruler with margins, indents and tab stops; dragging changes them."), Keywords = IsGerman ? ["lineal", "einzug", "tabstopp", "ränder"] : ["ruler", "indent", "tab stop", "margins"],
         });
         commands.Add(new OfficeCommand(WriteCommandIds.Symbol, "Symbol", () => Editor() is { } editor ? SymbolDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "symbol", CanExecute = HasEditor,
-            Description = "Fügt ein Zeichen ein, das die Tastatur nicht hat (€, ©, →, Ω …).", Keywords = ["symbol", "sonderzeichen", "zeichen", "euro", "copyright"],
+            Description = T("Fügt ein Zeichen ein, das die Tastatur nicht hat (€, ©, →, Ω …).", "Inserts a character the keyboard does not have (€, ©, →, Ω …)."), Keywords = IsGerman ? ["symbol", "sonderzeichen", "zeichen", "euro", "copyright"] : ["symbol", "special character", "character", "euro", "copyright"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.SymbolMore, "Weitere Symbole …", () => Editor() is { } editor ? SymbolDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.SymbolMore, T("Weitere Symbole …", "More Symbols …"), () => Editor() is { } editor ? SymbolDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "symbol", CanExecute = HasEditor, IsSearchable = false,
         });

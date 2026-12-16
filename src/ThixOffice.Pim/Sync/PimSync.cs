@@ -32,7 +32,7 @@ public enum SyncState
 /// <summary>The state with its words for people and the number of changes that wait.</summary>
 public sealed record SyncStatus(SyncState State, string Message, DateTimeOffset? LastSync, int Pending)
 {
-    public static SyncStatus Off { get; } = new(SyncState.Off, "Nur auf diesem Computer", null, 0);
+    public static SyncStatus Off => new(SyncState.Off, T("Nur auf diesem Computer", "Only on this computer"), null, 0);
 }
 
 /// <summary>What one round did.</summary>
@@ -60,7 +60,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
     private CancellationTokenSource? _loop;
     private CancellationTokenSource? _wait;
     private Task? _loopTask;
-    private SyncStatus _status = new(SyncState.Idle, "Bereit", store.LastSync, store.DirtyCount);
+    private SyncStatus _status = new(SyncState.Idle, T("Bereit", "Ready"), store.LastSync, store.DirtyCount);
 
     /// <summary>Raised when <see cref="Status"/> changes (any thread).</summary>
     public event EventHandler<SyncStatus>? StatusChanged;
@@ -78,14 +78,14 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
         await _round.WaitAsync(ct);
         try
         {
-            SetStatus(new SyncStatus(SyncState.Syncing, "Wird synchronisiert …", store.LastSync, store.DirtyCount));
+            SetStatus(new SyncStatus(SyncState.Syncing, T("Wird synchronisiert …", "Syncing …"), store.LastSync, store.DirtyCount));
             using var cloud = client();
             var photos = await UploadPhotosAsync(cloud, ct);
             var (pushed, conflicts) = await PushAsync(cloud, ct);
             var pulled = await PullAsync(cloud, ct);
             photos += await DownloadPhotosAsync(cloud, ct);
             store.LastSync = DateTimeOffset.UtcNow;
-            SetStatus(new SyncStatus(SyncState.Idle, "Synchronisiert", store.LastSync, store.DirtyCount));
+            SetStatus(new SyncStatus(SyncState.Idle, T("Synchronisiert", "Synced"), store.LastSync, store.DirtyCount));
             return new SyncReport(pushed, pulled, conflicts, photos);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !ct.IsCancellationRequested)
@@ -166,7 +166,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
                 if (!TakeLease())
                 {
                     // another app on this computer keeps this file in step (ThixContacts and ThixMail share the contacts): its round is this one's
-                    SetStatus(new SyncStatus(SyncState.Idle, "Wird von einer anderen App auf diesem Computer abgeglichen", store.LastSync, store.DirtyCount));
+                    SetStatus(new SyncStatus(SyncState.Idle, T("Wird von einer anderen App auf diesem Computer abgeglichen", "Being synced by another app on this computer"), store.LastSync, store.DirtyCount));
                     await DelayOrTriggerAsync(LeaseRetry, stop, waitForTrigger: false);
                     continue;
                 }
@@ -441,24 +441,24 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
             // A 403 for another app's data (a grant): THAT app is switched off (ThixMail stays on – MatCloud answers ThixMail's own routes); whether the
             // device's own app is off too, its account route says (it moves the state of the connection only then).
             _ = Task.Run(() => CloudService.RefreshAccountAsync());
-            return new SyncStatus(SyncState.Forbidden, $"{CloudApps.NameOf(app)} ist in der MatCloud abgeschaltet", store.LastSync, pending);
+            return new SyncStatus(SyncState.Forbidden, F("{0} ist in der MatCloud abgeschaltet", "{0} is switched off in MatCloud", CloudApps.NameOf(app)), store.LastSync, pending);
         }
 
         if (exception is Core.Models.BusinessException && !CloudService.IsConnected)
         {
             // no sign-in any more: another sync of the app met the 401 first (ThixMail has two), or the person signed out – this one stops too
             return CloudService.HasAccount
-                ? new SyncStatus(SyncState.SignedOut, "Abgemeldet – bitte erneut anmelden", store.LastSync, pending)
+                ? new SyncStatus(SyncState.SignedOut, T("Abgemeldet – bitte erneut anmelden", "Signed out – please sign in again"), store.LastSync, pending)
                 : SyncStatus.Off with { Pending = pending, LastSync = store.LastSync };
         }
 
         _ = CloudService.Explain(exception); // the state of the connection (title bar, Einstellungen › Cloud)
         return exception switch
         {
-            CloudException { StatusCode: HttpStatusCode.Unauthorized } => new SyncStatus(SyncState.SignedOut, "Abgemeldet – bitte erneut anmelden", store.LastSync, pending),
-            CloudException { StatusCode: HttpStatusCode.Forbidden } => new SyncStatus(SyncState.Forbidden, "Von der Verwaltung der MatCloud abgeschaltet", store.LastSync, pending),
+            CloudException { StatusCode: HttpStatusCode.Unauthorized } => new SyncStatus(SyncState.SignedOut, T("Abgemeldet – bitte erneut anmelden", "Signed out – please sign in again"), store.LastSync, pending),
+            CloudException { StatusCode: HttpStatusCode.Forbidden } => new SyncStatus(SyncState.Forbidden, T("Von der Verwaltung der MatCloud abgeschaltet", "Switched off by the MatCloud administration"), store.LastSync, pending),
             Core.Models.BusinessException business => new SyncStatus(SyncState.Offline, business.Message, store.LastSync, pending),
-            _ => new SyncStatus(SyncState.Offline, pending > 0 ? $"Offline – {pending} Änderungen warten" : "Offline", store.LastSync, pending),
+            _ => new SyncStatus(SyncState.Offline, pending > 0 ? F("Offline – {0} Änderungen warten", "Offline – {0} changes waiting", pending) : T("Offline", "Offline"), store.LastSync, pending),
         };
     }
 

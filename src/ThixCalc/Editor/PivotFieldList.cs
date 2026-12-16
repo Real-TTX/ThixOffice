@@ -22,7 +22,7 @@ internal sealed class PivotFieldList : Border
     private const double DragThreshold = 4;
 
     private readonly CalcEditor _editor;
-    private readonly TextBox _search = new() { Watermark = "Suchen" };
+    private readonly TextBox _search = new() { Watermark = T("Suchen", "Search") };
     private readonly StackPanel _fields = new() { Spacing = 2 };
     private readonly Dictionary<PivotAxis, StackPanel> _areas = [];
     private readonly StackPanel _values = new() { Spacing = 4 };
@@ -40,32 +40,32 @@ internal sealed class PivotFieldList : Border
         this.Use(BackgroundProperty, "Mat.Bg");
         this.Use(BorderBrushProperty, "Mat.Border");
         BorderThickness = new Thickness(1, 0, 0, 0);
-        AutomationProperties.SetName(this, "PivotTable-Felder");
+        AutomationProperties.SetName(this, T("PivotTable-Felder", "PivotTable Fields"));
         _search.TextChanged += (_, _) => FillFields();
-        AutomationProperties.SetName(_search, "Felder suchen");
+        AutomationProperties.SetName(_search, T("Felder suchen", "Search fields"));
         _dragGhost.Use(BackgroundProperty, "Mat.AccentSoft");
         _dragGhost.Use(BorderBrushProperty, "Mat.Accent");
         _dragGhost.BorderThickness = new Thickness(1);
 
         var close = new Button { Content = new MatIcon { Icon = "x", Size = 14 }, Padding = new Thickness(4) }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(close, "Feldliste schließen");
-        ToolTip.SetTip(close, "Feldliste schließen");
+        AutomationProperties.SetName(close, T("Feldliste schließen", "Close field list"));
+        ToolTip.SetTip(close, T("Feldliste schließen", "Close field list"));
         close.Click += (_, _) => _editor.ShowFieldList(false);
-        var title = new TextBlock { Text = "PivotTable-Felder", FontWeight = FontWeight.SemiBold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
+        var title = new TextBlock { Text = T("PivotTable-Felder", "PivotTable Fields"), FontWeight = FontWeight.SemiBold, FontSize = 15, VerticalAlignment = VerticalAlignment.Center };
         var header = new DockPanel { Children = { close, title } };
         DockPanel.SetDock(close, Dock.Right);
 
-        var hint = new TextBlock { Text = "Wählen Sie die Felder aus, die Sie dem Bericht hinzufügen möchten:", TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+        var hint = new TextBlock { Text = T("Wählen Sie die Felder aus, die Sie dem Bericht hinzufügen möchten:", "Choose fields to add to report:"), TextWrapping = TextWrapping.Wrap, FontSize = 12 };
         hint.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         var fieldScroller = new ScrollViewer { Content = _fields, MaxHeight = 240 };
-        var areasHint = new TextBlock { Text = "Felder zwischen den Bereichen ziehen:", TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 6, 0, 0) };
+        var areasHint = new TextBlock { Text = T("Felder zwischen den Bereichen ziehen:", "Drag fields between areas below:"), TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 6, 0, 0) };
         areasHint.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
 
         var areas = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), RowDefinitions = new RowDefinitions("*,*"), ColumnSpacing = 8, RowSpacing = 8 };
-        AddArea(areas, PivotAxis.Filter, "Filter", "filter", 0, 0);
-        AddArea(areas, PivotAxis.Column, "Spalten", "columns", 0, 1);
-        AddArea(areas, PivotAxis.Row, "Zeilen", "list", 1, 0);
-        AddArea(areas, PivotAxis.None, "Werte", "sum", 1, 1);
+        AddArea(areas, PivotAxis.Filter, T("Filter", "Filters"), "filter", 0, 0);
+        AddArea(areas, PivotAxis.Column, T("Spalten", "Columns"), "columns", 0, 1);
+        AddArea(areas, PivotAxis.Row, T("Zeilen", "Rows"), "list", 1, 0);
+        AddArea(areas, PivotAxis.None, T("Werte", "Values"), "sum", 1, 1);
 
         var content = new StackPanel { Spacing = 8, Margin = new Thickness(12), Children = { header, hint, _search, fieldScroller, areasHint, areas } };
         Child = new Panel { Children = { new ScrollViewer { Content = content }, new Canvas { Children = { _dragGhost }, IsHitTestVisible = false } } };
@@ -147,10 +147,10 @@ internal sealed class PivotFieldList : Border
             {
                 ItemsSource = new[]
                 {
-                    Item("Zu Berichtsfilter hinzufügen", "filter", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Filter))),
-                    Item("Zu Zeilenbeschriftungen hinzufügen", "list", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Row))),
-                    Item("Zu Spaltenbeschriftungen hinzufügen", "columns", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Column))),
-                    Item("Zu Werten hinzufügen", "sum", () => Run(pivot => Session.AddPivotField(pivot, field, asValue: true))),
+                    Item(T("Zu Berichtsfilter hinzufügen", "Add to Report Filter"), "filter", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Filter))),
+                    Item(T("Zu Zeilenbeschriftungen hinzufügen", "Add to Row Labels"), "list", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Row))),
+                    Item(T("Zu Spaltenbeschriftungen hinzufügen", "Add to Column Labels"), "columns", () => Run(pivot => Session.AddPivotField(pivot, field, PivotAxis.Column))),
+                    Item(T("Zu Werten hinzufügen", "Add to Values"), "sum", () => Run(pivot => Session.AddPivotField(pivot, field, asValue: true))),
                 },
             };
             box.AddHandler(PointerPressedEvent, (_, e) => Press("field", field, e), Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -194,8 +194,8 @@ internal sealed class PivotFieldList : Border
     private Border Chip(string label, string kind, int index, PivotAxis axis, int position, int count)
     {
         var menu = new Button { Content = new MatIcon { Icon = "chevron-down", Size = 12 }, Padding = new Thickness(2) }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(menu, $"{label}: Menü");
-        ToolTip.SetTip(menu, "Feldmenü");
+        AutomationProperties.SetName(menu, F("{0}: Menü", "{0}: Menu", label));
+        ToolTip.SetTip(menu, T("Feldmenü", "Field menu"));
         var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12 };
         var dock = new DockPanel { Children = { menu, text } };
         DockPanel.SetDock(menu, Dock.Right);
@@ -210,34 +210,34 @@ internal sealed class PivotFieldList : Border
 
         if (kind == "data")
         {
-            Add("Nach oben", "chevron-up", () => Run(pivot => Session.MovePivotDataField(pivot, index, position - 1)), position > 0);
-            Add("Nach unten", "chevron-down", () => Run(pivot => Session.MovePivotDataField(pivot, index, position + 1)), position < count - 1);
+            Add(T("Nach oben", "Move Up"), "chevron-up", () => Run(pivot => Session.MovePivotDataField(pivot, index, position - 1)), position > 0);
+            Add(T("Nach unten", "Move Down"), "chevron-down", () => Run(pivot => Session.MovePivotDataField(pivot, index, position + 1)), position < count - 1);
             flyout.Items.Add(new Separator());
-            Add("Wert entfernen", "trash", () => Run(pivot => Session.RemovePivotDataField(pivot, index)));
+            Add(T("Wert entfernen", "Remove Value"), "trash", () => Run(pivot => Session.RemovePivotDataField(pivot, index)));
             flyout.Items.Add(new Separator());
-            Add("Wertfeldeinstellungen …", "settings", () => _ = _editor.ValueFieldSettingsAsync(index));
+            Add(T("Wertfeldeinstellungen …", "Value Field Settings …"), "settings", () => _ = _editor.ValueFieldSettingsAsync(index));
         }
         else
         {
-            Add("Nach oben", "chevron-up", () => Run(pivot => Session.MovePivotField(pivot, index, axis, position - 1)), position > 0);
-            Add("Nach unten", "chevron-down", () => Run(pivot => Session.MovePivotField(pivot, index, axis, position + 1)), position < count - 1);
-            Add("An den Anfang verschieben", null, () => Run(pivot => Session.MovePivotField(pivot, index, axis, 0)), position > 0);
-            Add("An das Ende verschieben", null, () => Run(pivot => Session.MovePivotField(pivot, index, axis, count)), position < count - 1);
+            Add(T("Nach oben", "Move Up"), "chevron-up", () => Run(pivot => Session.MovePivotField(pivot, index, axis, position - 1)), position > 0);
+            Add(T("Nach unten", "Move Down"), "chevron-down", () => Run(pivot => Session.MovePivotField(pivot, index, axis, position + 1)), position < count - 1);
+            Add(T("An den Anfang verschieben", "Move to Beginning"), null, () => Run(pivot => Session.MovePivotField(pivot, index, axis, 0)), position > 0);
+            Add(T("An das Ende verschieben", "Move to End"), null, () => Run(pivot => Session.MovePivotField(pivot, index, axis, count)), position < count - 1);
             flyout.Items.Add(new Separator());
             if (index != PivotTable.ValuesField)
             {
-                Add("In Berichtsfilter verschieben", "filter", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Filter)), axis != PivotAxis.Filter);
+                Add(T("In Berichtsfilter verschieben", "Move to Report Filter"), "filter", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Filter)), axis != PivotAxis.Filter);
             }
 
-            Add("In Zeilenbeschriftungen verschieben", "list", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Row)), axis != PivotAxis.Row);
-            Add("In Spaltenbeschriftungen verschieben", "columns", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Column)), axis != PivotAxis.Column);
+            Add(T("In Zeilenbeschriftungen verschieben", "Move to Row Labels"), "list", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Row)), axis != PivotAxis.Row);
+            Add(T("In Spaltenbeschriftungen verschieben", "Move to Column Labels"), "columns", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.Column)), axis != PivotAxis.Column);
             if (index != PivotTable.ValuesField)
             {
-                Add("In Werte verschieben", "sum", () => Run(pivot => Session.AddPivotField(Session.MovePivotField(pivot, index, PivotAxis.None), index, asValue: true)));
+                Add(T("In Werte verschieben", "Move to Values"), "sum", () => Run(pivot => Session.AddPivotField(Session.MovePivotField(pivot, index, PivotAxis.None), index, asValue: true)));
                 flyout.Items.Add(new Separator());
-                Add("Feld entfernen", "trash", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.None)));
+                Add(T("Feld entfernen", "Remove Field"), "trash", () => Run(pivot => Session.MovePivotField(pivot, index, PivotAxis.None)));
                 flyout.Items.Add(new Separator());
-                Add("Feldeinstellungen …", "settings", () => _ = _editor.FieldSettingsAsync(index));
+                Add(T("Feldeinstellungen …", "Field Settings …"), "settings", () => _ = _editor.FieldSettingsAsync(index));
             }
         }
 
@@ -291,7 +291,7 @@ internal sealed class PivotFieldList : Border
             return;
         }
 
-        _ = _editor.RunAsync("PivotTable", () => _pivot = change(Session.FindPivot(pivot.Name)?.Pivot ?? pivot));
+        _ = _editor.RunAsync(T("PivotTable", "PivotTable"), () => _pivot = change(Session.FindPivot(pivot.Name)?.Pivot ?? pivot));
     }
 
     // ---------------------------------------------------------------- dragging

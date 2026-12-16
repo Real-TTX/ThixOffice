@@ -43,7 +43,7 @@ internal sealed class AccessFile
     {
         if (data.Length < 2048 || !IsAccess(data))
         {
-            throw new InvalidDataException("Die Datei ist keine Access-Datenbank.");
+            throw new InvalidDataException(T("Die Datei ist keine Access-Datenbank.", "The file is not an Access database."));
         }
 
         _data = data;
@@ -56,7 +56,7 @@ internal sealed class AccessFile
             0x03 => AccessFormat.Ace14,
             0x05 => AccessFormat.Ace16,
             0x06 => AccessFormat.Ace17,
-            _ => throw new InvalidDataException($"Diese Access-Version (Kennung {version}) kennt ThixData nicht."),
+            _ => throw new InvalidDataException(T($"Diese Access-Version (Kennung {version}) kennt ThixData nicht.", $"ThixData doesn’t know this Access version (ID {version}).")),
         };
         PageSize = Format == AccessFormat.Jet3 ? 2048 : 4096;
         if (data.Length % PageSize != 0)
@@ -167,7 +167,7 @@ internal sealed class AccessFile
     {
         if (page < 0 || page >= PageCount)
         {
-            throw new InvalidDataException($"Die Access-Datei ist beschädigt (Seite {page} fehlt).");
+            throw new InvalidDataException(T($"Die Access-Datei ist beschädigt (Seite {page} fehlt).", $"The Access file is damaged (page {page} is missing)."));
         }
 
         return _data.AsSpan(page * PageSize, PageSize);
@@ -200,7 +200,7 @@ internal sealed class AccessFile
         var count = RowCount(page);
         if (row < 0 || row >= count)
         {
-            throw new InvalidDataException($"Die Access-Datei ist beschädigt (Zeile {row} auf Seite {page}).");
+            throw new InvalidDataException(T($"Die Access-Datei ist beschädigt (Zeile {row} auf Seite {page}).", $"The Access file is damaged (row {row} on page {page})."));
         }
 
         var entry = RowEntry(page, row);
@@ -208,7 +208,7 @@ internal sealed class AccessFile
         var end = row == 0 ? PageSize : RowEntry(page, row - 1) & RowOffsetMask;
         if (start > end || end > PageSize)
         {
-            throw new InvalidDataException($"Die Access-Datei ist beschädigt (Zeile {row} auf Seite {page}).");
+            throw new InvalidDataException(T($"Die Access-Datei ist beschädigt (Zeile {row} auf Seite {page}).", $"The Access file is damaged (row {row} on page {page})."));
         }
 
         return (start, end, entry & ~RowOffsetMask);
@@ -239,7 +239,7 @@ internal sealed class AccessFile
             (page, row) = Pointer(pointer);
         }
 
-        throw new InvalidDataException("Die Access-Datei ist beschädigt (Zeilenverweise im Kreis).");
+        throw new InvalidDataException(T("Die Access-Datei ist beschädigt (Zeilenverweise im Kreis).", "The Access file is damaged (circular row references)."));
     }
 
     /// <summary>True when the row entry is deleted.</summary>

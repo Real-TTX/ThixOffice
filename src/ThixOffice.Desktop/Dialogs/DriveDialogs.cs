@@ -38,14 +38,14 @@ public enum PendingUploadChoice
 /// </summary>
 public static class DriveDialogs
 {
-    public const string ConflictTitle = "Datei wurde inzwischen geändert";
+    public static string ConflictTitle => T("Datei wurde inzwischen geändert", "File has changed in the meantime");
 
     public static async Task<DriveConflictChoice> AskConflictAsync(Window owner, string fileName, string message) =>
         await QuestionDialog.AskAsync(owner, ConflictTitle,
-            $"{message} Ihre Fassung ist auf diesem Computer gespeichert. Wie möchten Sie „{fileName}“ in MatDrive speichern?",
-            new DialogChoice("Als Kopie speichern", "copy", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Später", "clock", IsCancel: true),
-            new DialogChoice("Überschreiben", "upload", "MatButton.Danger", IsSeparated: true)) switch
+            F("{0} Ihre Fassung ist auf diesem Computer gespeichert. Wie möchten Sie „{1}“ in MatDrive speichern?", "{0} Your version is saved on this computer. How do you want to save “{1}” in MatDrive?", message, fileName),
+            new DialogChoice(T("Als Kopie speichern", "Save as Copy"), "copy", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Später", "Later"), "clock", IsCancel: true),
+            new DialogChoice(T("Überschreiben", "Overwrite"), "upload", "MatButton.Danger", IsSeparated: true)) switch
         {
             0 => DriveConflictChoice.SaveCopy,
             2 => DriveConflictChoice.Overwrite,
@@ -54,18 +54,18 @@ public static class DriveDialogs
 
     /// <summary>"Speichern unter" met a file of the same name: true = replace it.</summary>
     public static async Task<bool> AskReplaceAsync(Window owner, string fileName) =>
-        await QuestionDialog.AskAsync(owner, "Name schon vergeben",
-            $"In diesem Ordner von MatDrive gibt es schon „{fileName}“. Möchten Sie die Datei ersetzen? Die bisherige Fassung bleibt als ältere Version erhalten.",
-            new DialogChoice("Anderen Namen wählen", "edit", "MatButton.Primary", IsDefault: true, IsCancel: true),
-            new DialogChoice("Ersetzen", "upload", "MatButton.Danger", IsSeparated: true)) == 1;
+        await QuestionDialog.AskAsync(owner, T("Name schon vergeben", "Name already taken"),
+            F("In diesem Ordner von MatDrive gibt es schon „{0}“. Möchten Sie die Datei ersetzen? Die bisherige Fassung bleibt als ältere Version erhalten.", "This MatDrive folder already has “{0}”. Do you want to replace the file? The previous version is kept as an older version.", fileName),
+            new DialogChoice(T("Anderen Namen wählen", "Choose another name"), "edit", "MatButton.Primary", IsDefault: true, IsCancel: true),
+            new DialogChoice(T("Ersetzen", "Replace"), "upload", "MatButton.Danger", IsSeparated: true)) == 1;
 
     public static async Task<PendingUploadChoice> AskPendingUploadAsync(Window owner, string fileName, string message) =>
-        await QuestionDialog.AskAsync(owner, "Noch nicht in MatDrive",
-            $"„{fileName}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive hochgeladen. {message}".TrimEnd() +
-            " Wenn Sie trotzdem schließen, wird es hochgeladen, sobald Sie es wieder öffnen.",
-            new DialogChoice("Erneut versuchen", "upload", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "back", IsCancel: true),
-            new DialogChoice("Trotzdem schließen", "x", "MatButton.Danger", IsSeparated: true)) switch
+        await QuestionDialog.AskAsync(owner, T("Noch nicht in MatDrive", "Not in MatDrive yet"),
+            F("„{0}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive hochgeladen. {1}", "“{0}” is saved on this computer but not uploaded to MatDrive yet. {1}", fileName, message).TrimEnd() +
+            T(" Wenn Sie trotzdem schließen, wird es hochgeladen, sobald Sie es wieder öffnen.", " If you close it anyway, it will be uploaded as soon as you open it again."),
+            new DialogChoice(T("Erneut versuchen", "Try again"), "upload", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "back", IsCancel: true),
+            new DialogChoice(T("Trotzdem schließen", "Close anyway"), "x", "MatButton.Danger", IsSeparated: true)) switch
         {
             0 => PendingUploadChoice.Retry,
             2 => PendingUploadChoice.CloseAnyway,
@@ -97,7 +97,7 @@ public sealed class TextInputDialog : MatWindow
         Avalonia.Automation.AutomationProperties.SetName(_box, label);
         _field = new MatFormField { Label = label, Content = _box, Error = error };
         var ok = new Button { Content = new IconLabel { Icon = "check", Text = confirmText }, IsDefault = true }.Themed("MatButton.Primary");
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         ok.Click += (_, _) =>
         {
             _answer = _box.Text ?? "";

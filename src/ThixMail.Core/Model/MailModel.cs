@@ -48,7 +48,7 @@ public sealed record ServerSettings(string Host, int Port, ConnectionSecurity Se
     {
         ConnectionSecurity.SslOnConnect => "SSL/TLS",
         ConnectionSecurity.StartTls => "STARTTLS",
-        _ => "unverschlüsselt",
+        _ => T("unverschlüsselt", "unencrypted"),
     };
 }
 
@@ -159,12 +159,12 @@ public sealed record MailFolder
     /// <summary>The German name Outlook shows for a special folder ("Posteingang"), else the folder's own name.</summary>
     public string DisplayName => Role switch
     {
-        FolderRole.Inbox => "Posteingang",
-        FolderRole.Drafts => "Entwürfe",
-        FolderRole.Sent => "Gesendete Elemente",
-        FolderRole.Trash => "Gelöschte Elemente",
-        FolderRole.Junk => "Junk-E-Mail",
-        FolderRole.Archive => "Archiv",
+        FolderRole.Inbox => T("Posteingang", "Inbox"),
+        FolderRole.Drafts => T("Entwürfe", "Drafts"),
+        FolderRole.Sent => T("Gesendete Elemente", "Sent Items"),
+        FolderRole.Trash => T("Gelöschte Elemente", "Deleted Items"),
+        FolderRole.Junk => T("Junk-E-Mail", "Junk Email"),
+        FolderRole.Archive => T("Archiv", "Archive"),
         _ => Name,
     };
 

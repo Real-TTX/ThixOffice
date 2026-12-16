@@ -24,27 +24,27 @@ public static partial class OdsWriter
 
         if (workbook.Sheets.Any(sheet => sheet.Charts.Count > 0))
         {
-            Note("Diagramme");
+            Note(T("Diagramme", "Charts"));
         }
 
         if (workbook.Sheets.Any(sheet => sheet.PivotTables.Count > 0))
         {
-            Note("PivotTables (ihre Werte bleiben als Zellen)");
+            Note(T("PivotTables (ihre Werte bleiben als Zellen)", "PivotTables (their values stay as cells)"));
         }
 
         if (workbook.Sheets.Any(sheet => sheet.Tables.Count > 0))
         {
-            Note("Tabellen (Name, Tabellenformat und Ergebniszeile – die Zellen und ihre Werte bleiben)");
+            Note(T("Tabellen (Name, Tabellenformat und Ergebniszeile – die Zellen und ihre Werte bleiben)", "Tables (name, table style and total row – the cells and their values stay)"));
         }
 
         if (workbook.Sheets.Any(sheet => sheet.ConditionalFormats.Any(format => format.Rules.Any(rule => !OdsConditionalFormats.CanWrite(rule)))))
         {
-            Note("Bedingte Formatierungen mit Farbskalen, Datenbalken, Symbolsätzen oder Regeln, die OpenDocument nicht kennt");
+            Note(T("Bedingte Formatierungen mit Farbskalen, Datenbalken, Symbolsätzen oder Regeln, die OpenDocument nicht kennt", "Conditional formatting with color scales, data bars, icon sets or rules OpenDocument doesn't know"));
         }
 
         if (workbook.Sheets.Any(sheet => sheet.Validations.Any(rule => OdsValidations.Write(rule, sheet) is null)))
         {
-            Note("Datenüberprüfungen, die OpenDocument nicht ausdrücken kann");
+            Note(T("Datenüberprüfungen, die OpenDocument nicht ausdrücken kann", "Data validations OpenDocument can't express"));
         }
 
         foreach (var sheet in workbook.Sheets)
@@ -53,57 +53,57 @@ public static partial class OdsWriter
             {
                 if (entry.Cell.Formula is { } formula && !entry.Cell.IsSpilled && OdsFormulas.Write(formula, sheet, entry.Address) is null)
                 {
-                    Note("Formeln, die OpenDocument nicht ausdrücken kann (es bleibt ihr Ergebnis)");
+                    Note(T("Formeln, die OpenDocument nicht ausdrücken kann (es bleibt ihr Ergebnis)", "Formulas OpenDocument can't express (their result stays)"));
                     break;
                 }
             }
 
             if (sheet.RichText.Count > 0)
             {
-                Note("Teilweise formatierter Text in Zellen (einheitlich formatiert gespeichert)");
+                Note(T("Teilweise formatierter Text in Zellen (einheitlich formatiert gespeichert)", "Partially formatted text in cells (saved with one format)"));
             }
 
             if (sheet.PreservedDrawingAnchors.Count > 0)
             {
-                Note("Bilder und Formen");
+                Note(T("Bilder und Formen", "Pictures and shapes"));
             }
 
             if (sheet.Rows.Entries.Any(entry => entry.Info.OutlineLevel > 0) || sheet.Columns.Entries.Any(entry => entry.Info.OutlineLevel > 0))
             {
-                Note("Gliederungen (gruppierte Zeilen und Spalten; ausgeblendete bleiben ausgeblendet)");
+                Note(T("Gliederungen (gruppierte Zeilen und Spalten; ausgeblendete bleiben ausgeblendet)", "Outlines (grouped rows and columns; hidden ones stay hidden)"));
             }
 
             if (sheet.ProtectionXml is { } protection && (protection.Contains("password", StringComparison.OrdinalIgnoreCase) || protection.Contains("hashValue", StringComparison.OrdinalIgnoreCase)))
             {
-                Note("Das Kennwort des Blattschutzes (das Blatt bleibt geschützt)");
+                Note(T("Das Kennwort des Blattschutzes (das Blatt bleibt geschützt)", "The sheet protection password (the sheet stays protected)"));
             }
 
             if (sheet.AutoFilter is { } filter && filter.Columns.Any(column => !OdsFilters.CanWrite(column)))
             {
-                Note("Dynamische Filter (z. B. „Über dem Durchschnitt“)");
+                Note(T("Dynamische Filter (z. B. „Über dem Durchschnitt“)", "Dynamic filters (for example “Above Average”)"));
             }
         }
 
         if (workbook.Styles.All.Any(style => style.Fill.Pattern is not (FillPattern.None or FillPattern.Solid) || style.Fill.GradientXml is not null))
         {
-            Note("Musterfüllungen und Farbverläufe (als einfarbige Füllung gespeichert)");
+            Note(T("Musterfüllungen und Farbverläufe (als einfarbige Füllung gespeichert)", "Pattern and gradient fills (saved as a solid fill)"));
         }
 
         if (workbook.HasMacros)
         {
-            Note("Makros");
+            Note(T("Makros", "Macros"));
         }
 
         if (workbook.PreservedSheets.Count > 0)
         {
-            Note("Diagrammblätter und Makroblätter");
+            Note(T("Diagrammblätter und Makroblätter", "Chart sheets and macro sheets"));
         }
 
         if (workbook.OriginalPackage is not null)
         {
             foreach (var note in workbook.UnsupportedContent)
             {
-                if (!note.StartsWith("Teilweise formatierter Text", StringComparison.Ordinal) && !note.StartsWith("Makros", StringComparison.Ordinal))
+                if (!note.StartsWith(T("Teilweise formatierter Text", "Partially formatted text"), StringComparison.Ordinal) && !note.StartsWith(T("Makros", "Macros"), StringComparison.Ordinal))
                 {
                     Note(note);
                 }

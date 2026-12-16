@@ -95,7 +95,7 @@ public sealed partial class EditingSession
     /// </summary>
     public void InsertTableOfContents(int levels = 3)
     {
-        Run("Inhaltsverzeichnis", EditKind.Other, null, () =>
+        Run(T("Inhaltsverzeichnis", "Table of Contents"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             var caret = _selection.Start;
@@ -127,7 +127,7 @@ public sealed partial class EditingSession
             return false;
         }
 
-        Run("Inhaltsverzeichnis aktualisieren", EditKind.Other, null, () =>
+        Run(T("Inhaltsverzeichnis aktualisieren", "Update Table of Contents"), EditKind.Other, null, () =>
         {
             var levels = TableOfContents.LevelsOf(found.Instruction);
             var headings = PrepareHeadings(levels, found);
@@ -149,7 +149,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Inhaltsverzeichnis entfernen", EditKind.Other, null, () =>
+        Run(T("Inhaltsverzeichnis entfernen", "Remove Table of Contents"), EditKind.Other, null, () =>
         {
             var start = region.Start > 0 && Document.ParagraphAt(region.Start - 1)?.Properties.StyleId == BuiltInStyles.TocHeading ? region.Start - 1 : region.Start;
             var removed = ContentEdits.Slice(Document, start, region.End - start + 1);

@@ -24,11 +24,11 @@ public static class TableStyles
     public const string DefaultStyle = "TableStyleMedium2";
 
     /// <summary>The gallery of Tabellenformatvorlagen / Als Tabelle formatieren: (style name, German label).</summary>
-    public static IReadOnlyList<(string Id, string Label)> Gallery { get; } =
+    public static IReadOnlyList<(string Id, string Label)> Gallery =>
     [
-        ("TableStyleLight1", "Hell 1"), ("TableStyleLight9", "Hell 9"),
-        ("TableStyleMedium2", "Mittel 2"), ("TableStyleMedium3", "Mittel 3"), ("TableStyleMedium4", "Mittel 4"),
-        ("TableStyleMedium5", "Mittel 5"), ("TableStyleMedium6", "Mittel 6"), ("TableStyleMedium7", "Mittel 7"),
+        ("TableStyleLight1", T("Hell 1", "Light 1")), ("TableStyleLight9", T("Hell 9", "Light 9")),
+        ("TableStyleMedium2", T("Mittel 2", "Medium 2")), ("TableStyleMedium3", T("Mittel 3", "Medium 3")), ("TableStyleMedium4", T("Mittel 4", "Medium 4")),
+        ("TableStyleMedium5", T("Mittel 5", "Medium 5")), ("TableStyleMedium6", T("Mittel 6", "Medium 6")), ("TableStyleMedium7", T("Mittel 7", "Medium 7")),
     ];
 
     /// <summary>The look of <paramref name="style"/> in <paramref name="theme"/>, or null for no style.</summary>

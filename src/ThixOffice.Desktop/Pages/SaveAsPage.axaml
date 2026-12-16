@@ -16,23 +16,23 @@
     </Style>
   </UserControl.Styles>
   <DockPanel Margin="32,26,32,22">
-    <TextBlock DockPanel.Dock="Top" Text="Speichern unter" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,14" />
+    <TextBlock DockPanel.Dock="Top" Text="{mat:T Speichern unter, Save As}" Theme="{StaticResource MatText.PageTitle}" Margin="0,0,0,14" />
 
     <ListBox x:Name="Places" DockPanel.Dock="Top" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatChoiceRow}"
-             AutomationProperties.Name="Orte" HorizontalAlignment="Left" Margin="0,0,0,14">
+             AutomationProperties.Name="{mat:T Orte, Places}" HorizontalAlignment="Left" Margin="0,0,0,14">
       <ListBox.ItemsPanel>
         <ItemsPanelTemplate>
           <StackPanel Orientation="Horizontal" Spacing="8" />
         </ItemsPanelTemplate>
       </ListBox.ItemsPanel>
-      <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="Zuletzt verwendet">
-        <controls:IconLabel Icon="clock" Text="Zuletzt verwendet" />
+      <ListBoxItem x:Name="RecentPlaceItem" AutomationProperties.Name="{mat:T Zuletzt verwendet, Recent}">
+        <controls:IconLabel Icon="clock" Text="{mat:T Zuletzt verwendet, Recent}" />
       </ListBoxItem>
       <ListBoxItem x:Name="DrivePlaceItem" AutomationProperties.Name="MatDrive">
         <controls:IconLabel Icon="cloud" Text="MatDrive" />
       </ListBoxItem>
-      <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="Dieser PC">
-        <controls:IconLabel Icon="monitor" Text="Dieser PC" />
+      <ListBoxItem x:Name="ComputerPlaceItem" AutomationProperties.Name="{mat:T Dieser PC, This PC}">
+        <controls:IconLabel Icon="monitor" Text="{mat:T Dieser PC, This PC}" />
       </ListBoxItem>
     </ListBox>
 
@@ -40,9 +40,9 @@
       <!-- Zuletzt verwendet: folders as starting points -->
       <ScrollViewer x:Name="RecentPlace" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="8" HorizontalAlignment="Left" MaxWidth="900">
-          <TextBlock Text="Zuletzt verwendete Ordner" Theme="{StaticResource MatText.SectionTitle}" Margin="0,0,0,2" />
+          <TextBlock Text="{mat:T Zuletzt verwendete Ordner, Recent folders}" Theme="{StaticResource MatText.SectionTitle}" Margin="0,0,0,2" />
           <TextBlock x:Name="NoFoldersText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap" IsVisible="False"
-                     Text="Noch keine Ordner. Wo Sie Dokumente öffnen oder speichern, erscheint hier." />
+                     Text="{mat:T 'Noch keine Ordner. Wo Sie Dokumente öffnen oder speichern, erscheint hier.', No folders yet. Where you open or save documents appears here.}" />
           <ItemsControl x:Name="Folders">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -61,37 +61,37 @@
         <StackPanel Spacing="16" HorizontalAlignment="Left" MaxWidth="900">
           <Border Theme="{StaticResource MatCard}" HorizontalAlignment="Left" MinWidth="420">
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-              <TextBlock Text="Dokument" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Text="{mat:T Dokument, Document}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Column="1" x:Name="NameText" FontWeight="SemiBold" Margin="0,3" />
-              <TextBlock Grid.Row="1" Text="Speicherort" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
+              <TextBlock Grid.Row="1" Text="{mat:T Speicherort, Location}" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <SelectableTextBlock Grid.Row="1" Grid.Column="1" x:Name="LocationText" TextWrapping="Wrap" Margin="0,3" />
               <TextBlock Grid.Row="2" Text="Format" Theme="{StaticResource MatText.Muted}" Margin="0,3,24,3" />
               <TextBlock Grid.Row="2" Grid.Column="1" x:Name="FormatText" Margin="0,3" />
             </Grid>
           </Border>
-          <Button x:Name="BrowseButton" Classes="tile" Click="OnBrowseClick" AutomationProperties.Name="Durchsuchen" HorizontalAlignment="Left">
+          <Button x:Name="BrowseButton" Classes="tile" Click="OnBrowseClick" AutomationProperties.Name="{mat:T Durchsuchen, Browse}" HorizontalAlignment="Left">
             <Grid ColumnDefinitions="Auto,*">
               <mat:MatIcon Icon="folder-open" Size="28" Foreground="{DynamicResource Mat.Accent}" Margin="0,0,14,0" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Durchsuchen" FontWeight="SemiBold" />
-                <TextBlock Text="Ort und Namen auf diesem Computer wählen" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="{mat:T Durchsuchen, Browse}" FontWeight="SemiBold" />
+                <TextBlock Text="{mat:T Ort und Namen auf diesem Computer wählen, Choose a place and name on this computer}" Theme="{StaticResource MatText.Muted}" />
               </StackPanel>
             </Grid>
           </Button>
-          <Button x:Name="PdfButton" Classes="tile" Click="OnPdfClick" AutomationProperties.Name="Als PDF speichern" HorizontalAlignment="Left">
+          <Button x:Name="PdfButton" Classes="tile" Click="OnPdfClick" AutomationProperties.Name="{mat:T Als PDF speichern, Save as PDF}" HorizontalAlignment="Left">
             <Grid ColumnDefinitions="Auto,*">
               <mat:MatIcon Icon="export" Size="28" Foreground="{DynamicResource Mat.Accent}" Margin="0,0,14,0" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Als PDF speichern" FontWeight="SemiBold" />
-                <TextBlock Text="Eine Kopie als PDF (*.pdf) – das Dokument selbst bleibt, wie es ist" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="{mat:T Als PDF speichern, Save as PDF}" FontWeight="SemiBold" />
+                <TextBlock Text="{mat:T 'Eine Kopie als PDF (*.pdf) – das Dokument selbst bleibt, wie es ist', 'A copy as PDF (*.pdf) – the document itself stays as it is'}" Theme="{StaticResource MatText.Muted}" />
               </StackPanel>
             </Grid>
           </Button>
-          <Button x:Name="PasswordButton" Classes="tile" Click="OnPasswordClick" AutomationProperties.Name="Mit Kennwort verschlüsseln" HorizontalAlignment="Left">
+          <Button x:Name="PasswordButton" Classes="tile" Click="OnPasswordClick" AutomationProperties.Name="{mat:T Mit Kennwort verschlüsseln, Encrypt with Password}" HorizontalAlignment="Left">
             <Grid ColumnDefinitions="Auto,*">
               <mat:MatIcon Icon="lock" Size="28" Foreground="{DynamicResource Mat.Accent}" Margin="0,0,14,0" VerticalAlignment="Center" />
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Mit Kennwort verschlüsseln" FontWeight="SemiBold" />
+                <TextBlock Text="{mat:T Mit Kennwort verschlüsseln, Encrypt with Password}" FontWeight="SemiBold" />
                 <TextBlock x:Name="PasswordText" Theme="{StaticResource MatText.Muted}" />
               </StackPanel>
             </Grid>

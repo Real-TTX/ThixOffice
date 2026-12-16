@@ -99,16 +99,16 @@ public static class GridPalette
     /// <summary>The German name of a standard colour (the menus' entries).</summary>
     public static string ColorName(string hex) => StandardColors.ToList().IndexOf(hex.ToUpperInvariant()) switch
     {
-        0 => "Dunkelrot",
-        1 => "Rot",
-        2 => "Orange",
-        3 => "Gelb",
-        4 => "Hellgrün",
-        5 => "Grün",
-        6 => "Hellblau",
-        7 => "Blau",
-        8 => "Dunkelblau",
-        9 => "Lila",
+        0 => T("Dunkelrot", "Dark Red"),
+        1 => T("Rot", "Red"),
+        2 => T("Orange", "Orange"),
+        3 => T("Gelb", "Yellow"),
+        4 => T("Hellgrün", "Light Green"),
+        5 => T("Grün", "Green"),
+        6 => T("Hellblau", "Light Blue"),
+        7 => T("Blau", "Blue"),
+        8 => T("Dunkelblau", "Dark Blue"),
+        9 => T("Lila", "Purple"),
         _ => hex,
     };
 
@@ -159,44 +159,44 @@ public static class GridPalette
     }
 
     /// <summary>The cell styles of Start › Zellenformatvorlagen (Excel's "Gut, Schlecht und Neutral" and headings).</summary>
-    public static IReadOnlyList<(string Id, string Label, string? Fill, string? Font, bool Bold, double? Size, string? Border)> CellStyles { get; } =
+    public static IReadOnlyList<(string Id, string Label, string? Fill, string? Font, bool Bold, double? Size, string? Border)> CellStyles =>
     [
-        ("normal", "Standard", null, null, false, null, null),
-        ("good", "Gut", "#C6EFCE", "#006100", false, null, null),
-        ("bad", "Schlecht", "#FFC7CE", "#9C0006", false, null, null),
-        ("neutral", "Neutral", "#FFEB9C", "#9C5700", false, null, null),
-        ("heading1", "Überschrift 1", null, "#44546A", true, 15, "#4472C4"),
-        ("heading2", "Überschrift 2", null, "#44546A", true, 13, "#A9C4EB"),
-        ("title", "Titel", null, "#44546A", false, 18, null),
-        ("total", "Ergebnis", null, null, true, null, "#4472C4"),
-        ("input", "Eingabe", "#FFCC99", "#3F3F76", false, null, "#7F7F7F"),
-        ("calculation", "Berechnung", "#F2F2F2", "#FA7D00", true, null, "#7F7F7F"),
-        ("note", "Notiz", "#FFFFCC", null, false, null, "#B2B2B2"),
-        ("accent1", "Akzent1", "#4472C4", "#FFFFFF", false, null, null),
+        ("normal", T("Standard", "Normal"), null, null, false, null, null),
+        ("good", T("Gut", "Good"), "#C6EFCE", "#006100", false, null, null),
+        ("bad", T("Schlecht", "Bad"), "#FFC7CE", "#9C0006", false, null, null),
+        ("neutral", T("Neutral", "Neutral"), "#FFEB9C", "#9C5700", false, null, null),
+        ("heading1", T("Überschrift 1", "Heading 1"), null, "#44546A", true, 15, "#4472C4"),
+        ("heading2", T("Überschrift 2", "Heading 2"), null, "#44546A", true, 13, "#A9C4EB"),
+        ("title", T("Titel", "Title"), null, "#44546A", false, 18, null),
+        ("total", T("Ergebnis", "Total"), null, null, true, null, "#4472C4"),
+        ("input", T("Eingabe", "Input"), "#FFCC99", "#3F3F76", false, null, "#7F7F7F"),
+        ("calculation", T("Berechnung", "Calculation"), "#F2F2F2", "#FA7D00", true, null, "#7F7F7F"),
+        ("note", T("Notiz", "Note"), "#FFFFCC", null, false, null, "#B2B2B2"),
+        ("accent1", T("Akzent1", "Accent1"), "#4472C4", "#FFFFFF", false, null, null),
     ];
 
     /// <summary>The fills of the conditional formatting presets (Excel's "Hellrote Füllung 2 mit dunkelrotem Text" …).</summary>
-    public static IReadOnlyList<(string Id, string Label, string Fill, string Font)> HighlightPresets { get; } =
+    public static IReadOnlyList<(string Id, string Label, string Fill, string Font)> HighlightPresets =>
     [
-        ("lightRed", "Hellrote Füllung mit dunkelrotem Text", "#FFC7CE", "#9C0006"),
-        ("yellow", "Gelbe Füllung mit dunkelgelbem Text", "#FFEB9C", "#9C5700"),
-        ("green", "Grüne Füllung mit dunkelgrünem Text", "#C6EFCE", "#006100"),
+        ("lightRed", T("Hellrote Füllung mit dunkelrotem Text", "Light Red Fill with Dark Red Text"), "#FFC7CE", "#9C0006"),
+        ("yellow", T("Gelbe Füllung mit dunkelgelbem Text", "Yellow Fill with Dark Yellow Text"), "#FFEB9C", "#9C5700"),
+        ("green", T("Grüne Füllung mit dunkelgrünem Text", "Green Fill with Dark Green Text"), "#C6EFCE", "#006100"),
     ];
 
     /// <summary>The data bar colours (Excel's blue, green, red, orange, light blue, purple).</summary>
-    public static IReadOnlyList<(string Id, string Label, string Color)> DataBars { get; } =
+    public static IReadOnlyList<(string Id, string Label, string Color)> DataBars =>
     [
-        ("blue", "Blau", "#638EC6"), ("green", "Grün", "#63BE7B"), ("red", "Rot", "#FF555A"),
-        ("orange", "Orange", "#FFB628"), ("lightBlue", "Hellblau", "#008AEF"), ("purple", "Lila", "#D6007B"),
+        ("blue", T("Blau", "Blue"), "#638EC6"), ("green", T("Grün", "Green"), "#63BE7B"), ("red", T("Rot", "Red"), "#FF555A"),
+        ("orange", T("Orange", "Orange"), "#FFB628"), ("lightBlue", T("Hellblau", "Light Blue"), "#008AEF"), ("purple", T("Lila", "Purple"), "#D6007B"),
     ];
 
     /// <summary>The colour scales (low, middle, high).</summary>
-    public static IReadOnlyList<(string Id, string Label, string Low, string? Middle, string High)> ColorScales { get; } =
+    public static IReadOnlyList<(string Id, string Label, string Low, string? Middle, string High)> ColorScales =>
     [
-        ("greenYellowRed", "Grün – Gelb – Rot", "#F8696B", "#FFEB84", "#63BE7B"),
-        ("redYellowGreen", "Rot – Gelb – Grün", "#63BE7B", "#FFEB84", "#F8696B"),
-        ("greenWhite", "Grün – Weiß", "#FFFFFF", null, "#63BE7B"),
-        ("whiteRed", "Weiß – Rot", "#FFFFFF", null, "#F8696B"),
+        ("greenYellowRed", T("Grün – Gelb – Rot", "Green – Yellow – Red"), "#F8696B", "#FFEB84", "#63BE7B"),
+        ("redYellowGreen", T("Rot – Gelb – Grün", "Red – Yellow – Green"), "#63BE7B", "#FFEB84", "#F8696B"),
+        ("greenWhite", T("Grün – Weiß", "Green – White"), "#FFFFFF", null, "#63BE7B"),
+        ("whiteRed", T("Weiß – Rot", "White – Red"), "#FFFFFF", null, "#F8696B"),
     ];
 
     /// <summary>A hex colour as text for tests and logs.</summary>

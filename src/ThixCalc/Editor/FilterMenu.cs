@@ -19,8 +19,8 @@ internal sealed class FilterMenu : Border
     private readonly CalcEditor _editor;
     private readonly int _offset;
     private readonly StackPanel _values = new() { Spacing = 2 };
-    private readonly CheckBox _all = new() { Content = "(Alles auswählen)" };
-    private readonly TextBox _search = new() { Watermark = "Suchen" };
+    private readonly CheckBox _all = new() { Content = T("(Alles auswählen)", "(Select All)") };
+    private readonly TextBox _search = new() { Watermark = T("Suchen", "Search") };
     private readonly List<(string Value, CheckBox Box)> _entries = [];
     private bool _updating;
 
@@ -36,7 +36,7 @@ internal sealed class FilterMenu : Border
         var current = filter.Columns.FirstOrDefault(column => column.ColumnOffset == columnOffset);
         foreach (var value in session.FilterValues(columnOffset))
         {
-            var box = new CheckBox { Content = value.Length == 0 ? "(Leer)" : value, IsChecked = current?.Values is not { } shown || shown.Contains(value) || value.Length == 0 && current.IncludeBlank };
+            var box = new CheckBox { Content = value.Length == 0 ? T("(Leer)", "(Blanks)") : value, IsChecked = current?.Values is not { } shown || shown.Contains(value) || value.Length == 0 && current.IncludeBlank };
             box.IsCheckedChanged += (_, _) => SyncAll();
             _entries.Add((value, box));
             _values.Children.Add(box);
@@ -64,12 +64,12 @@ internal sealed class FilterMenu : Border
                 box.IsVisible = string.IsNullOrEmpty(_search.Text) || value.Contains(_search.Text, StringComparison.CurrentCultureIgnoreCase);
             }
         };
-        AutomationProperties.SetName(_search, "Werte suchen");
+        AutomationProperties.SetName(_search, T("Werte suchen", "Search values"));
         SyncAll();
 
-        var ascending = MenuButton("sort-asc", "Von A bis Z sortieren", () => Sort(descending: false));
-        var descending = MenuButton("sort-desc", "Von Z bis A sortieren", () => Sort(descending: true));
-        var clear = MenuButton("x", "Filter löschen", () => Apply(null));
+        var ascending = MenuButton("sort-asc", T("Von A bis Z sortieren", "Sort A to Z"), () => Sort(descending: false));
+        var descending = MenuButton("sort-desc", T("Von Z bis A sortieren", "Sort Z to A"), () => Sort(descending: true));
+        var clear = MenuButton("x", T("Filter löschen", "Clear Filter"), () => Apply(null));
         clear.IsEnabled = current is not null;
         var (kind, kindLabel) = KindOf(session, filter, columnOffset);
         var conditions = MenuButton("filter", kindLabel, () => { });
@@ -77,7 +77,7 @@ internal sealed class FilterMenu : Border
         ConditionsButton = conditions;
         var ok = new Button { Content = new IconLabel { Icon = "check", Text = "OK" }, IsDefault = true }.Themed("MatButton.Primary");
         ok.Click += (_, _) => Apply(Chosen());
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" } };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") } };
         cancel.Click += (_, _) => Close();
         Child = new StackPanel
         {
@@ -128,9 +128,9 @@ internal sealed class FilterMenu : Border
             }
         }
 
-        return dates > numbers && dates >= texts ? (ColumnKind.Date, "Datumsfilter")
-            : numbers >= texts && numbers > 0 ? (ColumnKind.Number, "Zahlenfilter")
-            : (ColumnKind.Text, "Textfilter");
+        return dates > numbers && dates >= texts ? (ColumnKind.Date, T("Datumsfilter", "Date Filters"))
+            : numbers >= texts && numbers > 0 ? (ColumnKind.Number, T("Zahlenfilter", "Number Filters"))
+            : (ColumnKind.Text, T("Textfilter", "Text Filters"));
     }
 
     /// <summary>The conditions of the column's kind; each opens the custom filter preset (Top 10 its own dialog; averages at once).</summary>
@@ -148,39 +148,39 @@ internal sealed class FilterMenu : Border
         switch (kind)
         {
             case ColumnKind.Number:
-                Custom("Ist gleich …", 0);
-                Custom("Ist nicht gleich …", 1);
-                Custom("Größer als …", 2);
-                Custom("Größer oder gleich …", 3);
-                Custom("Kleiner als …", 4);
-                Custom("Kleiner oder gleich …", 5);
-                Custom("Zwischen …", 3, 5);
-                Entry("Top 10 …", () =>
+                Custom(T("Ist gleich …", "Equals …"), 0);
+                Custom(T("Ist nicht gleich …", "Does Not Equal …"), 1);
+                Custom(T("Größer als …", "Greater Than …"), 2);
+                Custom(T("Größer oder gleich …", "Greater Than Or Equal To …"), 3);
+                Custom(T("Kleiner als …", "Less Than …"), 4);
+                Custom(T("Kleiner oder gleich …", "Less Than Or Equal To …"), 5);
+                Custom(T("Zwischen …", "Between …"), 3, 5);
+                Entry(T("Top 10 …", "Top 10 …"), () =>
                 {
                     Close();
                     _ = Dialogs.TopTenDialog.Create(_editor, _offset).ShowAsync(_editor.Window);
                 });
-                Entry("Über dem Durchschnitt", () => Apply(new FilterColumn { Dynamic = "aboveAverage" }));
-                Entry("Unter dem Durchschnitt", () => Apply(new FilterColumn { Dynamic = "belowAverage" }));
+                Entry(T("Über dem Durchschnitt", "Above Average"), () => Apply(new FilterColumn { Dynamic = "aboveAverage" }));
+                Entry(T("Unter dem Durchschnitt", "Below Average"), () => Apply(new FilterColumn { Dynamic = "belowAverage" }));
                 break;
             case ColumnKind.Date:
-                Custom("Ist gleich …", 0);
-                Custom("Vor …", 4);
-                Custom("Nach …", 2);
-                Custom("Zwischen …", 3, 5);
+                Custom(T("Ist gleich …", "Equals …"), 0);
+                Custom(T("Vor …", "Before …"), 4);
+                Custom(T("Nach …", "After …"), 2);
+                Custom(T("Zwischen …", "Between …"), 3, 5);
                 break;
             default:
-                Custom("Ist gleich …", 0);
-                Custom("Ist nicht gleich …", 1);
-                Custom("Beginnt mit …", 6);
-                Custom("Endet mit …", 8);
-                Custom("Enthält …", 10);
-                Custom("Enthält nicht …", 11);
+                Custom(T("Ist gleich …", "Equals …"), 0);
+                Custom(T("Ist nicht gleich …", "Does Not Equal …"), 1);
+                Custom(T("Beginnt mit …", "Begins With …"), 6);
+                Custom(T("Endet mit …", "Ends With …"), 8);
+                Custom(T("Enthält …", "Contains …"), 10);
+                Custom(T("Enthält nicht …", "Does Not Contain …"), 11);
                 break;
         }
 
         menu.Items.Add(new Separator());
-        Custom("Benutzerdefinierter Filter …", 0);
+        Custom(T("Benutzerdefinierter Filter …", "Custom Filter …"), 0);
         return menu;
     }
 
@@ -236,7 +236,7 @@ internal sealed class FilterMenu : Border
     public void Apply(FilterColumn? filter)
     {
         Close();
-        _ = _editor.RunAsync("Filtern", () => _editor.Session.SetFilter(_offset, filter));
+        _ = _editor.RunAsync(T("Filtern", "Filter"), () => _editor.Session.SetFilter(_offset, filter));
     }
 
     private void Sort(bool descending)
@@ -244,6 +244,6 @@ internal sealed class FilterMenu : Border
         Close();
         var session = _editor.Session;
         var range = session.ActiveFilter?.Range ?? session.Selection;
-        _ = _editor.RunAsync("Sortieren", () => session.Sort(range, [new SortKey(_offset, descending)], new SortOptions(HasHeader: true)));
+        _ = _editor.RunAsync(T("Sortieren", "Sort"), () => session.Sort(range, [new SortKey(_offset, descending)], new SortOptions(HasHeader: true)));
     }
 }

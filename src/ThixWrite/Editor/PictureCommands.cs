@@ -30,32 +30,32 @@ public static class PictureCommands
         ImageInline? Picture() => Editor()?.Session.SelectedImage?.Image;
 
         var commands = window.Commands;
-        commands.Add(new OfficeCommand(WriteCommandIds.InsertPicture, "Bilder", () => Editor()?.InsertPictureFromDialogAsync() ?? Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.InsertPicture, T("Bilder", "Pictures"), () => Editor()?.InsertPictureFromDialogAsync() ?? Task.CompletedTask)
         {
             Icon = "image", CanExecute = HasEditor,
-            Description = "Fügt ein Bild aus einer Datei ein (PNG, JPEG, GIF, BMP).", Keywords = ["bild", "foto", "grafik", "einfügen", "png", "jpeg"],
+            Description = T("Fügt ein Bild aus einer Datei ein (PNG, JPEG, GIF, BMP).", "Inserts a picture from a file (PNG, JPEG, GIF, BMP)."), Keywords = IsGerman ? ["bild", "foto", "grafik", "einfügen", "png", "jpeg"] : ["picture", "photo", "image", "insert", "png", "jpeg"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.PictureAltText, "Alternativtext", () => Editor() is { } editor ? AltTextDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.PictureAltText, T("Alternativtext", "Alt Text"), () => Editor() is { } editor ? AltTextDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "text-box", CanExecute = Selected,
-            Description = "Beschreibt das Bild für Menschen, die es nicht sehen (Bildschirmleser).", Keywords = ["barrierefreiheit", "beschreibung", "alt"],
+            Description = T("Beschreibt das Bild für Menschen, die es nicht sehen (Bildschirmleser).", "Describes the picture for people who cannot see it (screen readers)."), Keywords = IsGerman ? ["barrierefreiheit", "beschreibung", "alt"] : ["accessibility", "description", "alt text"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.PictureChange, "Bild ändern", () => Editor()?.ChangePictureFromDialogAsync() ?? Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.PictureChange, T("Bild ändern", "Change Picture"), () => Editor()?.ChangePictureFromDialogAsync() ?? Task.CompletedTask)
         {
             Icon = "refresh", CanExecute = Selected,
-            Description = "Ersetzt das Bild durch ein anderes; die Breite bleibt.", Keywords = ["ersetzen", "austauschen"],
+            Description = T("Ersetzt das Bild durch ein anderes; die Breite bleibt.", "Replaces the picture with another one; the width stays."), Keywords = IsGerman ? ["ersetzen", "austauschen"] : ["replace", "swap"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.PictureResetSize, "Größe zurücksetzen", () => Editor()?.Session.ResetImageSize())
+        commands.Add(new OfficeCommand(WriteCommandIds.PictureResetSize, T("Größe zurücksetzen", "Reset Size"), () => Editor()?.Session.ResetImageSize())
         {
             Icon = "restore", CanExecute = Selected,
-            Description = "Zeigt das Bild wieder in seiner eigenen Größe (höchstens so breit wie der Text).",
+            Description = T("Zeigt das Bild wieder in seiner eigenen Größe (höchstens so breit wie der Text).", "Shows the picture in its own size again (at most as wide as the text)."),
         });
 
         foreach (var (id, label, icon, alignment) in new[]
                  {
-                     (WriteCommandIds.PictureAlignLeft, "Links", "align-left", ParagraphAlignment.Left),
-                     (WriteCommandIds.PictureAlignCenter, "Zentriert", "align-center", ParagraphAlignment.Center),
-                     (WriteCommandIds.PictureAlignRight, "Rechts", "align-right", ParagraphAlignment.Right),
+                     (WriteCommandIds.PictureAlignLeft, T("Links", "Left"), "align-left", ParagraphAlignment.Left),
+                     (WriteCommandIds.PictureAlignCenter, T("Zentriert", "Center"), "align-center", ParagraphAlignment.Center),
+                     (WriteCommandIds.PictureAlignRight, T("Rechts", "Right"), "align-right", ParagraphAlignment.Right),
                  })
         {
             commands.Add(new OfficeCommand(id, label, () => Editor()?.Session.SetAlignment(alignment))
@@ -65,11 +65,11 @@ public static class PictureCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.PictureWrap, "Textumbruch", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.PictureWrap, T("Textumbruch", "Wrap Text"), () => Task.CompletedTask)
         {
             Icon = "wrap-text", CanExecute = Selected,
-            Description = "Legt fest, wie der Text um das Bild fließt: in der Zeile, rundherum, darüber und darunter, dahinter oder davor.",
-            Keywords = ["umbruch", "layoutoptionen", "frei positionieren", "quadrat", "hinter den text", "vor den text"],
+            Description = T("Legt fest, wie der Text um das Bild fließt: in der Zeile, rundherum, darüber und darunter, dahinter oder davor.", "Sets how the text flows around the picture: in line, around it, above and below, behind or in front."),
+            Keywords = IsGerman ? ["umbruch", "layoutoptionen", "frei positionieren", "quadrat", "hinter den text", "vor den text"] : ["wrap", "layout options", "position freely", "square", "behind text", "in front of text"],
         });
         foreach (var (choiceId, label, icon, wrap) in WrapChoices)
         {
@@ -80,13 +80,13 @@ public static class PictureCommands
             });
         }
 
-        commands.Add(new OfficeValueCommand(WriteCommandIds.PictureHeight, "Höhe", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.PictureHeight, T("Höhe", "Height"), OfficeValueKind.Number,
             () => Picture() is { } picture ? Centimetres(picture.Height) : null,
             value => Resize(Editor(), value, byWidth: false))
         {
             Icon = "", CanExecute = Selected, IsSearchable = false,
         });
-        commands.Add(new OfficeValueCommand(WriteCommandIds.PictureWidth, "Breite", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(WriteCommandIds.PictureWidth, T("Breite", "Width"), OfficeValueKind.Number,
             () => Picture() is { } picture ? Centimetres(picture.Width) : null,
             value => Resize(Editor(), value, byWidth: true))
         {
@@ -95,13 +95,13 @@ public static class PictureCommands
     }
 
     /// <summary>Word's "Textumbruch" choices: id, label, icon, wrap.</summary>
-    public static readonly IReadOnlyList<(string Id, string Label, string Icon, PictureWrap Wrap)> WrapChoices =
+    public static IReadOnlyList<(string Id, string Label, string Icon, PictureWrap Wrap)> WrapChoices =>
     [
-        ("inline", "Mit Text in Zeile", "type", PictureWrap.InLine),
-        ("square", "Quadrat", "wrap-text", PictureWrap.Square),
-        ("topBottom", "Oben und unten", "row-insert", PictureWrap.TopAndBottom),
-        ("behind", "Hinter den Text", "layers", PictureWrap.BehindText),
-        ("front", "Vor den Text", "layers", PictureWrap.InFrontOfText),
+        ("inline", T("Mit Text in Zeile", "In Line with Text"), "type", PictureWrap.InLine),
+        ("square", T("Quadrat", "Square"), "wrap-text", PictureWrap.Square),
+        ("topBottom", T("Oben und unten", "Top and Bottom"), "row-insert", PictureWrap.TopAndBottom),
+        ("behind", T("Hinter den Text", "Behind Text"), "layers", PictureWrap.BehindText),
+        ("front", T("Vor den Text", "In Front of Text"), "layers", PictureWrap.InFrontOfText),
     ];
 
     /// <summary>A picture that starts to float stays where it was shown.</summary>

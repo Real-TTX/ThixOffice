@@ -18,13 +18,13 @@ public static class EmlFiles
     {
         if (!File.Exists(path))
         {
-            throw new BusinessException($"Die Datei „{Path.GetFileName(path)}“ gibt es nicht (mehr).");
+            throw new BusinessException(F("Die Datei „{0}“ gibt es nicht (mehr).", "The file “{0}” does not exist (anymore).", Path.GetFileName(path)));
         }
 
         var info = new FileInfo(path);
         if (info.Length > MaximumSize)
         {
-            throw new BusinessException("Die Datei ist zu groß für eine E-Mail-Nachricht.");
+            throw new BusinessException(T("Die Datei ist zu groß für eine E-Mail-Nachricht.", "The file is too large for an email message."));
         }
 
         byte[] bytes;
@@ -34,13 +34,13 @@ public static class EmlFiles
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Die Datei lässt sich nicht lesen: {exception.Message}");
+            throw new BusinessException(F("Die Datei lässt sich nicht lesen: {0}", "The file can’t be read: {0}", exception.Message));
         }
 
         var message = MailMime.Parse(bytes);
         if (message.Headers.Count == 0 || (message.From.Count == 0 && message.To.Count == 0 && string.IsNullOrEmpty(message.Subject) && message.Date == DateTimeOffset.MinValue))
         {
-            throw new BusinessException("Diese Datei ist keine E-Mail-Nachricht.");
+            throw new BusinessException(T("Diese Datei ist keine E-Mail-Nachricht.", "This file is not an email message."));
         }
 
         return bytes;
@@ -59,7 +59,7 @@ public static class EmlFiles
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Die Datei lässt sich nicht speichern: {exception.Message}");
+            throw new BusinessException(F("Die Datei lässt sich nicht speichern: {0}", "The file can’t be saved: {0}", exception.Message));
         }
     }
 
@@ -87,7 +87,7 @@ public static class EmlFiles
     }
 
     /// <summary>A file name for "Speichern unter" of a message: its subject, made safe, ".eml".</summary>
-    public static string SuggestedName(string subject) => MailReader.Sanitize(subject.Length == 0 ? "Nachricht" : subject) + ".eml";
+    public static string SuggestedName(string subject) => MailReader.Sanitize(subject.Length == 0 ? T("Nachricht", "Message") : subject) + ".eml";
 
     private static string UniquePath(string folder, string name)
     {

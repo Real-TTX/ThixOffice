@@ -33,7 +33,7 @@ internal sealed class ShowClipboard(ShowEditor editor)
     {
         PrepareSelection();
         ShowFragment? fragment = null;
-        var ok = await editor.RunAsync(cut ? "Ausschneiden" : "Kopieren", () => fragment = cut ? Session.Cut() : Session.Copy());
+        var ok = await editor.RunAsync(cut ? T("Ausschneiden", "Cut") : T("Kopieren", "Copy"), () => fragment = cut ? Session.Cut() : Session.Copy());
         if (!ok || fragment is null || Clipboard is not { } clipboard)
         {
             return;
@@ -61,7 +61,7 @@ internal sealed class ShowClipboard(ShowEditor editor)
         PrepareSelection();
         if (!textOnly && await clipboard.TryGetValueAsync(FragmentFormat) is { Length: > 0 } bytes && ShowFragment.FromBytes(bytes) is { } fragment)
         {
-            await editor.RunAsync("Einfügen", () => Session.Paste(fragment));
+            await editor.RunAsync(T("Einfügen", "Paste"), () => Session.Paste(fragment));
             return;
         }
 
@@ -70,13 +70,13 @@ internal sealed class ShowClipboard(ShowEditor editor)
             using var png = new MemoryStream();
             bitmap.Save(png);
             var image = ImageData.From(png.ToArray());
-            await editor.RunAsync("Bild einfügen", () => Session.InsertPicture(image));
+            await editor.RunAsync(T("Bild einfügen", "Insert Picture"), () => Session.InsertPicture(image));
             return;
         }
 
         if (await clipboard.TryGetTextAsync() is { Length: > 0 } text)
         {
-            await editor.RunAsync("Einfügen", () => Session.PasteText(text));
+            await editor.RunAsync(T("Einfügen", "Paste"), () => Session.PasteText(text));
         }
     }
 }

@@ -33,27 +33,27 @@ public sealed record MailProvider(string Name, IReadOnlyList<string> Domains, Se
 /// </summary>
 public static class AutoConfig
 {
-    public static IReadOnlyList<MailProvider> Providers { get; } =
+    public static IReadOnlyList<MailProvider> Providers =>
     [
         new("Gmail", ["gmail.com", "googlemail.com"], new("imap.gmail.com", 993, ConnectionSecurity.SslOnConnect), new("smtp.gmail.com", 465, ConnectionSecurity.SslOnConnect),
-            NeedsAppPassword: true, ServerSavesSent: true, Hint: "Google verlangt ein App-Passwort (Google-Konto › Sicherheit › Bestätigung in zwei Schritten › App-Passwörter).",
+            NeedsAppPassword: true, ServerSavesSent: true, Hint: T("Google verlangt ein App-Passwort (Google-Konto › Sicherheit › Bestätigung in zwei Schritten › App-Passwörter).", "Google requires an app password (Google Account › Security › 2-Step Verification › App passwords)."),
             OAuthProvider: OAuthProviders.GoogleId),
         new("Outlook.com", ["outlook.com", "outlook.de", "hotmail.com", "hotmail.de", "live.com", "live.de", "msn.com"],
             new("outlook.office365.com", 993, ConnectionSecurity.SslOnConnect), new("smtp-mail.outlook.com", 587, ConnectionSecurity.StartTls), ServerSavesSent: true,
-            Hint: "Microsoft lässt IMAP und SMTP für Outlook.com und die meisten Microsoft-365-Konten nur mit der Anmeldung im Browser zu.",
+            Hint: T("Microsoft lässt IMAP und SMTP für Outlook.com und die meisten Microsoft-365-Konten nur mit der Anmeldung im Browser zu.", "Microsoft allows IMAP and SMTP for Outlook.com and most Microsoft 365 accounts only with the sign-in in the browser."),
             OAuthProvider: OAuthProviders.MicrosoftId),
         new("Yahoo", ["yahoo.com", "yahoo.de", "ymail.com"], new("imap.mail.yahoo.com", 993, ConnectionSecurity.SslOnConnect), new("smtp.mail.yahoo.com", 465, ConnectionSecurity.SslOnConnect),
-            NeedsAppPassword: true, Hint: "Yahoo verlangt ein App-Passwort (Kontosicherheit › App-Passwort erstellen)."),
+            NeedsAppPassword: true, Hint: T("Yahoo verlangt ein App-Passwort (Kontosicherheit › App-Passwort erstellen).", "Yahoo requires an app password (Account security › Generate app password).")),
         new("AOL", ["aol.com", "aol.de"], new("imap.aol.com", 993, ConnectionSecurity.SslOnConnect), new("smtp.aol.com", 465, ConnectionSecurity.SslOnConnect),
-            NeedsAppPassword: true, Hint: "AOL verlangt ein App-Passwort."),
+            NeedsAppPassword: true, Hint: T("AOL verlangt ein App-Passwort.", "AOL requires an app password.")),
         new("iCloud", ["icloud.com", "me.com", "mac.com"], new("imap.mail.me.com", 993, ConnectionSecurity.SslOnConnect), new("smtp.mail.me.com", 587, ConnectionSecurity.StartTls),
-            NeedsAppPassword: true, Hint: "Apple verlangt ein app-spezifisches Passwort (account.apple.com › Anmeldung und Sicherheit)."),
+            NeedsAppPassword: true, Hint: T("Apple verlangt ein app-spezifisches Passwort (account.apple.com › Anmeldung und Sicherheit).", "Apple requires an app-specific password (account.apple.com › Sign-In and Security).")),
         new("GMX", ["gmx.de", "gmx.net", "gmx.at", "gmx.ch"], new("imap.gmx.net", 993, ConnectionSecurity.SslOnConnect), new("mail.gmx.net", 587, ConnectionSecurity.StartTls),
-            Hint: "Bei GMX muss der Zugriff über POP3/IMAP in den Einstellungen des Postfachs eingeschaltet sein."),
+            Hint: T("Bei GMX muss der Zugriff über POP3/IMAP in den Einstellungen des Postfachs eingeschaltet sein.", "At GMX, access through POP3/IMAP must be turned on in the mailbox settings.")),
         new("WEB.DE", ["web.de"], new("imap.web.de", 993, ConnectionSecurity.SslOnConnect), new("smtp.web.de", 587, ConnectionSecurity.StartTls),
-            Hint: "Bei WEB.DE muss der Zugriff über POP3/IMAP in den Einstellungen des Postfachs eingeschaltet sein."),
+            Hint: T("Bei WEB.DE muss der Zugriff über POP3/IMAP in den Einstellungen des Postfachs eingeschaltet sein.", "At WEB.DE, access through POP3/IMAP must be turned on in the mailbox settings.")),
         new("Telekom", ["t-online.de", "magenta.de"], new("secureimap.t-online.de", 993, ConnectionSecurity.SslOnConnect), new("securesmtp.t-online.de", 465, ConnectionSecurity.SslOnConnect),
-            Hint: "Die Telekom verlangt ein eigenes E-Mail-Passwort (Telekom Login › E-Mail-Passwort)."),
+            Hint: T("Die Telekom verlangt ein eigenes E-Mail-Passwort (Telekom Login › E-Mail-Passwort).", "Telekom requires its own email password (Telekom Login › Email password).")),
         new("Posteo", ["posteo.de", "posteo.net", "posteo.org", "posteo.eu"], new("posteo.de", 993, ConnectionSecurity.SslOnConnect), new("posteo.de", 587, ConnectionSecurity.StartTls)),
         new("mailbox.org", ["mailbox.org"], new("imap.mailbox.org", 993, ConnectionSecurity.SslOnConnect), new("smtp.mailbox.org", 465, ConnectionSecurity.SslOnConnect)),
         new("freenet", ["freenet.de"], new("mx.freenet.de", 993, ConnectionSecurity.SslOnConnect), new("mx.freenet.de", 587, ConnectionSecurity.StartTls)),
@@ -122,7 +122,7 @@ public static class AutoConfig
 
         return new AutoConfigResult(new ServerSettings($"imap.{domain}", 993, ConnectionSecurity.SslOnConnect), address,
             new ServerSettings($"smtp.{domain}", 587, ConnectionSecurity.StartTls), address, ConfigSource.Guess,
-            Hint: "Die Einstellungen wurden geraten. Prüfen Sie sie mit den Angaben Ihres Anbieters.");
+            Hint: T("Die Einstellungen wurden geraten. Prüfen Sie sie mit den Angaben Ihres Anbieters.", "The settings were guessed. Check them against your provider’s details."));
     }
 
     /// <summary>The settings of a known provider for an address.</summary>
@@ -176,7 +176,7 @@ public static class AutoConfig
 
         var oauthOnly = incoming.Elements("authentication").All(a => a.Value.Trim().Equals("OAuth2", StringComparison.OrdinalIgnoreCase));
         return new AutoConfigResult(imap, imapUser, smtp, smtpUser, source, (string?)provider.Element("displayName") ?? (string?)provider.Element("displayShortName"),
-            oauthOnly ? "Dieser Anbieter lässt die Anmeldung nur im Browser (OAuth) zu." : null,
+            oauthOnly ? T("Dieser Anbieter lässt die Anmeldung nur im Browser (OAuth) zu.", "This provider allows signing in only in the browser (OAuth).") : null,
             OAuthProvider: AccountService.OAuthProviderFor(address, imap.Host));
     }
 

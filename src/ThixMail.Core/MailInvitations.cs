@@ -54,7 +54,7 @@ public static class MailInvitations
     {
         if (!view.CanAnswer || view.Account is not { } account)
         {
-            throw new BusinessException("Auf diese Einladung kann von diesem Konto nicht geantwortet werden.");
+            throw new BusinessException(T("Auf diese Einladung kann von diesem Konto nicht geantwortet werden.", "This invitation can’t be answered from this account."));
         }
 
         var invitation = view.Invitation;
@@ -107,17 +107,17 @@ public static class MailInvitations
     /// </summary>
     public static CalendarAppointment SendMeeting(MailDocument document, CalendarAppointment appointment, IReadOnlyList<MailAddress> attendees, MailAccount account)
     {
-        var book = document.Pim.Calendar ?? throw new BusinessException("Der Kalender konnte auf diesem Computer nicht geöffnet werden.");
+        var book = document.Pim.Calendar ?? throw new BusinessException(T("Der Kalender konnte auf diesem Computer nicht geöffnet werden.", "The calendar could not be opened on this computer."));
         if (attendees.Count == 0)
         {
-            throw new BusinessException("Bitte geben Sie mindestens einen Teilnehmer an.", "Attendees");
+            throw new BusinessException(T("Bitte geben Sie mindestens einen Teilnehmer an.", "Please enter at least one attendee."), "Attendees");
         }
 
         foreach (var attendee in attendees)
         {
             if (!MimeKit.MailboxAddress.TryParse(attendee.Address, out _) || !attendee.Address.Contains('@', StringComparison.Ordinal))
             {
-                throw new BusinessException($"„{attendee.Address}“ ist keine gültige E-Mail-Adresse.", "Attendees");
+                throw new BusinessException(F("„{0}“ ist keine gültige E-Mail-Adresse.", "“{0}” is not a valid email address.", attendee.Address), "Attendees");
             }
         }
 
@@ -155,7 +155,7 @@ public static class MailInvitations
     /// <summary>Deletes an appointment; a meeting this computer sent is called off first (CANCEL to its participants, from <paramref name="account"/>).</summary>
     public static void DeleteAppointment(MailDocument document, string key, MailAccount? account)
     {
-        var book = document.Pim.Calendar ?? throw new BusinessException("Der Kalender konnte auf diesem Computer nicht geöffnet werden.");
+        var book = document.Pim.Calendar ?? throw new BusinessException(T("Der Kalender konnte auf diesem Computer nicht geöffnet werden.", "The calendar could not be opened on this computer."));
         if (book.MeetingOf(key) is { Attendees.Count: > 0 } meeting && account is not null)
         {
             var text = $"Abgesagt: {meeting.Summary}\n{When(meeting)}";
@@ -175,7 +175,33 @@ public static class MailInvitations
         book.Delete(key);
     }
 
-    /// <summary>"Do., 26.11.2026, 14:00–15:00" (all-day: the dates) in local time.</summary>
+    /// <summary>
+    /// <see cref="When"/> for the screen: the same German words, in English the dates and times of the culture ("Thu, 11/26/2026, 2:00 PM–3:00 PM").
+    /// When itself stays German: it goes into the mail sent to the attendees.
+    /// </summary>
+    public static string WhenShown(Invitation invitation)
+    {
+        if (IsGerman)
+        {
+            return When(invitation);
+        }
+
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        if (invitation.IsAllDay)
+        {
+            var first = invitation.Start.UtcDateTime.Date;
+            var last = invitation.End.UtcDateTime.Date.AddDays(-1);
+            return last <= first ? $"{first.ToString("ddd", culture)}, {first.ToString("d", culture)} (all day)" : $"{first.ToString("d", culture)}–{last.ToString("d", culture)} (all day)";
+        }
+
+        var start = invitation.Start.ToLocalTime();
+        var end = invitation.End.ToLocalTime();
+        return start.Date == end.Date
+            ? $"{start.ToString("ddd", culture)}, {start.ToString("d", culture)}, {start.ToString("t", culture)}–{end.ToString("t", culture)}"
+            : $"{start.ToString("ddd", culture)}, {start.ToString("g", culture)} – {end.ToString("ddd", culture)}, {end.ToString("g", culture)}";
+    }
+
+    /// <summary>"Do., 26.11.2026, 14:00–15:00" (all-day: the dates) in local time – the words of the mail sent to the attendees (German, like its other texts).</summary>
     public static string When(Invitation invitation)
     {
         if (invitation.IsAllDay)

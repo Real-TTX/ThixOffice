@@ -14,12 +14,12 @@ public sealed record DueReminder(CalendarAppointment Appointment, DateTimeOffset
 public static class CalendarReminders
 {
     /// <summary>The choices of "Erneut erinnern" (Outlook's): in 5, 10, 15 minutes, 1 hour; before the start: 5 minutes before it.</summary>
-    public static IReadOnlyList<(string Label, TimeSpan Delay)> SnoozeChoices { get; } =
+    public static IReadOnlyList<(string Label, TimeSpan Delay)> SnoozeChoices =>
     [
-        ("5 Minuten", TimeSpan.FromMinutes(5)),
-        ("10 Minuten", TimeSpan.FromMinutes(10)),
-        ("15 Minuten", TimeSpan.FromMinutes(15)),
-        ("1 Stunde", TimeSpan.FromHours(1)),
+        (T("5 Minuten", "5 minutes"), TimeSpan.FromMinutes(5)),
+        (T("10 Minuten", "10 minutes"), TimeSpan.FromMinutes(10)),
+        (T("15 Minuten", "15 minutes"), TimeSpan.FromMinutes(15)),
+        (T("1 Stunde", "1 hour"), TimeSpan.FromHours(1)),
     ];
 
     /// <summary>The due reminders at <paramref name="now"/>, the earliest start first.</summary>
@@ -66,10 +66,22 @@ public static class CalendarReminders
     {
         if (appointment.IsAllDay)
         {
-            return "ganztägig";
+            return T("ganztägig", "all day");
         }
 
         var minutes = (int)Math.Round((appointment.Start - now).TotalMinutes);
+        if (!IsGerman)
+        {
+            return minutes switch
+            {
+                0 => "now",
+                > 0 and < 60 => minutes == 1 ? "in 1 minute" : $"in {minutes} minutes",
+                >= 60 => $"in {minutes / 60} hr {minutes % 60} min",
+                > -60 => minutes == -1 ? "1 minute ago" : $"{-minutes} minutes ago",
+                _ => $"{-minutes / 60} hr {-minutes % 60} min ago",
+            };
+        }
+
         return minutes switch
         {
             0 => "jetzt",

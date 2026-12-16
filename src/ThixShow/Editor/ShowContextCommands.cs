@@ -132,69 +132,69 @@ internal static class ShowContextMenus
         Transform2D? Box() => editorOf() is { } editor && SingleShape() && editor.Session.CurrentSlide?.FindShape(editor.Session.Selection.Shapes[0])?.Transform is { } transform ? transform : null;
 
         // ===== Größe =====
-        commands.Add(new OfficeValueCommand(Height, "Höhe", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(Height, T("Höhe", "Height"), OfficeValueKind.Number,
             () => Box() is { } box ? Units.EmuToCentimeters(box.Height).ToString("0.##", CultureInfo.InvariantCulture) : null,
-            value => run("Größe", editor => Resize(editor, value, height: true)))
+            value => run(T("Größe", "Size"), editor => Resize(editor, value, height: true)))
         {
-            Icon = "line-spacing", CanExecute = () => Box() is not null, Description = "Die Höhe der markierten Form (cm).",
+            Icon = "line-spacing", CanExecute = () => Box() is not null, Description = T("Die Höhe der markierten Form (cm).", "The height of the selected shape (cm)."),
         });
-        commands.Add(new OfficeValueCommand(Width, "Breite", OfficeValueKind.Number,
+        commands.Add(new OfficeValueCommand(Width, T("Breite", "Width"), OfficeValueKind.Number,
             () => Box() is { } box ? Units.EmuToCentimeters(box.Width).ToString("0.##", CultureInfo.InvariantCulture) : null,
-            value => run("Größe", editor => Resize(editor, value, height: false)))
+            value => run(T("Größe", "Size"), editor => Resize(editor, value, height: false)))
         {
-            Icon = "columns", CanExecute = () => Box() is not null, Description = "Die Breite der markierten Form (cm).",
+            Icon = "columns", CanExecute = () => Box() is not null, Description = T("Die Breite der markierten Form (cm).", "The width of the selected shape (cm)."),
         });
-        commands.Add(new OfficeCommand(Crop, "Zuschneiden", () =>
+        commands.Add(new OfficeCommand(Crop, T("Zuschneiden", "Crop"), () =>
             editorOf() is { } editor && editor.Session.Selection.Shapes.Count == 1 && editor.Session.CurrentSlide?.FindShape(editor.Session.Selection.Shapes[0]) is PictureShape picture
                 ? ThixShow.Dialogs.CropDialog.ShowAsync(window, editor, picture)
                 : Task.CompletedTask)
         {
             Icon = "crop", CanExecute = () => editorOf() is { } editor && editor.Session.Selection.Shapes.Count == 1 && editor.Session.CurrentSlide?.FindShape(editor.Session.Selection.Shapes[0]) is PictureShape,
-            Description = "Schneidet Ränder des Bilds ab; der sichtbare Teil bleibt an seinem Platz.",
+            Description = T("Schneidet Ränder des Bilds ab; der sichtbare Teil bleibt an seinem Platz.", "Cuts off edges of the picture; the visible part stays where it is."),
         });
-        commands.Add(new OfficeCommand(AltText, "Alternativtext", async () =>
+        commands.Add(new OfficeCommand(AltText, T("Alternativtext", "Alt Text"), async () =>
         {
             if (editorOf() is not { } editor || editor.Session.CurrentSlide?.FindShape(editor.Session.Selection.Shapes[0]) is not { } shape)
             {
                 return;
             }
 
-            var text = await TextInputDialog.AskAsync(window, "Alternativtext", "Beschreibung für Personen, die die Folie nicht sehen", shape.Description ?? "", "OK");
+            var text = await TextInputDialog.AskAsync(window, T("Alternativtext", "Alt Text"), T("Beschreibung für Personen, die die Folie nicht sehen", "Description for people who cannot see the slide"), shape.Description ?? "", "OK");
             if (text is not null)
             {
-                await editor.RunAsync("Alternativtext", () => editor.Session.SetAlternativeText(shape.Id, text.Trim()));
+                await editor.RunAsync(T("Alternativtext", "Alt Text"), () => editor.Session.SetAlternativeText(shape.Id, text.Trim()));
             }
         })
         {
-            Icon = "accessibility", CanExecute = SingleShape, Description = "Beschreibt die Form für Bildschirmsprachausgaben.",
+            Icon = "accessibility", CanExecute = SingleShape, Description = T("Beschreibt die Form für Bildschirmsprachausgaben.", "Describes the shape for screen readers."),
         });
 
         // ===== Tabelle: Layout =====
-        commands.Add(new OfficeCommand(RowAbove, "Oberhalb einfügen", () => run("Zeile einfügen", editor => { if (Cell() is { } c) { editor.Session.InsertTableRow(c.ShapeId, c.Row, below: false); } }))
+        commands.Add(new OfficeCommand(RowAbove, T("Oberhalb einfügen", "Insert Above"), () => run(T("Zeile einfügen", "Insert Row"), editor => { if (Cell() is { } c) { editor.Session.InsertTableRow(c.ShapeId, c.Row, below: false); } }))
         {
-            Icon = "row-insert", CanExecute = InTable, Description = "Fügt über der Zeile mit dem Cursor eine Zeile ein.",
+            Icon = "row-insert", CanExecute = InTable, Description = T("Fügt über der Zeile mit dem Cursor eine Zeile ein.", "Inserts a row above the row with the cursor."),
         });
-        commands.Add(new OfficeCommand(RowBelow, "Unterhalb einfügen", () => run("Zeile einfügen", editor => { if (Cell() is { } c) { editor.Session.InsertTableRow(c.ShapeId, c.Row, below: true); } }))
+        commands.Add(new OfficeCommand(RowBelow, T("Unterhalb einfügen", "Insert Below"), () => run(T("Zeile einfügen", "Insert Row"), editor => { if (Cell() is { } c) { editor.Session.InsertTableRow(c.ShapeId, c.Row, below: true); } }))
         {
-            Icon = "row-insert", CanExecute = InTable, Description = "Fügt unter der Zeile mit dem Cursor eine Zeile ein.",
+            Icon = "row-insert", CanExecute = InTable, Description = T("Fügt unter der Zeile mit dem Cursor eine Zeile ein.", "Inserts a row below the row with the cursor."),
         });
-        commands.Add(new OfficeCommand(ColumnLeft, "Links einfügen", () => run("Spalte einfügen", editor => { if (Cell() is { } c) { editor.Session.InsertTableColumn(c.ShapeId, c.Column, right: false); } }))
+        commands.Add(new OfficeCommand(ColumnLeft, T("Links einfügen", "Insert Left"), () => run(T("Spalte einfügen", "Insert Column"), editor => { if (Cell() is { } c) { editor.Session.InsertTableColumn(c.ShapeId, c.Column, right: false); } }))
         {
-            Icon = "column-insert", CanExecute = InTable, Description = "Fügt links der Spalte mit dem Cursor eine Spalte ein.",
+            Icon = "column-insert", CanExecute = InTable, Description = T("Fügt links der Spalte mit dem Cursor eine Spalte ein.", "Inserts a column to the left of the column with the cursor."),
         });
-        commands.Add(new OfficeCommand(ColumnRight, "Rechts einfügen", () => run("Spalte einfügen", editor => { if (Cell() is { } c) { editor.Session.InsertTableColumn(c.ShapeId, c.Column, right: true); } }))
+        commands.Add(new OfficeCommand(ColumnRight, T("Rechts einfügen", "Insert Right"), () => run(T("Spalte einfügen", "Insert Column"), editor => { if (Cell() is { } c) { editor.Session.InsertTableColumn(c.ShapeId, c.Column, right: true); } }))
         {
-            Icon = "column-insert", CanExecute = InTable, Description = "Fügt rechts der Spalte mit dem Cursor eine Spalte ein.",
+            Icon = "column-insert", CanExecute = InTable, Description = T("Fügt rechts der Spalte mit dem Cursor eine Spalte ein.", "Inserts a column to the right of the column with the cursor."),
         });
-        commands.Add(new OfficeCommand(DeleteRows, "Zeilen löschen", () => run("Zeilen löschen", editor => { if (Cell() is { } c) { editor.Session.DeleteTableRows(c.ShapeId, c.Row, 1); } }))
+        commands.Add(new OfficeCommand(DeleteRows, T("Zeilen löschen", "Delete Rows"), () => run(T("Zeilen löschen", "Delete Rows"), editor => { if (Cell() is { } c) { editor.Session.DeleteTableRows(c.ShapeId, c.Row, 1); } }))
         {
-            Icon = "trash", CanExecute = () => Cell() is { Table.RowCount: > 1 }, Description = "Löscht die Zeile mit dem Cursor.",
+            Icon = "trash", CanExecute = () => Cell() is { Table.RowCount: > 1 }, Description = T("Löscht die Zeile mit dem Cursor.", "Deletes the row with the cursor."),
         });
-        commands.Add(new OfficeCommand(DeleteColumns, "Spalten löschen", () => run("Spalten löschen", editor => { if (Cell() is { } c) { editor.Session.DeleteTableColumns(c.ShapeId, c.Column, 1); } }))
+        commands.Add(new OfficeCommand(DeleteColumns, T("Spalten löschen", "Delete Columns"), () => run(T("Spalten löschen", "Delete Columns"), editor => { if (Cell() is { } c) { editor.Session.DeleteTableColumns(c.ShapeId, c.Column, 1); } }))
         {
-            Icon = "trash", CanExecute = () => Cell() is { Table.ColumnCount: > 1 }, Description = "Löscht die Spalte mit dem Cursor.",
+            Icon = "trash", CanExecute = () => Cell() is { Table.ColumnCount: > 1 }, Description = T("Löscht die Spalte mit dem Cursor.", "Deletes the column with the cursor."),
         });
-        commands.Add(new OfficeCommand(DeleteTable, "Tabelle löschen", () => run("Tabelle löschen", editor =>
+        commands.Add(new OfficeCommand(DeleteTable, T("Tabelle löschen", "Delete Table"), () => run(T("Tabelle löschen", "Delete Table"), editor =>
         {
             if (Cell() is { } c)
             {
@@ -203,9 +203,9 @@ internal static class ShowContextMenus
             }
         }))
         {
-            Icon = "trash", CanExecute = InTable, Description = "Löscht die ganze Tabelle.",
+            Icon = "trash", CanExecute = InTable, Description = T("Löscht die ganze Tabelle.", "Deletes the whole table."),
         });
-        commands.Add(new OfficeCommand(MergeCells, "Zellen verbinden", () => run("Zellen verbinden", editor =>
+        commands.Add(new OfficeCommand(MergeCells, T("Zellen verbinden", "Merge Cells"), () => run(T("Zellen verbinden", "Merge Cells"), editor =>
         {
             if (Cell() is { } c && editor.Session.Selection.Text is { } text)
             {
@@ -214,16 +214,16 @@ internal static class ShowContextMenus
             }
         }))
         {
-            Icon = "merge-cells", CanExecute = () => Cell() is { } c && c.Row < c.Table.RowCount - 1, Description = "Verbindet die Zelle mit der darunter.",
+            Icon = "merge-cells", CanExecute = () => Cell() is { } c && c.Row < c.Table.RowCount - 1, Description = T("Verbindet die Zelle mit der darunter.", "Merges the cell with the one below it."),
         });
-        commands.Add(new OfficeCommand(SplitCell, "Zellen teilen", () => run("Zellen teilen", editor => { if (Cell() is { } c) { editor.Session.SplitTableCell(c.ShapeId, c.Row, c.Column); } }))
+        commands.Add(new OfficeCommand(SplitCell, T("Zellen teilen", "Split Cells"), () => run(T("Zellen teilen", "Split Cells"), editor => { if (Cell() is { } c) { editor.Session.SplitTableCell(c.ShapeId, c.Row, c.Column); } }))
         {
             Icon = "split-cells", CanExecute = () => Cell() is { } c && c.Table.CellAt(c.Row, c.Column) is { } cell && (cell.GridSpan > 1 || cell.RowSpan > 1),
-            Description = "Teilt eine verbundene Zelle wieder auf.",
+            Description = T("Teilt eine verbundene Zelle wieder auf.", "Splits a merged cell again."),
         });
 
         // ===== Tabelle: Entwurf =====
-        commands.Add(new OfficeValueCommand(Shading, "Schattierung", OfficeValueKind.Color, () => editorOf()?.FillColor, value => run("Schattierung", editor =>
+        commands.Add(new OfficeValueCommand(Shading, T("Schattierung", "Shading"), OfficeValueKind.Color, () => editorOf()?.FillColor, value => run(T("Schattierung", "Shading"), editor =>
         {
             if (Cell() is { } c)
             {
@@ -232,16 +232,16 @@ internal static class ShowContextMenus
             }
         }))
         {
-            Icon = "fill", CanExecute = InTable, Description = "Füllt die Zelle mit dem Cursor mit einer Farbe.",
+            Icon = "fill", CanExecute = InTable, Description = T("Füllt die Zelle mit dem Cursor mit einer Farbe.", "Fills the cell with the cursor with a color."),
         });
         foreach (var (id, label, read, write) in new (string, string, Func<TableProperties, bool>, Func<TableProperties, bool, TableProperties>)[]
                  {
-                     (HeaderRow, "Kopfzeile", p => p.FirstRow, (p, v) => p with { FirstRow = v }),
-                     (TotalRow, "Ergebniszeile", p => p.LastRow, (p, v) => p with { LastRow = v }),
-                     (BandedRows, "Gebänderte Zeilen", p => p.BandRows, (p, v) => p with { BandRows = v }),
-                     (FirstColumn, "Erste Spalte", p => p.FirstColumn, (p, v) => p with { FirstColumn = v }),
-                     (LastColumn, "Letzte Spalte", p => p.LastColumn, (p, v) => p with { LastColumn = v }),
-                     (BandedColumns, "Gebänderte Spalten", p => p.BandColumns, (p, v) => p with { BandColumns = v }),
+                     (HeaderRow, T("Kopfzeile", "Header Row"), p => p.FirstRow, (p, v) => p with { FirstRow = v }),
+                     (TotalRow, T("Ergebniszeile", "Total Row"), p => p.LastRow, (p, v) => p with { LastRow = v }),
+                     (BandedRows, T("Gebänderte Zeilen", "Banded Rows"), p => p.BandRows, (p, v) => p with { BandRows = v }),
+                     (FirstColumn, T("Erste Spalte", "First Column"), p => p.FirstColumn, (p, v) => p with { FirstColumn = v }),
+                     (LastColumn, T("Letzte Spalte", "Last Column"), p => p.LastColumn, (p, v) => p with { LastColumn = v }),
+                     (BandedColumns, T("Gebänderte Spalten", "Banded Columns"), p => p.BandColumns, (p, v) => p with { BandColumns = v }),
                  })
         {
             commands.Add(new OfficeCommand(id, label, () => run(label, editor =>
@@ -252,7 +252,7 @@ internal static class ShowContextMenus
                 }
             }))
             {
-                Icon = "check-square", CanExecute = InTable, IsChecked = () => Cell() is { } c && read(c.Table.Properties), Description = $"Formatvorlagenoption „{label}“ der Tabelle.",
+                Icon = "check-square", CanExecute = InTable, IsChecked = () => Cell() is { } c && read(c.Table.Properties), Description = F("Formatvorlagenoption „{0}“ der Tabelle.", "Table style option “{0}”.", label),
             });
         }
     }

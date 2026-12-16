@@ -37,32 +37,32 @@ public static class ContactFiles
             var info = new FileInfo(path);
             if (!info.Exists)
             {
-                throw new BusinessException($"Die Datei „{System.IO.Path.GetFileName(path)}“ gibt es nicht.");
+                throw new BusinessException(F("Die Datei „{0}“ gibt es nicht.", "The file “{0}” does not exist.", System.IO.Path.GetFileName(path)));
             }
 
             if (info.Length > MaxImportBytes)
             {
-                throw new BusinessException($"Die Datei ist zu groß (höchstens {MaxImportBytes / 1024 / 1024} MB).");
+                throw new BusinessException(F("Die Datei ist zu groß (höchstens {0} MB).", "The file is too large (at most {0} MB).", MaxImportBytes / 1024 / 1024));
             }
 
             bytes = File.ReadAllBytes(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Die Datei ließ sich nicht lesen: {exception.Message}");
+            throw new BusinessException(F("Die Datei ließ sich nicht lesen: {0}", "The file could not be read: {0}", exception.Message));
         }
 
         if (IsVCard(path, bytes))
         {
             var contacts = VCard.Read(bytes);
             return contacts.Count == 0
-                ? throw new BusinessException("In dieser Datei steht keine vCard mit einem Namen, einer Firma oder einer E-Mail-Adresse.")
+                ? throw new BusinessException(T("In dieser Datei steht keine vCard mit einem Namen, einer Firma oder einer E-Mail-Adresse.", "This file holds no vCard with a name, a company or an email address."))
                 : new ContactImportFile(path, contacts, null);
         }
 
         var table = ContactCsv.Read(bytes);
         return table.Columns.Count == 0 || table.Rows.Count == 0
-            ? throw new BusinessException("Diese Datei ist weder eine vCard noch eine CSV-Datei mit einer Kopfzeile und Zeilen darunter.")
+            ? throw new BusinessException(T("Diese Datei ist weder eine vCard noch eine CSV-Datei mit einer Kopfzeile und Zeilen darunter.", "This file is neither a vCard nor a CSV file with a header row and rows below it."))
             : new ContactImportFile(path, null, table);
     }
 
@@ -87,7 +87,7 @@ public static class ContactFiles
     {
         if (people.Count == 0)
         {
-            throw new BusinessException("Es gibt keinen Kontakt zum Exportieren.");
+            throw new BusinessException(T("Es gibt keinen Kontakt zum Exportieren.", "There is no contact to export."));
         }
 
         var extension = ExtensionOf(format);
@@ -115,7 +115,7 @@ public static class ContactFiles
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             TryDelete(temp);
-            throw new BusinessException($"Die Datei ließ sich nicht schreiben: {exception.Message}");
+            throw new BusinessException(F("Die Datei ließ sich nicht schreiben: {0}", "The file could not be written: {0}", exception.Message));
         }
     }
 
@@ -127,14 +127,14 @@ public static class ContactFiles
             var info = new FileInfo(path);
             if (info.Length > MatCloud.Contract.Contacts.ContactsContract.MaxPhotoBytes)
             {
-                throw new BusinessException($"Ein Bild hat höchstens {MatCloud.Contract.Contacts.ContactsContract.MaxPhotoBytes / 1024 / 1024} MB.", "PhotoId");
+                throw new BusinessException(F("Ein Bild hat höchstens {0} MB.", "A picture has at most {0} MB.", MatCloud.Contract.Contacts.ContactsContract.MaxPhotoBytes / 1024 / 1024), "PhotoId");
             }
 
             return File.ReadAllBytes(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Das Bild ließ sich nicht lesen: {exception.Message}", "PhotoId");
+            throw new BusinessException(F("Das Bild ließ sich nicht lesen: {0}", "The picture could not be read: {0}", exception.Message), "PhotoId");
         }
     }
 

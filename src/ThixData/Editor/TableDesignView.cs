@@ -48,9 +48,9 @@ public sealed class TableDesignView : DockPanel, IObjectView
         }
 
         var header = new Grid { ColumnDefinitions = Columns(), Margin = new Thickness(0, 0, 0, 0), Height = 28 };
-        AddHeading(header, "Feldname", 1);
-        AddHeading(header, "Felddatentyp", 2);
-        AddHeading(header, "Beschreibung (optional)", 3);
+        AddHeading(header, T("Feldname", "Field Name"), 1);
+        AddHeading(header, T("Felddatentyp", "Data Type"), 2);
+        AddHeading(header, T("Beschreibung (optional)", "Description (Optional)"), 3);
         var headerBorder = new Border { Child = header, BorderThickness = new Thickness(0, 0, 0, 1) };
         headerBorder.Use(Border.BackgroundProperty, "Mat.Surface2");
         headerBorder.Use(Border.BorderBrushProperty, "Mat.Border");
@@ -88,13 +88,13 @@ public sealed class TableDesignView : DockPanel, IObjectView
         public FieldIndexing Indexing { get; set; } = indexing;
     }
 
-    public string ObjectName => _tableName ?? "Neue Tabelle";
+    public string ObjectName => _tableName ?? T("Neue Tabelle", "New Table");
 
     public DataObjectKind Kind => DataObjectKind.Table;
 
     public DataView View => DataView.Design;
 
-    public string ViewName => "Entwurfsansicht";
+    public string ViewName => T("Entwurfsansicht", "Design View");
 
     public Control Control => this;
 
@@ -173,12 +173,12 @@ public sealed class TableDesignView : DockPanel, IObjectView
         var grid = new Grid { ColumnDefinitions = Columns(), MinHeight = 36 };
         var key = new MatIcon { Icon = "key", Size = 14, IsVisible = row?.IsKey == true, HorizontalAlignment = HorizontalAlignment.Center };
         key.Use(MatIcon.ForegroundProperty, "Mat.Accent");
-        var name = new TextBox { Text = row?.Field.Name ?? string.Empty, Watermark = isNew ? "Neues Feld" : null, MinHeight = 0, Margin = new Thickness(2) };
-        AutomationProperties.SetName(name, "Feldname");
+        var name = new TextBox { Text = row?.Field.Name ?? string.Empty, Watermark = isNew ? T("Neues Feld", "New field") : null, MinHeight = 0, Margin = new Thickness(2) };
+        AutomationProperties.SetName(name, T("Feldname", "Field name"));
         var type = new ComboBox { ItemsSource = FieldTypes.DataTypeChoices, SelectedItem = row is null ? null : FieldTypes.DataTypeName(row.Field), HorizontalAlignment = HorizontalAlignment.Stretch, MinHeight = 0, Margin = new Thickness(2) };
-        AutomationProperties.SetName(type, "Felddatentyp");
+        AutomationProperties.SetName(type, T("Felddatentyp", "Data type"));
         var description = new TextBox { Text = row?.Field.Description ?? string.Empty, MinHeight = 0, Margin = new Thickness(2) };
-        AutomationProperties.SetName(description, "Beschreibung");
+        AutomationProperties.SetName(description, T("Beschreibung", "Description"));
         Grid.SetColumn(key, 0);
         Grid.SetColumn(name, 1);
         Grid.SetColumn(type, 2);
@@ -248,7 +248,7 @@ public sealed class TableDesignView : DockPanel, IObjectView
         Change(index, field =>
         {
             var type = FieldTypes.TypeOfChoice(choice);
-            if (choice == "Zahl" && FieldTypes.NumberSizeName(field.Type) is not null && !field.IsAutoNumber)
+            if (choice == T("Zahl", "Number") && FieldTypes.NumberSizeName(field.Type) is not null && !field.IsAutoNumber)
             {
                 type = field.Type;
             }
@@ -256,8 +256,8 @@ public sealed class TableDesignView : DockPanel, IObjectView
             return field with
             {
                 Type = type,
-                IsAutoNumber = choice == "AutoWert",
-                Expression = choice == "Berechnet" ? field.Expression ?? "0" : null,
+                IsAutoNumber = choice == T("AutoWert", "AutoNumber"),
+                Expression = choice == T("Berechnet", "Calculated") ? field.Expression ?? "0" : null,
                 Size = type == FieldType.ShortText ? Math.Clamp(field.Size, 1, 255) : field.Size,
             };
         });
@@ -268,7 +268,7 @@ public sealed class TableDesignView : DockPanel, IObjectView
     {
         for (var number = 1; ; number++)
         {
-            var name = "Feld" + number.ToString(CultureInfo.InvariantCulture);
+            var name = T("Feld", "Field") + number.ToString(CultureInfo.InvariantCulture);
             if (_rows.All(r => !string.Equals(r.Field.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
                 return name;
@@ -392,14 +392,14 @@ public sealed class TableDesignView : DockPanel, IObjectView
         _properties.RowDefinitions.Clear();
         if (_current < 0 || _current >= _rows.Count)
         {
-            _propertiesTitle.Text = "Feldeigenschaften";
+            _propertiesTitle.Text = T("Feldeigenschaften", "Field Properties");
             _filling = false;
             return;
         }
 
         var row = _rows[_current];
         var field = row.Field;
-        _propertiesTitle.Text = $"Feldeigenschaften – {field.Name}";
+        _propertiesTitle.Text = T($"Feldeigenschaften – {field.Name}", $"Field Properties – {field.Name}");
         void Add(string label, Control control)
         {
             var at = _properties.RowDefinitions.Count;
@@ -436,39 +436,43 @@ public sealed class TableDesignView : DockPanel, IObjectView
 
         if (field.Type == FieldType.ShortText)
         {
-            Add("Feldgröße", Text(field.Size.ToString(CultureInfo.InvariantCulture), (f, text) =>
+            Add(T("Feldgröße", "Field Size"), Text(field.Size.ToString(CultureInfo.InvariantCulture), (f, text) =>
                 int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var size) ? f with { Size = Math.Clamp(size, 1, 255) } : f));
         }
 
         if (FieldTypes.NumberSizeName(field.Type) is { } sizeName && !field.IsAutoNumber && field.Expression is null)
         {
-            Add("Feldgröße", Choice(FieldTypes.NumberSizeChoices, sizeName, choice => Change(_current, f => f with { Type = FieldTypes.TypeOfNumberSize(choice) })));
+            Add(T("Feldgröße", "Field Size"), Choice(FieldTypes.NumberSizeChoices, sizeName, choice => Change(_current, f => f with { Type = FieldTypes.TypeOfNumberSize(choice) })));
         }
 
         if (field.IsAutoNumber)
         {
-            Add("Feldgröße", Choice(["Long Integer", "Replikations-ID"], field.Type == FieldType.ReplicationId ? "Replikations-ID" : "Long Integer",
-                choice => Change(_current, f => f with { Type = choice == "Replikations-ID" ? FieldType.ReplicationId : FieldType.Long })));
+            Add(T("Feldgröße", "Field Size"), Choice(["Long Integer", T("Replikations-ID", "Replication ID")], field.Type == FieldType.ReplicationId ? T("Replikations-ID", "Replication ID") : "Long Integer",
+                choice => Change(_current, f => f with { Type = choice == T("Replikations-ID", "Replication ID") ? FieldType.ReplicationId : FieldType.Long })));
         }
 
         if (field.Type == FieldType.Decimal)
         {
-            Add("Genauigkeit", Text(field.Precision.ToString(CultureInfo.InvariantCulture), (f, text) =>
+            Add(T("Genauigkeit", "Precision"), Text(field.Precision.ToString(CultureInfo.InvariantCulture), (f, text) =>
                 int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var p) ? f with { Precision = Math.Clamp(p, 1, 28) } : f));
-            Add("Dezimalstellen (Skalierung)", Text(field.Scale.ToString(CultureInfo.InvariantCulture), (f, text) =>
+            Add(T("Dezimalstellen (Skalierung)", "Scale"), Text(field.Scale.ToString(CultureInfo.InvariantCulture), (f, text) =>
                 int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var s) ? f with { Scale = Math.Clamp(s, 0, f.Precision) } : f));
         }
 
         if (field.Expression is not null)
         {
-            Add("Ausdruck", Text(field.Expression, (f, text) => f with { Expression = text ?? "0" }));
+            Add(T("Ausdruck", "Expression"), Text(field.Expression, (f, text) => f with { Expression = text ?? "0" }));
         }
 
         var formats = field.Type switch
         {
-            FieldType.DateTime => new[] { "", "Standarddatum", "Datum, lang", "Datum, mittel", "Datum, kurz", "Zeit, lang", "Zeit, mittel", "Zeit, kurz" },
-            FieldType.YesNo => new[] { "", "Ja/Nein", "Wahr/Falsch", "Ein/Aus" },
-            _ when FieldTypes.IsNumeric(field.Type) => new[] { "", "Allgemeine Zahl", "Währung", "Euro", "Festkommazahl", "Standardzahl", "Prozentzahl", "Exponentialzahl" },
+            FieldType.DateTime => IsGerman
+                ? new[] { "", "Standarddatum", "Datum, lang", "Datum, mittel", "Datum, kurz", "Zeit, lang", "Zeit, mittel", "Zeit, kurz" }
+                : new[] { "", "General Date", "Long Date", "Medium Date", "Short Date", "Long Time", "Medium Time", "Short Time" },
+            FieldType.YesNo => IsGerman ? new[] { "", "Ja/Nein", "Wahr/Falsch", "Ein/Aus" } : new[] { "", "Yes/No", "True/False", "On/Off" },
+            _ when FieldTypes.IsNumeric(field.Type) => IsGerman
+                ? new[] { "", "Allgemeine Zahl", "Währung", "Euro", "Festkommazahl", "Standardzahl", "Prozentzahl", "Exponentialzahl" }
+                : new[] { "", "General Number", "Currency", "Euro", "Fixed", "Standard", "Percent", "Scientific" },
             _ => null,
         };
         if (formats is not null)
@@ -490,28 +494,28 @@ public sealed class TableDesignView : DockPanel, IObjectView
 
         if (FieldTypes.IsNumeric(field.Type) && field.Type is not (FieldType.Byte or FieldType.Integer or FieldType.Long or FieldType.BigInt))
         {
-            Add("Dezimalstellenanzeige", Choice(["Automatisch", "0", "1", "2", "3", "4", "5", "6"], field.DecimalPlaces?.ToString(CultureInfo.InvariantCulture) ?? "Automatisch",
+            Add(T("Dezimalstellenanzeige", "Decimal Places"), Choice([T("Automatisch", "Auto"), "0", "1", "2", "3", "4", "5", "6"], field.DecimalPlaces?.ToString(CultureInfo.InvariantCulture) ?? T("Automatisch", "Auto"),
                 choice => Change(_current, f => f with { DecimalPlaces = int.TryParse(choice, out var places) ? places : null })));
         }
 
-        Add("Beschriftung", Text(field.Caption, (f, text) => f with { Caption = text }));
+        Add(T("Beschriftung", "Caption"), Text(field.Caption, (f, text) => f with { Caption = text }));
         if (!field.IsAutoNumber && field.Expression is null && !FieldTypes.IsReadOnlyInDatasheet(field.Type))
         {
-            Add("Standardwert", Text(field.DefaultValue, (f, text) => f with { DefaultValue = text }));
-            Add("Gültigkeitsregel", Text(field.ValidationRule, (f, text) => f with { ValidationRule = text }));
-            Add("Gültigkeitsmeldung", Text(field.ValidationText, (f, text) => f with { ValidationText = text }));
-            Add("Eingabe erforderlich", Choice(["Nein", "Ja"], field.Required ? "Ja" : "Nein", choice => Change(_current, f => f with { Required = choice == "Ja" })));
+            Add(T("Standardwert", "Default Value"), Text(field.DefaultValue, (f, text) => f with { DefaultValue = text }));
+            Add(T("Gültigkeitsregel", "Validation Rule"), Text(field.ValidationRule, (f, text) => f with { ValidationRule = text }));
+            Add(T("Gültigkeitsmeldung", "Validation Text"), Text(field.ValidationText, (f, text) => f with { ValidationText = text }));
+            Add(T("Eingabe erforderlich", "Required"), Choice([T("Nein", "No"), T("Ja", "Yes")], field.Required ? T("Ja", "Yes") : T("Nein", "No"), choice => Change(_current, f => f with { Required = choice == T("Ja", "Yes") })));
         }
 
         if (FieldTypes.IsText(field.Type))
         {
-            Add("Leere Zeichenfolge", Choice(["Nein", "Ja"], field.AllowZeroLength ? "Ja" : "Nein", choice => Change(_current, f => f with { AllowZeroLength = choice == "Ja" })));
+            Add(T("Leere Zeichenfolge", "Allow Zero Length"), Choice([T("Nein", "No"), T("Ja", "Yes")], field.AllowZeroLength ? T("Ja", "Yes") : T("Nein", "No"), choice => Change(_current, f => f with { AllowZeroLength = choice == T("Ja", "Yes") })));
         }
 
         if (field.Type is not (FieldType.OleObject or FieldType.Attachment or FieldType.LongText or FieldType.Binary) && field.Expression is null)
         {
-            var indexChoices = new[] { "Nein", "Ja (Duplikate möglich)", "Ja (Ohne Duplikate)" };
-            Add("Indiziert", Choice(indexChoices, row.IsKey ? indexChoices[2] : indexChoices[(int)row.Indexing], choice =>
+            var indexChoices = new[] { T("Nein", "No"), T("Ja (Duplikate möglich)", "Yes (Duplicates OK)"), T("Ja (Ohne Duplikate)", "Yes (No Duplicates)") };
+            Add(T("Indiziert", "Indexed"), Choice(indexChoices, row.IsKey ? indexChoices[2] : indexChoices[(int)row.Indexing], choice =>
             {
                 if (_current >= 0 && _current < _rows.Count)
                 {
@@ -525,7 +529,7 @@ public sealed class TableDesignView : DockPanel, IObjectView
         _filling = false;
     }
 
-    private static string DisplayFormat(string? format) => format switch
+    private static string DisplayFormat(string? format) => !IsGerman ? format ?? string.Empty : format switch
     {
         null => string.Empty,
         "General Date" => "Standarddatum",
@@ -547,7 +551,7 @@ public sealed class TableDesignView : DockPanel, IObjectView
         _ => format,
     };
 
-    /// <summary>Access stores the named formats in English (the German names are what its UI shows).</summary>
+    /// <summary>Access stores the named formats in English (the German names are what its UI shows; the English UI shows the stored names).</summary>
     private static string StoredFormat(string format) => format switch
     {
         "Standarddatum" => "General Date",
@@ -628,7 +632,7 @@ public sealed class TableDesignView : DockPanel, IObjectView
                     return true;
                 }
 
-                var name = session.FreeName("Tabelle");
+                var name = session.FreeName(T("Tabelle", "Table"));
                 session.CreateTable(Design() with { Name = name });
                 _tableName = name;
             }
@@ -638,8 +642,9 @@ public sealed class TableDesignView : DockPanel, IObjectView
                 var sources = _rows.Where(r => r.Source is not null).ToDictionary(r => r.Field.Name, r => r.Source!, StringComparer.OrdinalIgnoreCase);
                 if (!_acceptLosses && session.CountLostValues(_tableName, design, sources) is var lost and > 0)
                 {
-                    _editor.Window.ShowMessage($"Beim Ändern des Entwurfs gehen {lost} Werte verloren, die nicht zum neuen Datentyp oder zur Feldgröße passen.",
-                        InfoSeverity.Warning, isClosable: true, "Trotzdem ändern", () =>
+                    _editor.Window.ShowMessage(T($"Beim Ändern des Entwurfs gehen {lost} Werte verloren, die nicht zum neuen Datentyp oder zur Feldgröße passen.",
+                            lost == 1 ? "Changing the design loses 1 value that doesn’t fit the new data type or field size." : $"Changing the design loses {lost} values that don’t fit the new data type or field size."),
+                        InfoSeverity.Warning, isClosable: true, T("Trotzdem ändern", "Change Anyway"), () =>
                         {
                             _acceptLosses = true;
                             _editor.Window.ShowMessage(null);

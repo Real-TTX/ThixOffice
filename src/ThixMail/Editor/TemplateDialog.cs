@@ -16,12 +16,12 @@ public sealed class TemplateDialog : OfficeDialog
     private IReadOnlyList<MailTemplate> _templates = [];
 
     public TemplateDialog(MailDocument document)
-        : base("Neue E-Mail aus Vorlage", 420)
+        : base(T("Neue E-Mail aus Vorlage", "New Email from Template"), 420)
     {
         _document = document;
-        AutomationProperties.SetName(List, "Vorlagen");
+        AutomationProperties.SetName(List, T("Vorlagen", "Templates"));
         List.DoubleTapped += (_, _) => Confirm();
-        DeleteButton = new Button { Content = new IconLabel { Icon = "trash", Text = "Vorlage löschen" } }.Themed("MatButton.Danger");
+        DeleteButton = new Button { Content = new IconLabel { Icon = "trash", Text = T("Vorlage löschen", "Delete template") } }.Themed("MatButton.Danger");
         DeleteButton.Click += (_, _) =>
         {
             if (Selected is { } template)

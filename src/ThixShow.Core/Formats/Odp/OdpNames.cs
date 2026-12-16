@@ -15,7 +15,7 @@ internal static partial class OdpNames
 
     public const string TemplateMimeType = "application/vnd.oasis.opendocument.presentation-template";
 
-    public const string InvalidMessage = "Die Datei ist keine gültige OpenDocument-Präsentation (.odp).";
+    public static string InvalidMessage => T("Die Datei ist keine gültige OpenDocument-Präsentation (.odp).", "The file is not a valid OpenDocument presentation (.odp).");
 
     /// <summary>
     /// The graphic style every shape ThixShow writes is based on: the model's defaults (no fill, no line, ThixShow's insets, text at

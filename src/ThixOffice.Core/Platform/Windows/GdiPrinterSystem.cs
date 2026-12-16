@@ -56,7 +56,7 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
         {
             if (!EnumPrinters(flags, null, 4, buffer, needed, out _, out var count))
             {
-                throw new PrintFailedException($"Die Drucker konnten nicht gelesen werden (Fehler {Marshal.GetLastPInvokeError()}).");
+                throw new PrintFailedException(F("Die Drucker konnten nicht gelesen werden (Fehler {0}).", "The printers could not be read (error {0}).", Marshal.GetLastPInvokeError()));
             }
 
             var defaultName = DefaultPrinterName();
@@ -92,13 +92,13 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
             dc = CreateDC(null, job.PrinterName, null, devMode);
             if (dc == IntPtr.Zero)
             {
-                throw new PrintFailedException($"Der Drucker „{job.PrinterName}“ ist nicht bereit.");
+                throw new PrintFailedException(F("Der Drucker „{0}“ ist nicht bereit.", "The printer “{0}” is not ready.", job.PrinterName));
             }
 
             var info = new DocInfo { Size = sizeof(DocInfo), DocumentName = title, Output = output };
             if (StartDoc(dc, in info) <= 0)
             {
-                throw new PrintFailedException($"Der Drucker „{job.PrinterName}“ hat den Auftrag abgelehnt (Fehler {Marshal.GetLastPInvokeError()}).");
+                throw new PrintFailedException(F("Der Drucker „{0}“ hat den Auftrag abgelehnt (Fehler {1}).", "The printer “{0}” refused the job (error {1}).", job.PrinterName, Marshal.GetLastPInvokeError()));
             }
 
             try
@@ -106,7 +106,7 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
                 PrintPages(dc, devMode, job);
                 if (EndDoc(dc) <= 0)
                 {
-                    throw new PrintFailedException($"Der Auftrag an „{job.PrinterName}“ konnte nicht abgeschlossen werden.");
+                    throw new PrintFailedException(F("Der Auftrag an „{0}“ konnte nicht abgeschlossen werden.", "The job for “{0}” could not be completed.", job.PrinterName));
                 }
             }
             catch
@@ -145,13 +145,13 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
 
                 if (StartPage(dc) <= 0)
                 {
-                    throw new PrintFailedException("Der Drucker hat eine Seite abgelehnt.");
+                    throw new PrintFailedException(T("Der Drucker hat eine Seite abgelehnt.", "The printer refused a page."));
                 }
 
                 DrawPage(dc, job.Source, index, width, height);
                 if (EndPage(dc) <= 0)
                 {
-                    throw new PrintFailedException("Der Drucker hat eine Seite abgelehnt.");
+                    throw new PrintFailedException(T("Der Drucker hat eine Seite abgelehnt.", "The printer refused a page."));
                 }
             }
         }
@@ -226,7 +226,7 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
     {
         if (!OpenPrinter(printer, out var handle, IntPtr.Zero))
         {
-            throw new PrintFailedException($"Der Drucker „{printer}“ wurde nicht gefunden.");
+            throw new PrintFailedException(F("Der Drucker „{0}“ wurde nicht gefunden.", "The printer “{0}” was not found.", printer));
         }
 
         try
@@ -234,14 +234,14 @@ internal sealed unsafe partial class GdiPrinterSystem : IPrinterSystem
             var size = DocumentProperties(IntPtr.Zero, handle, printer, IntPtr.Zero, IntPtr.Zero, 0);
             if (size <= 0)
             {
-                throw new PrintFailedException($"Die Einstellungen des Druckers „{printer}“ konnten nicht gelesen werden.");
+                throw new PrintFailedException(F("Die Einstellungen des Druckers „{0}“ konnten nicht gelesen werden.", "The settings of the printer “{0}” could not be read.", printer));
             }
 
             var devMode = Marshal.AllocHGlobal(size);
             if (DocumentProperties(IntPtr.Zero, handle, printer, devMode, IntPtr.Zero, DmOutBuffer) < 0 || Marshal.ReadInt16(devMode, DevModeSize) < DevModeCopies + 2)
             {
                 Marshal.FreeHGlobal(devMode);
-                throw new PrintFailedException($"Die Einstellungen des Druckers „{printer}“ konnten nicht gelesen werden.");
+                throw new PrintFailedException(F("Die Einstellungen des Druckers „{0}“ konnten nicht gelesen werden.", "The settings of the printer “{0}” could not be read.", printer));
             }
 
             return devMode;

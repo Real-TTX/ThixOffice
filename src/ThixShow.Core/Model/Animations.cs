@@ -47,19 +47,19 @@ public sealed record SlideTransition(
     /// <summary>The German name ("Verblassen" …).</summary>
     public string Label => Kind switch
     {
-        TransitionKind.None => "Ohne",
-        TransitionKind.Cut => "Schnitt",
-        TransitionKind.Fade => "Verblassen",
-        TransitionKind.Push => "Schieben",
-        TransitionKind.Wipe => "Wischen",
-        TransitionKind.Split => "Teilen",
-        TransitionKind.Cover => "Aufdecken",
-        TransitionKind.Uncover => "Abdecken",
+        TransitionKind.None => T("Ohne", "None"),
+        TransitionKind.Cut => T("Schnitt", "Cut"),
+        TransitionKind.Fade => T("Verblassen", "Fade"),
+        TransitionKind.Push => T("Schieben", "Push"),
+        TransitionKind.Wipe => T("Wischen", "Wipe"),
+        TransitionKind.Split => T("Teilen", "Split"),
+        TransitionKind.Cover => T("Aufdecken", "Cover"),
+        TransitionKind.Uncover => T("Abdecken", "Uncover"),
         TransitionKind.Zoom => "Zoom",
-        TransitionKind.Dissolve => "Auflösen",
-        TransitionKind.RandomBars => "Zufällige Balken",
-        TransitionKind.Morph => "Morphen",
-        _ => "Anderer Übergang",
+        TransitionKind.Dissolve => T("Auflösen", "Dissolve"),
+        TransitionKind.RandomBars => T("Zufällige Balken", "Random Bars"),
+        TransitionKind.Morph => T("Morphen", "Morph"),
+        _ => T("Anderer Übergang", "Other transition"),
     };
 }
 

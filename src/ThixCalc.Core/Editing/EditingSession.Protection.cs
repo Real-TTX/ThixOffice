@@ -10,10 +10,12 @@ namespace ThixCalc.Core.Editing;
 /// </summary>
 public sealed partial class EditingSession
 {
-    private const string ProtectedMessage =
-        "Die Zelle oder das Diagramm, die bzw. das Sie ändern möchten, befindet sich auf einem geschützten Blatt. Um eine Änderung vorzunehmen, heben Sie den Blattschutz auf (Überprüfen › Blattschutz aufheben). Sie werden ggf. aufgefordert, ein Kennwort einzugeben.";
+    private static string ProtectedMessage => T(
+        "Die Zelle oder das Diagramm, die bzw. das Sie ändern möchten, befindet sich auf einem geschützten Blatt. Um eine Änderung vorzunehmen, heben Sie den Blattschutz auf (Überprüfen › Blattschutz aufheben). Sie werden ggf. aufgefordert, ein Kennwort einzugeben.",
+        "The cell or chart you're trying to change is on a protected sheet. To make a change, unprotect the sheet (Review › Unprotect Sheet). You might be asked to enter a password.");
 
-    private const string StructureMessage = "Die Arbeitsmappe ist geschützt: Blätter können nicht eingefügt, gelöscht, umbenannt, verschoben oder ausgeblendet werden.";
+    private static string StructureMessage => T("Die Arbeitsmappe ist geschützt: Blätter können nicht eingefügt, gelöscht, umbenannt, verschoben oder ausgeblendet werden.",
+        "The workbook is protected: sheets can't be inserted, deleted, renamed, moved or hidden.");
 
     /// <summary>Whether the active sheet is protected.</summary>
     public bool IsSheetProtected => ActiveSheet.Protection is not null;
@@ -23,7 +25,7 @@ public sealed partial class EditingSession
     {
         var sheet = ActiveSheet;
         var xml = Protection.SheetXml(allowed with { HasPassword = !string.IsNullOrEmpty(password) }, password);
-        SetProtection(sheet, xml, "Blatt schützen");
+        SetProtection(sheet, xml, T("Blatt schützen", "Protect Sheet"));
     }
 
     /// <summary>Blattschutz aufheben: false (nothing changes) when the password does not match.</summary>
@@ -37,10 +39,10 @@ public sealed partial class EditingSession
 
         if (!Protection.Verify(xml, password))
         {
-            throw new BusinessException("Das eingegebene Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.", "password");
+            throw new BusinessException(T("Das eingegebene Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.", "The password you entered is incorrect. Check that Caps Lock is off and that you use the correct capitalization."), "password");
         }
 
-        SetProtection(sheet, null, "Blattschutz aufheben");
+        SetProtection(sheet, null, T("Blattschutz aufheben", "Unprotect Sheet"));
         return true;
     }
 
@@ -49,7 +51,7 @@ public sealed partial class EditingSession
     {
         var before = Workbook.ProtectionXml;
         var after = Protection.WorkbookXml(password);
-        Execute("Arbeitsmappe schützen", () =>
+        Execute(T("Arbeitsmappe schützen", "Protect Workbook"), () =>
         {
             Workbook.ProtectionXml = after;
             Record(new ActionStep(() => Workbook.ProtectionXml = before, () => Workbook.ProtectionXml = after));
@@ -65,10 +67,10 @@ public sealed partial class EditingSession
 
         if (!Protection.Verify(xml, password, workbook: true))
         {
-            throw new BusinessException("Das eingegebene Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.", "password");
+            throw new BusinessException(T("Das eingegebene Kennwort ist falsch. Achten Sie auf Groß- und Kleinschreibung.", "The password you entered is incorrect. Check that Caps Lock is off and that you use the correct capitalization."), "password");
         }
 
-        Execute("Arbeitsmappenschutz aufheben", () =>
+        Execute(T("Arbeitsmappenschutz aufheben", "Unprotect Workbook"), () =>
         {
             Workbook.ProtectionXml = null;
             Record(new ActionStep(() => Workbook.ProtectionXml = xml, () => Workbook.ProtectionXml = null));

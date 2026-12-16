@@ -12,12 +12,12 @@ public sealed class InsertTableDialog : WriteDialog
     private readonly WriteEditor _editor;
 
     public InsertTableDialog(WriteEditor editor)
-        : base("Tabelle einfügen", 360)
+        : base(T("Tabelle einfügen", "Insert Table"), 360)
     {
         _editor = editor;
-        Columns = Count(5, EditingSession.MaxTableColumns, "Spaltenanzahl");
-        Rows = Count(2, EditingSession.MaxTableRows, "Zeilenanzahl");
-        SetBody(new StackPanel { Spacing = 12, Children = { Field("Spaltenanzahl", Columns), Field("Zeilenanzahl", Rows) } });
+        Columns = Count(5, EditingSession.MaxTableColumns, T("Spaltenanzahl", "Number of columns"));
+        Rows = Count(2, EditingSession.MaxTableRows, T("Zeilenanzahl", "Number of rows"));
+        SetBody(new StackPanel { Spacing = 12, Children = { Field(T("Spaltenanzahl", "Number of columns"), Columns), Field(T("Zeilenanzahl", "Number of rows"), Rows) } });
     }
 
     public NumericUpDown Columns { get; }
@@ -51,12 +51,12 @@ public sealed class SplitCellsDialog : WriteDialog
     private readonly WriteEditor _editor;
 
     public SplitCellsDialog(WriteEditor editor)
-        : base("Zellen teilen", 360)
+        : base(T("Zellen teilen", "Split Cells"), 360)
     {
         _editor = editor;
-        Columns = InsertTableDialog.Count(2, EditingSession.MaxTableColumns, "Spaltenanzahl");
-        Unmerge = new CheckBox { Content = "Verbundene Zeilen trennen", IsChecked = true };
-        SetBody(new StackPanel { Spacing = 12, Children = { Field("Spaltenanzahl", Columns), Unmerge } });
+        Columns = InsertTableDialog.Count(2, EditingSession.MaxTableColumns, T("Spaltenanzahl", "Number of columns"));
+        Unmerge = new CheckBox { Content = T("Verbundene Zeilen trennen", "Merge before split"), IsChecked = true };
+        SetBody(new StackPanel { Spacing = 12, Children = { Field(T("Spaltenanzahl", "Number of columns"), Columns), Unmerge } });
     }
 
     public NumericUpDown Columns { get; }
@@ -81,12 +81,12 @@ public sealed class SplitCellsDialog : WriteDialog
 public sealed class DeleteCellsDialog : WriteDialog
 {
     private readonly WriteEditor _editor;
-    private readonly RadioButton _shiftLeft = new() { Content = "Zellen nach links verschieben", GroupName = "deletion", IsChecked = true };
-    private readonly RadioButton _row = new() { Content = "Ganze Zeile löschen", GroupName = "deletion" };
-    private readonly RadioButton _column = new() { Content = "Ganze Spalte löschen", GroupName = "deletion" };
+    private readonly RadioButton _shiftLeft = new() { Content = T("Zellen nach links verschieben", "Shift cells left"), GroupName = "deletion", IsChecked = true };
+    private readonly RadioButton _row = new() { Content = T("Ganze Zeile löschen", "Delete entire row"), GroupName = "deletion" };
+    private readonly RadioButton _column = new() { Content = T("Ganze Spalte löschen", "Delete entire column"), GroupName = "deletion" };
 
     public DeleteCellsDialog(WriteEditor editor)
-        : base("Zellen löschen", 360)
+        : base(T("Zellen löschen", "Delete Cells"), 360)
     {
         _editor = editor;
         SetBody(new StackPanel { Spacing = 8, Children = { _shiftLeft, _row, _column } });

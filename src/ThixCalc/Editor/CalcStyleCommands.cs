@@ -14,18 +14,18 @@ namespace ThixCalc.Editor;
 public static class CalcStyleCommands
 {
     /// <summary>The quick rules of the menu: id, label, kind, whether it asks for a value (and a second one).</summary>
-    public static IReadOnlyList<(string Id, string Label, HighlightRule Rule, int Values)> Rules { get; } =
+    public static IReadOnlyList<(string Id, string Label, HighlightRule Rule, int Values)> Rules =>
     [
-        ("greater", "Größer als …", HighlightRule.GreaterThan, 1),
-        ("less", "Kleiner als …", HighlightRule.LessThan, 1),
-        ("between", "Zwischen …", HighlightRule.Between, 2),
-        ("equal", "Gleich …", HighlightRule.EqualTo, 1),
-        ("text", "Textinhalt …", HighlightRule.TextContains, 1),
-        ("duplicates", "Doppelte Werte …", HighlightRule.Duplicates, 0),
-        ("top10", "Obere 10 Elemente …", HighlightRule.Top10, 1),
-        ("bottom10", "Untere 10 Elemente …", HighlightRule.Bottom10, 1),
-        ("aboveAverage", "Über dem Durchschnitt …", HighlightRule.AboveAverage, 0),
-        ("belowAverage", "Unter dem Durchschnitt …", HighlightRule.BelowAverage, 0),
+        ("greater", T("Größer als …", "Greater Than …"), HighlightRule.GreaterThan, 1),
+        ("less", T("Kleiner als …", "Less Than …"), HighlightRule.LessThan, 1),
+        ("between", T("Zwischen …", "Between …"), HighlightRule.Between, 2),
+        ("equal", T("Gleich …", "Equal To …"), HighlightRule.EqualTo, 1),
+        ("text", T("Textinhalt …", "Text that Contains …"), HighlightRule.TextContains, 1),
+        ("duplicates", T("Doppelte Werte …", "Duplicate Values …"), HighlightRule.Duplicates, 0),
+        ("top10", T("Obere 10 Elemente …", "Top 10 Items …"), HighlightRule.Top10, 1),
+        ("bottom10", T("Untere 10 Elemente …", "Bottom 10 Items …"), HighlightRule.Bottom10, 1),
+        ("aboveAverage", T("Über dem Durchschnitt …", "Above Average …"), HighlightRule.AboveAverage, 0),
+        ("belowAverage", T("Unter dem Durchschnitt …", "Below Average …"), HighlightRule.BelowAverage, 0),
     ];
 
     public static string RuleId(string id) => $"{CalcCommandIds.ConditionalFormatting}.{id}";
@@ -43,7 +43,7 @@ public static class CalcStyleCommands
         }
 
         var commands = window.Commands;
-        commands.Add(new OfficeCommand(CalcCommandIds.ConditionalFormatting, "Bedingte Formatierung", () => { })
+        commands.Add(new OfficeCommand(CalcCommandIds.ConditionalFormatting, T("Bedingte Formatierung", "Conditional Formatting"), () => { })
         {
             Icon = "palette", CanExecute = Ready, IsSearchable = false,
         });
@@ -54,52 +54,52 @@ public static class CalcStyleCommands
             var title = label.TrimEnd(' ', '…');
             commands.Add(new OfficeCommand(RuleId(id), label, () => Editor() is { } editor && editor.Editing.Commit() ? ConditionalRuleDialog.ShowAsync(window, editor, kind, title, count) : Task.CompletedTask)
             {
-                Icon = "palette", CanExecute = Ready, Keywords = ["bedingte formatierung", "hervorheben", "regel"],
-                Description = $"Bedingte Formatierung: hebt Zellen hervor – {title}.",
+                Icon = "palette", CanExecute = Ready, Keywords = IsGerman ? ["bedingte formatierung", "hervorheben", "regel"] : ["conditional formatting", "highlight", "rule"],
+                Description = F("Bedingte Formatierung: hebt Zellen hervor – {0}.", "Conditional formatting: highlights cells – {0}.", title),
             });
         }
 
         foreach (var (id, label, color) in GridPalette.DataBars)
         {
             var bar = CalcColor.FromHex(color);
-            commands.Add(new OfficeCommand(RuleId("databar." + id), $"Datenbalken {label}", () => With(session => session.AddDataBar(bar)))
+            commands.Add(new OfficeCommand(RuleId("databar." + id), F("Datenbalken {0}", "{0} Data Bar", label), () => With(session => session.AddDataBar(bar)))
             {
-                Icon = "bar-chart", CanExecute = Ready, Keywords = ["datenbalken", "balken", "bedingte formatierung"],
+                Icon = "bar-chart", CanExecute = Ready, Keywords = IsGerman ? ["datenbalken", "balken", "bedingte formatierung"] : ["data bars", "bars", "conditional formatting"],
             });
         }
 
         foreach (var (id, label, low, middle, high) in GridPalette.ColorScales)
         {
             var (lowColor, middleColor, highColor) = (CalcColor.FromHex(low), middle is null ? (CalcColor?)null : CalcColor.FromHex(middle), CalcColor.FromHex(high));
-            commands.Add(new OfficeCommand(RuleId("scale." + id), $"Farbskala {label}", () => With(session => session.AddColorScale(lowColor, middleColor, highColor)))
+            commands.Add(new OfficeCommand(RuleId("scale." + id), F("Farbskala {0}", "{0} Color Scale", label), () => With(session => session.AddColorScale(lowColor, middleColor, highColor)))
             {
-                Icon = "palette", CanExecute = Ready, Keywords = ["farbskala", "heatmap", "bedingte formatierung"],
+                Icon = "palette", CanExecute = Ready, Keywords = IsGerman ? ["farbskala", "heatmap", "bedingte formatierung"] : ["color scale", "heatmap", "conditional formatting"],
             });
         }
 
         foreach (var (set, label) in Core.Editing.EditingSession.IconSets)
         {
             var name = set;
-            commands.Add(new OfficeCommand(RuleId("icons." + set), $"Symbolsatz {label}", () => With(session => session.AddIconSet(name)))
+            commands.Add(new OfficeCommand(RuleId("icons." + set), F("Symbolsatz {0}", "{0} Icon Set", label), () => With(session => session.AddIconSet(name)))
             {
-                Icon = "star", CanExecute = Ready, Keywords = ["symbolsätze", "ampel", "pfeile", "bedingte formatierung"],
+                Icon = "star", CanExecute = Ready, Keywords = IsGerman ? ["symbolsätze", "ampel", "pfeile", "bedingte formatierung"] : ["icon sets", "traffic lights", "arrows", "conditional formatting"],
             });
         }
 
-        commands.Add(new OfficeCommand(RuleId("clearSelection"), "Regeln in ausgewählten Zellen löschen", () => With(session => session.ClearConditionalFormats(wholeSheet: false)))
+        commands.Add(new OfficeCommand(RuleId("clearSelection"), T("Regeln in ausgewählten Zellen löschen", "Clear Rules from Selected Cells"), () => With(session => session.ClearConditionalFormats(wholeSheet: false)))
         {
             Icon = "x", CanExecute = () => Ready() && Editor()!.Session.ActiveSheet.ConditionalFormats.Count > 0,
         });
-        commands.Add(new OfficeCommand(RuleId("clearSheet"), "Regeln im gesamten Blatt löschen", () => With(session => session.ClearConditionalFormats(wholeSheet: true)))
+        commands.Add(new OfficeCommand(RuleId("clearSheet"), T("Regeln im gesamten Blatt löschen", "Clear Rules from Entire Sheet"), () => With(session => session.ClearConditionalFormats(wholeSheet: true)))
         {
             Icon = "trash", CanExecute = () => Ready() && Editor()!.Session.ActiveSheet.ConditionalFormats.Count > 0,
         });
-        commands.Add(new OfficeCommand(RuleId("manage"), "Regeln verwalten …", () => Editor() is { } editor && editor.Editing.Commit() ? RulesManagerDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(RuleId("manage"), T("Regeln verwalten …", "Manage Rules …"), () => Editor() is { } editor && editor.Editing.Commit() ? RulesManagerDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
-            Icon = "list", CanExecute = Ready, Keywords = ["bedingte formatierung", "regeln"],
+            Icon = "list", CanExecute = Ready, Keywords = IsGerman ? ["bedingte formatierung", "regeln"] : ["conditional formatting", "rules"],
         });
 
-        commands.Add(new OfficeValueCommand(CalcCommandIds.CellStyles, "Zellenformatvorlagen", OfficeValueKind.Choice, () => null, value =>
+        commands.Add(new OfficeValueCommand(CalcCommandIds.CellStyles, T("Zellenformatvorlagen", "Cell Styles"), OfficeValueKind.Choice, () => null, value =>
         {
             var style = GridPalette.CellStyles.FirstOrDefault(entry => entry.Id == value);
             if (style.Id is null)
@@ -107,11 +107,11 @@ public static class CalcStyleCommands
                 return;
             }
 
-            With(session => session.ApplyStyle(current => ApplyCellStyle(current, style), "Formatvorlage"));
+            With(session => session.ApplyStyle(current => ApplyCellStyle(current, style), T("Formatvorlage", "Style")));
         })
         {
             Icon = "template", Options = [.. GridPalette.CellStyles.Select(style => style.Id)], CanExecute = Ready,
-            Description = "Gibt den Zellen ein fertiges Aussehen: Gut, Schlecht, Neutral, Überschrift, Ergebnis …", Keywords = ["formatvorlage", "stil", "zellenformat"],
+            Description = T("Gibt den Zellen ein fertiges Aussehen: Gut, Schlecht, Neutral, Überschrift, Ergebnis …", "Gives the cells a ready-made look: Good, Bad, Neutral, Heading, Total …"), Keywords = IsGerman ? ["formatvorlage", "stil", "zellenformat"] : ["style", "cell style", "cell format"],
         });
     }
 

@@ -27,26 +27,26 @@ public static class DataCommands
         void Add(OfficeCommand command) => commands.Add(command);
 
         // Ansichten
-        Add(new OfficeCommand(DataCommandIds.View, "Ansicht", () => Toggle(Editor()))
+        Add(new OfficeCommand(DataCommandIds.View, T("Ansicht", "View"), () => Toggle(Editor()))
         {
             Icon = "eye",
-            Description = "Wechselt zwischen Datenblattansicht und Entwurfsansicht (bei Abfragen: SQL-Ansicht).",
+            Description = T("Wechselt zwischen Datenblattansicht und Entwurfsansicht (bei Abfragen: SQL-Ansicht).", "Switches between Datasheet View and Design View (queries: SQL View)."),
             CanExecute = () => Editor()?.Current is DatasheetView { Kind: DataObjectKind.Table } or TableDesignView or QueryView,
-            Keywords = ["Entwurfsansicht", "Datenblattansicht", "SQL"],
+            Keywords = IsGerman ? ["Entwurfsansicht", "Datenblattansicht", "SQL"] : ["Design View", "Datasheet View", "SQL"],
         });
-        Add(new OfficeCommand(DataCommandIds.ViewDatasheet, "Datenblattansicht", () => Editor()?.SwitchView(DataView.Datasheet))
+        Add(new OfficeCommand(DataCommandIds.ViewDatasheet, T("Datenblattansicht", "Datasheet View"), () => Editor()?.SwitchView(DataView.Datasheet))
         {
             Icon = "table",
             CanExecute = () => Editor()?.Current is { Kind: DataObjectKind.Table or DataObjectKind.Query, View: not DataView.Datasheet },
             IsChecked = () => Editor()?.Current?.View == DataView.Datasheet,
         });
-        Add(new OfficeCommand(DataCommandIds.ViewDesign, "Entwurfsansicht", () => Editor()?.SwitchView(DataView.Design))
+        Add(new OfficeCommand(DataCommandIds.ViewDesign, T("Entwurfsansicht", "Design View"), () => Editor()?.SwitchView(DataView.Design))
         {
             Icon = "settings",
             CanExecute = () => Editor()?.Current is { Kind: DataObjectKind.Table, View: not DataView.Design },
             IsChecked = () => Editor()?.Current?.View == DataView.Design,
         });
-        Add(new OfficeCommand(DataCommandIds.ViewSql, "SQL-Ansicht", () => Editor()?.SwitchView(DataView.Sql))
+        Add(new OfficeCommand(DataCommandIds.ViewSql, T("SQL-Ansicht", "SQL View"), () => Editor()?.SwitchView(DataView.Sql))
         {
             Icon = "code",
             CanExecute = () => Editor()?.Current is { Kind: DataObjectKind.Query, View: not DataView.Sql },
@@ -54,21 +54,21 @@ public static class DataCommands
         });
 
         // Zwischenablage
-        Add(new OfficeCommand(DataCommandIds.Copy, "Kopieren", async () => await CopyAsync(window, Sheet(), cut: false))
+        Add(new OfficeCommand(DataCommandIds.Copy, T("Kopieren", "Copy"), async () => await CopyAsync(window, Sheet(), cut: false))
         {
             Icon = "copy",
             Shortcut = "Ctrl+C",
             YieldsToTextField = true,
             CanExecute = () => Sheet() is not null,
         });
-        Add(new OfficeCommand(DataCommandIds.Cut, "Ausschneiden", async () => await CopyAsync(window, Sheet(), cut: true))
+        Add(new OfficeCommand(DataCommandIds.Cut, T("Ausschneiden", "Cut"), async () => await CopyAsync(window, Sheet(), cut: true))
         {
             Icon = "cut",
             Shortcut = "Ctrl+X",
             YieldsToTextField = true,
             CanExecute = () => Sheet() is { Source.CanEdit: true },
         });
-        Add(new OfficeCommand(DataCommandIds.Paste, "Einfügen", async () =>
+        Add(new OfficeCommand(DataCommandIds.Paste, T("Einfügen", "Paste"), async () =>
         {
             if (Sheet() is { } sheet && window.Clipboard is { } clipboard && await Avalonia.Input.Platform.ClipboardExtensions.TryGetTextAsync(clipboard) is { } text)
             {
@@ -83,37 +83,37 @@ public static class DataCommands
         });
 
         // Sortieren und Filtern
-        Add(new OfficeCommand(DataCommandIds.SortAscending, "Aufsteigend", () => Sheet()?.Sort(false))
+        Add(new OfficeCommand(DataCommandIds.SortAscending, T("Aufsteigend", "Ascending"), () => Sheet()?.Sort(false))
         {
             Icon = "sort-asc",
-            Description = "Sortiert die Datensätze nach dem aktuellen Feld aufsteigend (A bis Z, klein nach groß).",
+            Description = T("Sortiert die Datensätze nach dem aktuellen Feld aufsteigend (A bis Z, klein nach groß).", "Sorts the records by the current field in ascending order (A to Z, smallest to largest)."),
             CanExecute = () => Sheet() is { Source.Fields.Count: > 0 },
         });
-        Add(new OfficeCommand(DataCommandIds.SortDescending, "Absteigend", () => Sheet()?.Sort(true))
+        Add(new OfficeCommand(DataCommandIds.SortDescending, T("Absteigend", "Descending"), () => Sheet()?.Sort(true))
         {
             Icon = "sort-desc",
-            Description = "Sortiert die Datensätze nach dem aktuellen Feld absteigend (Z bis A, groß nach klein).",
+            Description = T("Sortiert die Datensätze nach dem aktuellen Feld absteigend (Z bis A, groß nach klein).", "Sorts the records by the current field in descending order (Z to A, largest to smallest)."),
             CanExecute = () => Sheet() is { Source.Fields.Count: > 0 },
         });
-        Add(new OfficeCommand(DataCommandIds.SortClear, "Sortierung entfernen", () => Sheet()?.ClearSort())
+        Add(new OfficeCommand(DataCommandIds.SortClear, T("Sortierung entfernen", "Remove Sort"), () => Sheet()?.ClearSort())
         {
             Icon = "sort",
             CanExecute = () => Sheet() is { IsSorted: true },
         });
-        Add(new OfficeCommand(DataCommandIds.FilterSelection, "Auswahl: Ist gleich", () => Sheet()?.FilterBySelection(equal: true))
+        Add(new OfficeCommand(DataCommandIds.FilterSelection, T("Auswahl: Ist gleich", "Selection: Equals"), () => Sheet()?.FilterBySelection(equal: true))
         {
             Icon = "filter",
-            Description = "Zeigt nur Datensätze, deren Feld denselben Wert wie die aktuelle Zelle hat.",
+            Description = T("Zeigt nur Datensätze, deren Feld denselben Wert wie die aktuelle Zelle hat.", "Shows only records whose field has the same value as the current cell."),
             CanExecute = () => Sheet() is { Grid.IsNewRow: false, Source.Count: > 0 },
-            Keywords = ["Auswahlbasierter Filter", "Filter"],
+            Keywords = IsGerman ? ["Auswahlbasierter Filter", "Filter"] : ["Filter by selection", "Filter"],
         });
-        Add(new OfficeCommand(DataCommandIds.FilterSelectionNot, "Auswahl: Ist nicht gleich", () => Sheet()?.FilterBySelection(equal: false))
+        Add(new OfficeCommand(DataCommandIds.FilterSelectionNot, T("Auswahl: Ist nicht gleich", "Selection: Does Not Equal"), () => Sheet()?.FilterBySelection(equal: false))
         {
             Icon = "filter",
             CanExecute = () => Sheet() is { Grid.IsNewRow: false, Source.Count: > 0 },
             IsSearchable = false,
         });
-        Add(new OfficeCommand(DataCommandIds.FilterColumn, "Filter", async () =>
+        Add(new OfficeCommand(DataCommandIds.FilterColumn, T("Filter", "Filter"), async () =>
         {
             if (Sheet() is { Source.Fields.Count: > 0 } sheet)
             {
@@ -126,46 +126,46 @@ public static class DataCommands
         })
         {
             Icon = "filter",
-            Description = "Filtert die Datensätze nach einer Bedingung für das aktuelle Feld (Text-, Zahlen-, Datumsfilter).",
+            Description = T("Filtert die Datensätze nach einer Bedingung für das aktuelle Feld (Text-, Zahlen-, Datumsfilter).", "Filters the records by a condition for the current field (text, number, date filters)."),
             CanExecute = () => Sheet() is { Source.Fields.Count: > 0 },
         });
-        Add(new OfficeCommand(DataCommandIds.FilterToggle, "Filter ein/aus", () => Sheet()?.ToggleFilter())
+        Add(new OfficeCommand(DataCommandIds.FilterToggle, T("Filter ein/aus", "Toggle Filter"), () => Sheet()?.ToggleFilter())
         {
             Icon = "filter",
             CanExecute = () => Sheet() is { HasFilter: true },
             IsChecked = () => Sheet() is { IsFiltered: true },
         });
-        Add(new OfficeCommand(DataCommandIds.FilterClear, "Alle Filter löschen", () => Sheet()?.ClearFilters())
+        Add(new OfficeCommand(DataCommandIds.FilterClear, T("Alle Filter löschen", "Clear All Filters"), () => Sheet()?.ClearFilters())
         {
             Icon = "x",
             CanExecute = () => Sheet() is { HasFilter: true },
         });
 
         // Datensätze
-        Add(new OfficeCommand(DataCommandIds.Refresh, "Alle aktualisieren", () => Refresh(Editor()))
+        Add(new OfficeCommand(DataCommandIds.Refresh, T("Alle aktualisieren", "Refresh All"), () => Refresh(Editor()))
         {
             Icon = "refresh",
             Shortcut = "Shift+F9",
-            Description = "Liest die Datensätze neu ein (eine neue Sortierung ordnet neue Datensätze ein).",
+            Description = T("Liest die Datensätze neu ein (eine neue Sortierung ordnet neue Datensätze ein).", "Reads the records again (a new sort puts new records in order)."),
             CanExecute = () => Editor()?.Current is not null,
         });
-        Add(new OfficeCommand(DataCommandIds.NewRecord, "Neu", () => TableSheet()?.GoToNewRow())
+        Add(new OfficeCommand(DataCommandIds.NewRecord, T("Neu", "New"), () => TableSheet()?.GoToNewRow())
         {
             Icon = "plus",
             Shortcut = "Ctrl+OemPlus",
-            Description = "Springt zum neuen (leeren) Datensatz am Ende.",
+            Description = T("Springt zum neuen (leeren) Datensatz am Ende.", "Goes to the new (blank) record at the end."),
             CanExecute = () => TableSheet() is { Source.CanAdd: true },
-            Keywords = ["Neuer Datensatz", "Datensatz hinzufügen"],
+            Keywords = IsGerman ? ["Neuer Datensatz", "Datensatz hinzufügen"] : ["New record", "Add record"],
         });
-        Add(new OfficeCommand(DataCommandIds.SaveRecord, "Speichern", () => TableSheet()?.Leave())
+        Add(new OfficeCommand(DataCommandIds.SaveRecord, T("Speichern", "Save"), () => TableSheet()?.Leave())
         {
             Icon = "check",
             Shortcut = "Shift+Enter",
-            Description = "Speichert den Datensatz, der gerade bearbeitet wird.",
+            Description = T("Speichert den Datensatz, der gerade bearbeitet wird.", "Saves the record being edited."),
             CanExecute = () => TableSheet() is { Grid: { } grid } && (grid.IsEditing || grid.HasPendingRow),
-            Keywords = ["Datensatz speichern"],
+            Keywords = IsGerman ? ["Datensatz speichern"] : ["Save record"],
         });
-        Add(new OfficeCommand(DataCommandIds.DeleteRecord, "Löschen", async () =>
+        Add(new OfficeCommand(DataCommandIds.DeleteRecord, T("Löschen", "Delete"), async () =>
         {
             if (TableSheet() is { } sheet)
             {
@@ -174,18 +174,18 @@ public static class DataCommands
         })
         {
             Icon = "trash",
-            Description = "Löscht die markierten Datensätze (oder den aktuellen).",
+            Description = T("Löscht die markierten Datensätze (oder den aktuellen).", "Deletes the selected records (or the current one)."),
             CanExecute = () => TableSheet() is { Source.CanDelete: true } sheet && (sheet.Grid.TargetRows.Count > 0 || sheet.Grid.HasPendingRow),
-            Keywords = ["Datensatz löschen"],
+            Keywords = IsGerman ? ["Datensatz löschen"] : ["Delete record"],
         });
-        Add(new OfficeCommand(DataCommandIds.SelectAll, "Alle Datensätze auswählen", () => Sheet()?.Grid.SelectAll())
+        Add(new OfficeCommand(DataCommandIds.SelectAll, T("Alle Datensätze auswählen", "Select All Records"), () => Sheet()?.Grid.SelectAll())
         {
             Icon = "list-checks",
             Shortcut = "Ctrl+A",
             YieldsToTextField = true,
             CanExecute = () => Sheet() is { Source.Count: > 0 },
         });
-        Add(new OfficeCommand(DataCommandIds.Find, "Suchen", async () =>
+        Add(new OfficeCommand(DataCommandIds.Find, T("Suchen", "Find"), async () =>
         {
             if (Sheet() is { } sheet)
             {
@@ -197,7 +197,7 @@ public static class DataCommands
             Shortcut = "Ctrl+F",
             CanExecute = () => Sheet() is not null,
         });
-        Add(new OfficeCommand(DataCommandIds.Replace, "Ersetzen", async () =>
+        Add(new OfficeCommand(DataCommandIds.Replace, T("Ersetzen", "Replace"), async () =>
         {
             if (Sheet() is { } sheet)
             {
@@ -211,47 +211,47 @@ public static class DataCommands
         });
 
         // Erstellen
-        Add(new OfficeCommand(DataCommandIds.CreateTable, "Tabelle", () => Editor()?.CreateTable())
+        Add(new OfficeCommand(DataCommandIds.CreateTable, T("Tabelle", "Table"), () => Editor()?.CreateTable())
         {
             Icon = "table",
-            Description = "Erstellt eine neue Tabelle mit dem Feld „ID“ (AutoWert) und öffnet sie in der Datenblattansicht.",
-            Keywords = ["Neue Tabelle", "Tabelle erstellen"],
+            Description = T("Erstellt eine neue Tabelle mit dem Feld „ID“ (AutoWert) und öffnet sie in der Datenblattansicht.", "Creates a new table with the field “ID” (AutoNumber) and opens it in Datasheet View."),
+            Keywords = IsGerman ? ["Neue Tabelle", "Tabelle erstellen"] : ["New table", "Create table"],
         });
-        Add(new OfficeCommand(DataCommandIds.CreateTableDesign, "Tabellenentwurf", () => Editor()?.CreateTableDesign())
+        Add(new OfficeCommand(DataCommandIds.CreateTableDesign, T("Tabellenentwurf", "Table Design"), () => Editor()?.CreateTableDesign())
         {
             Icon = "settings",
-            Description = "Entwirft eine neue Tabelle Feld für Feld in der Entwurfsansicht.",
+            Description = T("Entwirft eine neue Tabelle Feld für Feld in der Entwurfsansicht.", "Designs a new table field by field in Design View."),
         });
-        Add(new OfficeCommand(DataCommandIds.CreateQuery, "Abfrageentwurf", () => Editor()?.CreateQuery())
+        Add(new OfficeCommand(DataCommandIds.CreateQuery, T("Abfrageentwurf", "Query Design"), () => Editor()?.CreateQuery())
         {
             Icon = "search",
-            Description = "Erstellt eine neue Abfrage in der SQL-Ansicht.",
-            Keywords = ["Neue Abfrage", "SQL"],
+            Description = T("Erstellt eine neue Abfrage in der SQL-Ansicht.", "Creates a new query in SQL View."),
+            Keywords = IsGerman ? ["Neue Abfrage", "SQL"] : ["New query", "SQL"],
         });
 
         // Externe Daten
-        Add(new OfficeCommand(DataCommandIds.ImportCsv, "Textdatei", async () => await ImportCsvAsync(window, Editor()))
+        Add(new OfficeCommand(DataCommandIds.ImportCsv, T("Textdatei", "Text File"), async () => await ImportCsvAsync(window, Editor()))
         {
             Icon = "download",
-            Description = "Importiert eine Textdatei (CSV) als neue Tabelle.",
-            Keywords = ["CSV", "Importieren"],
+            Description = T("Importiert eine Textdatei (CSV) als neue Tabelle.", "Imports a text file (CSV) as a new table."),
+            Keywords = IsGerman ? ["CSV", "Importieren"] : ["CSV", "Import"],
         });
-        Add(new OfficeCommand(DataCommandIds.ExportCsv, "Textdatei", async () => await ExportCsvAsync(window, Editor()))
+        Add(new OfficeCommand(DataCommandIds.ExportCsv, T("Textdatei", "Text File"), async () => await ExportCsvAsync(window, Editor()))
         {
             Icon = "upload",
-            Description = "Exportiert die Datensätze der aktuellen Tabelle oder Abfrage als Textdatei (CSV).",
-            Keywords = ["CSV", "Exportieren"],
+            Description = T("Exportiert die Datensätze der aktuellen Tabelle oder Abfrage als Textdatei (CSV).", "Exports the records of the current table or query as a text file (CSV)."),
+            Keywords = IsGerman ? ["CSV", "Exportieren"] : ["CSV", "Export"],
             CanExecute = () => Sheet() is not null || Editor()?.Navigation.Selected is { IsHeading: false, Kind: DataObjectKind.Table or DataObjectKind.Query },
         });
 
         // Datenbanktools
-        Add(new OfficeCommand(DataCommandIds.Relationships, "Beziehungen", () => Editor()?.Open(DataObjectKind.Relationships, "Beziehungen", DataView.Relationships))
+        Add(new OfficeCommand(DataCommandIds.Relationships, T("Beziehungen", "Relationships"), () => Editor()?.Open(DataObjectKind.Relationships, T("Beziehungen", "Relationships"), DataView.Relationships))
         {
             Icon = "network",
-            Description = "Zeigt die Beziehungen zwischen den Tabellen und bearbeitet sie.",
-            Keywords = ["Referentielle Integrität", "Fremdschlüssel"],
+            Description = T("Zeigt die Beziehungen zwischen den Tabellen und bearbeitet sie.", "Shows the relationships between the tables and edits them."),
+            Keywords = IsGerman ? ["Referentielle Integrität", "Fremdschlüssel"] : ["Referential integrity", "Foreign key"],
         });
-        Add(new OfficeCommand(DataCommandIds.NavigationPane, "Navigationsbereich", () => Editor()?.ToggleNavigation())
+        Add(new OfficeCommand(DataCommandIds.NavigationPane, T("Navigationsbereich", "Navigation Pane"), () => Editor()?.ToggleNavigation())
         {
             Icon = "sidebar",
             Shortcut = "F11",
@@ -259,7 +259,7 @@ public static class DataCommands
         });
 
         // the navigation pane's menu
-        Add(new OfficeCommand(DataCommandIds.NavigationOpen, "Öffnen", async () =>
+        Add(new OfficeCommand(DataCommandIds.NavigationOpen, T("Öffnen", "Open"), async () =>
         {
             if (Editor() is { } editor)
             {
@@ -271,7 +271,7 @@ public static class DataCommands
             IsSearchable = false,
             CanExecute = () => Editor()?.Navigation.Selected is { IsHeading: false },
         });
-        Add(new OfficeCommand(DataCommandIds.NavigationDesign, "Entwurfsansicht", () =>
+        Add(new OfficeCommand(DataCommandIds.NavigationDesign, T("Entwurfsansicht", "Design View"), () =>
         {
             if (Editor() is { Navigation.Selected: { IsHeading: false } item } editor)
             {
@@ -283,7 +283,7 @@ public static class DataCommands
             IsSearchable = false,
             CanExecute = () => Editor()?.Navigation.Selected is { IsHeading: false, Kind: DataObjectKind.Table or DataObjectKind.Query },
         });
-        Add(new OfficeCommand(DataCommandIds.NavigationRename, "Umbenennen", async () =>
+        Add(new OfficeCommand(DataCommandIds.NavigationRename, T("Umbenennen", "Rename"), async () =>
         {
             if (Editor() is { Navigation.Selected: { IsHeading: false } item } editor)
             {
@@ -295,7 +295,7 @@ public static class DataCommands
             IsSearchable = false,
             CanExecute = () => Editor()?.Navigation.Selected is { IsHeading: false, Kind: DataObjectKind.Table or DataObjectKind.Query },
         });
-        Add(new OfficeCommand(DataCommandIds.NavigationDelete, "Löschen", async () =>
+        Add(new OfficeCommand(DataCommandIds.NavigationDelete, T("Löschen", "Delete"), async () =>
         {
             if (Editor() is { Navigation.Selected: { IsHeading: false } item } editor)
             {
@@ -383,7 +383,7 @@ public static class DataCommands
             return;
         }
 
-        var path = await OfficeApplication.FileDialogs.PickFileAsync(window, "Textdatei importieren", AppPaths.DocumentsFolder, "Textdateien (CSV)", [".csv", ".txt", ".tab"]);
+        var path = await OfficeApplication.FileDialogs.PickFileAsync(window, T("Textdatei importieren", "Import Text File"), AppPaths.DocumentsFolder, T("Textdateien (CSV)", "Text files (CSV)"), [".csv", ".txt", ".tab"]);
         if (path is null)
         {
             return;
@@ -393,7 +393,7 @@ public static class DataCommands
         {
             var name = DataCsv.Import(editor.Session, ThixOffice.Core.Business.DocumentFiles.ReadAll(path).ToArray(), Path.GetFileNameWithoutExtension(path));
             editor.Open(DataObjectKind.Table, name, DataView.Datasheet);
-            window.ShowMessage($"„{Path.GetFileName(path)}“ wurde als Tabelle „{name}“ importiert.", InfoSeverity.Success, isClosable: true);
+            window.ShowMessage(T($"„{Path.GetFileName(path)}“ wurde als Tabelle „{name}“ importiert.", $"“{Path.GetFileName(path)}” was imported as the table “{name}”."), InfoSeverity.Success, isClosable: true);
         }
         catch (BusinessException exception)
         {
@@ -429,7 +429,7 @@ public static class DataCommands
             return;
         }
 
-        var path = await OfficeApplication.FileDialogs.PickExportTargetAsync(window, name + ".csv", AppPaths.DocumentsFolder, "Textdatei (CSV)", ".csv");
+        var path = await OfficeApplication.FileDialogs.PickExportTargetAsync(window, name + ".csv", AppPaths.DocumentsFolder, T("Textdatei (CSV)", "Text file (CSV)"), ".csv");
         if (path is null)
         {
             return;
@@ -439,7 +439,7 @@ public static class DataCommands
         {
             var bytes = DataCsv.Export(fields, rows);
             ThixOffice.Core.Business.DocumentFiles.SaveAtomic(path, stream => stream.Write(bytes));
-            window.ShowMessage($"„{name}“ wurde als „{Path.GetFileName(path)}“ exportiert.", InfoSeverity.Success, isClosable: true, "Öffnen", () => Ui.OpenExternal(path));
+            window.ShowMessage(T($"„{name}“ wurde als „{Path.GetFileName(path)}“ exportiert.", $"“{name}” was exported as “{Path.GetFileName(path)}”."), InfoSeverity.Success, isClosable: true, T("Öffnen", "Open"), () => Ui.OpenExternal(path));
         }
         catch (BusinessException exception)
         {

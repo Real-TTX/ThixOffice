@@ -109,13 +109,13 @@ public static class OAuthService
         catch (OperationCanceledException exception)
         {
             throw new OAuthException(OAuthErrorKind.Cancelled, cancellationToken.IsCancellationRequested
-                ? "Die Anmeldung im Browser wurde abgebrochen."
-                : "Die Anmeldung im Browser wurde nicht rechtzeitig abgeschlossen. Bitte versuchen Sie es noch einmal.", exception);
+                ? T("Die Anmeldung im Browser wurde abgebrochen.", "The sign-in in the browser was canceled.")
+                : T("Die Anmeldung im Browser wurde nicht rechtzeitig abgeschlossen. Bitte versuchen Sie es noch einmal.", "The sign-in in the browser was not completed in time. Please try again."), exception);
         }
 
         if (answer.GetValueOrDefault("state") != state)
         {
-            throw new OAuthException(OAuthErrorKind.Failed, "Die Antwort aus dem Browser gehört nicht zu dieser Anmeldung. Bitte versuchen Sie es noch einmal.");
+            throw new OAuthException(OAuthErrorKind.Failed, T("Die Antwort aus dem Browser gehört nicht zu dieser Anmeldung. Bitte versuchen Sie es noch einmal.", "The answer from the browser does not belong to this sign-in. Please try again."));
         }
 
         if (answer.TryGetValue("error", out var error))
@@ -125,7 +125,7 @@ public static class OAuthService
 
         if (answer.GetValueOrDefault("code") is not { Length: > 0 } code)
         {
-            throw new OAuthException(OAuthErrorKind.Failed, $"{provider.Name} hat keine Anmeldung zurückgegeben.");
+            throw new OAuthException(OAuthErrorKind.Failed, F("{0} hat keine Anmeldung zurückgegeben.", "{0} returned no sign-in.", provider.Name));
         }
 
         var form = new List<KeyValuePair<string, string>>
@@ -143,7 +143,7 @@ public static class OAuthService
 
         var tokens = await PostTokenAsync(provider, form, null, cancellationToken);
         return tokens.RefreshToken is null
-            ? throw new OAuthException(OAuthErrorKind.Failed, $"{provider.Name} hat keine dauerhafte Anmeldung erteilt (kein Aktualisierungstoken). Bitte versuchen Sie es noch einmal.")
+            ? throw new OAuthException(OAuthErrorKind.Failed, F("{0} hat keine dauerhafte Anmeldung erteilt (kein Aktualisierungstoken). Bitte versuchen Sie es noch einmal.", "{0} granted no lasting sign-in (no refresh token). Please try again.", provider.Name))
             : tokens;
     }
 
@@ -210,7 +210,7 @@ public static class OAuthService
         }
         catch (Exception exception) when (exception is HttpRequestException or IOException || (exception is TaskCanceledException && !cancellationToken.IsCancellationRequested))
         {
-            throw new OAuthException(OAuthErrorKind.Network, $"{provider.Name} ist nicht erreichbar. Prüfen Sie die Internetverbindung.", exception);
+            throw new OAuthException(OAuthErrorKind.Network, F("{0} ist nicht erreichbar. Prüfen Sie die Internetverbindung.", "{0} can’t be reached. Check the internet connection.", provider.Name), exception);
         }
 
         JsonElement root;
@@ -222,12 +222,12 @@ public static class OAuthService
         catch (JsonException exception)
         {
             throw new OAuthException((int)status >= 500 ? OAuthErrorKind.Network : OAuthErrorKind.Failed,
-                $"{provider.Name} hat unerwartet geantwortet (HTTP {(int)status}).", exception);
+                F("{0} hat unerwartet geantwortet (HTTP {1}).", "{0} answered unexpectedly (HTTP {1}).", provider.Name, (int)status), exception);
         }
 
         if (root.ValueKind != JsonValueKind.Object)
         {
-            throw new OAuthException(OAuthErrorKind.Failed, $"{provider.Name} hat unerwartet geantwortet (HTTP {(int)status}).");
+            throw new OAuthException(OAuthErrorKind.Failed, F("{0} hat unerwartet geantwortet (HTTP {1}).", "{0} answered unexpectedly (HTTP {1}).", provider.Name, (int)status));
         }
 
         if (Text(root, "error") is { } error)
@@ -237,7 +237,7 @@ public static class OAuthService
 
         if (Text(root, "access_token") is not { } access || (int)status >= 300)
         {
-            throw new OAuthException((int)status >= 500 ? OAuthErrorKind.Network : OAuthErrorKind.Failed, $"{provider.Name} hat kein Zugriffstoken ausgegeben (HTTP {(int)status}).");
+            throw new OAuthException((int)status >= 500 ? OAuthErrorKind.Network : OAuthErrorKind.Failed, F("{0} hat kein Zugriffstoken ausgegeben (HTTP {1}).", "{0} issued no access token (HTTP {1}).", provider.Name, (int)status));
         }
 
         var seconds = root.TryGetProperty("expires_in", out var expires) && expires.ValueKind == JsonValueKind.Number ? expires.GetInt32()
@@ -270,7 +270,7 @@ public static class OAuthService
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text ? text : null;
 
     private static OAuthException NotConfigured(OAuthProvider provider) =>
-        new(OAuthErrorKind.NotConfigured, $"Die Anmeldung im Browser ist für {provider.Name} in dieser Version von ThixMail noch nicht freigeschaltet.");
+        new(OAuthErrorKind.NotConfigured, F("Die Anmeldung im Browser ist für {0} in dieser Version von ThixMail noch nicht freigeschaltet.", "Signing in in the browser is not yet available for {0} in this version of ThixMail.", provider.Name));
 
     /// <summary>An OAuth error code (RFC 6749 + what Google and Microsoft add) in German.</summary>
     public static OAuthException Explain(OAuthProvider provider, string error, string description)
@@ -283,8 +283,9 @@ public static class OAuthService
         if (admin)
         {
             return new OAuthException(OAuthErrorKind.AdminApprovalRequired, provider.Id == OAuthProviders.MicrosoftId
-                ? "Ihre Organisation muss ThixMail erst zulassen. Bitten Sie Ihre IT-Verwaltung, ThixMail im Microsoft Entra Admin Center die Administratorzustimmung zu erteilen; danach können Sie sich anmelden."
-                : $"Die Verwaltung Ihres {provider.Name}-Kontos erlaubt ThixMail den Zugriff nicht. Bitten Sie Ihre IT-Verwaltung, ThixMail zuzulassen.");
+                ? T("Ihre Organisation muss ThixMail erst zulassen. Bitten Sie Ihre IT-Verwaltung, ThixMail im Microsoft Entra Admin Center die Administratorzustimmung zu erteilen; danach können Sie sich anmelden.",
+                    "Your organization must allow ThixMail first. Ask your IT department to grant ThixMail admin consent in the Microsoft Entra admin center; then you can sign in.")
+                : F("Die Verwaltung Ihres {0}-Kontos erlaubt ThixMail den Zugriff nicht. Bitten Sie Ihre IT-Verwaltung, ThixMail zuzulassen.", "The administration of your {0} account does not allow ThixMail access. Ask your IT department to allow ThixMail.", provider.Name));
         }
 
         var expired = description.Contains("AADSTS70008", StringComparison.Ordinal) || description.Contains("AADSTS700082", StringComparison.Ordinal)
@@ -292,14 +293,14 @@ public static class OAuthService
         return error switch
         {
             "access_denied" or "consent_required" or "interaction_required" when !expired => new OAuthException(OAuthErrorKind.ConsentRefused,
-                $"Sie haben ThixMail den Zugriff auf Ihr Postfach bei {provider.Name} nicht erlaubt. Ohne diese Zustimmung kann ThixMail keine Mails abrufen oder senden."),
+                F("Sie haben ThixMail den Zugriff auf Ihr Postfach bei {0} nicht erlaubt. Ohne diese Zustimmung kann ThixMail keine Mails abrufen oder senden.", "You did not allow ThixMail access to your mailbox at {0}. Without this consent ThixMail can’t get or send mail.", provider.Name)),
             "invalid_grant" or "interaction_required" or "login_required" => new OAuthException(OAuthErrorKind.SignInExpired,
-                $"Die Anmeldung bei {provider.Name} ist abgelaufen oder wurde widerrufen. Bitte melden Sie sich erneut an – Ihre Nachrichten bleiben erhalten."),
+                F("Die Anmeldung bei {0} ist abgelaufen oder wurde widerrufen. Bitte melden Sie sich erneut an – Ihre Nachrichten bleiben erhalten.", "The sign-in to {0} has expired or was revoked. Please sign in again – your messages are kept.", provider.Name)),
             "invalid_client" or "unauthorized_client" or "invalid_scope" or "redirect_uri_mismatch" => new OAuthException(OAuthErrorKind.ClientRejected,
-                $"{provider.Name} lässt die Anmeldung von ThixMail nicht zu (die Registrierung von ThixMail passt nicht: {error})."),
+                F("{0} lässt die Anmeldung von ThixMail nicht zu (die Registrierung von ThixMail passt nicht: {1}).", "{0} does not allow ThixMail to sign in (ThixMail’s registration does not match: {1}).", provider.Name, error)),
             "temporarily_unavailable" or "server_error" => new OAuthException(OAuthErrorKind.Network,
-                $"{provider.Name} kann die Anmeldung gerade nicht bearbeiten. Bitte versuchen Sie es später noch einmal."),
-            _ => new OAuthException(OAuthErrorKind.Failed, $"Die Anmeldung bei {provider.Name} ist fehlgeschlagen ({error})."),
+                F("{0} kann die Anmeldung gerade nicht bearbeiten. Bitte versuchen Sie es später noch einmal.", "{0} can’t handle the sign-in right now. Please try again later.", provider.Name)),
+            _ => new OAuthException(OAuthErrorKind.Failed, F("Die Anmeldung bei {0} ist fehlgeschlagen ({1}).", "The sign-in to {0} failed ({1}).", provider.Name, error)),
         };
     }
 
@@ -388,7 +389,7 @@ public static class OAuthService
                 catch (Exception exception) when (exception is SocketException or ObjectDisposedException or IOException or InvalidOperationException)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    throw new OAuthException(OAuthErrorKind.Failed, "Die Antwort aus dem Browser kam nicht an.", exception);
+                    throw new OAuthException(OAuthErrorKind.Failed, T("Die Antwort aus dem Browser kam nicht an.", "The answer from the browser did not arrive."), exception);
                 }
             }
         }
@@ -424,8 +425,8 @@ public static class OAuthService
             var isAnswer = firstLine[0] == "GET" && path == "/" && (query.ContainsKey("code") || query.ContainsKey("error"));
             var page = isAnswer
                 ? query.ContainsKey("error")
-                    ? Page("Anmeldung nicht abgeschlossen", "Die Anmeldung wurde nicht abgeschlossen. Sie können dieses Fenster schließen; ThixMail erklärt, wie es weitergeht.")
-                    : Page("Angemeldet", "Sie sind angemeldet. Sie können dieses Fenster schließen und zu ThixMail zurückkehren.")
+                    ? Page(T("Anmeldung nicht abgeschlossen", "Sign-in not completed"), T("Die Anmeldung wurde nicht abgeschlossen. Sie können dieses Fenster schließen; ThixMail erklärt, wie es weitergeht.", "The sign-in was not completed. You can close this window; ThixMail explains what to do next."))
+                    : Page(T("Angemeldet", "Signed in"), T("Sie sind angemeldet. Sie können dieses Fenster schließen und zu ThixMail zurückkehren.", "You are signed in. You can close this window and go back to ThixMail."))
                 : "";
             var bytes = Encoding.UTF8.GetBytes(page);
             var response = (isAnswer ? "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" : "HTTP/1.1 404 Not Found\r\n")
@@ -437,7 +438,7 @@ public static class OAuthService
         }
 
         private static string Page(string title, string text) =>
-            $"<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"utf-8\"><title>ThixMail – {title}</title></head>" +
+            $"<!DOCTYPE html><html lang=\"{(IsGerman ? "de" : "en")}\"><head><meta charset=\"utf-8\"><title>ThixMail – {title}</title></head>" +
             $"<body style=\"font-family:system-ui,sans-serif;margin:48px\"><h1 style=\"font-weight:600\">ThixMail</h1><p>{text}</p></body></html>";
 
         public void Dispose()

@@ -23,7 +23,7 @@ public sealed class ContactsEditor : OfficeEditor
     public const string SyncItem = "contacts.sync";
 
     /// <summary>The words of the message bar while the cloud has ended the sign-in (the account's contacts stay, changes wait).</summary>
-    public const string SignedOutMessage = "Bei MatCloud abgemeldet – Änderungen werden nach der Anmeldung synchronisiert";
+    public static string SignedOutMessage => T("Bei MatCloud abgemeldet – Änderungen werden nach der Anmeldung synchronisiert", "Signed out of MatCloud – changes are synced after you sign in");
 
     private readonly OfficeWindow _window;
     private bool _showsSignedOut;
@@ -94,19 +94,19 @@ public sealed class ContactsEditor : OfficeEditor
     public override void UpdateStatus(OfficeStatusBar statusBar)
     {
         statusBar.SetItem(CountItem, People.CountText());
-        statusBar.SetItem(SyncItem, CloudService.Status.State == CloudState.SignedOut ? "Abgemeldet" : SyncText(Document.SyncStatus), StatusBarSide.Right);
+        statusBar.SetItem(SyncItem, CloudService.Status.State == CloudState.SignedOut ? T("Abgemeldet", "Signed out") : SyncText(Document.SyncStatus), StatusBarSide.Right);
     }
 
     /// <summary>The words of the status bar for the sync.</summary>
     public static string SyncText(SyncStatus status) => status.State switch
     {
-        SyncState.Off => "Nur auf diesem Computer",
-        SyncState.Syncing => "Wird synchronisiert …",
-        SyncState.Idle when status.Pending > 0 => $"{status.Pending} Änderungen warten",
-        SyncState.Idle => "Mit der MatCloud synchronisiert",
-        SyncState.Offline => status.Pending > 0 ? $"Offline – {status.Pending} Änderungen warten" : "Offline",
-        SyncState.SignedOut => "Abgemeldet",
-        SyncState.Forbidden => "In der MatCloud abgeschaltet",
+        SyncState.Off => T("Nur auf diesem Computer", "Only on this computer"),
+        SyncState.Syncing => T("Wird synchronisiert …", "Syncing …"),
+        SyncState.Idle when status.Pending > 0 => F("{0} Änderungen warten", "{0} changes waiting", status.Pending),
+        SyncState.Idle => T("Mit der MatCloud synchronisiert", "Synced with MatCloud"),
+        SyncState.Offline => status.Pending > 0 ? F("Offline – {0} Änderungen warten", "Offline – {0} changes waiting", status.Pending) : T("Offline", "Offline"),
+        SyncState.SignedOut => T("Abgemeldet", "Signed out"),
+        SyncState.Forbidden => T("In der MatCloud abgeschaltet", "Switched off in MatCloud"),
         _ => status.Message,
     };
 
@@ -140,7 +140,7 @@ public sealed class ContactsEditor : OfficeEditor
         }
 
         _showsSignedOut = true;
-        _window.ShowMessage(SignedOutMessage, InfoSeverity.Warning, isClosable: true, "Anmelden",
+        _window.ShowMessage(SignedOutMessage, InfoSeverity.Warning, isClosable: true, T("Anmelden", "Sign in"),
             () => _window.ShowSettings(ThixOffice.Desktop.Pages.SettingsPage.CloudTab));
         UpdateStatus(_window.StatusBar);
     }

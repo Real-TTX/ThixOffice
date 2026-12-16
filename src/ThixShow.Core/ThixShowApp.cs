@@ -18,15 +18,18 @@ public static class ThixShowApp
         "Präsentationen für Vorträge, Besprechungen und alles, was Sie zeigen.",
         [
             new DocumentType(".pptx", "ThixShow.Presentation", "PowerPoint-Präsentation", DocumentTypeSupport.Supported, IsDefault: true,
-                "application/vnd.openxmlformats-officedocument.presentationml.presentation", "org.openxmlformats.presentationml.presentation"),
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation", "org.openxmlformats.presentationml.presentation") { EnglishDescription = "PowerPoint Presentation" },
             new DocumentType(".pptm", "ThixShow.MacroPresentation", "PowerPoint-Präsentation mit Makros", DocumentTypeSupport.Supported,
-                MimeType: "application/vnd.ms-powerpoint.presentation.macroEnabled.12", MacTypeIdentifier: "com.microsoft.powerpoint.openxml.presentation.macroenabled"),
+                MimeType: "application/vnd.ms-powerpoint.presentation.macroEnabled.12", MacTypeIdentifier: "com.microsoft.powerpoint.openxml.presentation.macroenabled") { EnglishDescription = "PowerPoint Macro-Enabled Presentation" },
             new DocumentType(".odp", "ThixShow.OpenDocumentPresentation", "OpenDocument-Präsentation", DocumentTypeSupport.Supported,
-                MimeType: "application/vnd.oasis.opendocument.presentation", MacTypeIdentifier: "org.oasis-open.opendocument.presentation"),
+                MimeType: "application/vnd.oasis.opendocument.presentation", MacTypeIdentifier: "org.oasis-open.opendocument.presentation") { EnglishDescription = "OpenDocument Presentation" },
         ])
     {
+        EnglishDescription = "Presentations for talks, meetings and everything you show.",
         UntitledBaseName = "Präsentation",
+        EnglishUntitledBaseName = "Presentation",
         BlankDocumentLabel = "Leere Präsentation",
+        EnglishBlankDocumentLabel = "Blank presentation",
         ExportTypes = [DocumentType.Pdf], // "Speichern unter" › PDF writes a copy
         CloudAppId = MatCloud.Contract.CloudApps.Show, // presentations in MatDrive (the Drive grants its routes to "show")
     };

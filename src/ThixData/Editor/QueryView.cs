@@ -43,7 +43,7 @@ public sealed class QueryView : DockPanel, IObjectView
         _sql.Text = _savedSql.Length > 0 ? _savedSql : editor.Session.IsSqliteFile ? "SELECT " : "SELECT ";
         _sql.Use(TextBox.FontFamilyProperty, "Mat.Mono");
         _sql.Use(TextBox.BackgroundProperty, "Mat.Surface");
-        AutomationProperties.SetName(_sql, "SQL-Anweisung");
+        AutomationProperties.SetName(_sql, T("SQL-Anweisung", "SQL statement"));
         _sql.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
@@ -57,7 +57,7 @@ public sealed class QueryView : DockPanel, IObjectView
         if (view == DataView.Datasheet && _savedSql.Length > 0)
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = RunAsync());
-            _host.Content = Placeholder("Die Abfrage wird ausgeführt …");
+            _host.Content = Placeholder(T("Die Abfrage wird ausgeführt …", "Running the query …"));
         }
         else
         {
@@ -66,13 +66,13 @@ public sealed class QueryView : DockPanel, IObjectView
         }
     }
 
-    public string ObjectName => _queryName ?? "Neue Abfrage";
+    public string ObjectName => _queryName ?? T("Neue Abfrage", "New Query");
 
     public DataObjectKind Kind => DataObjectKind.Query;
 
     public DataView View { get; private set; }
 
-    public string ViewName => View == DataView.Sql ? "SQL-Ansicht" : "Datenblattansicht";
+    public string ViewName => View == DataView.Sql ? T("SQL-Ansicht", "SQL View") : T("Datenblattansicht", "Datasheet View");
 
     public Control Control => this;
 
@@ -189,13 +189,13 @@ public sealed class QueryView : DockPanel, IObjectView
         {
             var text = result.Kind switch
             {
-                QueryKind.Update => $"{result.AffectedRows} Datensätze wurden aktualisiert.",
-                QueryKind.Delete => $"{result.AffectedRows} Datensätze wurden gelöscht.",
-                QueryKind.Append => $"{result.AffectedRows} Datensätze wurden angefügt.",
-                QueryKind.MakeTable => $"Die Tabelle wurde mit {result.AffectedRows} Datensätzen erstellt.",
-                _ => "Die Anweisung wurde ausgeführt.",
+                QueryKind.Update => T($"{result.AffectedRows} Datensätze wurden aktualisiert.", result.AffectedRows == 1 ? "1 record was updated." : $"{result.AffectedRows} records were updated."),
+                QueryKind.Delete => T($"{result.AffectedRows} Datensätze wurden gelöscht.", result.AffectedRows == 1 ? "1 record was deleted." : $"{result.AffectedRows} records were deleted."),
+                QueryKind.Append => T($"{result.AffectedRows} Datensätze wurden angefügt.", result.AffectedRows == 1 ? "1 record was appended." : $"{result.AffectedRows} records were appended."),
+                QueryKind.MakeTable => T($"Die Tabelle wurde mit {result.AffectedRows} Datensätzen erstellt.", result.AffectedRows == 1 ? "The table was created with 1 record." : $"The table was created with {result.AffectedRows} records."),
+                _ => T("Die Anweisung wurde ausgeführt.", "The statement was run."),
             };
-            _editor.Window.ShowMessage(text + " Rückgängig (Strg+Z) nimmt die Änderung zurück.", InfoSeverity.Success, isClosable: true);
+            _editor.Window.ShowMessage(text + T(" Rückgängig (Strg+Z) nimmt die Änderung zurück.", " Undo (Ctrl+Z) takes the change back."), InfoSeverity.Success, isClosable: true);
             return;
         }
 
@@ -205,7 +205,9 @@ public sealed class QueryView : DockPanel, IObjectView
         View = DataView.Datasheet;
         if (result.IsTruncated)
         {
-            _editor.Window.ShowMessage($"Die Abfrage liefert mehr als {DataSession.MaxResultRows:N0} Datensätze; ThixData zeigt die ersten.".Replace(",", ".", StringComparison.Ordinal),
+            _editor.Window.ShowMessage(IsGerman
+                    ? $"Die Abfrage liefert mehr als {DataSession.MaxResultRows:N0} Datensätze; ThixData zeigt die ersten.".Replace(",", ".", StringComparison.Ordinal)
+                    : $"The query returns more than {DataSession.MaxResultRows:N0} records; ThixData shows the first ones.",
                 InfoSeverity.Info, isClosable: true);
         }
 
@@ -227,7 +229,7 @@ public sealed class QueryView : DockPanel, IObjectView
             var kind = KindOf(sql);
             if (_queryName is null)
             {
-                var name = session.FreeName("Abfrage");
+                var name = session.FreeName(T("Abfrage", "Query"));
                 session.SaveQuery(new QuerySchema(name, sql, kind));
                 _queryName = name;
             }

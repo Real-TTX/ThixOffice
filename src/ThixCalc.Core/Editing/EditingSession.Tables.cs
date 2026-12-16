@@ -28,22 +28,22 @@ public sealed partial class EditingSession
         var sheet = ActiveSheet;
         if (range.IsWholeColumns || range.IsWholeRows || range.CellCount > 10_000_000)
         {
-            throw new BusinessException("Der Bereich ist für eine Tabelle zu groß.", "range");
+            throw new BusinessException(T("Der Bereich ist für eine Tabelle zu groß.", "The range is too large for a table."), "range");
         }
 
         if (sheet.Tables.Any(table => table.Range.Intersects(range)))
         {
-            throw new BusinessException("Tabellen dürfen sich nicht überschneiden.", "range");
+            throw new BusinessException(T("Tabellen dürfen sich nicht überschneiden.", "Tables can't overlap."), "range");
         }
 
         if (sheet.Merges.Intersecting(range).Any())
         {
-            throw new BusinessException("Eine Tabelle kann keine verbundenen Zellen enthalten. Heben Sie den Zellverbund zuerst auf.", "range");
+            throw new BusinessException(T("Eine Tabelle kann keine verbundenen Zellen enthalten. Heben Sie den Zellverbund zuerst auf.", "A table can't contain merged cells. Unmerge the cells first."), "range");
         }
 
         var name = NextTableName();
         TableDefinition? created = null;
-        Execute("Tabelle erstellen", () =>
+        Execute(T("Tabelle erstellen", "Create Table"), () =>
         {
             var area = range;
             if (!hasHeaders)
@@ -126,7 +126,7 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Changes a table's options or style (Tabellenentwurf).</summary>
-    public void SetTableOptions(string name, Func<TableDefinition, TableDefinition> change, string label = "Tabellenformatoptionen")
+    public void SetTableOptions(string name, Func<TableDefinition, TableDefinition> change, string? label = null)
     {
         var (sheet, table) = FindTable(name);
         var changed = change(table);
@@ -135,7 +135,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Execute(label, () =>
+        Execute(label ?? T("Tabellenformatoptionen", "Table Style Options"), () =>
         {
             if (table.ShowFilterButton && !changed.ShowFilterButton && table.Filter is { Columns.Count: > 0 })
             {
@@ -159,7 +159,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Execute("Ergebniszeile", () =>
+        Execute(T("Ergebniszeile", "Total Row"), () =>
         {
             if (!visible)
             {
@@ -241,7 +241,7 @@ public sealed partial class EditingSession
 
         if (!visible)
         {
-            Execute("Überschrift", () => ReplaceTable(sheet, table, table with
+            Execute(T("Überschrift", "Header Row"), () => ReplaceTable(sheet, table, table with
             {
                 Range = new CellRange(table.Range.FirstRow + 1, table.Range.FirstColumn, table.Range.LastRow, table.Range.LastColumn),
                 HeaderRowCount = 0,
@@ -254,10 +254,10 @@ public sealed partial class EditingSession
         var row = new CellRange(Math.Max(0, above), table.Range.FirstColumn, Math.Max(0, above), table.Range.LastColumn);
         if (above < 0 || sheet.GetCells(row).Any(entry => !entry.Cell.Value.IsBlank || entry.Cell.HasFormula) || sheet.Tables.Any(other => other != table && other.Range.Intersects(row)))
         {
-            throw new BusinessException("Über der Tabelle ist kein Platz für die Überschriften. Fügen Sie zuerst eine leere Zeile ein.");
+            throw new BusinessException(T("Über der Tabelle ist kein Platz für die Überschriften. Fügen Sie zuerst eine leere Zeile ein.", "There is no room above the table for the headers. Insert an empty row first."));
         }
 
-        Execute("Überschrift", () =>
+        Execute(T("Überschrift", "Header Row"), () =>
         {
             for (var index = 0; index < table.Columns.Count; index++)
             {
@@ -283,7 +283,7 @@ public sealed partial class EditingSession
         }
 
         CheckTableName(newName, table);
-        Execute("Tabelle umbenennen", () =>
+        Execute(T("Tabelle umbenennen", "Rename Table"), () =>
         {
             RewriteStructuredReferences((node, _, _) => node.TableName is { } tableName && string.Equals(tableName, name, StringComparison.OrdinalIgnoreCase) ? node with { TableName = newName } : node);
             ReplaceTable(sheet, table, table with { Name = newName });
@@ -294,19 +294,19 @@ public sealed partial class EditingSession
     {
         if (name.Length == 0 || name.Length > 255 || !(char.IsLetter(name[0]) || name[0] is '_' or '\\') || name.Any(character => !(char.IsLetterOrDigit(character) || character is '_' or '.' or '\\')))
         {
-            throw new BusinessException("Ein Tabellenname beginnt mit einem Buchstaben oder _ und enthält nur Buchstaben, Ziffern, _ und Punkte – keine Leerzeichen.", "name");
+            throw new BusinessException(T("Ein Tabellenname beginnt mit einem Buchstaben oder _ und enthält nur Buchstaben, Ziffern, _ und Punkte – keine Leerzeichen.", "A table name starts with a letter or _ and contains only letters, digits, _ and periods – no spaces."), "name");
         }
 
         var index = 0;
         if (A1.TryReadCell(name, ref index, out _, out _, out _) && index == name.Length || name is "R" or "C" or "r" or "c" or "Z" or "S" or "z" or "s")
         {
-            throw new BusinessException("Ein Tabellenname darf kein Zellbezug sein.", "name");
+            throw new BusinessException(T("Ein Tabellenname darf kein Zellbezug sein.", "A table name can't be a cell reference."), "name");
         }
 
         if (Workbook.Sheets.SelectMany(sheet => sheet.Tables).Any(table => table != self && string.Equals(table.Name, name, StringComparison.OrdinalIgnoreCase))
             || Workbook.Names.Any(defined => string.Equals(defined.Name, name, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new BusinessException($"Der Name „{name}“ ist bereits vergeben.", "name");
+            throw new BusinessException(F("Der Name „{0}“ ist bereits vergeben.", "The name “{0}” is already taken.", name), "name");
         }
     }
 
@@ -316,15 +316,15 @@ public sealed partial class EditingSession
         var (sheet, table) = FindTable(name);
         if (range.FirstRow != table.Range.FirstRow)
         {
-            throw new BusinessException("Die Überschriften müssen in derselben Zeile bleiben, und der neue Bereich muss die Tabelle überlappen.", "range");
+            throw new BusinessException(T("Die Überschriften müssen in derselben Zeile bleiben, und der neue Bereich muss die Tabelle überlappen.", "The headers must stay in the same row, and the new range must overlap the table."), "range");
         }
 
         if (sheet.Tables.Any(other => other != table && other.Range.Intersects(range)))
         {
-            throw new BusinessException("Tabellen dürfen sich nicht überschneiden.", "range");
+            throw new BusinessException(T("Tabellen dürfen sich nicht überschneiden.", "Tables can't overlap."), "range");
         }
 
-        Execute("Tabellengröße ändern", () =>
+        Execute(T("Tabellengröße ändern", "Resize Table"), () =>
         {
             var area = WithLastRow(range, Math.Max(range.LastRow, range.FirstRow + 1 + table.TotalsRowCount));
             var columns = HeaderNames(sheet, area);
@@ -345,7 +345,7 @@ public sealed partial class EditingSession
     public void ConvertTableToRange(string name)
     {
         var (sheet, table) = FindTable(name);
-        Execute("In Bereich konvertieren", () =>
+        Execute(T("In Bereich konvertieren", "Convert to Range"), () =>
         {
             for (var row = table.Range.FirstRow; row <= table.Range.LastRow; row++)
             {
@@ -567,7 +567,7 @@ public sealed partial class EditingSession
             }
         }
 
-        throw new BusinessException($"Die Tabelle „{name}“ gibt es nicht.");
+        throw new BusinessException(F("Die Tabelle „{0}“ gibt es nicht.", "The table “{0}” doesn't exist.", name));
     }
 
     private void ReplaceTable(Worksheet sheet, TableDefinition table, TableDefinition changed)

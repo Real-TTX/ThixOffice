@@ -108,7 +108,8 @@ public sealed class StyleSheet
     /// <summary>The style named <paramref name="name"/> (file name, case-insensitive) or with that German display name.</summary>
     public Style? FindByName(string name) =>
         Styles.FirstOrDefault(style => string.Equals(style.Name, name, StringComparison.OrdinalIgnoreCase))
-        ?? Styles.FirstOrDefault(style => string.Equals(BuiltInStyles.DisplayName(style), name, StringComparison.OrdinalIgnoreCase));
+        ?? Styles.FirstOrDefault(style => string.Equals(BuiltInStyles.DisplayName(style), name, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(BuiltInStyles.GermanName(style), name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The sheet with <paramref name="style"/> added or replacing the style of the same id.</summary>
     public StyleSheet With(Style style)

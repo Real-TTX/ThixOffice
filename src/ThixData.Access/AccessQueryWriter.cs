@@ -158,7 +158,7 @@ internal static class AccessQueryWriter
                 var semicolon = Find(1, end, t => t.Kind == TokenKind.Semicolon);
                 if (semicolon < 0)
                 {
-                    throw new AccessQueryException("Nach PARAMETERS fehlt das Semikolon vor der Abfrage.");
+                    throw new AccessQueryException(T("Nach PARAMETERS fehlt das Semikolon vor der Abfrage.", "The semicolon before the query is missing after PARAMETERS."));
                 }
 
                 Parameters(1, semicolon);
@@ -167,12 +167,12 @@ internal static class AccessQueryWriter
 
             if (start >= end)
             {
-                throw new AccessQueryException("Die Abfrage ist leer.");
+                throw new AccessQueryException(T("Die Abfrage ist leer.", "The query is empty."));
             }
 
             if (Find(start, end, t => t.Kind == TokenKind.Semicolon && t.Depth == 0) >= 0)
             {
-                throw new AccessQueryException("Eine Abfrage kann nur eine SQL-Anweisung enthalten.");
+                throw new AccessQueryException(T("Eine Abfrage kann nur eine SQL-Anweisung enthalten.", "A query can contain only one SQL statement."));
             }
 
             AccessQueryType type;
@@ -212,7 +212,7 @@ internal static class AccessQueryWriter
             }
             else
             {
-                throw new AccessQueryException($"„{Text(start, start + 1)}“ ist keine Abfrage, die Access speichern kann (SELECT, TRANSFORM, INSERT INTO, UPDATE, DELETE, UNION oder eine Datendefinition).");
+                throw new AccessQueryException(T($"„{Text(start, start + 1)}“ ist keine Abfrage, die Access speichern kann (SELECT, TRANSFORM, INSERT INTO, UPDATE, DELETE, UNION oder eine Datendefinition).", $"“{Text(start, start + 1)}” is not a query Access can store (SELECT, TRANSFORM, INSERT INTO, UPDATE, DELETE, UNION or a data definition)."));
             }
 
             var rows = new List<QueryRow>
@@ -258,7 +258,7 @@ internal static class AccessQueryWriter
             {
                 if (at + 1 >= to || _tokens[at + 1].Kind != TokenKind.Number)
                 {
-                    throw new AccessQueryException("Nach TOP fehlt die Anzahl.");
+                    throw new AccessQueryException(T("Nach TOP fehlt die Anzahl.", "The number is missing after TOP."));
                 }
 
                 flags |= 16;
@@ -285,13 +285,13 @@ internal static class AccessQueryWriter
             var listEnd = Next(at - 1);
             if (listEnd <= at)
             {
-                throw new AccessQueryException("Nach SELECT fehlen die Felder.");
+                throw new AccessQueryException(T("Nach SELECT fehlen die Felder.", "The fields are missing after SELECT."));
             }
 
             var items = Split(at, listEnd);
             if (targets is { Count: > 0 } && targets.Count != items.Count)
             {
-                throw new AccessQueryException("INSERT INTO nennt eine andere Anzahl Felder als die Abfrage liefert.");
+                throw new AccessQueryException(T("INSERT INTO nennt eine andere Anzahl Felder als die Abfrage liefert.", "INSERT INTO names a different number of fields than the query returns."));
             }
 
             for (var index = 0; index < items.Count; index++)
@@ -327,13 +327,13 @@ internal static class AccessQueryWriter
             {
                 if (mode != SelectMode.Select)
                 {
-                    throw new AccessQueryException("INTO gehört nur in eine Tabellenerstellungsabfrage.");
+                    throw new AccessQueryException(T("INTO gehört nur in eine Tabellenerstellungsabfrage.", "INTO belongs only in a make-table query."));
                 }
 
                 var intoEnd = Next(into);
                 if (intoEnd != into + 2 || !IsName(into + 1))
                 {
-                    throw new AccessQueryException("Nach INTO steht der Name der neuen Tabelle (eine andere Datenbank mit IN kann ThixData nicht speichern).");
+                    throw new AccessQueryException(T("Nach INTO steht der Name der neuen Tabelle (eine andere Datenbank mit IN kann ThixData nicht speichern).", "INTO is followed by the name of the new table (ThixData can’t store another database with IN)."));
                 }
 
                 type = AccessQueryType.MakeTable;
@@ -372,7 +372,7 @@ internal static class AccessQueryWriter
             {
                 if (with + 3 != to || !Is(with + 2, to, "OPTION"))
                 {
-                    throw new AccessQueryException("Nach WITH OWNERACCESS folgt OPTION – und danach nichts mehr.");
+                    throw new AccessQueryException(T("Nach WITH OWNERACCESS folgt OPTION – und danach nichts mehr.", "WITH OWNERACCESS is followed by OPTION – and nothing after it."));
                 }
 
                 flags |= 4;
@@ -395,7 +395,7 @@ internal static class AccessQueryWriter
                 var expressionTo = descending || Is(last, itemTo, "ASC") ? last : itemTo;
                 if (expressionTo <= itemFrom)
                 {
-                    throw new AccessQueryException("ORDER BY nennt kein Feld.");
+                    throw new AccessQueryException(T("ORDER BY nennt kein Feld.", "ORDER BY names no field."));
                 }
 
                 Add(AccessQueries.OrderAttribute, Text(itemFrom, expressionTo), null, descending ? "d" : null);
@@ -410,7 +410,7 @@ internal static class AccessQueryWriter
             var pivot = FindWord(from + 1, to, depth, "PIVOT");
             if (select < 0 || pivot < 0 || pivot < select || select == from + 1)
             {
-                throw new AccessQueryException("Eine Kreuztabelle braucht TRANSFORM …, SELECT … und PIVOT ….");
+                throw new AccessQueryException(T("Eine Kreuztabelle braucht TRANSFORM …, SELECT … und PIVOT ….", "A crosstab query needs TRANSFORM …, SELECT … and PIVOT …."));
             }
 
             Add(AccessQueries.TypeAttribute, null, 6);
@@ -419,7 +419,7 @@ internal static class AccessQueryWriter
             Select(select, pivot, SelectMode.Crosstab, null);
             if (pivot + 1 >= to)
             {
-                throw new AccessQueryException("Nach PIVOT fehlt das Feld.");
+                throw new AccessQueryException(T("Nach PIVOT fehlt das Feld.", "The field is missing after PIVOT."));
             }
 
             var inList = FindWord(pivot + 1, to, depth, "IN");
@@ -442,7 +442,7 @@ internal static class AccessQueryWriter
             var rightTo = order >= 0 ? order : to;
             if (union == from || rightTo <= right)
             {
-                throw new AccessQueryException("Vor und nach UNION steht je eine Abfrage.");
+                throw new AccessQueryException(T("Vor und nach UNION steht je eine Abfrage.", "UNION needs a query before and after it."));
             }
 
             Add(AccessQueries.TypeAttribute, null, 9);
@@ -461,14 +461,14 @@ internal static class AccessQueryWriter
         {
             if (!Is(from + 1, to, "INTO") || !IsName(from + 2))
             {
-                throw new AccessQueryException("Eine Anfügeabfrage beginnt mit INSERT INTO und dem Namen der Tabelle.");
+                throw new AccessQueryException(T("Eine Anfügeabfrage beginnt mit INSERT INTO und dem Namen der Tabelle.", "An append query starts with INSERT INTO and the name of the table."));
             }
 
             var target = Unbracket(Text(from + 2, from + 3));
             var at = from + 3;
             if (Is(at, to, "IN"))
             {
-                throw new AccessQueryException("Anfügen an eine Tabelle einer anderen Datenbank (IN) kann ThixData nicht speichern.");
+                throw new AccessQueryException(T("Anfügen an eine Tabelle einer anderen Datenbank (IN) kann ThixData nicht speichern.", "ThixData can’t store appending to a table of another database (IN)."));
             }
 
             List<string?>? fields = null;
@@ -484,13 +484,13 @@ internal static class AccessQueryWriter
             {
                 if (at + 1 >= to || _tokens[at + 1].Kind != TokenKind.Open || Match(at + 1) != to - 1)
                 {
-                    throw new AccessQueryException("Nach VALUES stehen die Werte in Klammern.");
+                    throw new AccessQueryException(T("Nach VALUES stehen die Werte in Klammern.", "VALUES is followed by the values in parentheses."));
                 }
 
                 var values = Split(at + 2, to - 1);
                 if (fields is not null && fields.Count != values.Count)
                 {
-                    throw new AccessQueryException("INSERT INTO nennt eine andere Anzahl Felder als Werte.");
+                    throw new AccessQueryException(T("INSERT INTO nennt eine andere Anzahl Felder als Werte.", "INSERT INTO names a different number of fields than values."));
                 }
 
                 for (var index = 0; index < values.Count; index++)
@@ -504,7 +504,7 @@ internal static class AccessQueryWriter
             var select = at < to && _tokens[at].Kind == TokenKind.Open && Is(at + 1, to, "SELECT") && Match(at) == to - 1 ? at + 1 : at;
             if (!Is(select, to, "SELECT"))
             {
-                throw new AccessQueryException("Nach INSERT INTO folgt SELECT … oder VALUES (…).");
+                throw new AccessQueryException(T("Nach INSERT INTO folgt SELECT … oder VALUES (…).", "INSERT INTO is followed by SELECT … or VALUES (…)."));
             }
 
             Select(select, select == at ? to : to - 1, SelectMode.Append, fields);
@@ -525,7 +525,7 @@ internal static class AccessQueryWriter
             var set = FindWord(at, to, depth, "SET");
             if (set < 0 || set == at)
             {
-                throw new AccessQueryException("Eine Aktualisierungsabfrage lautet UPDATE Tabelle SET Feld = Wert.");
+                throw new AccessQueryException(T("Eine Aktualisierungsabfrage lautet UPDATE Tabelle SET Feld = Wert.", "An update query reads UPDATE Table SET Field = Value."));
             }
 
             var where = FindWord(set, to, depth, "WHERE");
@@ -536,7 +536,7 @@ internal static class AccessQueryWriter
                 var equals = Find(itemFrom, itemTo, t => t.Kind == TokenKind.Symbol && t.Depth == _tokens[itemFrom].Depth && t.End - t.Start == 1 && _sql[t.Start] == '=');
                 if (equals <= itemFrom || equals + 1 >= itemTo)
                 {
-                    throw new AccessQueryException("Nach SET steht Feld = Wert.");
+                    throw new AccessQueryException(T("Nach SET steht Feld = Wert.", "SET is followed by Field = Value."));
                 }
 
                 Add(AccessQueries.ColumnAttribute, Text(equals + 1, itemTo), 0, null, WithoutBrackets(itemFrom, equals));
@@ -568,7 +568,7 @@ internal static class AccessQueryWriter
             var fromClause = FindWord(at, to, depth, "FROM");
             if (fromClause < 0)
             {
-                throw new AccessQueryException("Eine Löschabfrage lautet DELETE … FROM Tabelle.");
+                throw new AccessQueryException(T("Eine Löschabfrage lautet DELETE … FROM Tabelle.", "A delete query reads DELETE … FROM Table."));
             }
 
             Add(AccessQueries.TypeAttribute, null, 5);
@@ -603,7 +603,7 @@ internal static class AccessQueryWriter
             {
                 if (!IsName(itemFrom) || itemTo - itemFrom < 2 || _tokens[itemFrom + 1].Kind != TokenKind.Word)
                 {
-                    throw new AccessQueryException("PARAMETERS nennt je Parameter einen Namen und einen Datentyp.");
+                    throw new AccessQueryException(T("PARAMETERS nennt je Parameter einen Namen und einen Datentyp.", "PARAMETERS names a name and a data type for each parameter."));
                 }
 
                 var name = Text(itemFrom, itemFrom + 1);
@@ -615,7 +615,7 @@ internal static class AccessQueryWriter
                     var close = Match(at);
                     if (close != at + 2 || _tokens[at + 1].Kind != TokenKind.Number || !int.TryParse(Text(at + 1, at + 2), out var length))
                     {
-                        throw new AccessQueryException($"Die Länge des Parameters {name} ist keine Zahl.");
+                        throw new AccessQueryException(T($"Die Länge des Parameters {name} ist keine Zahl.", $"The length of the parameter {name} is not a number."));
                     }
 
                     size = length;
@@ -624,13 +624,13 @@ internal static class AccessQueryWriter
 
                 if (at != itemTo)
                 {
-                    throw new AccessQueryException($"Der Datentyp des Parameters {name} ist unklar.");
+                    throw new AccessQueryException(T($"Der Datentyp des Parameters {name} ist unklar.", $"The data type of the parameter {name} is unclear."));
                 }
 
-                var type = ParameterType(typeName) ?? throw new AccessQueryException($"„{typeName}“ ist kein Datentyp für Parameter.");
+                var type = ParameterType(typeName) ?? throw new AccessQueryException(T($"„{typeName}“ ist kein Datentyp für Parameter.", $"“{typeName}” is not a data type for parameters."));
                 if (size is not null && type != 10)
                 {
-                    throw new AccessQueryException($"Nur Text-Parameter haben eine Länge ({name}).");
+                    throw new AccessQueryException(T($"Nur Text-Parameter haben eine Länge ({name}).", $"Only text parameters have a length ({name})."));
                 }
 
                 Add(AccessQueries.ParameterAttribute, null, type, name, extra: type == 10 ? size ?? 0 : null);
@@ -672,7 +672,7 @@ internal static class AccessQueryWriter
 
             if (to <= from)
             {
-                throw new AccessQueryException("Nach FROM fehlt die Tabelle.");
+                throw new AccessQueryException(T("Nach FROM fehlt die Tabelle.", "The table is missing after FROM."));
             }
 
             foreach (var (itemFrom, itemTo) in Split(from, to))
@@ -681,7 +681,7 @@ internal static class AccessQueryWriter
                 var source = Join(ref at, itemTo);
                 if (at != itemTo)
                 {
-                    throw new AccessQueryException($"„{Text(at, itemTo)}“ in FROM ist unklar.");
+                    throw new AccessQueryException(T($"„{Text(at, itemTo)}“ in FROM ist unklar.", $"“{Text(at, itemTo)}” in FROM is unclear."));
                 }
 
                 Tables(source);
@@ -721,7 +721,7 @@ internal static class AccessQueryWriter
                 var rightKey = qualifiers.FirstOrDefault(q => right.ContainsKey(q));
                 if (leftKey is null || rightKey is null)
                 {
-                    throw new AccessQueryException($"Der Verknüpfungsausdruck „{Text(partFrom, partTo)}“ muss sich auf Felder beider Seiten beziehen (Tabelle.Feld).");
+                    throw new AccessQueryException(T($"Der Verknüpfungsausdruck „{Text(partFrom, partTo)}“ muss sich auf Felder beider Seiten beziehen (Tabelle.Feld).", $"The join expression “{Text(partFrom, partTo)}” must refer to fields of both sides (Table.Field)."));
                 }
 
                 Add(AccessQueries.JoinAttribute, Text(partFrom, partTo), join.Kind, left[leftKey], right[rightKey]);
@@ -757,7 +757,7 @@ internal static class AccessQueryWriter
         {
             if (to <= from)
             {
-                throw new AccessQueryException("Nach ON fehlt die Bedingung.");
+                throw new AccessQueryException(T("Nach ON fehlt die Bedingung.", "The condition is missing after ON."));
             }
 
             if (_tokens[from].Kind == TokenKind.Open && Match(from) == to - 1)
@@ -782,7 +782,7 @@ internal static class AccessQueryWriter
 
                 if (index == start)
                 {
-                    throw new AccessQueryException("Die Bedingung nach ON ist unvollständig.");
+                    throw new AccessQueryException(T("Die Bedingung nach ON ist unvollständig.", "The condition after ON is incomplete."));
                 }
 
                 parts.Add(_tokens[start].Kind == TokenKind.Open && Match(start) == index - 1 ? (start + 1, index - 1) : (start, index));
@@ -822,14 +822,14 @@ internal static class AccessQueryWriter
 
                 if (!Is(at, to, "JOIN"))
                 {
-                    throw new AccessQueryException("Nach INNER, LEFT oder RIGHT folgt JOIN.");
+                    throw new AccessQueryException(T("Nach INNER, LEFT oder RIGHT folgt JOIN.", "INNER, LEFT or RIGHT is followed by JOIN."));
                 }
 
                 at++;
                 var right = Table(ref at, to);
                 if (!Is(at, to, "ON"))
                 {
-                    throw new AccessQueryException("Zu einem JOIN gehört ON mit der Bedingung.");
+                    throw new AccessQueryException(T("Zu einem JOIN gehört ON mit der Bedingung.", "A JOIN needs ON with the condition."));
                 }
 
                 var depth = _tokens[at].Depth;
@@ -851,7 +851,7 @@ internal static class AccessQueryWriter
         {
             if (at >= to)
             {
-                throw new AccessQueryException("In FROM fehlt eine Tabelle.");
+                throw new AccessQueryException(T("In FROM fehlt eine Tabelle.", "A table is missing in FROM."));
             }
 
             var token = _tokens[at];
@@ -860,7 +860,7 @@ internal static class AccessQueryWriter
                 var close = Match(at);
                 if (close >= to)
                 {
-                    throw new AccessQueryException("In FROM fehlt eine schließende Klammer.");
+                    throw new AccessQueryException(T("In FROM fehlt eine schließende Klammer.", "A closing parenthesis is missing in FROM."));
                 }
 
                 if (Is(at + 1, close, "SELECT"))
@@ -874,7 +874,7 @@ internal static class AccessQueryWriter
                 var joined = Join(ref inner, close);
                 if (inner != close)
                 {
-                    throw new AccessQueryException($"„{Text(inner, close)}“ in FROM ist unklar.");
+                    throw new AccessQueryException(T($"„{Text(inner, close)}“ in FROM ist unklar.", $"“{Text(inner, close)}” in FROM is unclear."));
                 }
 
                 at = close + 1;
@@ -890,14 +890,14 @@ internal static class AccessQueryWriter
 
             if (!IsName(at) || (token.Kind == TokenKind.Word && NotAnAlias.Contains(Text(at, at + 1))))
             {
-                throw new AccessQueryException($"„{Text(at, at + 1)}“ ist kein Tabellenname.");
+                throw new AccessQueryException(T($"„{Text(at, at + 1)}“ ist kein Tabellenname.", $"“{Text(at, at + 1)}” is not a table name."));
             }
 
             var name = Unbracket(Text(at, at + 1));
             at++;
             if (IsSymbol(at, "."))
             {
-                throw new AccessQueryException($"Tabellen anderer Datenbanken ({name}.…) kann ThixData nicht speichern.");
+                throw new AccessQueryException(T($"Tabellen anderer Datenbanken ({name}.…) kann ThixData nicht speichern.", $"ThixData can’t store tables of other databases ({name}.…)."));
             }
 
             return new TableSource(name, Alias(ref at, to), null);
@@ -909,7 +909,7 @@ internal static class AccessQueryWriter
             {
                 if (!IsName(at + 1) || at + 1 >= to)
                 {
-                    throw new AccessQueryException("Nach AS fehlt der Name.");
+                    throw new AccessQueryException(T("Nach AS fehlt der Name.", "The name is missing after AS."));
                 }
 
                 at += 2;
@@ -947,7 +947,7 @@ internal static class AccessQueryWriter
 
             if (@as + 2 != to || !IsName(@as + 1))
             {
-                throw new AccessQueryException($"Nach AS steht ein Name: „{Text(from, to)}“.");
+                throw new AccessQueryException(T($"Nach AS steht ein Name: „{Text(from, to)}“.", $"AS is followed by a name: “{Text(from, to)}”."));
             }
 
             return (Text(from, @as), Unbracket(Text(@as + 1, to)));
@@ -986,7 +986,7 @@ internal static class AccessQueryWriter
         }
 
         private string Expression(int from, int to, string clause) =>
-            to > from ? Text(from, to) : throw new AccessQueryException($"Nach {clause} fehlt die Bedingung.");
+            to > from ? Text(from, to) : throw new AccessQueryException(T($"Nach {clause} fehlt die Bedingung.", $"The condition is missing after {clause}."));
 
         private void Add(byte attribute, string? expression, short? flag, string? name1 = null, string? name2 = null, int? extra = null)
         {
@@ -1014,7 +1014,7 @@ internal static class AccessQueryWriter
 
                 if (index == start)
                 {
-                    throw new AccessQueryException("In einer Liste steht ein Komma zu viel.");
+                    throw new AccessQueryException(T("In einer Liste steht ein Komma zu viel.", "A list has one comma too many."));
                 }
 
                 parts.Add((start, index));
@@ -1098,7 +1098,7 @@ internal static class AccessQueryWriter
                 }
             }
 
-            throw new AccessQueryException("Eine Klammer wird nicht geschlossen.");
+            throw new AccessQueryException(T("Eine Klammer wird nicht geschlossen.", "A parenthesis is not closed."));
         }
 
         private static List<Token> Tokenize(string sql)
@@ -1122,7 +1122,7 @@ internal static class AccessQueryWriter
                         at = sql.IndexOf(']', at + 1);
                         if (at < 0)
                         {
-                            throw new AccessQueryException("Eine eckige Klammer wird nicht geschlossen.");
+                            throw new AccessQueryException(T("Eine eckige Klammer wird nicht geschlossen.", "A square bracket is not closed."));
                         }
 
                         tokens.Add(new Token(TokenKind.Bracket, start, ++at, depth));
@@ -1133,7 +1133,7 @@ internal static class AccessQueryWriter
                         {
                             if (at >= sql.Length)
                             {
-                                throw new AccessQueryException("Ein Text in Anführungszeichen wird nicht beendet.");
+                                throw new AccessQueryException(T("Ein Text in Anführungszeichen wird nicht beendet.", "A text in quotation marks is not ended."));
                             }
 
                             if (sql[at] == c)
@@ -1156,7 +1156,7 @@ internal static class AccessQueryWriter
                         at = sql.IndexOf('#', at + 1);
                         if (at < 0)
                         {
-                            throw new AccessQueryException("Ein Datum zwischen # wird nicht beendet.");
+                            throw new AccessQueryException(T("Ein Datum zwischen # wird nicht beendet.", "A date between # is not ended."));
                         }
 
                         tokens.Add(new Token(TokenKind.Date, start, ++at, depth));
@@ -1167,7 +1167,7 @@ internal static class AccessQueryWriter
                     case ')':
                         if (depth == 0)
                         {
-                            throw new AccessQueryException("Eine Klammer wird geschlossen, die nie geöffnet wurde.");
+                            throw new AccessQueryException(T("Eine Klammer wird geschlossen, die nie geöffnet wurde.", "A parenthesis is closed that was never opened."));
                         }
 
                         tokens.Add(new Token(TokenKind.Close, start, ++at, --depth));
@@ -1222,7 +1222,7 @@ internal static class AccessQueryWriter
 
             if (depth != 0)
             {
-                throw new AccessQueryException("Eine Klammer wird nicht geschlossen.");
+                throw new AccessQueryException(T("Eine Klammer wird nicht geschlossen.", "A parenthesis is not closed."));
             }
 
             return tokens;

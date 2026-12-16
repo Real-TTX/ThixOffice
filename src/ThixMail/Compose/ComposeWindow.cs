@@ -40,7 +40,6 @@ namespace ThixMail.Compose;
 /// </summary>
 public sealed class ComposeWindow : MatWindow
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
     private static DocumentFragment? _clipboardFragment;
     private static string? _clipboardText;
 
@@ -90,7 +89,7 @@ public sealed class ComposeWindow : MatWindow
             // the compose window has no backstage: "Datei" keeps the draft
             if (SaveDraft())
             {
-                _message.Show("Der Entwurf wurde in „Entwürfe“ gespeichert.", InfoSeverity.Success, isClosable: true);
+                _message.Show(T("Der Entwurf wurde in „Entwürfe“ gespeichert.", "The draft was saved in “Drafts”."), InfoSeverity.Success, isClosable: true);
             }
         };
         RibbonDefinition = CreateRibbon();
@@ -101,35 +100,35 @@ public sealed class ComposeWindow : MatWindow
         TitleBar.Center = titleText;
 
         // the header: Senden, Von, An, Cc, Bcc, Betreff, attachments
-        SendButton = new Button { Content = new StackPanel { Spacing = 4, Children = { new MatIcon { Icon = "arrow-right", Size = 22, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = "Senden", HorizontalAlignment = HorizontalAlignment.Center } } }, Padding = new Thickness(14, 10), VerticalAlignment = VerticalAlignment.Stretch }.Themed("MatButton.Primary");
-        AutomationProperties.SetName(SendButton, "Senden");
-        ToolTip.SetTip(SendButton, Ui.Tooltip("Senden", OperatingSystem.IsMacOS() ? "Ctrl+Enter" : "Ctrl+Enter"));
+        SendButton = new Button { Content = new StackPanel { Spacing = 4, Children = { new MatIcon { Icon = "arrow-right", Size = 22, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = T("Senden", "Send"), HorizontalAlignment = HorizontalAlignment.Center } } }, Padding = new Thickness(14, 10), VerticalAlignment = VerticalAlignment.Stretch }.Themed("MatButton.Primary");
+        AutomationProperties.SetName(SendButton, T("Senden", "Send"));
+        ToolTip.SetTip(SendButton, Ui.Tooltip(T("Senden", "Send"), OperatingSystem.IsMacOS() ? "Ctrl+Enter" : "Ctrl+Enter"));
         SendButton.Click += async (_, _) => await SendAsync();
 
         FromChoice = new ComboBox { ItemsSource = document.Accounts.Accounts.Select(a => $"{a.Sender.Full}").ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetName(FromChoice, "Von");
+        AutomationProperties.SetName(FromChoice, T("Von", "From"));
         FromChoice.SelectedIndex = Math.Max(0, document.Accounts.Accounts.ToList().FindIndex(a => a.Id == draft.AccountId));
         FromChoice.SelectionChanged += (_, _) => _dirty = true;
-        To = Address("An", draft.To);
+        To = Address(T("An", "To"), draft.To);
         Cc = Address("Cc", draft.Cc);
         Bcc = Address("Bcc", draft.Bcc);
         SubjectBox = new TextBox { Text = draft.Subject };
-        AutomationProperties.SetName(SubjectBox, "Betreff");
+        AutomationProperties.SetName(SubjectBox, T("Betreff", "Subject"));
         SubjectBox.TextChanged += (_, _) =>
         {
             _dirty = true;
-            titleText.Text = SubjectText.Length > 0 ? SubjectText : "Unbenannt – Nachricht";
-            Title = $"{titleText.Text} – Nachricht";
+            titleText.Text = SubjectText.Length > 0 ? SubjectText : T("Unbenannt – Nachricht", "Untitled – Message");
+            Title = $"{titleText.Text} – {T("Nachricht", "Message")}";
         };
-        titleText.Text = draft.Subject.Length > 0 ? draft.Subject : "Unbenannt – Nachricht";
-        Title = $"{titleText.Text} – Nachricht";
+        titleText.Text = draft.Subject.Length > 0 ? draft.Subject : T("Unbenannt – Nachricht", "Untitled – Message");
+        Title = $"{titleText.Text} – {T("Nachricht", "Message")}";
         var bccRow = Row("Bcc", Bcc);
         bccRow.IsVisible = draft.Bcc.Count > 0;
         BccToggle = new Button { Content = "Bcc", Padding = new Thickness(8, 2), MinHeight = 0, VerticalAlignment = VerticalAlignment.Center }.Themed("MatButton.Ghost");
-        AutomationProperties.SetName(BccToggle, "Bcc anzeigen");
+        AutomationProperties.SetName(BccToggle, T("Bcc anzeigen", "Show Bcc"));
         BccToggle.Click += (_, _) => bccRow.IsVisible = !bccRow.IsVisible;
 
-        var fields = new StackPanel { Spacing = 6, Children = { Row("Von", FromChoice), Row("An", To, BccToggle), Row("Cc", Cc), bccRow, Row("Betreff", SubjectBox), _attachmentStrip } };
+        var fields = new StackPanel { Spacing = 6, Children = { Row(T("Von", "From"), FromChoice), Row(T("An", "To"), To, BccToggle), Row("Cc", Cc), bccRow, Row(T("Betreff", "Subject"), SubjectBox), _attachmentStrip } };
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(16, 12, 16, 0) };
         SendButton.Margin = new Thickness(0, 0, 14, 0);
         SendButton.VerticalAlignment = VerticalAlignment.Top;
@@ -285,7 +284,7 @@ public sealed class ComposeWindow : MatWindow
         layout.Update();
         session.SetCaret(new DocumentPosition(0, 0));
         var surface = new DocumentSurface(session, layout) { IsStory = true, MinimumHeight = 220 };
-        AutomationProperties.SetName(surface, "Nachrichtentext");
+        AutomationProperties.SetName(surface, T("Nachrichtentext", "Message text"));
         surface.DropPicture = (path, _) =>
         {
             InsertPicture(path);
@@ -313,7 +312,7 @@ public sealed class ComposeWindow : MatWindow
     {
         try
         {
-            var image = ImageData.FromBytes(File.ReadAllBytes(path)) ?? throw new BusinessException("Diese Datei ist kein Bild (PNG, JPEG, GIF oder BMP).");
+            var image = ImageData.FromBytes(File.ReadAllBytes(path)) ?? throw new BusinessException(T("Diese Datei ist kein Bild (PNG, JPEG, GIF oder BMP).", "This file isn’t a picture (PNG, JPEG, GIF or BMP)."));
             Surface.Session.InsertImage(image);
         }
         catch (Exception exception) when (exception is BusinessException or IOException or UnauthorizedAccessException)
@@ -338,7 +337,7 @@ public sealed class ComposeWindow : MatWindow
 
                 if (info.Length > MailSession.MaximumMessageSize)
                 {
-                    throw new BusinessException($"„{info.Name}“ ist größer als 25 MB – das nehmen die meisten Mailserver nicht an.");
+                    throw new BusinessException(F("„{0}“ ist größer als 25 MB – das nehmen die meisten Mailserver nicht an.", "“{0}” is larger than 25 MB – most mail servers don’t accept that.", info.Name));
                 }
 
                 _attachments.Add(new DraftAttachment(info.Name, ContentTypeOf(info.Name), await File.ReadAllBytesAsync(path)));
@@ -354,7 +353,7 @@ public sealed class ComposeWindow : MatWindow
         var total = _attachments.Sum(a => a.Size);
         if (total > MailSession.LargeAttachmentWarning)
         {
-            _message.Show($"Die Anlagen sind zusammen {MessageSizeText(total)} groß. Manche Empfänger erhalten so große Nachrichten nicht – erwägen Sie einen Link (z. B. MatDrive).", InfoSeverity.Warning, isClosable: true);
+            _message.Show(F("Die Anlagen sind zusammen {0} groß. Manche Empfänger erhalten so große Nachrichten nicht – erwägen Sie einen Link (z. B. MatDrive).", "The attachments are {0} together. Some recipients don’t get messages that large – consider a link (MatDrive, for example).", MessageSizeText(total)), InfoSeverity.Warning, isClosable: true);
         }
     }
 
@@ -364,7 +363,7 @@ public sealed class ComposeWindow : MatWindow
         foreach (var attachment in _attachments.ToList())
         {
             var remove = new Button { Content = new MatIcon { Icon = "x", Size = 12 }, Padding = new Thickness(4), MinHeight = 0, Margin = new Thickness(6, 0, 0, 0) }.Themed("MatButton.Ghost");
-            AutomationProperties.SetName(remove, $"{attachment.FileName} entfernen");
+            AutomationProperties.SetName(remove, F("{0} entfernen", "Remove {0}", attachment.FileName));
             remove.Click += (_, _) =>
             {
                 _attachments.Remove(attachment);
@@ -391,7 +390,7 @@ public sealed class ComposeWindow : MatWindow
         _attachmentStrip.IsVisible = _attachments.Count > 0;
     }
 
-    private static string MessageSizeText(long bytes) => bytes >= 1024 * 1024 ? $"{(bytes / 1024.0 / 1024.0).ToString("0.0", German)} MB" : $"{Math.Max(1, bytes / 1024)} KB";
+    private static string MessageSizeText(long bytes) => bytes >= 1024 * 1024 ? $"{(bytes / 1024.0 / 1024.0).ToString("0.0", Culture)} MB" : $"{Math.Max(1, bytes / 1024)} KB";
 
     private static string ContentTypeOf(string name) => Path.GetExtension(name).ToLowerInvariant() switch
     {
@@ -473,7 +472,7 @@ public sealed class ComposeWindow : MatWindow
     public async Task SaveTemplateAsync()
     {
         var draft = CurrentDraft();
-        var name = await TextInputDialog.AskAsync(this, "Als Vorlage speichern", "Name der Vorlage", draft.Subject.Length > 0 ? draft.Subject : "Vorlage", "Speichern");
+        var name = await TextInputDialog.AskAsync(this, T("Als Vorlage speichern", "Save as Template"), T("Name der Vorlage", "Name of the template"), draft.Subject.Length > 0 ? draft.Subject : T("Vorlage", "Template"), T("Speichern", "Save"));
         SaveTemplate(name);
     }
 
@@ -489,7 +488,7 @@ public sealed class ComposeWindow : MatWindow
         {
             var draft = CurrentDraft();
             var template = _document.Accounts.SaveTemplate(name, draft.Subject, draft.Html, draft.Text, draft.To, draft.Cc, draft.Attachments);
-            _message.Show($"Als Vorlage „{template.Name}“ gespeichert.", InfoSeverity.Success, isClosable: true);
+            _message.Show(F("Als Vorlage „{0}“ gespeichert.", "Saved as the template “{0}”.", template.Name), InfoSeverity.Success, isClosable: true);
         }
         catch (BusinessException exception)
         {
@@ -514,7 +513,7 @@ public sealed class ComposeWindow : MatWindow
             return false;
         }
 
-        if (draft.Subject.Length == 0 && !await QuestionDialog.ConfirmAsync(this, "Ohne Betreff senden?", "Diese Nachricht hat keinen Betreff. Möchten Sie sie trotzdem senden?", "Senden"))
+        if (draft.Subject.Length == 0 && !await QuestionDialog.ConfirmAsync(this, T("Ohne Betreff senden?", "Send without a subject?"), T("Diese Nachricht hat keinen Betreff. Möchten Sie sie trotzdem senden?", "This message has no subject. Do you want to send it anyway?"), T("Senden", "Send")))
         {
             SubjectBox.Focus();
             return false;
@@ -600,10 +599,10 @@ public sealed class ComposeWindow : MatWindow
         }
 
         e.Cancel = true;
-        var choice = await QuestionDialog.AskAsync(this, "Änderungen speichern?", "Möchten Sie den Entwurf dieser Nachricht in „Entwürfe“ speichern?",
-            new DialogChoice("Speichern", "save", "MatButton.Primary", IsDefault: true),
-            new DialogChoice("Abbrechen", "x", IsCancel: true),
-            new DialogChoice("Nicht speichern", "trash", IsSeparated: true));
+        var choice = await QuestionDialog.AskAsync(this, T("Änderungen speichern?", "Save changes?"), T("Möchten Sie den Entwurf dieser Nachricht in „Entwürfe“ speichern?", "Do you want to save the draft of this message in “Drafts”?"),
+            new DialogChoice(T("Speichern", "Save"), "save", "MatButton.Primary", IsDefault: true),
+            new DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true),
+            new DialogChoice(T("Nicht speichern", "Don't Save"), "trash", IsSeparated: true));
         if (choice == 1 || choice < 0)
         {
             return;
@@ -660,52 +659,52 @@ public sealed class ComposeWindow : MatWindow
             })
             { Icon = icon, Shortcut = shortcut, MacShortcut = mac, IsChecked = isChecked, Description = description, YieldsToTextField = yields });
 
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Send, "Senden", SendAsync)
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Send, T("Senden", "Send"), SendAsync)
         {
             Icon = "arrow-right",
             Shortcut = "Ctrl+Enter",
-            Description = "Sendet die Nachricht (ohne Verbindung wartet sie im Postausgang).",
-            Keywords = ["senden", "abschicken", "verschicken"],
+            Description = T("Sendet die Nachricht (ohne Verbindung wartet sie im Postausgang).", "Sends the message (without a connection it waits in the Outbox)."),
+            Keywords = IsGerman ? ["senden", "abschicken", "verschicken"] : ["send", "dispatch", "mail"],
         });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.SendLater, "Später senden", SendLaterAsync)
+        Commands.Add(new OfficeCommand(ComposeCommandIds.SendLater, T("Später senden", "Send Later"), SendLaterAsync)
         {
             Icon = "clock",
-            Description = "Die Nachricht wartet im Postausgang bis zu dem Zeitpunkt, den Sie wählen (ThixMail muss dann laufen).",
-            Keywords = ["später", "senden", "verzögern", "zeitpunkt", "übermittlung"],
+            Description = T("Die Nachricht wartet im Postausgang bis zu dem Zeitpunkt, den Sie wählen (ThixMail muss dann laufen).", "The message waits in the Outbox until the time you choose (ThixMail must be running then)."),
+            Keywords = IsGerman ? ["später", "senden", "verzögern", "zeitpunkt", "übermittlung"] : ["later", "send", "delay", "time", "delivery"],
         });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.SaveTemplate, "Als Vorlage speichern", SaveTemplateAsync)
+        Commands.Add(new OfficeCommand(ComposeCommandIds.SaveTemplate, T("Als Vorlage speichern", "Save as Template"), SaveTemplateAsync)
         {
             Icon = "template",
-            Description = "Speichert Betreff und Text als Vorlage für neue Nachrichten (Start › Neue E-Mail aus Vorlage).",
-            Keywords = ["vorlage", "speichern", "muster", "template"],
+            Description = T("Speichert Betreff und Text als Vorlage für neue Nachrichten (Start › Neue E-Mail aus Vorlage).", "Saves subject and text as a template for new messages (Home › New Email from Template)."),
+            Keywords = IsGerman ? ["vorlage", "speichern", "muster", "template"] : ["template", "save", "pattern"],
         });
-        Add(ComposeCommandIds.SaveDraft, "Speichern", "save", () => SaveDraft(), "Ctrl+S", description: "Speichert die Nachricht als Entwurf in „Entwürfe“.");
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Attach, "Datei anfügen", AttachAsync) { Icon = "paperclip", Description = "Fügt der Nachricht Dateien als Anlagen hinzu (auch per Ziehen und Ablegen)." });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Picture, "Bilder", PictureAsync) { Icon = "image", Description = "Fügt ein Bild in den Text ein." });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Link, "Link", LinkAsync) { Icon = "link", Shortcut = "Ctrl+K", Description = "Macht den markierten Text zu einem Link (nur Web- und E-Mail-Adressen)." });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Signature, "Signatur", InsertSignature)
+        Add(ComposeCommandIds.SaveDraft, T("Speichern", "Save"), "save", () => SaveDraft(), "Ctrl+S", description: T("Speichert die Nachricht als Entwurf in „Entwürfe“.", "Saves the message as a draft in “Drafts”."));
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Attach, T("Datei anfügen", "Attach File"), AttachAsync) { Icon = "paperclip", Description = T("Fügt der Nachricht Dateien als Anlagen hinzu (auch per Ziehen und Ablegen).", "Adds files to the message as attachments (also by drag and drop).") });
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Picture, T("Bilder", "Pictures"), PictureAsync) { Icon = "image", Description = T("Fügt ein Bild in den Text ein.", "Inserts a picture into the text.") });
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Link, T("Link", "Link"), LinkAsync) { Icon = "link", Shortcut = "Ctrl+K", Description = T("Macht den markierten Text zu einem Link (nur Web- und E-Mail-Adressen).", "Makes the selected text a link (only web and email addresses).") });
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Signature, T("Signatur", "Signature"), InsertSignature)
         {
             Icon = "edit",
-            Description = "Fügt die Signatur des Kontos ein (Signaturen legen Sie unter Datei › Einstellungen › Signaturen an).",
+            Description = T("Fügt die Signatur des Kontos ein (Signaturen legen Sie unter Datei › Einstellungen › Signaturen an).", "Inserts the account’s signature (you create signatures under File › Settings › Signatures)."),
             CanExecute = () => _document.Accounts.Signatures.Count > 0,
         });
-        Add(ComposeCommandIds.Bold, "Fett", "bold", () => Session.ToggleBold(), "Ctrl+Shift+F", "Ctrl+B", () => Format().Bold.Is(true));
-        Add(ComposeCommandIds.Italic, "Kursiv", "italic", () => Session.ToggleItalic(), "Ctrl+Shift+K", "Ctrl+I", () => Format().Italic.Is(true));
-        Add(ComposeCommandIds.Underline, "Unterstrichen", "underline", () => Session.ToggleUnderline(), "Ctrl+Shift+U", "Ctrl+U", () => !Format().Underline.IsMixed && Format().Underline.Value != UnderlineStyle.None);
-        Add(ComposeCommandIds.Strikethrough, "Durchgestrichen", "strikethrough", () => Session.ToggleStrikethrough(), isChecked: () => Format().Strikethrough.Is(true));
-        Add(ComposeCommandIds.Bullets, "Aufzählung", "list", () => Session.ToggleList(ListKind.Bullet));
-        Add(ComposeCommandIds.Numbering, "Nummerierung", "list-ordered", () => Session.ToggleList(ListKind.Numbered));
-        Add(ComposeCommandIds.AlignLeft, "Linksbündig", "align-left", () => Session.SetAlignment(ParagraphAlignment.Left), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Left));
-        Add(ComposeCommandIds.AlignCenter, "Zentriert", "align-center", () => Session.SetAlignment(ParagraphAlignment.Center), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Center));
-        Add(ComposeCommandIds.AlignRight, "Rechtsbündig", "align-right", () => Session.SetAlignment(ParagraphAlignment.Right), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Right));
-        Add(ComposeCommandIds.ClearFormat, "Formatierung löschen", "clear-format", () => Session.ClearCharacterFormatting());
-        Add(ComposeCommandIds.Undo, "Rückgängig", "undo", () => Session.Undo(), "Ctrl+Z", yields: true);
-        Add(ComposeCommandIds.Redo, "Wiederholen", "redo", () => Session.Redo(), "Ctrl+Y", "Ctrl+Shift+Z", yields: true);
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Copy, "Kopieren", () => CopyAsync(cut: false)) { Icon = "copy", Shortcut = "Ctrl+C", YieldsToTextField = true });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Cut, "Ausschneiden", () => CopyAsync(cut: true)) { Icon = "cut", Shortcut = "Ctrl+X", YieldsToTextField = true });
-        Commands.Add(new OfficeCommand(ComposeCommandIds.Paste, "Einfügen", PasteAsync) { Icon = "paste", Shortcut = "Ctrl+V", YieldsToTextField = true });
-        Add(ComposeCommandIds.SelectAll, "Alles markieren", "check-square", () => Session.SelectAll(), "Ctrl+A", yields: true);
-        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontName, "Schriftart", OfficeValueKind.Text,
+        Add(ComposeCommandIds.Bold, T("Fett", "Bold"), "bold", () => Session.ToggleBold(), "Ctrl+Shift+F", "Ctrl+B", () => Format().Bold.Is(true));
+        Add(ComposeCommandIds.Italic, T("Kursiv", "Italic"), "italic", () => Session.ToggleItalic(), "Ctrl+Shift+K", "Ctrl+I", () => Format().Italic.Is(true));
+        Add(ComposeCommandIds.Underline, T("Unterstrichen", "Underline"), "underline", () => Session.ToggleUnderline(), "Ctrl+Shift+U", "Ctrl+U", () => !Format().Underline.IsMixed && Format().Underline.Value != UnderlineStyle.None);
+        Add(ComposeCommandIds.Strikethrough, T("Durchgestrichen", "Strikethrough"), "strikethrough", () => Session.ToggleStrikethrough(), isChecked: () => Format().Strikethrough.Is(true));
+        Add(ComposeCommandIds.Bullets, T("Aufzählung", "Bullets"), "list", () => Session.ToggleList(ListKind.Bullet));
+        Add(ComposeCommandIds.Numbering, T("Nummerierung", "Numbering"), "list-ordered", () => Session.ToggleList(ListKind.Numbered));
+        Add(ComposeCommandIds.AlignLeft, T("Linksbündig", "Align Left"), "align-left", () => Session.SetAlignment(ParagraphAlignment.Left), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Left));
+        Add(ComposeCommandIds.AlignCenter, T("Zentriert", "Center"), "align-center", () => Session.SetAlignment(ParagraphAlignment.Center), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Center));
+        Add(ComposeCommandIds.AlignRight, T("Rechtsbündig", "Align Right"), "align-right", () => Session.SetAlignment(ParagraphAlignment.Right), isChecked: () => Format().Alignment.Is(ParagraphAlignment.Right));
+        Add(ComposeCommandIds.ClearFormat, T("Formatierung löschen", "Clear Formatting"), "clear-format", () => Session.ClearCharacterFormatting());
+        Add(ComposeCommandIds.Undo, T("Rückgängig", "Undo"), "undo", () => Session.Undo(), "Ctrl+Z", yields: true);
+        Add(ComposeCommandIds.Redo, T("Wiederholen", "Redo"), "redo", () => Session.Redo(), "Ctrl+Y", "Ctrl+Shift+Z", yields: true);
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Copy, T("Kopieren", "Copy"), () => CopyAsync(cut: false)) { Icon = "copy", Shortcut = "Ctrl+C", YieldsToTextField = true });
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Cut, T("Ausschneiden", "Cut"), () => CopyAsync(cut: true)) { Icon = "cut", Shortcut = "Ctrl+X", YieldsToTextField = true });
+        Commands.Add(new OfficeCommand(ComposeCommandIds.Paste, T("Einfügen", "Paste"), PasteAsync) { Icon = "paste", Shortcut = "Ctrl+V", YieldsToTextField = true });
+        Add(ComposeCommandIds.SelectAll, T("Alles markieren", "Select All"), "check-square", () => Session.SelectAll(), "Ctrl+A", yields: true);
+        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontName, T("Schriftart", "Font"), OfficeValueKind.Text,
             () => Format().FontFamily is { IsMixed: false } family ? family.Value : null,
             value =>
             {
@@ -715,7 +714,7 @@ public sealed class ComposeWindow : MatWindow
                 }
             })
         { Icon = "type", Options = WriteFonts.Families });
-        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontSize, "Schriftgrad", OfficeValueKind.Number,
+        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontSize, T("Schriftgrad", "Font Size"), OfficeValueKind.Number,
             () => Format().FontSize is { IsMixed: false } size ? size.Value.ToString(CultureInfo.InvariantCulture) : null,
             value =>
             {
@@ -725,11 +724,11 @@ public sealed class ComposeWindow : MatWindow
                 }
             })
         { Icon = "font-grow" });
-        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontColor, "Schriftfarbe", OfficeValueKind.Color,
+        Commands.Add(new OfficeValueCommand(ComposeCommandIds.FontColor, T("Schriftfarbe", "Font Color"), OfficeValueKind.Color,
             () => Format().Color is { IsMixed: false } color && color.Value != "auto" ? "#" + color.Value : null,
             value => Session.SetTextColor(string.IsNullOrEmpty(value) ? null : value.TrimStart('#')))
         { Icon = "font-colour" });
-        Commands.Add(new OfficeValueCommand(ComposeCommandIds.Highlight, "Texthervorhebungsfarbe", OfficeValueKind.Color,
+        Commands.Add(new OfficeValueCommand(ComposeCommandIds.Highlight, T("Texthervorhebungsfarbe", "Text Highlight Color"), OfficeValueKind.Color,
             () => Format().Highlight is { IsMixed: false } highlight && highlight.Value != HighlightColor.None ? DocumentPalette.HexOf(highlight.Value) : null,
             value => Session.SetHighlight(DocumentPalette.HighlightOf(value)))
         { Icon = "highlight" });
@@ -737,29 +736,29 @@ public sealed class ComposeWindow : MatWindow
 
     private MatRibbonDefinition CreateRibbon()
     {
-        var definition = new MatRibbonDefinition { FileLabel = "Datei" };
+        var definition = new MatRibbonDefinition { FileLabel = T("Datei", "File") };
         definition.Add(
-            new MatRibbonTab("message", "Nachricht").Add(
-                new MatRibbonGroup("send", "Senden") { Icon = "arrow-right" }.Add(Button(ComposeCommandIds.Send, MatRibbonSize.Large), Button(ComposeCommandIds.SendLater), Button(ComposeCommandIds.SaveDraft), Button(ComposeCommandIds.SaveTemplate)),
-                new MatRibbonGroup("clipboard", "Zwischenablage") { Icon = "paste" }.Add(Button(ComposeCommandIds.Paste, MatRibbonSize.Large), Button(ComposeCommandIds.Cut), Button(ComposeCommandIds.Copy)),
-                new MatRibbonGroup("text", "Text") { Icon = "type" }.Add(
+            new MatRibbonTab("message", T("Nachricht", "Message")).Add(
+                new MatRibbonGroup("send", T("Senden", "Send")) { Icon = "arrow-right" }.Add(Button(ComposeCommandIds.Send, MatRibbonSize.Large), Button(ComposeCommandIds.SendLater), Button(ComposeCommandIds.SaveDraft), Button(ComposeCommandIds.SaveTemplate)),
+                new MatRibbonGroup("clipboard", T("Zwischenablage", "Clipboard")) { Icon = "paste" }.Add(Button(ComposeCommandIds.Paste, MatRibbonSize.Large), Button(ComposeCommandIds.Cut), Button(ComposeCommandIds.Copy)),
+                new MatRibbonGroup("text", T("Text", "Basic Text")) { Icon = "type" }.Add(
                     Toggle(ComposeCommandIds.Bold), Toggle(ComposeCommandIds.Italic), Toggle(ComposeCommandIds.Underline),
                     Button(ComposeCommandIds.Bullets), Button(ComposeCommandIds.Numbering)),
-                new MatRibbonGroup("include", "Einschließen") { Icon = "paperclip" }.Add(Button(ComposeCommandIds.Attach, MatRibbonSize.Large), Button(ComposeCommandIds.Signature, MatRibbonSize.Large)),
-                new MatRibbonGroup("undo", "Rückgängig") { Icon = "undo" }.Add(Button(ComposeCommandIds.Undo), Button(ComposeCommandIds.Redo))),
-            new MatRibbonTab("insert", "Einfügen").Add(
-                new MatRibbonGroup("include", "Einschließen") { Icon = "paperclip" }.Add(Button(ComposeCommandIds.Attach, MatRibbonSize.Large), Button(ComposeCommandIds.Signature, MatRibbonSize.Large)),
-                new MatRibbonGroup("pictures", "Illustrationen") { Icon = "image" }.Add(Button(ComposeCommandIds.Picture, MatRibbonSize.Large)),
-                new MatRibbonGroup("links", "Links") { Icon = "link" }.Add(Button(ComposeCommandIds.Link, MatRibbonSize.Large))),
-            new MatRibbonTab("format", "Text formatieren").Add(
-                new MatRibbonGroup("font", "Schriftart") { Icon = "type" }.Add(
+                new MatRibbonGroup("include", T("Einschließen", "Include")) { Icon = "paperclip" }.Add(Button(ComposeCommandIds.Attach, MatRibbonSize.Large), Button(ComposeCommandIds.Signature, MatRibbonSize.Large)),
+                new MatRibbonGroup("undo", T("Rückgängig", "Undo")) { Icon = "undo" }.Add(Button(ComposeCommandIds.Undo), Button(ComposeCommandIds.Redo))),
+            new MatRibbonTab("insert", T("Einfügen", "Insert")).Add(
+                new MatRibbonGroup("include", T("Einschließen", "Include")) { Icon = "paperclip" }.Add(Button(ComposeCommandIds.Attach, MatRibbonSize.Large), Button(ComposeCommandIds.Signature, MatRibbonSize.Large)),
+                new MatRibbonGroup("pictures", T("Illustrationen", "Illustrations")) { Icon = "image" }.Add(Button(ComposeCommandIds.Picture, MatRibbonSize.Large)),
+                new MatRibbonGroup("links", T("Links", "Links")) { Icon = "link" }.Add(Button(ComposeCommandIds.Link, MatRibbonSize.Large))),
+            new MatRibbonTab("format", T("Text formatieren", "Format Text")).Add(
+                new MatRibbonGroup("font", T("Schriftart", "Font")) { Icon = "type" }.Add(
                     ComboBox(ComposeCommandIds.FontName, 150, isEditable: true),
                     Number(ComposeCommandIds.FontSize, 1, 400, 1, " pt", 1),
                     Toggle(ComposeCommandIds.Bold), Toggle(ComposeCommandIds.Italic), Toggle(ComposeCommandIds.Underline), Toggle(ComposeCommandIds.Strikethrough),
                     ColorPicker(ComposeCommandIds.FontColor, DocumentPalette.StandardColors),
-                    ColorPicker(ComposeCommandIds.Highlight, DocumentPalette.HighlightColors, "Keine Farbe"),
+                    ColorPicker(ComposeCommandIds.Highlight, DocumentPalette.HighlightColors, T("Keine Farbe", "No Color")),
                     Button(ComposeCommandIds.ClearFormat)),
-                new MatRibbonGroup("paragraph", "Absatz") { Icon = "align-left" }.Add(
+                new MatRibbonGroup("paragraph", T("Absatz", "Paragraph")) { Icon = "align-left" }.Add(
                     Button(ComposeCommandIds.Bullets), Button(ComposeCommandIds.Numbering),
                     Toggle(ComposeCommandIds.AlignLeft, "align"), Toggle(ComposeCommandIds.AlignCenter, "align"), Toggle(ComposeCommandIds.AlignRight, "align"))));
         return definition;
@@ -767,7 +766,7 @@ public sealed class ComposeWindow : MatWindow
 
     private async Task AttachAsync()
     {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Datei anfügen", AllowMultiple = true });
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = T("Datei anfügen", "Attach File"), AllowMultiple = true });
         await AttachFilesAsync(files.Select(f => f.TryGetLocalPath()).OfType<string>());
     }
 
@@ -781,7 +780,7 @@ public sealed class ComposeWindow : MatWindow
 
     private async Task LinkAsync()
     {
-        var address = await TextInputDialog.AskAsync(this, "Link einfügen", "Adresse (https://… oder mailto:…)", "https://", "Einfügen");
+        var address = await TextInputDialog.AskAsync(this, T("Link einfügen", "Insert Link"), T("Adresse (https://… oder mailto:…)", "Address (https://… or mailto:…)"), "https://", T("Einfügen", "Insert"));
         if (string.IsNullOrWhiteSpace(address))
         {
             return;
@@ -919,21 +918,20 @@ public sealed class ComposeWindow : MatWindow
 /// <summary>Später senden: the day and the time (tomorrow 08:00 to start with); refused in the past.</summary>
 public sealed class SendLaterDialog : OfficeDialog
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
     private readonly MatFormField _dateField;
     private readonly MatFormField _timeField;
 
     public SendLaterDialog()
-        : base("Später senden", 360)
+        : base(T("Später senden", "Send Later"), 360)
     {
         var tomorrow = DateTime.Today.AddDays(1).AddHours(8);
-        DateBox = new TextBox { Text = tomorrow.ToString("dd.MM.yyyy", German) };
-        TimeBox = new TextBox { Text = tomorrow.ToString("HH:mm", German) };
-        AutomationProperties.SetName(DateBox, "Datum");
-        AutomationProperties.SetName(TimeBox, "Uhrzeit");
-        _dateField = Field("Datum", DateBox);
-        _timeField = Field("Uhrzeit", TimeBox);
-        var hint = new TextBlock { Text = "Die Nachricht wartet bis dahin im Postausgang. ThixMail muss zu diesem Zeitpunkt laufen (auch im Infobereich).", TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm };
+        DateBox = new TextBox { Text = tomorrow.ToString(IsGerman ? "dd.MM.yyyy" : "d", Culture) };
+        TimeBox = new TextBox { Text = tomorrow.ToString(IsGerman ? "HH:mm" : "t", Culture) };
+        AutomationProperties.SetName(DateBox, T("Datum", "Date"));
+        AutomationProperties.SetName(TimeBox, T("Uhrzeit", "Time"));
+        _dateField = Field(T("Datum", "Date"), DateBox);
+        _timeField = Field(T("Uhrzeit", "Time"), TimeBox);
+        var hint = new TextBlock { Text = T("Die Nachricht wartet bis dahin im Postausgang. ThixMail muss zu diesem Zeitpunkt laufen (auch im Infobereich).", "Until then the message waits in the Outbox. ThixMail must be running at that time (also in the notification area)."), TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm };
         hint.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         SetBody(new StackPanel { Spacing = 12, Children = { _dateField, _timeField, hint } });
     }
@@ -948,27 +946,40 @@ public sealed class SendLaterDialog : OfficeDialog
     protected override bool Apply()
     {
         _dateField.Error = _timeField.Error = null;
-        if (!DateTime.TryParseExact((DateBox.Text ?? "").Trim(), ["d.M.yyyy", "d.M.yy"], German, DateTimeStyles.None, out var date))
+        if (!(IsGerman
+                ? DateTime.TryParseExact((DateBox.Text ?? "").Trim(), ["d.M.yyyy", "d.M.yy"], Culture, DateTimeStyles.None, out var date)
+                : DateTime.TryParse((DateBox.Text ?? "").Trim(), Culture, DateTimeStyles.None, out date)))
         {
-            _dateField.Error = "Bitte ein Datum wie 24.11.2026 angeben.";
+            _dateField.Error = T("Bitte ein Datum wie 24.11.2026 angeben.", $"Please enter a date like {new DateTime(2026, 11, 24).ToString("d", Culture)}.");
             return false;
         }
 
-        if (!TimeSpan.TryParseExact((TimeBox.Text ?? "").Trim(), [@"h\:mm", @"hh\:mm"], German, out var time) || time >= TimeSpan.FromDays(1))
+        date = date.Date;
+        if (!(IsGerman
+                ? TimeSpan.TryParseExact((TimeBox.Text ?? "").Trim(), [@"h\:mm", @"hh\:mm"], Culture, out var time)
+                : TryParseTime((TimeBox.Text ?? "").Trim(), out time)) || time >= TimeSpan.FromDays(1))
         {
-            _timeField.Error = "Bitte eine Uhrzeit wie 08:00 angeben.";
+            _timeField.Error = T("Bitte eine Uhrzeit wie 08:00 angeben.", $"Please enter a time like {DateTime.Today.AddHours(8).ToString("t", Culture)}.");
             return false;
         }
 
         var at = new DateTimeOffset(date.Add(time), TimeZoneInfo.Local.GetUtcOffset(date.Add(time)));
         if (at <= DateTimeOffset.Now.AddMinutes(1))
         {
-            _timeField.Error = "Dieser Zeitpunkt liegt nicht in der Zukunft.";
+            _timeField.Error = T("Dieser Zeitpunkt liegt nicht in der Zukunft.", "This time isn’t in the future.");
             return false;
         }
 
         Time = at;
         return true;
+    }
+
+    /// <summary>A time of day in the culture's own way ("8:00 AM", "08:00").</summary>
+    private static bool TryParseTime(string text, out TimeSpan time)
+    {
+        var parsed = DateTime.TryParse(text, Culture, DateTimeStyles.NoCurrentDateDefault, out var moment);
+        time = parsed ? moment.TimeOfDay : default;
+        return parsed;
     }
 }
 

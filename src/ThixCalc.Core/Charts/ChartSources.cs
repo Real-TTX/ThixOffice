@@ -25,7 +25,7 @@ public static class ChartSources
 
         if (sheet.UsedRange is not { } used || !used.Intersects(range))
         {
-            throw new BusinessException("Wählen Sie zuerst die Daten aus, die das Diagramm zeigen soll.");
+            throw new BusinessException(T("Wählen Sie zuerst die Daten aus, die das Diagramm zeigen soll.", "First select the data the chart should show."));
         }
 
         range = new CellRange(
@@ -33,7 +33,7 @@ public static class ChartSources
             Math.Min(range.LastRow, used.LastRow), Math.Min(range.LastColumn, used.LastColumn));
         if (range.CellCount > 2_000_000)
         {
-            throw new BusinessException("Der Bereich ist für ein Diagramm zu groß.");
+            throw new BusinessException(T("Der Bereich ist für ein Diagramm zu groß.", "The range is too large for a chart."));
         }
 
         var topLeftBlank = IsBlank(sheet, range.FirstRow, range.FirstColumn);
@@ -45,7 +45,7 @@ public static class ChartSources
         var dataColumns = range.LastColumn - firstDataColumn + 1;
         if (dataRows <= 0 || dataColumns <= 0)
         {
-            throw new BusinessException("Der Bereich enthält keine Werte für ein Diagramm.");
+            throw new BusinessException(T("Der Bereich enthält keine Werte für ein Diagramm.", "The range contains no values for a chart."));
         }
 
         var inRows = seriesInRows ?? dataColumns > dataRows;
@@ -88,7 +88,7 @@ public static class ChartSources
 
         if (specs.Count == 0)
         {
-            throw new BusinessException("Der Bereich enthält keine Werte für ein Diagramm.");
+            throw new BusinessException(T("Der Bereich enthält keine Werte für ein Diagramm.", "The range contains no values for a chart."));
         }
 
         return new ChartSourceLayout(specs, dates, inRows, range);

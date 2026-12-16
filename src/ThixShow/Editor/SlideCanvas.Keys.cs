@@ -63,19 +63,19 @@ internal sealed partial class SlideCanvas
                 Session.MoveCaret(word ? CaretMovement.TextEnd : CaretMovement.ParagraphEnd, shift);
                 break;
             case Key.Back:
-                Run("Löschen", () => Session.DeleteBackward(word));
+                Run(T("Löschen", "Delete"), () => Session.DeleteBackward(word));
                 break;
             case Key.Delete:
-                Run("Löschen", () => Session.DeleteForward(word));
+                Run(T("Löschen", "Delete"), () => Session.DeleteForward(word));
                 break;
             case Key.Enter when shift:
-                Run("Zeilenumbruch", Session.InsertLineBreak);
+                Run(T("Zeilenumbruch", "Line Break"), Session.InsertLineBreak);
                 break;
             case Key.Enter:
-                Run("Absatz", Session.InsertParagraphBreak);
+                Run(T("Absatz", "Paragraph"), Session.InsertParagraphBreak);
                 break;
             case Key.Tab:
-                Run("Ebene", () => Session.HandleTab(shift));
+                Run(T("Ebene", "Level"), () => Session.HandleTab(shift));
                 break;
             case Key.Escape:
                 Session.EndTextEditing();
@@ -124,10 +124,10 @@ internal sealed partial class SlideCanvas
                     Key.Up => (0L, -step),
                     _ => (0L, step),
                 };
-                Run("Verschieben", () => Session.MoveShapes(dx, dy, nudge: true));
+                Run(T("Verschieben", "Move"), () => Session.MoveShapes(dx, dy, nudge: true));
                 return true;
             case Key.Delete or Key.Back when ids.Count > 0:
-                Run("Löschen", () => Session.DeleteShapes());
+                Run(T("Löschen", "Delete"), () => Session.DeleteShapes());
                 return true;
             case Key.Tab:
                 SelectNext(modifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
@@ -204,7 +204,7 @@ internal sealed partial class SlideCanvas
         e.Handled = true;
         SetPreedit(null);
         var text = e.Text;
-        Run("Eingabe", () => Session.InsertText(text));
+        Run(T("Eingabe", "Typing"), () => Session.InsertText(text));
         Overlay.ResetBlink();
     }
 

@@ -59,7 +59,7 @@ public sealed class WriteEditor : OfficeEditor
         };
         _surface.ScrollBy = delta => _scroller.Offset = _scroller.Offset.WithY(Math.Clamp(_scroller.Offset.Y + delta, 0, Math.Max(0, _scroller.Extent.Height - _scroller.Viewport.Height)));
         _scroller.AddHandler(InputElement.PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
-        Avalonia.Automation.AutomationProperties.SetName(_surface, "Dokument");
+        Avalonia.Automation.AutomationProperties.SetName(_surface, T("Dokument", "Document"));
 
         FindBar = new FindBar(this) { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 10, 26, 0) };
         RulerView = new Ruler(this) { IsVisible = false };
@@ -101,7 +101,7 @@ public sealed class WriteEditor : OfficeEditor
         }, RoutingStrategies.Tunnel);
         _surface.SelectedByPointer += (_, _) => Paint();
         Document.Writing += OnWriting;
-        _surface.DropPicture = (path, position) => OfficeWindow.RunAsync(_window, "Bild einfügen", () => Task.FromResult(InsertPictureFile(path, position)));
+        _surface.DropPicture = (path, position) => OfficeWindow.RunAsync(_window, T("Bild einfügen", "Insert Picture"), () => Task.FromResult(InsertPictureFile(path, position)));
 
         document.Session.StateChanged += OnStateChanged;
         document.Session.RevisionAuthor = ThixOffice.Core.Business.SettingsService.AuthorName;
@@ -156,10 +156,10 @@ public sealed class WriteEditor : OfficeEditor
         var session = Session;
         var range = session.Selection.Range;
         var wholeParagraphs = range.Start.Offset == 0 && (range.End.Block > range.Start.Block || range.End.Offset >= session.Document.Blocks[range.End.Block].Length);
-        session.FormatCharacters("Format übertragen", (_, props) => painted.Characters with { UnknownXml = props.UnknownXml });
+        session.FormatCharacters(T("Format übertragen", "Format Painter"), (_, props) => painted.Characters with { UnknownXml = props.UnknownXml });
         if (wholeParagraphs && !range.IsEmpty)
         {
-            session.FormatParagraphs("Format übertragen", props => painted.Paragraph with { Numbering = props.Numbering, UnknownXml = props.UnknownXml });
+            session.FormatParagraphs(T("Format übertragen", "Format Painter"), props => painted.Paragraph with { Numbering = props.Numbering, UnknownXml = props.UnknownXml });
         }
 
         ScheduleState();
@@ -279,7 +279,7 @@ public sealed class WriteEditor : OfficeEditor
         string? problem = null;
         while (true)
         {
-            var answer = await ThixOffice.Desktop.Dialogs.TextInputDialog.AskAsync(_window, "Neue Formatvorlage aus Formatierung erstellen", "Name", name, "OK", problem);
+            var answer = await ThixOffice.Desktop.Dialogs.TextInputDialog.AskAsync(_window, T("Neue Formatvorlage aus Formatierung erstellen", "Create New Style from Formatting"), "Name", name, "OK", problem);
             if (answer is null)
             {
                 return;
@@ -385,11 +385,11 @@ public sealed class WriteEditor : OfficeEditor
             if (Document.LoadedFormat == WordFileFormat.Odt)
             {
                 var lost = string.Join(Environment.NewLine, notes.Select(note => $"• {note.Count} × {UnsupportedContent.PlainLabel(note.Kind)}"));
-                return $"Dieses OpenDocument-Dokument enthält Inhalte, die ThixWrite nicht anzeigt. Beim Speichern sind sie nicht mehr enthalten:{Environment.NewLine}{lost}";
+                return F("Dieses OpenDocument-Dokument enthält Inhalte, die ThixWrite nicht anzeigt. Beim Speichern sind sie nicht mehr enthalten:{0}{1}", "This OpenDocument document has content that ThixWrite does not show. It is no longer there after saving:{0}{1}", Environment.NewLine, lost);
             }
 
             var details = string.Join(Environment.NewLine, notes.Select(note => "• " + note.Message));
-            return $"Dieses Dokument enthält Inhalte, die ThixWrite noch nicht anzeigt oder bearbeitet. Sie bleiben beim Speichern als Word-Dokument erhalten:{Environment.NewLine}{details}";
+            return F("Dieses Dokument enthält Inhalte, die ThixWrite noch nicht anzeigt oder bearbeitet. Sie bleiben beim Speichern als Word-Dokument erhalten:{0}{1}", "This document has content that ThixWrite does not show or edit yet. It is kept when you save as a Word document:{0}{1}", Environment.NewLine, details);
         }
     }
 
@@ -414,10 +414,10 @@ public sealed class WriteEditor : OfficeEditor
             return true;
         }
 
-        var answer = await ThixOffice.Desktop.Dialogs.QuestionDialog.AskAsync(_window, "Als OpenDocument speichern",
-            "Dieses Dokument enthält Inhalte aus Word, die das OpenDocument-Format in ThixWrite nicht aufnehmen kann (z. B. Formen, Inhaltssteuerelemente, Formeln). Sie sind in der .odt-Datei nicht enthalten. Möchten Sie trotzdem als OpenDocument speichern?",
-            new ThixOffice.Desktop.Dialogs.DialogChoice("Als OpenDocument speichern", "save", "MatButton.Primary", IsDefault: true),
-            new ThixOffice.Desktop.Dialogs.DialogChoice("Abbrechen", "x", IsCancel: true));
+        var answer = await ThixOffice.Desktop.Dialogs.QuestionDialog.AskAsync(_window, T("Als OpenDocument speichern", "Save as OpenDocument"),
+            T("Dieses Dokument enthält Inhalte aus Word, die das OpenDocument-Format in ThixWrite nicht aufnehmen kann (z. B. Formen, Inhaltssteuerelemente, Formeln). Sie sind in der .odt-Datei nicht enthalten. Möchten Sie trotzdem als OpenDocument speichern?", "This document has content from Word that the OpenDocument format in ThixWrite cannot hold (for example shapes, content controls, equations). It is not included in the .odt file. Do you want to save as OpenDocument anyway?"),
+            new ThixOffice.Desktop.Dialogs.DialogChoice(T("Als OpenDocument speichern", "Save as OpenDocument"), "save", "MatButton.Primary", IsDefault: true),
+            new ThixOffice.Desktop.Dialogs.DialogChoice(T("Abbrechen", "Cancel"), "x", IsCancel: true));
         _odtConfirmed = answer == 0;
         return _odtConfirmed;
     }
@@ -431,7 +431,7 @@ public sealed class WriteEditor : OfficeEditor
 
     public override void UpdateStatus(OfficeStatusBar statusBar)
     {
-        statusBar.SetItem(PageItem, $"Seite {_surface.CaretPage + 1} von {Layout.PageCount}");
+        statusBar.SetItem(PageItem, F("Seite {0} von {1}", "Page {0} of {1}", _surface.CaretPage + 1, Layout.PageCount));
         if (_countedVersion != Document.Content.Version)
         {
             _statistics = Session.GetStatistics();
@@ -442,11 +442,11 @@ public sealed class WriteEditor : OfficeEditor
         if (!Session.Selection.IsCollapsed)
         {
             var selected = Session.GetSelectionStatistics().Words;
-            statusBar.SetItem(WordsItem, $"{selected} von {words} {(words == 1 ? "Wort" : "Wörtern")}");
+            statusBar.SetItem(WordsItem, words == 1 ? F("{0} von 1 Wort", "{0} of 1 word", selected) : F("{0} von {1} Wörtern", "{0} of {1} words", selected, words));
             return;
         }
 
-        statusBar.SetItem(WordsItem, words == 1 ? "1 Wort" : $"{words} Wörter");
+        statusBar.SetItem(WordsItem, words == 1 ? T("1 Wort", "1 word") : F("{0} Wörter", "{0} words", words));
     }
 
     public override void Detach()
@@ -511,7 +511,7 @@ public sealed class WriteEditor : OfficeEditor
             MinimumHeight = Math.Max(12, footer ? setup.MarginBottom - setup.FooterDistance : setup.MarginTop - setup.HeaderDistance),
             Scale = _surface.Scale,
         };
-        Avalonia.Automation.AutomationProperties.SetName(surface, footer ? "Fußzeile" : "Kopfzeile");
+        Avalonia.Automation.AutomationProperties.SetName(surface, footer ? T("Fußzeile", "Footer") : T("Kopfzeile", "Header"));
         _story = new StoryEditing(document, session, layout, surface, section, kind, footer, page, original);
         _overlay.Children.Add(surface);
         session.StateChanged += OnStateChanged;
@@ -725,7 +725,7 @@ public sealed class WriteEditor : OfficeEditor
         var layout = new DocumentLayout(document, WriteFonts.Measurer, LayoutOptions.Default, session.Resolver);
         session.Navigator = layout;
         var surface = new DocumentSurface(session, layout) { IsStory = true, MinimumHeight = Math.Max(12, rect.Height - insetTop - insetBottom), Scale = _surface.Scale };
-        Avalonia.Automation.AutomationProperties.SetName(surface, shape.IsTextBox ? "Textfeld" : "Text in der Form");
+        Avalonia.Automation.AutomationProperties.SetName(surface, shape.IsTextBox ? T("Textfeld", "Text box") : T("Text in der Form", "Text in the shape"));
         _story = new StoryEditing(document, session, layout, surface, -1, HeaderFooterKind.Default, false, rect.Page, original)
         {
             Shape = position,
@@ -969,7 +969,7 @@ public sealed class WriteEditor : OfficeEditor
         var path = await OfficeApplication.FileDialogs.PickPictureAsync(_window, DocumentService.SuggestedFolder(Document));
         if (path is not null)
         {
-            await OfficeWindow.RunAsync(_window, "Bild einfügen", () => Task.FromResult(InsertPictureFile(path)));
+            await OfficeWindow.RunAsync(_window, T("Bild einfügen", "Insert Picture"), () => Task.FromResult(InsertPictureFile(path)));
         }
     }
 
@@ -979,7 +979,7 @@ public sealed class WriteEditor : OfficeEditor
         var path = await OfficeApplication.FileDialogs.PickPictureAsync(_window, DocumentService.SuggestedFolder(Document));
         if (path is not null)
         {
-            await OfficeWindow.RunAsync(_window, "Bild ändern", () =>
+            await OfficeWindow.RunAsync(_window, T("Bild ändern", "Change Picture"), () =>
             {
                 Session.ReplaceImage(ReadPicture(path));
                 return Task.FromResult(true);
@@ -1001,7 +1001,7 @@ public sealed class WriteEditor : OfficeEditor
     }
 
     internal static ImageData ReadPicture(string path) =>
-        ImageData.FromBytes(ImageFiles.Read(path)) ?? throw new BusinessException($"„{Path.GetFileName(path)}“ ist kein lesbares Bild.");
+        ImageData.FromBytes(ImageFiles.Read(path)) ?? throw new BusinessException(F("„{0}“ ist kein lesbares Bild.", "“{0}” is not a readable picture.", Path.GetFileName(path)));
 
     private async Task PutOnClipboardAsync(DocumentFragment fragment)
     {

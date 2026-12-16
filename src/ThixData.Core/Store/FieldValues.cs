@@ -335,15 +335,15 @@ public static class FieldValues
     {
         if (bytes.Length > 8 && bytes[0] == 0x89 && bytes[1] == (byte)'P')
         {
-            return "PNG-Bild";
+            return T("PNG-Bild", "PNG image");
         }
 
         if (bytes.Length > 3 && bytes[0] == 0xFF && bytes[1] == 0xD8)
         {
-            return "JPEG-Bild";
+            return T("JPEG-Bild", "JPEG image");
         }
 
-        return bytes.Length > 2 && bytes[0] == 0x15 && bytes[1] == 0x1C ? "OLE-Objekt" : "Binärdaten";
+        return bytes.Length > 2 && bytes[0] == 0x15 && bytes[1] == 0x1C ? T("OLE-Objekt", "OLE Object") : T("Binärdaten", "Binary data");
     }
 
     /// <summary>
@@ -368,7 +368,7 @@ public static class FieldValues
             case FieldType.ShortText:
                 if (text.Length > field.Size)
                 {
-                    throw new BusinessException($"Der Text ist zu lang für das Feld „{field.Name}“: höchstens {field.Size} Zeichen.", field.Name);
+                    throw new BusinessException(T($"Der Text ist zu lang für das Feld „{field.Name}“: höchstens {field.Size} Zeichen.", $"The text is too long for the field “{field.Name}”: at most {field.Size} characters."), field.Name);
                 }
 
                 return text;
@@ -404,13 +404,13 @@ public static class FieldValues
             case FieldType.ReplicationId:
                 return Guid.TryParse(input, out var guid) ? guid : throw Mismatch(field);
             default:
-                throw new BusinessException($"Das Feld „{field.Name}“ kann hier nicht geändert werden.", field.Name);
+                throw new BusinessException(T($"Das Feld „{field.Name}“ kann hier nicht geändert werden.", $"The field “{field.Name}” can’t be changed here."), field.Name);
         }
     }
 
     /// <summary>Access's message for a value of the wrong kind.</summary>
     public static BusinessException Mismatch(FieldSchema field) =>
-        new($"Der eingegebene Wert passt nicht zum Datentyp „{FieldTypes.DataTypeName(field)}“ des Feldes „{field.Name}“.", field.Name);
+        new(T($"Der eingegebene Wert passt nicht zum Datentyp „{FieldTypes.DataTypeName(field)}“ des Feldes „{field.Name}“.", $"The value you entered doesn’t match the {FieldTypes.DataTypeName(field)} data type of the field “{field.Name}”."), field.Name);
 
     private static long ParseWhole(FieldSchema field, string input, long min, long max)
     {
@@ -418,7 +418,9 @@ public static class FieldValues
         var whole = Math.Round(number, MidpointRounding.ToEven); // Access rounds 2,5 to 2 when it stores a number into an integer field
         if (whole < min || whole > max)
         {
-            throw new BusinessException($"Der Wert ist für das Feld „{field.Name}“ zu groß oder zu klein ({min:N0} bis {max:N0}).".Replace(",", ".", StringComparison.Ordinal), field.Name);
+            throw new BusinessException(IsGerman
+                ? $"Der Wert ist für das Feld „{field.Name}“ zu groß oder zu klein ({min:N0} bis {max:N0}).".Replace(",", ".", StringComparison.Ordinal)
+                : $"The value is too large or too small for the field “{field.Name}” ({min:N0} to {max:N0}).", field.Name);
         }
 
         return (long)whole;

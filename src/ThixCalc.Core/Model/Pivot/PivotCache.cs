@@ -103,10 +103,10 @@ public sealed class PivotCache
     /// <summary>Reads the source: the first row are the field names (empty or double names get numbers), the rest the records.</summary>
     public static PivotCache Build(Workbook workbook, int id, string sheetName, CellRange range, string? table = null)
     {
-        var sheet = workbook.FindSheet(sheetName) ?? throw new ThixOffice.Core.Models.BusinessException("Der Bezug der Datenquelle ist ungültig.", "source");
+        var sheet = workbook.FindSheet(sheetName) ?? throw new ThixOffice.Core.Models.BusinessException(T("Der Bezug der Datenquelle ist ungültig.", "The data source reference isn't valid."), "source");
         if (range.RowCount < 2)
         {
-            throw new ThixOffice.Core.Models.BusinessException("Für eine PivotTable braucht die Datenquelle eine Überschriftenzeile und mindestens eine Datenzeile.", "source");
+            throw new ThixOffice.Core.Models.BusinessException(T("Für eine PivotTable braucht die Datenquelle eine Überschriftenzeile und mindestens eine Datenzeile.", "For a PivotTable, the data source needs a header row and at least one data row."), "source");
         }
 
         var columns = range.ColumnCount;
@@ -117,7 +117,7 @@ public sealed class PivotCache
             var name = header.IsBlank ? string.Empty : Coercion.ToText(header, Globalization.CalcLocale.German).Trim();
             if (name.Length == 0)
             {
-                throw new ThixOffice.Core.Models.BusinessException("Der Name des PivotTable-Felds ist ungültig. Jede Spalte der Datenquelle braucht eine Überschrift.", "source");
+                throw new ThixOffice.Core.Models.BusinessException(T("Der Name des PivotTable-Felds ist ungültig. Jede Spalte der Datenquelle braucht eine Überschrift.", "The PivotTable field name isn't valid. Each column of the data source needs a header."), "source");
             }
 
             var unique = name;

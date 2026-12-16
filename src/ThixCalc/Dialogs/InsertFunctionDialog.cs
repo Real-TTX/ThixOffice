@@ -18,12 +18,12 @@ namespace ThixCalc.Dialogs;
 /// </summary>
 public sealed class InsertFunctionDialog : OfficeDialog
 {
-    private const string Recent = "Zuletzt verwendet";
-    private const string All = "Alle";
+    private static string Recent => T("Zuletzt verwendet", "Most Recently Used");
+    private static string All => T("Alle", "All");
     private static readonly List<string> RecentNames = ["SUM", "AVERAGE", "IF", "VLOOKUP", "COUNTIF", "SUMIF", "MAX", "MIN"];
 
     private readonly CalcLocale _locale;
-    private readonly TextBox _search = new() { Watermark = "Beschreiben Sie, was Sie tun möchten, oder geben Sie einen Namen ein" };
+    private readonly TextBox _search = new() { Watermark = T("Beschreiben Sie, was Sie tun möchten, oder geben Sie einen Namen ein", "Type a description of what you want to do, or enter a name") };
     private readonly ComboBox _category = new() { MinWidth = 260 };
     private readonly ListBox _functions = new() { Height = 220 };
     private readonly TextBlock _signature = new() { FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
@@ -31,12 +31,12 @@ public sealed class InsertFunctionDialog : OfficeDialog
     private IReadOnlyList<FunctionInfo> _shown = [];
 
     private InsertFunctionDialog(CalcLocale locale)
-        : base("Funktion einfügen", 560)
+        : base(T("Funktion einfügen", "Insert Function"), 560)
     {
         _locale = locale;
-        AutomationProperties.SetName(_search, "Funktion suchen");
-        AutomationProperties.SetName(_functions, "Funktion auswählen");
-        AutomationProperties.SetName(_category, "Kategorie");
+        AutomationProperties.SetName(_search, T("Funktion suchen", "Search for a function"));
+        AutomationProperties.SetName(_functions, T("Funktion auswählen", "Select a function"));
+        AutomationProperties.SetName(_category, T("Kategorie", "Category"));
         _category.ItemsSource = new[] { Recent, All }.Concat(FunctionHelp.Categories.Select(entry => entry.Name)).ToList();
         _category.SelectedIndex = 0;
         _category.SelectionChanged += (_, _) => ShowCategory();
@@ -58,9 +58,9 @@ public sealed class InsertFunctionDialog : OfficeDialog
             Spacing = 12,
             Children =
             {
-                Field("Funktion suchen", _search),
-                Field("Kategorie auswählen", _category),
-                Field("Funktion auswählen", _functions),
+                Field(T("Funktion suchen", "Search for a function"), _search),
+                Field(T("Kategorie auswählen", "Select a category"), _category),
+                Field(T("Funktion auswählen", "Select a function"), _functions),
                 _signature,
                 _description,
             },
@@ -90,12 +90,11 @@ public sealed class InsertFunctionDialog : OfficeDialog
     private void ShowCategory()
     {
         var name = _category.SelectedItem as string ?? Recent;
-        _shown = name switch
-        {
-            Recent => RecentNames.Select(canonical => FunctionHelp.Find(canonical, CalcLocale.Invariant)).OfType<FunctionInfo>().Select(info => FunctionHelp.Find(info.Canonical, CalcLocale.Invariant) is { } found ? Localized(found) : info).ToList(),
-            All => FunctionHelp.All(_locale),
-            _ => FunctionHelp.All(_locale).Where(info => FunctionHelp.CategoryName(info.Category) == name).ToList(),
-        };
+        _shown = name == Recent
+            ? RecentNames.Select(canonical => FunctionHelp.Find(canonical, CalcLocale.Invariant)).OfType<FunctionInfo>().Select(info => FunctionHelp.Find(info.Canonical, CalcLocale.Invariant) is { } found ? Localized(found) : info).ToList()
+            : name == All
+                ? FunctionHelp.All(_locale)
+                : FunctionHelp.All(_locale).Where(info => FunctionHelp.CategoryName(info.Category) == name).ToList();
         ShowFunctions();
     }
 
@@ -124,7 +123,7 @@ public sealed class InsertFunctionDialog : OfficeDialog
     {
         if (_functions.SelectedIndex < 0 || _functions.SelectedIndex >= _shown.Count)
         {
-            _signature.Text = _search.Text is { Length: > 0 } ? "Keine Funktion gefunden." : string.Empty;
+            _signature.Text = _search.Text is { Length: > 0 } ? T("Keine Funktion gefunden.", "No function found.") : string.Empty;
             _description.Text = string.Empty;
             return;
         }

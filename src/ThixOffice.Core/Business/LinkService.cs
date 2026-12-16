@@ -21,7 +21,7 @@ public static class LinkService
         var text = (address ?? "").Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte geben Sie eine Adresse ein.", AddressField);
+            throw new BusinessException(T("Bitte geben Sie eine Adresse ein.", "Please enter an address."), AddressField);
         }
 
         if (!text.Contains(':', StringComparison.Ordinal))
@@ -32,7 +32,7 @@ public static class LinkService
         if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || !AllowedSchemes.Contains(uri.Scheme, StringComparer.OrdinalIgnoreCase)
             || (uri.Scheme != Uri.UriSchemeMailto && string.IsNullOrEmpty(uri.Host)))
         {
-            throw new BusinessException("Diese Adresse kann kein Link sein. Möglich sind Webseiten (https://…) und E-Mail-Adressen.", AddressField);
+            throw new BusinessException(T("Diese Adresse kann kein Link sein. Möglich sind Webseiten (https://…) und E-Mail-Adressen.", "This address can’t be a link. Possible are web pages (https://…) and email addresses."), AddressField);
         }
 
         return text;

@@ -35,30 +35,35 @@ public sealed record ChartTemplate(string Id, string Label, ChartFamily Family, 
 /// <summary>The chart types ThixOffice creates, in the order of Excel's galleries.</summary>
 public static class ChartTemplates
 {
-    public static IReadOnlyList<ChartTemplate> All { get; } =
+    public static IReadOnlyList<ChartTemplate> All => IsGerman ? _german ??= Create() : _english ??= Create();
+
+    private static IReadOnlyList<ChartTemplate>? _german;
+    private static IReadOnlyList<ChartTemplate>? _english;
+
+    private static IReadOnlyList<ChartTemplate> Create() =>
     [
-        new("column", "Gruppierte Säulen", ChartFamily.Column, ChartType.Column, ChartGrouping.Clustered) { Description = "Vergleicht Werte über Kategorien mit senkrechten Säulen." },
-        new("column-stacked", "Gestapelte Säulen", ChartFamily.Column, ChartType.Column, ChartGrouping.Stacked) { Description = "Zeigt, wie Teile zu einer Summe beitragen." },
-        new("column-percent", "Gestapelte Säulen (100 %)", ChartFamily.Column, ChartType.Column, ChartGrouping.PercentStacked) { Description = "Zeigt den Anteil jedes Werts an der Summe einer Kategorie." },
-        new("bar", "Gruppierte Balken", ChartFamily.Bar, ChartType.Bar, ChartGrouping.Clustered) { Description = "Vergleicht Werte mit waagrechten Balken – gut bei langen Kategorienamen." },
-        new("bar-stacked", "Gestapelte Balken", ChartFamily.Bar, ChartType.Bar, ChartGrouping.Stacked),
-        new("bar-percent", "Gestapelte Balken (100 %)", ChartFamily.Bar, ChartType.Bar, ChartGrouping.PercentStacked),
-        new("line", "Linie", ChartFamily.Line, ChartType.Line, ChartGrouping.Clustered) { Description = "Zeigt Trends über die Zeit oder geordnete Kategorien." },
-        new("line-markers", "Linie mit Datenpunkten", ChartFamily.Line, ChartType.Line, ChartGrouping.Clustered) { Markers = true, Description = "Eine Linie, deren Werte als Punkte hervorgehoben sind." },
-        new("line-stacked", "Gestapelte Linie", ChartFamily.Line, ChartType.Line, ChartGrouping.Stacked),
-        new("line-percent", "Gestapelte Linie (100 %)", ChartFamily.Line, ChartType.Line, ChartGrouping.PercentStacked),
-        new("pie", "Kreis", ChartFamily.Pie, ChartType.Pie, ChartGrouping.Clustered) { Description = "Zeigt die Anteile einer Datenreihe am Ganzen." },
-        new("doughnut", "Ring", ChartFamily.Pie, ChartType.Doughnut, ChartGrouping.Clustered) { Description = "Wie ein Kreis, mit einem Loch in der Mitte; mehrere Datenreihen als Ringe." },
-        new("area", "Fläche", ChartFamily.Area, ChartType.Area, ChartGrouping.Clustered) { Description = "Zeigt Trends als gefüllte Flächen." },
-        new("area-stacked", "Gestapelte Fläche", ChartFamily.Area, ChartType.Area, ChartGrouping.Stacked) { Description = "Zeigt Trends und den Beitrag jedes Teils zur Summe." },
-        new("area-percent", "Gestapelte Fläche (100 %)", ChartFamily.Area, ChartType.Area, ChartGrouping.PercentStacked),
-        new("scatter", "Punkt (XY)", ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true, NoLines = true, Description = "Zeigt die Beziehung zwischen zwei Zahlenreihen." },
-        new("scatter-smooth-markers", "Punkte mit interpolierten Linien und Datenpunkten", ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true, Smooth = true },
-        new("scatter-smooth", "Punkte mit interpolierten Linien", ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Smooth = true },
-        new("scatter-lines-markers", "Punkte mit geraden Linien und Datenpunkten", ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true },
-        new("scatter-lines", "Punkte mit geraden Linien", ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered),
-        new("combo", "Gruppierte Säulen – Linie", ChartFamily.Combo, ChartType.Column, ChartGrouping.Clustered) { Description = "Säulen und eine Linie in einem Diagramm." },
-        new("combo-secondary", "Gruppierte Säulen – Linie auf der Sekundärachse", ChartFamily.Combo, ChartType.Column, ChartGrouping.Clustered) { ComboSecondary = true, Description = "Säulen und eine Linie mit eigener Achse rechts – für Werte verschiedener Größenordnung." },
+        new("column", T("Gruppierte Säulen", "Clustered Column"), ChartFamily.Column, ChartType.Column, ChartGrouping.Clustered) { Description = T("Vergleicht Werte über Kategorien mit senkrechten Säulen.", "Compares values across categories with vertical columns.") },
+        new("column-stacked", T("Gestapelte Säulen", "Stacked Column"), ChartFamily.Column, ChartType.Column, ChartGrouping.Stacked) { Description = T("Zeigt, wie Teile zu einer Summe beitragen.", "Shows how parts contribute to a total.") },
+        new("column-percent", T("Gestapelte Säulen (100 %)", "100% Stacked Column"), ChartFamily.Column, ChartType.Column, ChartGrouping.PercentStacked) { Description = T("Zeigt den Anteil jedes Werts an der Summe einer Kategorie.", "Shows the share of each value in the total of a category.") },
+        new("bar", T("Gruppierte Balken", "Clustered Bar"), ChartFamily.Bar, ChartType.Bar, ChartGrouping.Clustered) { Description = T("Vergleicht Werte mit waagrechten Balken – gut bei langen Kategorienamen.", "Compares values with horizontal bars – good for long category names.") },
+        new("bar-stacked", T("Gestapelte Balken", "Stacked Bar"), ChartFamily.Bar, ChartType.Bar, ChartGrouping.Stacked),
+        new("bar-percent", T("Gestapelte Balken (100 %)", "100% Stacked Bar"), ChartFamily.Bar, ChartType.Bar, ChartGrouping.PercentStacked),
+        new("line", T("Linie", "Line"), ChartFamily.Line, ChartType.Line, ChartGrouping.Clustered) { Description = T("Zeigt Trends über die Zeit oder geordnete Kategorien.", "Shows trends over time or ordered categories.") },
+        new("line-markers", T("Linie mit Datenpunkten", "Line with Markers"), ChartFamily.Line, ChartType.Line, ChartGrouping.Clustered) { Markers = true, Description = T("Eine Linie, deren Werte als Punkte hervorgehoben sind.", "A line whose values are highlighted as markers.") },
+        new("line-stacked", T("Gestapelte Linie", "Stacked Line"), ChartFamily.Line, ChartType.Line, ChartGrouping.Stacked),
+        new("line-percent", T("Gestapelte Linie (100 %)", "100% Stacked Line"), ChartFamily.Line, ChartType.Line, ChartGrouping.PercentStacked),
+        new("pie", T("Kreis", "Pie"), ChartFamily.Pie, ChartType.Pie, ChartGrouping.Clustered) { Description = T("Zeigt die Anteile einer Datenreihe am Ganzen.", "Shows the shares of one series in the whole.") },
+        new("doughnut", T("Ring", "Doughnut"), ChartFamily.Pie, ChartType.Doughnut, ChartGrouping.Clustered) { Description = T("Wie ein Kreis, mit einem Loch in der Mitte; mehrere Datenreihen als Ringe.", "Like a pie, with a hole in the middle; several series as rings.") },
+        new("area", T("Fläche", "Area"), ChartFamily.Area, ChartType.Area, ChartGrouping.Clustered) { Description = T("Zeigt Trends als gefüllte Flächen.", "Shows trends as filled areas.") },
+        new("area-stacked", T("Gestapelte Fläche", "Stacked Area"), ChartFamily.Area, ChartType.Area, ChartGrouping.Stacked) { Description = T("Zeigt Trends und den Beitrag jedes Teils zur Summe.", "Shows trends and the contribution of each part to the total.") },
+        new("area-percent", T("Gestapelte Fläche (100 %)", "100% Stacked Area"), ChartFamily.Area, ChartType.Area, ChartGrouping.PercentStacked),
+        new("scatter", T("Punkt (XY)", "Scatter"), ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true, NoLines = true, Description = T("Zeigt die Beziehung zwischen zwei Zahlenreihen.", "Shows the relationship between two sets of numbers.") },
+        new("scatter-smooth-markers", T("Punkte mit interpolierten Linien und Datenpunkten", "Scatter with Smooth Lines and Markers"), ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true, Smooth = true },
+        new("scatter-smooth", T("Punkte mit interpolierten Linien", "Scatter with Smooth Lines"), ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Smooth = true },
+        new("scatter-lines-markers", T("Punkte mit geraden Linien und Datenpunkten", "Scatter with Straight Lines and Markers"), ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered) { Markers = true },
+        new("scatter-lines", T("Punkte mit geraden Linien", "Scatter with Straight Lines"), ChartFamily.Scatter, ChartType.Scatter, ChartGrouping.Clustered),
+        new("combo", T("Gruppierte Säulen – Linie", "Clustered Column – Line"), ChartFamily.Combo, ChartType.Column, ChartGrouping.Clustered) { Description = T("Säulen und eine Linie in einem Diagramm.", "Columns and a line in one chart.") },
+        new("combo-secondary", T("Gruppierte Säulen – Linie auf der Sekundärachse", "Clustered Column – Line on Secondary Axis"), ChartFamily.Combo, ChartType.Column, ChartGrouping.Clustered) { ComboSecondary = true, Description = T("Säulen und eine Linie mit eigener Achse rechts – für Werte verschiedener Größenordnung.", "Columns and a line with its own axis on the right – for values of different magnitudes.") },
     ];
 
     public static ChartTemplate? Find(string id) => All.FirstOrDefault(template => template.Id == id);
@@ -66,13 +71,13 @@ public static class ChartTemplates
     /// <summary>The German name of a family (the ribbon buttons).</summary>
     public static string FamilyLabel(ChartFamily family) => family switch
     {
-        ChartFamily.Column => "Säule",
-        ChartFamily.Bar => "Balken",
-        ChartFamily.Line => "Linie",
-        ChartFamily.Pie => "Kreis",
-        ChartFamily.Area => "Fläche",
-        ChartFamily.Scatter => "Punkt (XY)",
-        _ => "Verbund",
+        ChartFamily.Column => T("Säule", "Column"),
+        ChartFamily.Bar => T("Balken", "Bar"),
+        ChartFamily.Line => T("Linie", "Line"),
+        ChartFamily.Pie => T("Kreis", "Pie"),
+        ChartFamily.Area => T("Fläche", "Area"),
+        ChartFamily.Scatter => T("Punkt (XY)", "X Y (Scatter)"),
+        _ => T("Verbund", "Combo"),
     };
 
     /// <summary>The template that matches a chart's first plot (the selected entry of "Diagrammtyp ändern"), or null.</summary>

@@ -180,11 +180,11 @@ public static class Invitations
     /// <summary>The words for a participation state in German ("Zugesagt", "Mit Vorbehalt" …).</summary>
     public static string StatusText(string status) => status.ToUpperInvariant() switch
     {
-        "ACCEPTED" => "Zugesagt",
-        "TENTATIVE" => "Mit Vorbehalt",
-        "DECLINED" => "Abgesagt",
-        "DELEGATED" => "Weitergeleitet",
-        _ => "Keine Antwort",
+        "ACCEPTED" => T("Zugesagt", "Accepted"),
+        "TENTATIVE" => T("Mit Vorbehalt", "Tentative"),
+        "DECLINED" => T("Abgesagt", "Declined"),
+        "DELEGATED" => T("Weitergeleitet", "Delegated"),
+        _ => T("Keine Antwort", "No response"),
     };
 
     public static string PartStat(InvitationAnswer answer) => answer switch

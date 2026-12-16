@@ -95,26 +95,26 @@ public sealed class MailKitTransport : IMailTransport
     {
         MailConnectionException mail => mail,
         SslHandshakeException or System.Security.Authentication.AuthenticationException when check?.Rejected is { } certificate =>
-            new MailConnectionException(MailErrorKind.Certificate, "Das Zertifikat des Servers ist nicht vertrauenswürdig.", certificate, exception),
+            new MailConnectionException(MailErrorKind.Certificate, T("Das Zertifikat des Servers ist nicht vertrauenswürdig.", "The server’s certificate is not trusted."), certificate, exception),
         MailKit.Security.AuthenticationException auth when LooksLikeAppPassword(auth.Message) =>
-            new MailConnectionException(MailErrorKind.AppPasswordRequired, "Der Anbieter verlangt ein App-Passwort.", inner: exception),
-        MailKit.Security.AuthenticationException => new MailConnectionException(MailErrorKind.Authentication, "Benutzername oder Kennwort stimmen nicht.", inner: exception),
-        SslHandshakeException => new MailConnectionException(MailErrorKind.Network, "Die verschlüsselte Verbindung kam nicht zustande (passen Port und Verschlüsselung?).", inner: exception),
+            new MailConnectionException(MailErrorKind.AppPasswordRequired, T("Der Anbieter verlangt ein App-Passwort.", "The provider requires an app password."), inner: exception),
+        MailKit.Security.AuthenticationException => new MailConnectionException(MailErrorKind.Authentication, T("Benutzername oder Kennwort stimmen nicht.", "The user name or password is wrong."), inner: exception),
+        SslHandshakeException => new MailConnectionException(MailErrorKind.Network, T("Die verschlüsselte Verbindung kam nicht zustande (passen Port und Verschlüsselung?).", "The encrypted connection could not be made (do port and encryption match?)."), inner: exception),
         SocketException { SocketErrorCode: SocketError.HostNotFound or SocketError.NoData } =>
-            new MailConnectionException(MailErrorKind.Network, "Den Server gibt es nicht (der Name ist unbekannt).", inner: exception),
+            new MailConnectionException(MailErrorKind.Network, T("Den Server gibt es nicht (der Name ist unbekannt).", "The server does not exist (the name is unknown)."), inner: exception),
         SocketException { SocketErrorCode: SocketError.ConnectionRefused } =>
-            new MailConnectionException(MailErrorKind.Network, "Der Server lehnt Verbindungen an diesem Port ab.", inner: exception),
+            new MailConnectionException(MailErrorKind.Network, T("Der Server lehnt Verbindungen an diesem Port ab.", "The server refuses connections on this port."), inner: exception),
         SocketException or IOException or TimeoutException or OperationCanceledException or ServiceNotConnectedException or ImapProtocolException or SmtpProtocolException =>
-            new MailConnectionException(MailErrorKind.Network, "Der Mailserver ist nicht erreichbar.", inner: exception),
+            new MailConnectionException(MailErrorKind.Network, T("Der Mailserver ist nicht erreichbar.", "The mail server can’t be reached."), inner: exception),
         SmtpCommandException { ErrorCode: SmtpErrorCode.RecipientNotAccepted } smtp =>
-            new MailConnectionException(MailErrorKind.Rejected, $"Der Server hat den Empfänger „{smtp.Mailbox?.Address}“ abgelehnt.", inner: exception),
+            new MailConnectionException(MailErrorKind.Rejected, F("Der Server hat den Empfänger „{0}“ abgelehnt.", "The server refused the recipient “{0}”.", smtp.Mailbox?.Address), inner: exception),
         SmtpCommandException { ErrorCode: SmtpErrorCode.MessageNotAccepted } smtp =>
-            new MailConnectionException(MailErrorKind.Rejected, $"Der Server hat die Nachricht abgelehnt: {smtp.Message}", inner: exception),
+            new MailConnectionException(MailErrorKind.Rejected, F("Der Server hat die Nachricht abgelehnt: {0}", "The server refused the message: {0}", smtp.Message), inner: exception),
         SmtpCommandException { ErrorCode: SmtpErrorCode.SenderNotAccepted } =>
-            new MailConnectionException(MailErrorKind.Rejected, "Der Server nimmt Nachrichten von dieser Absenderadresse nicht an.", inner: exception),
-        CommandException command => new MailConnectionException(MailErrorKind.Protocol, $"Der Mailserver hat den Befehl abgelehnt: {command.Message}", inner: exception),
-        FolderNotFoundException => new MailConnectionException(MailErrorKind.Protocol, "Den Ordner gibt es auf dem Server nicht (mehr).", inner: exception),
-        _ => new MailConnectionException(MailErrorKind.Protocol, $"Unerwartete Antwort des Mailservers: {exception.Message}", inner: exception),
+            new MailConnectionException(MailErrorKind.Rejected, T("Der Server nimmt Nachrichten von dieser Absenderadresse nicht an.", "The server does not accept messages from this sender address."), inner: exception),
+        CommandException command => new MailConnectionException(MailErrorKind.Protocol, F("Der Mailserver hat den Befehl abgelehnt: {0}", "The mail server refused the command: {0}", command.Message), inner: exception),
+        FolderNotFoundException => new MailConnectionException(MailErrorKind.Protocol, T("Den Ordner gibt es auf dem Server nicht (mehr).", "The folder does not exist on the server (anymore)."), inner: exception),
+        _ => new MailConnectionException(MailErrorKind.Protocol, F("Unerwartete Antwort des Mailservers: {0}", "Unexpected answer from the mail server: {0}", exception.Message), inner: exception),
     };
 
     private static bool LooksLikeAppPassword(string message) =>
@@ -145,11 +145,11 @@ public sealed class MailKitTransport : IMailTransport
                 return true;
             }
 
-            var problem = errors.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch) ? $"Es ist für einen anderen Namen ausgestellt als „{host}“."
-                : x509.NotAfter < DateTime.Now ? $"Es ist am {x509.NotAfter:d} abgelaufen."
+            var problem = errors.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch) ? F("Es ist für einen anderen Namen ausgestellt als „{0}“.", "It was issued for another name than “{0}”.", host)
+                : x509.NotAfter < DateTime.Now ? F("Es ist am {0:d} abgelaufen.", "It expired on {0:d}.", x509.NotAfter)
                 : chain?.ChainStatus.Any(s => s.Status == X509ChainStatusFlags.UntrustedRoot || s.Status == X509ChainStatusFlags.PartialChain) == true
-                    ? "Keine bekannte Zertifizierungsstelle hat es ausgestellt (selbst signiert?)."
-                : "Das System vertraut ihm nicht.";
+                    ? T("Keine bekannte Zertifizierungsstelle hat es ausgestellt (selbst signiert?).", "No known certification authority issued it (self-signed?).")
+                : T("Das System vertraut ihm nicht.", "The system does not trust it.");
             Rejected = new CertificateInfo(host, x509.Subject, x509.Issuer, x509.NotBefore, x509.NotAfter, thumbprint, problem);
             return false;
         }
@@ -364,7 +364,7 @@ public sealed class MailKitTransport : IMailTransport
         {
             var parent = parentPath is null ? client.GetFolder(client.PersonalNamespaces[0]) : await client.GetFolderAsync(parentPath, cancellationToken);
             var created = await parent.CreateAsync(name, true, cancellationToken)
-                          ?? throw new MailConnectionException(MailErrorKind.Protocol, $"Der Ordner „{name}“ konnte nicht angelegt werden.");
+                          ?? throw new MailConnectionException(MailErrorKind.Protocol, F("Der Ordner „{0}“ konnte nicht angelegt werden.", "The folder “{0}” could not be created.", name));
             await created.SubscribeAsync(cancellationToken);
             return created.FullName;
         });

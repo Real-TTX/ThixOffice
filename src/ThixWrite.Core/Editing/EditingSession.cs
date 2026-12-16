@@ -185,7 +185,7 @@ public sealed partial class EditingSession
         }
 
         var continues = ContinuesTyping(EditKind.Typing);
-        Run("Eingabe", EditKind.Typing, continues, () =>
+        Run(T("Eingabe", "Typing"), EditKind.Typing, continues, () =>
         {
             ClearWholeCells();
             var (properties, link) = TypingFormat();
@@ -219,7 +219,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run("Absatzmarke", EditKind.Other, null, () =>
+        Run(T("Absatzmarke", "Paragraph Mark"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             paragraph = Document.ParagraphAt(_selection.Start.Block);
@@ -242,10 +242,10 @@ public sealed partial class EditingSession
     }
 
     /// <summary>Shift+Enter: a manual line break.</summary>
-    public void InsertLineBreak() => InsertSpecial(SpecialCharacters.LineBreak.ToString(), "Zeilenumbruch");
+    public void InsertLineBreak() => InsertSpecial(SpecialCharacters.LineBreak.ToString(), T("Zeilenumbruch", "Line Break"));
 
     /// <summary>Tab in text.</summary>
-    public void InsertTab() => InsertSpecial(SpecialCharacters.Tab.ToString(), "Tabstopp");
+    public void InsertTab() => InsertSpecial(SpecialCharacters.Tab.ToString(), T("Tabstopp", "Tab"));
 
     /// <summary>Ctrl+Enter: a page break; the text after it starts a new paragraph on the next page.</summary>
     public void InsertPageBreak()
@@ -255,7 +255,7 @@ public sealed partial class EditingSession
             return; // a page break inside a table cell: Word splits the table; ThixWrite does not (yet)
         }
 
-        Run("Seitenumbruch", EditKind.Other, null, () =>
+        Run(T("Seitenumbruch", "Page Break"), EditKind.Other, null, () =>
         {
             var (properties, _) = TypingFormat();
             var map = (ReplaceMap)Apply(ContentEdits.InsertText(Document, _selection.Range, SpecialCharacters.PageBreak.ToString(), properties));
@@ -281,7 +281,7 @@ public sealed partial class EditingSession
         }
 
         var start = unit == DeleteUnit.Word ? CaretStops.PreviousWord(Document, caret) : CaretStops.Previous(Document, caret);
-        DeleteRange(new DocumentRange(start, caret), "Löschen", EditKind.DeleteBackward);
+        DeleteRange(new DocumentRange(start, caret), T("Löschen", "Delete"), EditKind.DeleteBackward);
     }
 
     /// <summary>Delete (Entf).</summary>
@@ -315,14 +315,14 @@ public sealed partial class EditingSession
                 return;
             }
 
-            DeleteRange(new DocumentRange(caret, new DocumentPosition(nextBlock, 0)), "Löschen", EditKind.DeleteForward);
+            DeleteRange(new DocumentRange(caret, new DocumentPosition(nextBlock, 0)), T("Löschen", "Delete"), EditKind.DeleteForward);
             return;
         }
 
         var end = unit == DeleteUnit.Word
             ? caret with { Offset = TextBoundaries.NextWordStart(paragraph.Text, caret.Offset) }
             : CaretStops.Next(Document, caret);
-        DeleteRange(new DocumentRange(caret, end), "Löschen", EditKind.DeleteForward);
+        DeleteRange(new DocumentRange(caret, end), T("Löschen", "Delete"), EditKind.DeleteForward);
     }
 
     /// <summary>Deletes the selection (nothing at a caret).</summary>
@@ -335,11 +335,11 @@ public sealed partial class EditingSession
 
         if (TableSelection.WholeCells(Document, _selection).Count > 0)
         {
-            Run("Löschen", EditKind.Other, null, ClearWholeCells);
+            Run(T("Löschen", "Delete"), EditKind.Other, null, ClearWholeCells);
             return;
         }
 
-        DeleteRange(_selection.Range, "Löschen", EditKind.Other);
+        DeleteRange(_selection.Range, T("Löschen", "Delete"), EditKind.Other);
     }
 
     // ---------------------------------------------------------------- character formatting
@@ -351,7 +351,7 @@ public sealed partial class EditingSession
     public void ToggleUnderline() => SetUnderline(Formatting().Underline.Is(UnderlineStyle.None) ? UnderlineStyle.Single : UnderlineStyle.None);
 
     public void ToggleStrikethrough() =>
-        FormatCharacters("Durchgestrichen", Flag(props => props.Strikethrough, (props, value) => props with { Strikethrough = value }, !Formatting().Strikethrough.Is(true)));
+        FormatCharacters(T("Durchgestrichen", "Strikethrough"), Flag(props => props.Strikethrough, (props, value) => props with { Strikethrough = value }, !Formatting().Strikethrough.Is(true)));
 
     public void ToggleSuperscript() =>
         SetVerticalPosition(Formatting().Superscript.Is(true) ? VerticalPosition.Baseline : VerticalPosition.Superscript);
@@ -360,28 +360,28 @@ public sealed partial class EditingSession
         SetVerticalPosition(Formatting().Subscript.Is(true) ? VerticalPosition.Baseline : VerticalPosition.Subscript);
 
     public void SetBold(bool bold) =>
-        FormatCharacters("Fett", Flag(props => props.Bold, (props, value) => props with { Bold = value }, bold));
+        FormatCharacters(T("Fett", "Bold"), Flag(props => props.Bold, (props, value) => props with { Bold = value }, bold));
 
     public void SetItalic(bool italic) =>
-        FormatCharacters("Kursiv", Flag(props => props.Italic, (props, value) => props with { Italic = value }, italic));
+        FormatCharacters(T("Kursiv", "Italic"), Flag(props => props.Italic, (props, value) => props with { Italic = value }, italic));
 
     public void SetUnderline(UnderlineStyle underline) =>
-        FormatCharacters("Unterstrichen", Value(props => props.Underline, (props, value) => props with { Underline = value }, underline, UnderlineStyle.None));
+        FormatCharacters(T("Unterstrichen", "Underline"), Value(props => props.Underline, (props, value) => props with { Underline = value }, underline, UnderlineStyle.None));
 
     public void SetVerticalPosition(VerticalPosition position) =>
-        FormatCharacters(position == VerticalPosition.Subscript ? "Tiefgestellt" : "Hochgestellt",
+        FormatCharacters(position == VerticalPosition.Subscript ? T("Tiefgestellt", "Subscript") : T("Hochgestellt", "Superscript"),
             Value(props => props.VerticalPosition, (props, value) => props with { VerticalPosition = value }, position, VerticalPosition.Baseline));
 
-    public void SetFontFamily(string family) => FormatCharacters("Schriftart", (_, props) => props.WithFont(family));
+    public void SetFontFamily(string family) => FormatCharacters(T("Schriftart", "Font"), (_, props) => props.WithFont(family));
 
     public void SetFontSize(double size) =>
-        FormatCharacters("Schriftgrad", (_, props) => props with { FontSize = Math.Clamp(Math.Round(size * 2) / 2, 1, 1638) });
+        FormatCharacters(T("Schriftgrad", "Font Size"), (_, props) => props with { FontSize = Math.Clamp(Math.Round(size * 2) / 2, 1, 1638) });
 
     /// <summary>Ctrl+> / Ctrl+&lt;: the next size of Word's size list.</summary>
     public void GrowFont(bool grow = true)
     {
 
-        FormatCharacters(grow ? "Schrift vergrößern" : "Schrift verkleinern", (paragraph, props) =>
+        FormatCharacters(grow ? T("Schrift vergrößern", "Grow Font") : T("Schrift verkleinern", "Shrink Font"), (paragraph, props) =>
         {
             var current = Resolver.ResolveCharacter(paragraph, props).FontSize;
             return props with { FontSize = grow ? FontSizes.Next(current) : FontSizes.Previous(current) };
@@ -391,10 +391,10 @@ public sealed partial class EditingSession
 
     /// <summary>A text colour "RRGGBB", or null for automatic.</summary>
     public void SetTextColor(string? color) =>
-        FormatCharacters("Schriftfarbe", (_, props) => props with { Color = color is null ? null : TextColor.FromHex(color) });
+        FormatCharacters(T("Schriftfarbe", "Font Color"), (_, props) => props with { Color = color is null ? null : TextColor.FromHex(color) });
 
     public void SetHighlight(HighlightColor highlight) =>
-        FormatCharacters("Texthervorhebungsfarbe", (_, props) => props with { Highlight = highlight == HighlightColor.None ? null : highlight });
+        FormatCharacters(T("Texthervorhebungsfarbe", "Text Highlight Color"), (_, props) => props with { Highlight = highlight == HighlightColor.None ? null : highlight });
 
     /// <summary>Any character formatting change (the general command behind the ribbon's font dialog).</summary>
     public void FormatCharacters(string label, Func<Paragraph, CharacterProperties, CharacterProperties> change)
@@ -439,12 +439,12 @@ public sealed partial class EditingSession
 
     /// <summary>Ctrl+Space: removes the direct character formatting (keeps language and other unmodelled properties).</summary>
     public void ClearCharacterFormatting() =>
-        FormatCharacters("Zeichenformatierung löschen", (_, props) => new CharacterProperties { UnknownXml = props.UnknownXml });
+        FormatCharacters(T("Zeichenformatierung löschen", "Clear Character Formatting"), (_, props) => new CharacterProperties { UnknownXml = props.UnknownXml });
 
     /// <summary>"Alle Formatierungen löschen": character and paragraph formatting and the style go back to "Standard".</summary>
     public void ClearFormatting()
     {
-        Run("Formatierung löschen", EditKind.Other, null, () =>
+        Run(T("Formatierung löschen", "Clear Formatting"), EditKind.Other, null, () =>
         {
             if (!_selection.IsCollapsed)
             {
@@ -462,29 +462,29 @@ public sealed partial class EditingSession
     // ---------------------------------------------------------------- paragraph formatting
 
     public void SetAlignment(ParagraphAlignment alignment) =>
-        FormatParagraphs("Ausrichtung", props => props with { Alignment = alignment });
+        FormatParagraphs(T("Ausrichtung", "Alignment"), props => props with { Alignment = alignment });
 
-    public void SetLineSpacing(LineSpacing spacing) => FormatParagraphs("Zeilenabstand", props => props with { LineSpacing = spacing });
+    public void SetLineSpacing(LineSpacing spacing) => FormatParagraphs(T("Zeilenabstand", "Line Spacing"), props => props with { LineSpacing = spacing });
 
     public void SetSpacing(double? before, double? after) =>
-        FormatParagraphs("Abstand", props => props with { SpacingBefore = before ?? props.SpacingBefore, SpacingAfter = after ?? props.SpacingAfter });
+        FormatParagraphs(T("Abstand", "Spacing"), props => props with { SpacingBefore = before ?? props.SpacingBefore, SpacingAfter = after ?? props.SpacingAfter });
 
     /// <summary>Indents in points (null = unchanged); <paramref name="firstLine"/> negative = hanging.</summary>
     public void SetIndents(double? left, double? right, double? firstLine) =>
-        FormatParagraphs("Einzug", props => props with
+        FormatParagraphs(T("Einzug", "Indent"), props => props with
         {
             IndentLeft = left ?? props.IndentLeft,
             IndentRight = right ?? props.IndentRight,
             FirstLineIndent = firstLine ?? props.FirstLineIndent,
         });
 
-    public void SetKeepWithNext(bool value) => FormatParagraphs("Absatzkontrolle", props => props with { KeepWithNext = value });
+    public void SetKeepWithNext(bool value) => FormatParagraphs(T("Absatzkontrolle", "Pagination"), props => props with { KeepWithNext = value });
 
-    public void SetKeepLinesTogether(bool value) => FormatParagraphs("Absatzkontrolle", props => props with { KeepLinesTogether = value });
+    public void SetKeepLinesTogether(bool value) => FormatParagraphs(T("Absatzkontrolle", "Pagination"), props => props with { KeepLinesTogether = value });
 
-    public void SetPageBreakBefore(bool value) => FormatParagraphs("Seitenumbruch oberhalb", props => props with { PageBreakBefore = value });
+    public void SetPageBreakBefore(bool value) => FormatParagraphs(T("Seitenumbruch oberhalb", "Page Break Before"), props => props with { PageBreakBefore = value });
 
-    public void SetWidowControl(bool value) => FormatParagraphs("Absatzkontrolle", props => props with { WidowControl = value });
+    public void SetWidowControl(bool value) => FormatParagraphs(T("Absatzkontrolle", "Pagination"), props => props with { WidowControl = value });
 
     /// <summary>Any paragraph formatting change for the paragraphs of the selection.</summary>
     public void FormatParagraphs(string label, Func<ParagraphProperties, ParagraphProperties> change) =>
@@ -537,7 +537,7 @@ public sealed partial class EditingSession
         if (style.Type == StyleType.Character)
         {
             var characterStyle = style.IsDefault ? null : style.Id;
-            Run($"Formatvorlage {BuiltInStyles.DisplayName(style)}", EditKind.Other, null, () =>
+            Run(F("Formatvorlage {0}", "Style {0}", BuiltInStyles.DisplayName(style)), EditKind.Other, null, () =>
             {
                 EnsureStyle(style.Id);
                 if (!_selection.IsCollapsed)
@@ -562,7 +562,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run($"Formatvorlage {BuiltInStyles.DisplayName(style)}", EditKind.Other, null, () =>
+        Run(F("Formatvorlage {0}", "Style {0}", BuiltInStyles.DisplayName(style)), EditKind.Other, null, () =>
         {
             EnsureStyle(style.Id);
             var id = Document.Styles.Find(style.Id)!.IsDefault ? null : style.Id;
@@ -584,7 +584,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(kind == ListKind.Bullet ? "Aufzählungszeichen" : "Nummerierung", EditKind.Other, null, () =>
+        Run(kind == ListKind.Bullet ? T("Aufzählungszeichen", "Bullets") : T("Nummerierung", "Numbering"), EditKind.Other, null, () =>
         {
             var numberingId = AdjacentList(first, last, kind) ?? CreateList(kind);
             EnsureStyle(BuiltInStyles.ListParagraph);
@@ -600,7 +600,7 @@ public sealed partial class EditingSession
     /// <summary>Takes the selected paragraphs out of their list.</summary>
     public void RemoveList()
     {
-        Run("Liste entfernen", EditKind.Other, null, () =>
+        Run(T("Liste entfernen", "Remove List"), EditKind.Other, null, () =>
             FormatSelectedParagraphs(item =>
             {
                 var styleGivesList = Document.Styles.Chain(Resolver.ParagraphStyleId(item)).Any(style => style.Paragraph.Numbering is { IsNone: false });
@@ -611,7 +611,7 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the list level (0–8) of the selected list items.</summary>
     public void SetListLevel(int level) =>
-        Run("Listenebene", EditKind.Other, null, () =>
+        Run(T("Listenebene", "List Level"), EditKind.Other, null, () =>
             FormatSelectedParagraphs(item =>
                 Resolver.ResolveParagraph(item).Numbering is { } numbering
                     ? item.WithProperties(item.Properties with { Numbering = numbering with { Level = Math.Clamp(level, 0, 8) } })
@@ -628,7 +628,7 @@ public sealed partial class EditingSession
         }
 
         var start = _selection.Start.Block;
-        Run("Nummerierung neu beginnen", EditKind.Other, null, () =>
+        Run(T("Nummerierung neu beginnen", "Restart Numbering"), EditKind.Other, null, () =>
         {
             var definition = Document.Numbering.Definition(instance.AbstractId);
             var startValue = definition?.LevelAt(numbering.Level)?.Start ?? 1;
@@ -653,7 +653,7 @@ public sealed partial class EditingSession
     {
         var section = Document.SectionOf(_selection.Start.Block);
         var isFinal = section.Index == Document.Sections.Count - 1;
-        Run("Seite einrichten", EditKind.Other, null, () =>
+        Run(T("Seite einrichten", "Page Setup"), EditKind.Other, null, () =>
         {
             if (scope == PageSetupScope.WholeDocument || isFinal)
             {
@@ -680,11 +680,11 @@ public sealed partial class EditingSession
     {
         if (TableSelection.WholeCells(Document, _selection).Count > 0)
         {
-            Run("Ausschneiden", EditKind.Other, null, ClearWholeCells);
+            Run(T("Ausschneiden", "Cut"), EditKind.Other, null, ClearWholeCells);
             return;
         }
 
-        DeleteRange(_selection.Range, "Ausschneiden", EditKind.Other);
+        DeleteRange(_selection.Range, T("Ausschneiden", "Cut"), EditKind.Other);
     }
 
     /// <summary>Copies and deletes the selection.</summary>
@@ -705,7 +705,7 @@ public sealed partial class EditingSession
     /// </summary>
     public void Paste(DocumentFragment fragment)
     {
-        Run("Einfügen", EditKind.Other, null, () =>
+        Run(T("Einfügen", "Paste"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             var blocks = WrapTables(fragment.SourceDocumentId == Document.Id ? fragment.Blocks : Adopt(fragment));
@@ -717,7 +717,7 @@ public sealed partial class EditingSession
     public void PasteText(string text)
     {
         var lines = DocumentFragment.FromPlainText(text).Blocks.Cast<Paragraph>().ToList();
-        Run("Einfügen", EditKind.Other, null, () =>
+        Run(T("Einfügen", "Paste"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             var (properties, _) = TypingFormat();
@@ -764,7 +764,7 @@ public sealed partial class EditingSession
         if (TextSearch.IsMatch(Document, _selection.Range, options))
         {
             var range = _selection.Range;
-            Run("Ersetzen", EditKind.Other, null, () =>
+            Run(T("Ersetzen", "Replace"), EditKind.Other, null, () =>
             {
                 var properties = ((Paragraph)Document.Blocks[range.Start.Block]).InlineAt(range.Start.Offset)?.Properties ?? CharacterProperties.Empty;
                 var map = (ReplaceMap)Apply(ContentEdits.InsertText(Document, range, replacement, properties));
@@ -784,7 +784,7 @@ public sealed partial class EditingSession
             return 0;
         }
 
-        Run("Alle ersetzen", EditKind.Other, null, () =>
+        Run(T("Alle ersetzen", "Replace All"), EditKind.Other, null, () =>
         {
             for (var index = matches.Count - 1; index >= 0; index--)
             {
@@ -920,7 +920,7 @@ public sealed partial class EditingSession
         }
 
         var end = new DocumentPosition(previous, Document.Blocks[previous].Length);
-        DeleteRange(new DocumentRange(end, caret), "Löschen", EditKind.DeleteBackward);
+        DeleteRange(new DocumentRange(end, caret), T("Löschen", "Delete"), EditKind.DeleteBackward);
     }
 
     private void DeleteRange(DocumentRange range, string label, EditKind kind)
@@ -950,7 +950,7 @@ public sealed partial class EditingSession
     {
         var (first, last) = SelectedBlocks();
         var defaultStop = Document.Settings.DefaultTabStop;
-        Run(direction > 0 ? "Einzug vergrößern" : "Einzug verkleinern", EditKind.Other, null, () =>
+        Run(direction > 0 ? T("Einzug vergrößern", "Increase Indent") : T("Einzug verkleinern", "Decrease Indent"), EditKind.Other, null, () =>
             ApplyOptional(ContentEdits.FormatParagraphs(Document, first, last, item =>
             {
                 var format = Resolver.ResolveParagraph(item);
@@ -1130,7 +1130,7 @@ public sealed partial class EditingSession
         }
 
         var paragraph = (Paragraph)Document.Blocks[caret.Block];
-        Run("Absatzmarke", EditKind.Other, null, () =>
+        Run(T("Absatzmarke", "Paragraph Mark"), EditKind.Other, null, () =>
         {
             IReadOnlyList<Block> inserted = [Paragraph.Empty(ParagraphProperties.Empty, paragraph.MarkProperties)];
             Apply(new BlocksStep(caret.Block, [], inserted, new BlockReplaceMap(caret.Block, 0, inserted)));
@@ -1158,7 +1158,7 @@ public sealed partial class EditingSession
 
         if (paragraph.Length == 0 && paragraph.SectionBreak is null)
         {
-            Run("Löschen", EditKind.Other, null, () =>
+            Run(T("Löschen", "Delete"), EditKind.Other, null, () =>
             {
                 Apply(new BlocksStep(caret.Block, [paragraph], [], new BlockReplaceMap(caret.Block, 1, [])));
                 SetSelectionQuiet(Selection.Caret(new DocumentPosition(caret.Block, 0)));

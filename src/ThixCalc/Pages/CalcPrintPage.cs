@@ -15,7 +15,7 @@ namespace ThixCalc.Pages;
 /// </summary>
 public static class CalcPages
 {
-    public static IReadOnlyList<string> Scopes { get; } = ["Aktives Blatt drucken", "Gesamte Arbeitsmappe drucken", "Auswahl drucken"];
+    public static IReadOnlyList<string> Scopes => [T("Aktives Blatt drucken", "Print Active Sheets"), T("Gesamte Arbeitsmappe drucken", "Print Entire Workbook"), T("Auswahl drucken", "Print Selection")];
 
     public static IReadOnlyList<PageDisplayList> DisplayLists(CalcEditor editor, int scope, string title, out int activeCellPage)
     {
@@ -49,7 +49,7 @@ public static class CalcPages
 public sealed class CalcPrintPage(OfficeWindow window, CalcEditor editor) : OfficePrintPage(window, new CalcPrintSource(window, editor))
 {
     public static BackstageItem Item(OfficeWindow window) =>
-        new(PageId, "Drucken", "print", () => new CalcPrintPage(window, (CalcEditor)window.Editor), Shortcut: window.Commands.Find(CalcCommandIds.Print)?.CurrentShortcut);
+        new(PageId, T("Drucken", "Print"), "print", () => new CalcPrintPage(window, (CalcEditor)window.Editor), Shortcut: window.Commands.Find(CalcCommandIds.Print)?.CurrentShortcut);
 
     private sealed class CalcPrintSource(OfficeWindow window, CalcEditor editor) : IPrintSource
     {
@@ -74,7 +74,7 @@ public sealed class CalcPrintPage(OfficeWindow window, CalcEditor editor) : Offi
 /// <summary>Datei › Exportieren of ThixCalc: the active sheet's pages as PDF.</summary>
 public sealed class CalcExportPage(OfficeWindow window) : OfficeExportPage(window,
     () => CalcPages.DisplayLists((CalcEditor)window.Editor, 0, window.Document.Title, out _), CalcFonts.Skia,
-    "Die Seiten des aktiven Blatts wie gedruckt – mit Seitenlayout, Kopf- und Fußzeile")
+    T("Die Seiten des aktiven Blatts wie gedruckt – mit Seitenlayout, Kopf- und Fußzeile", "The pages of the active sheet as printed – with page layout, header and footer"))
 {
-    public static BackstageItem Item(OfficeWindow window) => new(PageId, "Exportieren", "export", () => new CalcExportPage(window));
+    public static BackstageItem Item(OfficeWindow window) => new(PageId, T("Exportieren", "Export"), "export", () => new CalcExportPage(window));
 }

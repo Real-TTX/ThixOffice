@@ -471,7 +471,7 @@ internal sealed partial class GridSurface : Control, ITextField
                 _editor.Editing.Begin(EditStart.Edit);
                 break;
             case Key.Delete:
-                _ = _editor.RunAsync("Inhalte löschen", Session.ClearContents);
+                _ = _editor.RunAsync(T("Inhalte löschen", "Clear Contents"), Session.ClearContents);
                 break;
             case Key.Back:
                 _editor.Editing.Begin(EditStart.Empty);
@@ -671,7 +671,7 @@ internal sealed partial class GridSurface : Control, ITextField
                     Session.Select(hit.Cell);
                     if (Session.ActiveSheet.OutputOf(pivot)?.EntryAt(hit.Cell) is not null)
                     {
-                        _ = _editor.RunAsync("Details anzeigen", () => Session.ShowPivotDetails(hit.Cell));
+                        _ = _editor.RunAsync(T("Details anzeigen", "Show Details"), () => Session.ShowPivotDetails(hit.Cell));
                     }
 
                     e.Handled = true;
@@ -682,11 +682,11 @@ internal sealed partial class GridSurface : Control, ITextField
                     e.Handled = true;
                     return;
                 case HitKind.ColumnResize:
-                    _ = _editor.RunAsync("Optimale Breite", () => Session.AutoFitColumns(hit.Index, hit.Index, _editor.Metrics));
+                    _ = _editor.RunAsync(T("Optimale Breite", "AutoFit Column Width"), () => Session.AutoFitColumns(hit.Index, hit.Index, _editor.Metrics));
                     e.Handled = true;
                     return;
                 case HitKind.RowResize:
-                    _ = _editor.RunAsync("Optimale Höhe", () => Session.SetRowHeight(hit.Index, hit.Index, Session.ActiveSheet.Rows.DefaultSize));
+                    _ = _editor.RunAsync(T("Optimale Höhe", "AutoFit Row Height"), () => Session.SetRowHeight(hit.Index, hit.Index, Session.ActiveSheet.Rows.DefaultSize));
                     e.Handled = true;
                     return;
             }
@@ -871,7 +871,7 @@ internal sealed partial class GridSurface : Control, ITextField
                 break;
             case DragKind.ResizeRow:
                 _drag = _drag with { Size = Math.Max(0, viewport.Layout.RowHeight(_drag.Index, viewport.Zoom) + device.Y - _drag.Start) };
-                ToolTip.SetTip(this, $"Höhe: {_drag.Size / viewport.Zoom * 0.75:0.##} ({_drag.Size / viewport.Zoom:0} Pixel)");
+                ToolTip.SetTip(this, F("Höhe: {0:0.##} ({1:0} Pixel)", "Height: {0:0.##} ({1:0} pixels)", _drag.Size / viewport.Zoom * 0.75, _drag.Size / viewport.Zoom));
                 ToolTip.SetIsOpen(this, true);
                 InvalidateVisual();
                 break;
@@ -886,7 +886,7 @@ internal sealed partial class GridSurface : Control, ITextField
     }
 
     private string ColumnWidthTip(double pixels) =>
-        $"Breite: {_editor.Metrics.WidthInCharactersFromPixels(pixels):0.##} ({pixels:0} Pixel)";
+        F("Breite: {0:0.##} ({1:0} Pixel)", "Width: {0:0.##} ({1:0} pixels)", _editor.Metrics.WidthInCharactersFromPixels(pixels), pixels);
 
     /// <summary>The AutoFill target: the source stretched to the pointer's row or column, whichever it left farther.</summary>
     private static CellRange? FillTarget(CellRange source, CellAddress cell)
@@ -935,19 +935,19 @@ internal sealed partial class GridSurface : Control, ITextField
             case DragKind.ResizeColumn:
                 var characters = _editor.Metrics.WidthInCharactersFromPixels(drag.Size / viewport.Zoom);
                 var columns = ResizeTargets(drag.Index, columnsNotRows: true);
-                _ = _editor.RunAsync("Spaltenbreite", () => Session.SetColumnWidth(columns.First, columns.Last, Math.Max(0, characters)));
+                _ = _editor.RunAsync(T("Spaltenbreite", "Column Width"), () => Session.SetColumnWidth(columns.First, columns.Last, Math.Max(0, characters)));
                 break;
             case DragKind.ResizeRow:
                 var points = drag.Size / viewport.Zoom * 0.75;
                 var rows = ResizeTargets(drag.Index, columnsNotRows: false);
-                _ = _editor.RunAsync("Zeilenhöhe", () => Session.SetRowHeight(rows.First, rows.Last, Math.Max(0, points)));
+                _ = _editor.RunAsync(T("Zeilenhöhe", "Row Height"), () => Session.SetRowHeight(rows.First, rows.Last, Math.Max(0, points)));
                 break;
             case DragKind.Cells or DragKind.Rows or DragKind.Columns:
                 _editor.OnPointerSelection();
                 break;
             case DragKind.Fill when drag.FillTarget is { } target:
                 var increment = e.KeyModifiers.HasFlag(OperatingSystem.IsMacOS() ? KeyModifiers.Alt : KeyModifiers.Control);
-                _ = _editor.RunAsync("AutoAusfüllen", () =>
+                _ = _editor.RunAsync(T("AutoAusfüllen", "AutoFill"), () =>
                 {
                     Session.AutoFill(drag.Source, target, increment);
                     Session.Select(target, Session.ActiveCell);

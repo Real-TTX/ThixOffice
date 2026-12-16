@@ -110,7 +110,7 @@ public sealed class MailStore : SqliteDatabase
     ];
 
     private MailStore(string path, string filesFolder)
-        : base(path, Migrations, "Die E-Mails auf diesem Computer stammen von einer neueren Version von ThixMail. Bitte aktualisieren Sie die App.")
+        : base(path, Migrations, T("Die E-Mails auf diesem Computer stammen von einer neueren Version von ThixMail. Bitte aktualisieren Sie die App.", "The emails on this computer come from a newer version of ThixMail. Please update the app."))
     {
         FilesFolder = filesFolder;
     }

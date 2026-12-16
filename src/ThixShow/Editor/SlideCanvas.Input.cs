@@ -396,7 +396,7 @@ internal sealed partial class SlideCanvas
         }
 
         var bounds = new EmuRect(Units.PointsToEmu(Math.Min(x1, x2)), Units.PointsToEmu(Math.Min(y1, y2)), Units.PointsToEmu(Math.Max(1, Math.Abs(x2 - x1))), Units.PointsToEmu(Math.Max(1, Math.Abs(y2 - y1))));
-        _ = _editor.RunAsync(preset == "textBox" ? "Textfeld einfügen" : "Form einfügen", () =>
+        _ = _editor.RunAsync(preset == "textBox" ? T("Textfeld einfügen", "Insert Text Box") : T("Form einfügen", "Insert Shape"), () =>
         {
             if (preset == "textBox")
             {
@@ -417,13 +417,13 @@ internal sealed partial class SlideCanvas
 
     private static string LabelOf(CanvasDrag drag) => drag.Kind switch
     {
-        DragKind.Move => drag.Duplicate ? "Duplizieren" : "Verschieben",
-        DragKind.Resize => "Größe ändern",
-        DragKind.Rotate => "Drehen",
-        DragKind.Adjust => "Form anpassen",
-        DragKind.LineEnd => "Linie ändern",
-        DragKind.Draw => "Form einfügen",
-        _ => "Markieren",
+        DragKind.Move => drag.Duplicate ? T("Duplizieren", "Duplicate") : T("Verschieben", "Move"),
+        DragKind.Resize => T("Größe ändern", "Resize"),
+        DragKind.Rotate => T("Drehen", "Rotate"),
+        DragKind.Adjust => T("Form anpassen", "Adjust Shape"),
+        DragKind.LineEnd => T("Linie ändern", "Change Line"),
+        DragKind.Draw => T("Form einfügen", "Insert Shape"),
+        _ => T("Markieren", "Select"),
     };
 
     private void FinishMove(CanvasDrag drag)
@@ -436,7 +436,7 @@ internal sealed partial class SlideCanvas
         }
 
         // Strg+drag: a copy goes where the pointer let go, the originals stay.
-        Session.Group("Duplizieren", () =>
+        Session.Group(T("Duplizieren", "Duplicate"), () =>
         {
             Session.SelectShapes(drag.ShapeIds, Session.Selection.EnteredGroup);
             var copies = Session.DuplicateShapes();

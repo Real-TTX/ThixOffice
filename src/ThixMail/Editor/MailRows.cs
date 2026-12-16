@@ -67,7 +67,7 @@ internal sealed class FolderRow : Grid
         Children.Add(icon);
         Children.Add(label);
         Children.Add(count);
-        AutomationProperties.SetName(this, node.Unread > 0 ? $"{node.Label}, {node.Unread} ungelesen" : node.Label);
+        AutomationProperties.SetName(this, node.Unread > 0 ? F("{0}, {1} ungelesen", "{0}, {1} unread", node.Label, node.Unread) : node.Label);
     }
 }
 
@@ -119,7 +119,7 @@ internal sealed class MessageRow : Grid
         _message.Children.Add(_unread);
         _message.Children.Add(texts);
 
-        foreach (var (icon, name, command) in new[] { ("trash", "Löschen", MailCommandIds.Delete), ("pin", "Zur Nachverfolgung", MailCommandIds.Flag), ("mail", "Gelesen/Ungelesen", MailCommandIds.ToggleRead) })
+        foreach (var (icon, name, command) in new[] { ("trash", T("Löschen", "Delete"), MailCommandIds.Delete), ("pin", T("Zur Nachverfolgung", "Follow Up"), MailCommandIds.Flag), ("mail", T("Gelesen/Ungelesen", "Read/Unread"), MailCommandIds.ToggleRead) })
         {
             var button = new Button { Content = new MatIcon { Icon = icon, Size = 13 }, Padding = new Thickness(5), MinHeight = 0, Focusable = false, IsTabStop = false }.Themed("MatButton.Ghost");
             AutomationProperties.SetName(button, name);
@@ -180,8 +180,8 @@ internal sealed class MessageRow : Grid
         var unread = !header.IsRead;
         _unread.Opacity = unread ? 1 : 0;
         _sender.FontWeight = unread ? FontWeight.SemiBold : FontWeight.Normal;
-        _sender.Text = _editor.IsSentFolder(header.FolderId) ? "An: " + string.Join("; ", header.To.Select(a => a.Display)) : header.From.Display;
-        _subject.Text = header.Subject.Length > 0 ? header.Subject : "(Kein Betreff)";
+        _sender.Text = _editor.IsSentFolder(header.FolderId) ? T("An: ", "To: ") + string.Join("; ", header.To.Select(a => a.Display)) : header.From.Display;
+        _subject.Text = header.Subject.Length > 0 ? header.Subject : T("(Kein Betreff)", "(No subject)");
         _subject.FontWeight = unread ? FontWeight.SemiBold : FontWeight.Normal;
         _subject.Use(TextBlock.ForegroundProperty, unread ? "Mat.Accent" : "Mat.Text");
         _count.Text = row.Count > 1 ? $"({row.Count}){(row.IsExpanded ? " ▾" : " ▸")}" : "";
@@ -199,7 +199,7 @@ internal sealed class MessageRow : Grid
             _chips.Children.Add(chip);
         }
 
-        AutomationProperties.SetName(this, $"{(unread ? "Ungelesen, " : "")}{header.From.Display}, {_subject.Text}, {_date.Text}");
+        AutomationProperties.SetName(this, $"{(unread ? T("Ungelesen, ", "Unread, ") : "")}{header.From.Display}, {_subject.Text}, {_date.Text}");
     }
 }
 

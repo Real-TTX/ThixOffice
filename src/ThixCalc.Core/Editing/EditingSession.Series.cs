@@ -37,7 +37,7 @@ public sealed partial class EditingSession
         var range = Selection;
         if (range.IsSingleCell && options.Stop is null)
         {
-            throw new BusinessException("Geben Sie einen Endwert ein oder markieren Sie den Bereich, der gefüllt werden soll.", "stop");
+            throw new BusinessException(T("Geben Sie einen Endwert ein oder markieren Sie den Bereich, der gefüllt werden soll.", "Enter a stop value or select the range to fill."), "stop");
         }
 
         var length = options.InRows ? range.ColumnCount : range.RowCount;
@@ -49,10 +49,10 @@ public sealed partial class EditingSession
         var lines = options.InRows ? range.RowCount : range.ColumnCount;
         if ((long)lines * Math.Min(length, 100_000) > 1_000_000)
         {
-            throw new BusinessException("Die Auswahl ist für diesen Befehl zu groß.");
+            throw new BusinessException(T("Die Auswahl ist für diesen Befehl zu groß.", "The selection is too large for this command."));
         }
 
-        Execute("Reihe", () =>
+        Execute(T("Reihe", "Series"), () =>
         {
             for (var line = 0; line < lines; line++)
             {

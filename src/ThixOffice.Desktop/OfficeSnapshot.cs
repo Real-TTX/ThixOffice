@@ -334,13 +334,13 @@ public static class OfficeSnapshot
         var document = window.Document;
         var name = document.Title;
         document.SetDrive(new DriveOrigin { ServerUrl = SampleCloud.ServerUrl, UserName = SampleCloud.UserName, ItemId = 4711, Name = name, Location = "/Projekte", IsUploadPending = true }, DriveSyncState.NotUploaded);
-        CloudService.ShowStatusForSnapshot(new CloudStatus(CloudState.Offline, "Offline – die MatCloud ist nicht erreichbar"));
-        window.ShowMessage($"„{name}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive: Die MatCloud ist nicht erreichbar. Es wird hochgeladen, sobald sie wieder erreichbar ist.", InfoSeverity.Warning, isClosable: true);
+        CloudService.ShowStatusForSnapshot(new CloudStatus(CloudState.Offline, T("Offline – die MatCloud ist nicht erreichbar", "Offline – MatCloud can’t be reached")));
+        window.ShowMessage(F("„{0}“ ist auf diesem Computer gespeichert, aber noch nicht in MatDrive: Die MatCloud ist nicht erreichbar. Es wird hochgeladen, sobald sie wieder erreichbar ist.", "“{0}” is saved on this computer but not in MatDrive yet: MatCloud can’t be reached. It will be uploaded as soon as it can be reached again.", name), InfoSeverity.Warning, isClosable: true);
         Settle(window, waitLonger: true);
         Save(window, folder, $"{id}-main-drive-pending-{theme}.png", report);
         window.ShowMessage(null);
 
-        _ = DriveDialogs.AskConflictAsync(window, name, $"„{name}“ wurde in MatDrive inzwischen geändert (von „LAPTOP-BERT“).");
+        _ = DriveDialogs.AskConflictAsync(window, name, F("„{0}“ wurde in MatDrive inzwischen geändert (von „LAPTOP-BERT“).", "“{0}” has changed in MatDrive in the meantime (by “LAPTOP-BERT”).", name));
         Settle(window);
         var dialog = window.OwnedWindows.OfType<QuestionDialog>().Single();
         Settle(dialog);
@@ -409,8 +409,12 @@ public static class OfficeSnapshot
         topLevel.UpdateLayout();
     }
 
+    /// <summary>The tests' look at each picture before it is saved (LanguageTests: the texts of every window and dialog in English).</summary>
+    internal static Action<TopLevel, string>? InspectForTests { get; set; }
+
     private static void Save(TopLevel topLevel, string folder, string name, SnapshotReport report)
     {
+        InspectForTests?.Invoke(topLevel, name);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         var frame = topLevel.CaptureRenderedFrame() ?? throw new InvalidOperationException($"{name}: no frame was rendered");
         frame.Save(Path.Combine(folder, name));

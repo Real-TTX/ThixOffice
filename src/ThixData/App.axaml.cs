@@ -72,7 +72,7 @@ public partial class App : OfficeApplication
                 editor.Open(DataObjectKind.Query, "Umsatz je Kunde", DataView.Sql);
                 break;
             case RelationshipsScene:
-                editor.Open(DataObjectKind.Relationships, "Beziehungen", DataView.Relationships);
+                editor.Open(DataObjectKind.Relationships, T("Beziehungen", "Relationships"), DataView.Relationships);
                 break;
             case FilterScene:
                 if (editor.Open(DataObjectKind.Table, SampleDatabase.Orders, DataView.Datasheet) is DatasheetView orders)

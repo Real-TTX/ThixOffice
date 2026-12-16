@@ -44,7 +44,7 @@ public sealed partial class EditingSession
         new StyleReference(0, ColorSpec.Scheme("accent1")),
         new FontReference("minor", ColorSpec.Scheme("tx1")));
 
-    private uint RequireSlide() => Selection.CurrentSlide ?? throw new InvalidOperationException("Es ist keine Folie ausgewählt.");
+    private uint RequireSlide() => Selection.CurrentSlide ?? throw new InvalidOperationException(T("Es ist keine Folie ausgewählt.", "No slide is selected."));
 
     /// <summary>The German shape name of a new shape ("Rechteck 4").</summary>
     private static string NameFor(string preset, int id) => preset switch
@@ -73,7 +73,7 @@ public sealed partial class EditingSession
             Text = new TextBody(new BodyProperties(Anchor: TextAnchor.Center, Wrap: true, RightToLeftColumns: false), ListStyle.Empty,
                 [new TextParagraph(new ParagraphProperties(Alignment: TextAlignment.Center), [], new RunProperties(Language: "de-DE"))]),
         };
-        AddShape("Form einfügen", slideId, shape);
+        AddShape(T("Form einfügen", "Insert Shape"), slideId, shape);
         return id;
     }
 
@@ -93,7 +93,7 @@ public sealed partial class EditingSession
             Text = new TextBody(new BodyProperties(Wrap: true, AutoFit: ShapeAutoFit.Instance), ListStyle.Empty,
                 text.Split('\n').Select(line => TextParagraph.Plain(line, new RunProperties(Language: "de-DE"))).ToList()),
         };
-        AddShape("Textfeld einfügen", slideId, shape);
+        AddShape(T("Textfeld einfügen", "Insert Text Box"), slideId, shape);
         var body = shape.Text!;
         SelectText(new TextTarget(id), TextEdits.End(body), TextEdits.End(body));
         return id;
@@ -113,7 +113,7 @@ public sealed partial class EditingSession
             Style = DefaultLineStyle,
             Outline = tail is null ? null : new Outline(Tail: tail),
         };
-        AddShape("Linie einfügen", slideId, shape);
+        AddShape(T("Linie einfügen", "Insert Line"), slideId, shape);
         return id;
     }
 
@@ -146,11 +146,11 @@ public sealed partial class EditingSession
         };
         if (placeholder is not null)
         {
-            Apply("Bild einfügen", presentation => WithShape(presentation, slideId, placeholder.Id, _ => picture), _ => Selection with { Shapes = [picture.Id], Text = null });
+            Apply(T("Bild einfügen", "Insert Picture"), presentation => WithShape(presentation, slideId, placeholder.Id, _ => picture), _ => Selection with { Shapes = [picture.Id], Text = null });
             return picture.Id;
         }
 
-        AddShape("Bild einfügen", slideId, picture);
+        AddShape(T("Bild einfügen", "Insert Picture"), slideId, picture);
         return id;
     }
 
@@ -162,7 +162,7 @@ public sealed partial class EditingSession
         var size = Presentation.SlideSize;
         var target = bounds ?? new EmuRect(size.Width / 10, size.Height / 4, size.Width * 8 / 10, 370840L * rows);
         var table = Table.Create(Math.Max(1, rows), Math.Max(1, columns), target.Width, target.Height / Math.Max(1, rows), Layout.TableRenderer.DefaultStyleId);
-        AddShape("Tabelle einfügen", slideId, new GraphicFrame
+        AddShape(T("Tabelle einfügen", "Insert Table"), slideId, new GraphicFrame
         {
             Id = id,
             Name = $"Tabelle {id - 1}",
@@ -184,7 +184,7 @@ public sealed partial class EditingSession
         var id = NextShapeId(CurrentSlide!);
         var size = Presentation.SlideSize;
         var target = bounds ?? new EmuRect(size.Width / 6, size.Height / 6, size.Width * 2 / 3, size.Height * 2 / 3);
-        AddShape("Diagramm einfügen", slideId, new GraphicFrame
+        AddShape(T("Diagramm einfügen", "Insert Chart"), slideId, new GraphicFrame
         {
             Id = id,
             Name = $"Diagramm {id - 1}",
@@ -200,7 +200,7 @@ public sealed partial class EditingSession
     public void SetChart(int shapeId, ThixOffice.Charts.Chart chart)
     {
         var slideId = RequireSlide();
-        Apply("Diagramm ändern", presentation => WithShape(presentation, slideId, shapeId, shape =>
+        Apply(T("Diagramm ändern", "Change Chart"), presentation => WithShape(presentation, slideId, shapeId, shape =>
             shape is GraphicFrame { Kind: GraphicKind.Chart } frame ? frame with { Chart = chart, ChartPartUri = null, Source = null, References = [] } : shape));
     }
 
@@ -220,7 +220,7 @@ public sealed partial class EditingSession
         }
 
         var slideId = RequireSlide();
-        Apply("Löschen", presentation => WithSlide(ids.Aggregate(presentation, (current, id) => WithShape(current, slideId, id, shape =>
+        Apply(T("Löschen", "Delete"), presentation => WithSlide(ids.Aggregate(presentation, (current, id) => WithShape(current, slideId, id, shape =>
             shape is AutoShape { Placeholder: not null, Text: { IsEmpty: false } } placeholder ? placeholder with { Text = TextBody.Empty } : null)), slideId, WithoutDeadAnimations),
             _ => Selection with { Shapes = [], Text = null });
     }
@@ -231,7 +231,7 @@ public sealed partial class EditingSession
         var ids = SelectedShapeIds();
         var slideId = RequireSlide();
         var copies = new List<int>();
-        Apply("Duplizieren", presentation => WithSlide(presentation, slideId, slide =>
+        Apply(T("Duplizieren", "Duplicate"), presentation => WithSlide(presentation, slideId, slide =>
         {
             var next = NextShapeId(slide);
             var added = new List<SlideElement>();
@@ -292,7 +292,7 @@ public sealed partial class EditingSession
         }
 
         var slideId = RequireSlide();
-        Apply("Verschieben", presentation =>
+        Apply(T("Verschieben", "Move"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return ids.Aggregate(presentation, (current, id) => WithShape(current, slideId, id, shape =>
@@ -307,7 +307,7 @@ public sealed partial class EditingSession
     public void SetBounds(int shapeId, EmuRect bounds)
     {
         var slideId = RequireSlide();
-        Apply("Größe ändern", presentation =>
+        Apply(T("Größe ändern", "Resize"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return WithShape(presentation, slideId, shapeId, shape =>
@@ -327,7 +327,7 @@ public sealed partial class EditingSession
     {
         var ids = shapeIds ?? SelectedShapeIds();
         var slideId = RequireSlide();
-        Apply("Drehen", presentation =>
+        Apply(T("Drehen", "Rotate"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return ids.Aggregate(presentation, (current, id) => WithShape(current, slideId, id, shape =>
@@ -348,7 +348,7 @@ public sealed partial class EditingSession
     {
         var ids = shapeIds ?? SelectedShapeIds();
         var slideId = RequireSlide();
-        Apply(horizontal ? "Horizontal kippen" : "Vertikal kippen", presentation =>
+        Apply(horizontal ? T("Horizontal kippen", "Flip Horizontal") : T("Vertikal kippen", "Flip Vertical"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return ids.Aggregate(presentation, (current, id) => WithShape(current, slideId, id, shape =>
@@ -396,7 +396,7 @@ public sealed partial class EditingSession
 
         var size = Presentation.SlideSize;
         var area = toSlide ? new EmuRect(0, 0, size.Width, size.Height) : boxes.Select(entry => entry.Box).Aggregate(EmuRect.Union);
-        Group("Ausrichten", () =>
+        Group(T("Ausrichten", "Align"), () =>
         {
             foreach (var (id, box) in boxes)
             {
@@ -430,7 +430,7 @@ public sealed partial class EditingSession
         var end = toSlide ? (horizontal ? size.Width : size.Height) : horizontal ? ordered[^1].Box.Right : ordered[^1].Box.Bottom;
         var total = ordered.Sum(entry => horizontal ? entry.Box.Width : entry.Box.Height);
         var gap = ordered.Count > 1 ? (end - start - total) / (double)(toSlide ? ordered.Count + 1 : ordered.Count - 1) : 0;
-        Group("Verteilen", () =>
+        Group(T("Verteilen", "Distribute"), () =>
         {
             var position = start + (toSlide ? gap : 0);
             foreach (var (id, box) in ordered)
@@ -447,7 +447,7 @@ public sealed partial class EditingSession
     {
         var ids = SelectedShapeIds().ToHashSet();
         var slideId = RequireSlide();
-        Apply("Anordnen", presentation => WithSlide(presentation, slideId, slide =>
+        Apply(T("Anordnen", "Arrange"), presentation => WithSlide(presentation, slideId, slide =>
         {
             ValueList<SlideElement> Reorder(ValueList<SlideElement> shapes)
             {
@@ -507,7 +507,7 @@ public sealed partial class EditingSession
 
         var slideId = slide.Id;
         var groupId = NextShapeId(slide);
-        Apply("Gruppieren", presentation => WithSlide(presentation, slideId, current =>
+        Apply(T("Gruppieren", "Group"), presentation => WithSlide(presentation, slideId, current =>
         {
             var members = current.Shapes.Where(shape => ids.Contains(shape.Id))
                 .Select(shape => shape.Placeholder is null && shape.Transform is not null ? shape : shape with { Placeholder = null, Transform = ResolvedTransform(presentation, current, shape) })
@@ -556,7 +556,7 @@ public sealed partial class EditingSession
         }
 
         var released = groups.SelectMany(group => group.Children.Select(child => child.Id)).ToList();
-        Apply("Gruppierung aufheben", presentation => WithSlide(presentation, slide.Id, current =>
+        Apply(T("Gruppierung aufheben", "Ungroup"), presentation => WithSlide(presentation, slide.Id, current =>
         {
             var shapes = new List<SlideElement>();
             foreach (var shape in current.Shapes)
@@ -623,7 +623,7 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the fill of the selected shapes (null: from the style again).</summary>
     public void SetFill(Fill? fill, IReadOnlyList<int>? shapeIds = null) =>
-        FormatShapes("Füllung", shapeIds, shape => shape switch
+        FormatShapes(T("Füllung", "Fill"), shapeIds, shape => shape switch
         {
             AutoShape auto => auto with { Fill = fill },
             ConnectorShape connector => connector with { Fill = fill },
@@ -633,7 +633,7 @@ public sealed partial class EditingSession
 
     /// <summary>Changes the outline of the selected shapes (width, colour, dash, arrowheads …).</summary>
     public void SetOutline(Func<Outline, Outline> change, IReadOnlyList<int>? shapeIds = null) =>
-        FormatShapes("Kontur", shapeIds, shape => shape switch
+        FormatShapes(T("Kontur", "Outline"), shapeIds, shape => shape switch
         {
             AutoShape auto => auto with { Outline = change(auto.Outline ?? new Outline()) },
             ConnectorShape connector => connector with { Outline = change(connector.Outline ?? new Outline()) },
@@ -645,7 +645,7 @@ public sealed partial class EditingSession
     public void SetShadow(OuterShadow? shadow, IReadOnlyList<int>? shapeIds = null)
     {
         ShapeEffects Change(ShapeEffects? effects) => (effects ?? ShapeEffects.Empty) with { Shadow = shadow };
-        FormatShapes("Schatten", shapeIds, shape => shape switch
+        FormatShapes(T("Schatten", "Shadow"), shapeIds, shape => shape switch
         {
             AutoShape auto => auto with { Effects = Change(auto.Effects) },
             ConnectorShape connector => connector with { Effects = Change(connector.Effects) },
@@ -657,13 +657,13 @@ public sealed partial class EditingSession
 
     /// <summary>Changes the geometry of the selected auto shapes ("Form ändern").</summary>
     public void SetGeometry(string preset, IReadOnlyList<int>? shapeIds = null) =>
-        FormatShapes("Form ändern", shapeIds, shape => shape is AutoShape auto ? auto with { Geometry = ShapeGeometry.Of(preset) } : shape);
+        FormatShapes(T("Form ändern", "Change Shape"), shapeIds, shape => shape is AutoShape auto ? auto with { Geometry = ShapeGeometry.Of(preset) } : shape);
 
     /// <summary>Drags adjust handle <paramref name="handleIndex"/> of a shape to a point in its box (EMU, relative to its top-left, unrotated).</summary>
     public void DragAdjustHandle(int shapeId, int handleIndex, long x, long y)
     {
         var slideId = RequireSlide();
-        Apply("Form anpassen", presentation =>
+        Apply(T("Form anpassen", "Adjust Shape"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return WithShape(presentation, slideId, shapeId, shape =>
@@ -684,15 +684,15 @@ public sealed partial class EditingSession
 
     /// <summary>Sets the alternative text of a shape.</summary>
     public void SetAlternativeText(int shapeId, string? description, string? title = null) =>
-        FormatShapes("Alternativtext", [shapeId], shape => shape with { Description = string.IsNullOrEmpty(description) ? null : description, AltTitle = string.IsNullOrEmpty(title) ? null : title });
+        FormatShapes(T("Alternativtext", "Alt Text"), [shapeId], shape => shape with { Description = string.IsNullOrEmpty(description) ? null : description, AltTitle = string.IsNullOrEmpty(title) ? null : title });
 
     /// <summary>Sets the crop of a picture (fractions in 1000ths of a percent from each side).</summary>
     public void SetCrop(int shapeId, RelativeRect crop) =>
-        FormatShapes("Zuschneiden", [shapeId], shape => shape is PictureShape picture ? picture with { Picture = picture.Picture with { Crop = crop } } : shape);
+        FormatShapes(T("Zuschneiden", "Crop"), [shapeId], shape => shape is PictureShape picture ? picture with { Picture = picture.Picture with { Crop = crop } } : shape);
 
     /// <summary>Sets the click action of the selected shapes.</summary>
     public void SetShapeAction(Hyperlink? action, IReadOnlyList<int>? shapeIds = null) =>
-        FormatShapes("Aktion", shapeIds, shape => shape with { Click = action });
+        FormatShapes(T("Aktion", "Action"), shapeIds, shape => shape with { Click = action });
 
     private void FormatShapes(string label, IReadOnlyList<int>? shapeIds, Func<SlideElement, SlideElement> change)
     {

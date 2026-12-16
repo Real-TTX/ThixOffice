@@ -22,11 +22,11 @@ public static class DesignCommands
         bool HasEditor() => Editor() is not null;
         var commands = window.Commands;
 
-        commands.Add(new OfficeCommand(WriteCommandIds.Design, "Designs", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.Design, T("Designs", "Themes"), () => Task.CompletedTask)
         {
             Icon = "sparkles", CanExecute = HasEditor,
-            Description = "Gibt dem ganzen Dokument andere Designfarben und -schriftarten; Überschriften und Formatvorlagen folgen.",
-            Keywords = ["design", "thema", "theme", "aussehen"],
+            Description = T("Gibt dem ganzen Dokument andere Designfarben und -schriftarten; Überschriften und Formatvorlagen folgen.", "Gives the whole document other theme colors and fonts; headings and styles follow."),
+            Keywords = IsGerman ? ["design", "thema", "theme", "aussehen"] : ["design", "theme", "look"],
         });
         for (var index = 0; index < DocumentDesign.All.Count; index++)
         {
@@ -38,11 +38,11 @@ public static class DesignCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.ThemeColors, "Farben", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.ThemeColors, T("Farben", "Colors"), () => Task.CompletedTask)
         {
             Icon = "palette", CanExecute = HasEditor,
-            Description = "Wählt die Designfarben des Dokuments (Akzentfarben der Überschriften, Tabellen und Formen).",
-            Keywords = ["farben", "designfarben", "farbschema"],
+            Description = T("Wählt die Designfarben des Dokuments (Akzentfarben der Überschriften, Tabellen und Formen).", "Chooses the theme colors of the document (accent colors of headings, tables and shapes)."),
+            Keywords = IsGerman ? ["farben", "designfarben", "farbschema"] : ["colors", "theme colors", "color scheme"],
         });
         for (var index = 0; index < ThemeColorSet.All.Count; index++)
         {
@@ -54,11 +54,11 @@ public static class DesignCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.ThemeFonts, "Schriftarten", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.ThemeFonts, T("Schriftarten", "Fonts"), () => Task.CompletedTask)
         {
             Icon = "type", CanExecute = HasEditor,
-            Description = "Wählt die Designschriftarten des Dokuments: eine für Überschriften, eine für den Text.",
-            Keywords = ["schriftarten", "designschriftarten", "fonts"],
+            Description = T("Wählt die Designschriftarten des Dokuments: eine für Überschriften, eine für den Text.", "Chooses the theme fonts of the document: one for headings, one for the text."),
+            Keywords = IsGerman ? ["schriftarten", "designschriftarten", "fonts"] : ["fonts", "theme fonts"],
         });
         for (var index = 0; index < ThemeFontSet.All.Count; index++)
         {
@@ -70,11 +70,11 @@ public static class DesignCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.Watermark, "Wasserzeichen", () => Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.Watermark, T("Wasserzeichen", "Watermark"), () => Task.CompletedTask)
         {
             Icon = "layers", CanExecute = HasEditor,
-            Description = "Legt einen Text wie „VERTRAULICH“ oder ein Bild blass hinter den Text jeder Seite.",
-            Keywords = ["wasserzeichen", "vertraulich", "entwurf", "hintergrund"],
+            Description = T("Legt einen Text wie „VERTRAULICH“ oder ein Bild blass hinter den Text jeder Seite.", "Puts a text like “CONFIDENTIAL” or a picture faintly behind the text of every page."),
+            Keywords = IsGerman ? ["wasserzeichen", "vertraulich", "entwurf", "hintergrund"] : ["watermark", "confidential", "draft", "background"],
         });
         for (var index = 0; index < Watermark.Texts.Count; index++)
         {
@@ -86,15 +86,15 @@ public static class DesignCommands
             });
         }
 
-        commands.Add(new OfficeCommand(WriteCommandIds.WatermarkCustom, "Benutzerdefiniertes Wasserzeichen …", () => Editor() is { } editor ? WatermarkDialog.ShowAsync(window, editor) : Task.CompletedTask)
+        commands.Add(new OfficeCommand(WriteCommandIds.WatermarkCustom, T("Benutzerdefiniertes Wasserzeichen …", "Custom Watermark …"), () => Editor() is { } editor ? WatermarkDialog.ShowAsync(window, editor) : Task.CompletedTask)
         {
             Icon = "edit", CanExecute = HasEditor,
-            Description = "Eigener Text, Schriftart und Farbe oder ein Bild als Wasserzeichen.", Keywords = ["wasserzeichen", "bildwasserzeichen", "textwasserzeichen"],
+            Description = T("Eigener Text, Schriftart und Farbe oder ein Bild als Wasserzeichen.", "Your own text, font and color or a picture as a watermark."), Keywords = IsGerman ? ["wasserzeichen", "bildwasserzeichen", "textwasserzeichen"] : ["watermark", "picture watermark", "text watermark"],
         });
-        commands.Add(new OfficeCommand(WriteCommandIds.WatermarkRemove, "Wasserzeichen entfernen", () => Editor()?.Session.SetWatermark(null))
+        commands.Add(new OfficeCommand(WriteCommandIds.WatermarkRemove, T("Wasserzeichen entfernen", "Remove Watermark"), () => Editor()?.Session.SetWatermark(null))
         {
             Icon = "trash", CanExecute = () => Editor()?.Session.CurrentWatermark is not null,
-            Description = "Nimmt das Wasserzeichen aus allen Kopfzeilen.", Keywords = ["wasserzeichen", "entfernen"],
+            Description = T("Nimmt das Wasserzeichen aus allen Kopfzeilen.", "Takes the watermark out of every header."), Keywords = IsGerman ? ["wasserzeichen", "entfernen"] : ["watermark", "remove"],
         });
     }
 }

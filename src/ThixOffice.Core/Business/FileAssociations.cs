@@ -131,7 +131,7 @@ public static class FileAssociations
         AccessPolicy.EnsureFileAssociationsAllowed();
         if (!OperatingSystem.IsWindows())
         {
-            throw new BusinessException("Dateitypen liest macOS aus dem Programm selbst – hier ist nichts zu tun.");
+            throw new BusinessException(T("Dateitypen liest macOS aus dem Programm selbst – hier ist nichts zu tun.", "macOS reads the file types from the program itself – there is nothing to do here."));
         }
 
         var installed = InstallService.IsInstalled;

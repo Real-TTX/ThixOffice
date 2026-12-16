@@ -30,7 +30,7 @@ public sealed partial class EditingSession
     /// </summary>
     public void InsertCoverPage(CoverDesign design, string title, string subtitle, string author, DateTime date)
     {
-        Run("Deckblatt", EditKind.Other, null, () =>
+        Run(T("Deckblatt", "Cover Page"), EditKind.Other, null, () =>
         {
             EnsureStyle(BuiltInStyles.Title);
             EnsureStyle(BuiltInStyles.Subtitle);
@@ -113,7 +113,7 @@ public sealed partial class EditingSession
     /// <summary>"Leere Seite": a page break, an empty paragraph on a page of its own, a page break.</summary>
     public void InsertBlankPage()
     {
-        Run("Leere Seite", EditKind.Other, null, () =>
+        Run(T("Leere Seite", "Blank Page"), EditKind.Other, null, () =>
         {
             ClearWholeCells();
             var (properties, _) = TypingFormat();
@@ -147,7 +147,7 @@ public sealed partial class EditingSession
             return;
         }
 
-        Run(lines > 0 ? "Initiale" : "Initiale entfernen", EditKind.Other, null, () =>
+        Run(lines > 0 ? T("Initiale", "Drop Cap") : T("Initiale entfernen", "Remove Drop Cap"), EditKind.Other, null, () =>
         {
             if (isCap)
             {
@@ -225,12 +225,12 @@ public sealed partial class EditingSession
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return "Bitte geben Sie einen Namen ein.";
+            return T("Bitte geben Sie einen Namen ein.", "Please enter a name.");
         }
 
         return ValidBookmarkName().IsMatch(name)
             ? null
-            : "Ein Textmarkenname beginnt mit einem Buchstaben und enthält nur Buchstaben, Ziffern und Unterstriche (höchstens 40 Zeichen, keine Leerzeichen).";
+            : T("Ein Textmarkenname beginnt mit einem Buchstaben und enthält nur Buchstaben, Ziffern und Unterstriche (höchstens 40 Zeichen, keine Leerzeichen).", "A bookmark name starts with a letter and contains only letters, digits and underscores (at most 40 characters, no spaces).");
     }
 
     /// <summary>"Textmarke hinzufügen": a bookmark around the selection (at the caret: a point); one of that name is moved here.</summary>
@@ -242,7 +242,7 @@ public sealed partial class EditingSession
         }
 
         var range = _selection.Range;
-        Run("Textmarke", EditKind.Other, null, () =>
+        Run(T("Textmarke", "Bookmark"), EditKind.Other, null, () =>
         {
             RemoveBookmarkMarkers(name);
             var id = NextBookmarkId();
@@ -257,7 +257,7 @@ public sealed partial class EditingSession
     }
 
     /// <summary>"Textmarke löschen": the bookmark goes, the text stays.</summary>
-    public void DeleteBookmark(string name) => Run("Textmarke löschen", EditKind.Other, null, () => RemoveBookmarkMarkers(name));
+    public void DeleteBookmark(string name) => Run(T("Textmarke löschen", "Delete Bookmark"), EditKind.Other, null, () => RemoveBookmarkMarkers(name));
 
     private void RemoveBookmarkMarkers(string name)
     {

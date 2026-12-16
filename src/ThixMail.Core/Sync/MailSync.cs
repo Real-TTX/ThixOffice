@@ -197,7 +197,7 @@ public sealed class MailSync : IAsyncDisposable
         {
             try
             {
-                SetStatus(_status with { Phase = SyncPhase.Connecting, Message = "Verbindung wird hergestellt …", Certificate = null });
+                SetStatus(_status with { Phase = SyncPhase.Connecting, Message = T("Verbindung wird hergestellt …", "Connecting …"), Certificate = null });
                 await using var imap = await ConnectImapAsync(stop);
                 while (!stop.IsCancellationRequested)
                 {
@@ -211,7 +211,7 @@ public sealed class MailSync : IAsyncDisposable
 
                     await RoundAsync(imap, full, stop);
                     backoff = Backoff;
-                    SetStatus(new AccountSyncStatus(Account.Id, SyncPhase.Idle, "Alle Ordner sind auf dem neuesten Stand.", PendingCount(), DateTimeOffset.Now));
+                    SetStatus(new AccountSyncStatus(Account.Id, SyncPhase.Idle, T("Alle Ordner sind auf dem neuesten Stand.", "All folders are up to date."), PendingCount(), DateTimeOffset.Now));
                     CancellationToken wake;
                     lock (_gate)
                     {
@@ -242,20 +242,20 @@ public sealed class MailSync : IAsyncDisposable
             catch (MailConnectionException exception) when (exception.Kind is MailErrorKind.Authentication or MailErrorKind.AppPasswordRequired or MailErrorKind.SignInRequired)
             {
                 var message = exception.Kind == MailErrorKind.SignInRequired ? exception.Message
-                    : Account.UsesOAuth ? "Anmeldung abgelehnt – bitte melden Sie sich in Datei › Konten erneut im Browser an."
-                    : "Anmeldung abgelehnt – bitte das Kennwort des Kontos prüfen.";
+                    : Account.UsesOAuth ? T("Anmeldung abgelehnt – bitte melden Sie sich in Datei › Konten erneut im Browser an.", "Sign-in refused – please sign in again in the browser in File › Accounts.")
+                    : T("Anmeldung abgelehnt – bitte das Kennwort des Kontos prüfen.", "Sign-in refused – please check the account’s password.");
                 SetStatus(_status with { Phase = SyncPhase.SignInFailed, Message = message, Pending = PendingCount() });
                 await WaitForTriggerAsync(stop);
             }
             catch (MailConnectionException exception) when (exception.Kind == MailErrorKind.Certificate)
             {
-                SetStatus(_status with { Phase = SyncPhase.CertificateProblem, Message = "Das Zertifikat des Servers ist nicht vertrauenswürdig.", Certificate = exception.Certificate, Pending = PendingCount() });
+                SetStatus(_status with { Phase = SyncPhase.CertificateProblem, Message = T("Das Zertifikat des Servers ist nicht vertrauenswürdig.", "The server’s certificate is not trusted."), Certificate = exception.Certificate, Pending = PendingCount() });
                 await WaitForTriggerAsync(stop);
             }
             catch (Exception exception) when (exception is MailConnectionException or IOException or ObjectDisposedException or Microsoft.Data.Sqlite.SqliteException)
             {
                 Log.Warning($"Mail sync of an account: {exception.GetType().Name}; retrying in {backoff.TotalSeconds:0} s");
-                SetStatus(_status with { Phase = SyncPhase.Offline, Message = "Offline – der Mailserver ist nicht erreichbar.", Pending = PendingCount() });
+                SetStatus(_status with { Phase = SyncPhase.Offline, Message = T("Offline – der Mailserver ist nicht erreichbar.", "Offline – the mail server can’t be reached."), Pending = PendingCount() });
                 await CloseFetchAsync();
                 await WaitAsync(backoff, stop);
                 backoff = TimeSpan.FromTicks(Math.Min(backoff.Ticks * 2, MaximumBackoff.Ticks));
@@ -350,15 +350,15 @@ public sealed class MailSync : IAsyncDisposable
     private async Task<string> SecretAsync(MailAccount account, string kind, bool renew, CancellationToken cancellationToken) =>
         await _credentials(account, kind, renew, cancellationToken)
         ?? throw new MailConnectionException(MailErrorKind.Authentication, kind == Accounts.AccountService.SmtpSecret
-            ? "Für den Postausgangsserver ist kein Kennwort gespeichert."
-            : "Für dieses Konto ist kein Kennwort gespeichert.");
+            ? T("Für den Postausgangsserver ist kein Kennwort gespeichert.", "No password is stored for the outgoing mail server.")
+            : T("Für dieses Konto ist kein Kennwort gespeichert.", "No password is stored for this account."));
 
     /// <summary>One complete round now on its own connection (tests, the self test; F9 uses <see cref="Trigger"/> while the loop runs).</summary>
     public async Task<SyncReport> SyncOnceAsync(CancellationToken cancellationToken = default)
     {
         await using var imap = await ConnectImapAsync(cancellationToken);
         var report = await RoundAsync(imap, full: true, cancellationToken);
-        SetStatus(new AccountSyncStatus(Account.Id, SyncPhase.Idle, "Alle Ordner sind auf dem neuesten Stand.", PendingCount(), DateTimeOffset.Now));
+        SetStatus(new AccountSyncStatus(Account.Id, SyncPhase.Idle, T("Alle Ordner sind auf dem neuesten Stand.", "All folders are up to date."), PendingCount(), DateTimeOffset.Now));
         return report;
     }
 
@@ -367,7 +367,7 @@ public sealed class MailSync : IAsyncDisposable
         await _roundGate.WaitAsync(cancellationToken);
         try
         {
-            SetStatus(_status with { Phase = SyncPhase.Syncing, Message = "Senden/Empfangen …", Pending = PendingCount(), Certificate = null });
+            SetStatus(_status with { Phase = SyncPhase.Syncing, Message = T("Senden/Empfangen …", "Send/Receive …"), Pending = PendingCount(), Certificate = null });
             // the queue first: a folder made offline exists at the server before the folders are listed (else the list would remove it here)
             var replayed = await ReplayAsync(imap, cancellationToken);
             if (full || replayed > 0 || _store.Folders(Account.Id).Count == 0)

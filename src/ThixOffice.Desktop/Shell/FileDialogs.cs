@@ -43,7 +43,7 @@ public sealed class SystemFileDialogs : IFileDialogs
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Öffnen",
+            Title = T("Öffnen", "Open"),
             AllowMultiple = true,
             SuggestedStartLocation = await Folder(owner, startFolder),
             FileTypeFilter = [.. Filters(AppInfo.Definition.SupportedTypes), FilePickerFileTypes.All],
@@ -55,7 +55,7 @@ public sealed class SystemFileDialogs : IFileDialogs
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Speichern unter",
+            Title = T("Speichern unter", "Save As"),
             SuggestedFileName = suggestedFileName,
             SuggestedStartLocation = await Folder(owner, startFolder),
             DefaultExtension = AppInfo.Definition.SaveType.Name,
@@ -69,7 +69,7 @@ public sealed class SystemFileDialogs : IFileDialogs
     {
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Exportieren",
+            Title = T("Exportieren", "Export"),
             SuggestedFileName = suggestedFileName,
             SuggestedStartLocation = await Folder(owner, startFolder),
             DefaultExtension = extension.TrimStart('.'),
@@ -83,12 +83,12 @@ public sealed class SystemFileDialogs : IFileDialogs
     {
         var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Bild einfügen",
+            Title = T("Bild einfügen", "Insert Picture"),
             AllowMultiple = false,
             SuggestedStartLocation = await Folder(owner, startFolder),
             FileTypeFilter =
             [
-                new FilePickerFileType("Bilder")
+                new FilePickerFileType(T("Bilder", "Pictures"))
                 {
                     Patterns = [.. ImageFiles.Extensions.Select(extension => $"*{extension}")],
                     MimeTypes = ["image/png", "image/jpeg", "image/gif", "image/bmp"],
@@ -104,7 +104,7 @@ public sealed class SystemFileDialogs : IFileDialogs
     {
         var folders = await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Ordner wählen",
+            Title = T("Ordner wählen", "Choose a folder"),
             SuggestedStartLocation = await Folder(owner, startFolder),
         });
         return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;

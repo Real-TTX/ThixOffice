@@ -226,22 +226,22 @@ public sealed class Ruler : Control
         switch (marker.Kind)
         {
             case MarkerKind.FirstLine:
-                session.FormatParagraphs("Einzug", props => props with { FirstLineIndent = Round(Effective().FirstLineIndent + delta) });
+                session.FormatParagraphs(T("Einzug", "Indent"), props => props with { FirstLineIndent = Round(Effective().FirstLineIndent + delta) });
                 break;
             case MarkerKind.Hanging:
                 // The text moves, the first line stays where it is.
                 var format = Effective();
-                session.FormatParagraphs("Einzug", props => props with
+                session.FormatParagraphs(T("Einzug", "Indent"), props => props with
                 {
                     IndentLeft = Math.Max(0, Round(format.IndentLeft + delta)),
                     FirstLineIndent = Round(format.FirstLineIndent - delta),
                 });
                 break;
             case MarkerKind.Left:
-                session.FormatParagraphs("Einzug", props => props with { IndentLeft = Math.Max(0, Round(Effective().IndentLeft + delta)) });
+                session.FormatParagraphs(T("Einzug", "Indent"), props => props with { IndentLeft = Math.Max(0, Round(Effective().IndentLeft + delta)) });
                 break;
             case MarkerKind.Right:
-                session.FormatParagraphs("Einzug", props => props with { IndentRight = Math.Max(0, Round(Effective().IndentRight - delta)) });
+                session.FormatParagraphs(T("Einzug", "Indent"), props => props with { IndentRight = Math.Max(0, Round(Effective().IndentRight - delta)) });
                 break;
             case MarkerKind.Tab:
                 var tabs = Effective().Tabs.ToList();
@@ -284,7 +284,7 @@ public sealed class Ruler : Control
     {
         tabs.Sort((left, right) => left.Position.CompareTo(right.Position));
         var array = new EquatableArray<TabStop>(tabs);
-        _editor.Document.Session.FormatParagraphs("Tabstopps", props => props with { Tabs = array });
+        _editor.Document.Session.FormatParagraphs(T("Tabstopps", "Tabs"), props => props with { Tabs = array });
     }
 
     private Core.Formatting.EffectiveParagraphFormat Effective()

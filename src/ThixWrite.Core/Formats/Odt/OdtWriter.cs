@@ -627,7 +627,7 @@ public static partial class OdtWriter
 
                 var element = new XElement(StyleNs + "style",
                     new XAttribute(StyleNs + "name", StyleName(style.Id)),
-                    new XAttribute(StyleNs + "display-name", BuiltInStyles.DisplayName(style)),
+                    new XAttribute(StyleNs + "display-name", BuiltInStyles.GermanName(style)),
                     new XAttribute(StyleNs + "family", style.Type == StyleType.Paragraph ? "paragraph" : "text"));
                 if (style.BasedOn is { } basedOn && defaults.Find(basedOn) is not null)
                 {

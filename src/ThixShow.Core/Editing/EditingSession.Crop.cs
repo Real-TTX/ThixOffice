@@ -11,7 +11,7 @@ public sealed partial class EditingSession
     public void CropPicture(int shapeId, RelativeRect crop)
     {
         var slideId = RequireSlide();
-        Apply("Zuschneiden", presentation =>
+        Apply(T("Zuschneiden", "Crop"), presentation =>
         {
             var slide = presentation.FindSlide(slideId)!;
             return WithShape(presentation, slideId, shapeId, shape =>

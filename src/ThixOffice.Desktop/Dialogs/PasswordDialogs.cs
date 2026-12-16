@@ -23,19 +23,19 @@ public sealed class DocumentPasswordDialog : OfficeDialog
     private bool _busy;
 
     private DocumentPasswordDialog(string message, Func<string, Task> attempt, bool offersDiscard)
-        : base("Kennwort", 460)
+        : base(T("Kennwort", "Password"), 460)
     {
         _attempt = attempt;
         Message = message;
         PasswordBox = new TextBox { PasswordChar = '•', MaxLength = OfficeEncryption.MaxPasswordLength };
-        AutomationProperties.SetName(PasswordBox, "Kennwort");
-        _field = Field("Kennwort", PasswordBox);
+        AutomationProperties.SetName(PasswordBox, T("Kennwort", "Password"));
+        _field = Field(T("Kennwort", "Password"), PasswordBox);
         FormErrors.SetField(_field, OfficeEncryption.PasswordField);
         var text = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         SetBody(new StackPanel { Spacing = 14, Children = { text, _field } });
         if (offersDiscard)
         {
-            DiscardButton = new Button { Content = new IconLabel { Icon = "trash", Text = "Verwerfen" } }.Themed("MatButton.Danger");
+            DiscardButton = new Button { Content = new IconLabel { Icon = "trash", Text = T("Verwerfen", "Discard") } }.Themed("MatButton.Danger");
             DiscardButton.Click += (_, _) =>
             {
                 IsDiscarded = true;
@@ -66,11 +66,11 @@ public sealed class DocumentPasswordDialog : OfficeDialog
 
     /// <summary>The dialog before a protected file opens.</summary>
     public static DocumentPasswordDialog ForOpening(string fileName, Func<string, Task> attempt) =>
-        new($"„{fileName}“ ist geschützt. Geben Sie das Kennwort ein, um die Datei zu öffnen.", attempt, offersDiscard: false);
+        new(F("„{0}“ ist geschützt. Geben Sie das Kennwort ein, um die Datei zu öffnen.", "“{0}” is protected. Enter the password to open the file.", fileName), attempt, offersDiscard: false);
 
     /// <summary>The dialog before a protected document comes back from its recovery file (with "Verwerfen").</summary>
     public static DocumentPasswordDialog ForRecovery(string title, Func<string, Task> attempt) =>
-        new($"„{title}“ wird wiederhergestellt. Geben Sie das Kennwort des Dokuments ein.", attempt, offersDiscard: true);
+        new(F("„{0}“ wird wiederhergestellt. Geben Sie das Kennwort des Dokuments ein.", "“{0}” is being recovered. Enter the document’s password.", title), attempt, offersDiscard: true);
 
     /// <summary>OK starts the attempt; the dialog closes itself once it succeeded.</summary>
     protected override bool Apply()
@@ -96,7 +96,7 @@ public sealed class DocumentPasswordDialog : OfficeDialog
         }
         catch (PasswordRequiredException)
         {
-            ShowAtField("Bitte geben Sie das Kennwort ein.");
+            ShowAtField(T("Bitte geben Sie das Kennwort ein.", "Please enter the password."));
         }
         catch (BusinessException exception) when (exception.Field == OfficeEncryption.PasswordField)
         {
@@ -129,28 +129,29 @@ public sealed class DocumentPasswordDialog : OfficeDialog
 /// </summary>
 public sealed class EncryptDocumentDialog : OfficeDialog
 {
-    public const string Warning = "Achtung: Wenn Sie das Kennwort verlieren oder vergessen, kann das Dokument nicht wiederhergestellt werden. "
-        + "Bewahren Sie Kennwörter an einem sicheren Ort auf. (Beachten Sie, dass bei Kennwörtern zwischen Groß- und Kleinschreibung unterschieden wird.)";
+    public static string Warning => T("Achtung: Wenn Sie das Kennwort verlieren oder vergessen, kann das Dokument nicht wiederhergestellt werden. "
+        + "Bewahren Sie Kennwörter an einem sicheren Ort auf. (Beachten Sie, dass bei Kennwörtern zwischen Groß- und Kleinschreibung unterschieden wird.)",
+        "Caution: If you lose or forget the password, the document can’t be recovered. Keep your passwords in a safe place. (Note that passwords are case-sensitive.)");
 
     private readonly OfficeDocument _document;
 
     public EncryptDocumentDialog(OfficeDocument document)
-        : base("Dokument verschlüsseln", 480)
+        : base(T("Dokument verschlüsseln", "Encrypt Document"), 480)
     {
         _document = document;
         PasswordBox = new TextBox { PasswordChar = '•', MaxLength = OfficeEncryption.MaxPasswordLength };
         ConfirmationBox = new TextBox { PasswordChar = '•', MaxLength = OfficeEncryption.MaxPasswordLength };
-        AutomationProperties.SetName(PasswordBox, "Kennwort");
-        AutomationProperties.SetName(ConfirmationBox, "Kennwort bestätigen");
-        var password = Field("Kennwort", PasswordBox);
-        var confirmation = Field("Kennwort bestätigen", ConfirmationBox);
+        AutomationProperties.SetName(PasswordBox, T("Kennwort", "Password"));
+        AutomationProperties.SetName(ConfirmationBox, T("Kennwort bestätigen", "Reenter password"));
+        var password = Field(T("Kennwort", "Password"), PasswordBox);
+        var confirmation = Field(T("Kennwort bestätigen", "Reenter password"), ConfirmationBox);
         FormErrors.SetField(password, OfficeEncryption.PasswordField);
         FormErrors.SetField(confirmation, OfficeEncryption.ConfirmationField);
         var intro = new TextBlock
         {
             Text = document.HasPassword
-                ? "Das Dokument ist mit einem Kennwort geschützt. Geben Sie ein neues Kennwort ein, oder lassen Sie beide Felder leer, um den Schutz zu entfernen."
-                : "Verschlüsseln Sie den Inhalt dieser Datei. Ohne das Kennwort lässt sie sich nicht öffnen.",
+                ? T("Das Dokument ist mit einem Kennwort geschützt. Geben Sie ein neues Kennwort ein, oder lassen Sie beide Felder leer, um den Schutz zu entfernen.", "The document is protected with a password. Enter a new password, or leave both fields empty to remove the protection.")
+                : T("Verschlüsseln Sie den Inhalt dieser Datei. Ohne das Kennwort lässt sie sich nicht öffnen.", "Encrypt the contents of this file. It can’t be opened without the password."),
             TextWrapping = TextWrapping.Wrap,
         };
         var warning = new TextBlock { Text = Warning, TextWrapping = TextWrapping.Wrap, FontSize = MatTokens.Type.FsSm, Margin = new Thickness(0, 4, 0, 0) }
