@@ -198,12 +198,10 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Windows is the must; macOS joins when its job succeeded. GitHub's macOS runners are sometimes not available at all
-  # ("not acquired … capacity"): then the release goes out for Windows and the manifest names no macOS package (installed
-  # Macs keep their version until the next build that has one).
+  # Windows and macOS are both a must: a release always has the packages of both. When the macOS job (Mac mini) fails or never
+  # runs, nothing is published until the run is repeated ("Re-run failed jobs").
   publish:
     needs: [version, windows, macos]
-    if: always() && needs.version.result == 'success' && needs.windows.result == 'success'
     runs-on: ubuntu-latest
     # Each app uploads only its own files, so apps may publish side by side; one app's runs still queue.
     concurrency:
@@ -227,13 +225,12 @@ jobs:
           path: artifacts
 
       - uses: actions/download-artifact@v4
-        if: needs.macos.result == 'success'
         with:
           name: ${{ inputs.app-id }}-macos
           path: artifacts
 
       # The manifest the installed app reads for its update check (UpdateService): "setup"/"sha256" for Windows,
-      # "packages" for each platform that was built, "installer" = the app's installer.json (install options, SETUP-08).
+      # "packages" for each platform, "installer" = the app's installer.json (install options, SETUP-08).
       - name: Write update manifest
         shell: bash
         run: |
@@ -244,10 +241,8 @@ jobs:
           mac=""
           for rid in arm64 x64; do
             zip="${APP_NAME}-macOS-${rid}.zip"
-            if [ -f "$zip" ]; then
-              mac="${mac},
+            mac="${mac},
               \"osx-${rid}\": { \"file\": \"${zip}\", \"sha256\": \"$(sha "$zip")\" }"
-            fi
           done
           cat > "${APP_ID}-update.json" <<JSON
           {
@@ -283,7 +278,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
           channel="${{ needs.version.outputs.channel }}"
           version="${{ needs.version.outputs.version }}"
           tag="${channel}-channel"
@@ -309,9 +303,7 @@ jobs:
           files=("${APP_NAME}Setup-${version}.exe")
           cp "${APP_NAME}Setup.exe" "${APP_NAME}Setup-${version}.exe"
           for arch in arm64 x64; do
-            if [ -f "${APP_NAME}-macOS-${arch}.dmg" ]; then
-              cp "${APP_NAME}-macOS-${arch}.dmg" "${APP_NAME}-${version}-macOS-${arch}.dmg"
-              files+=("${APP_NAME}-${version}-macOS-${arch}.dmg")
-            fi
+            cp "${APP_NAME}-macOS-${arch}.dmg" "${APP_NAME}-${version}-macOS-${arch}.dmg"
+            files+=("${APP_NAME}-${version}-macOS-${arch}.dmg")
           done
           gh release create "${APP_ID}-v${version}" --target "$GITHUB_SHA" --title "${APP_NAME} ${version}" --generate-notes "${files[@]}"
