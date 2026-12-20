@@ -307,6 +307,7 @@ public partial class SettingsPage : UserControl
         var result = UpdateService.LastResult;
         InstallUpdateButton.IsVisible = result is { IsUpdateAvailable: true } && UpdateService.CanUpdate;
         CheckUpdateButton.IsVisible = UpdateService.CanUpdate;
+        LauncherManagedCard.IsVisible = LauncherLink.IsManaged;
         if (AppInfo.IsLocalBuild)
         {
             UpdateMessage.Show(T("Lokaler Build – er bekommt keine Updates. Installierte Versionen aus GitHub aktualisieren sich selbst.", "Local build – it gets no updates. Installed versions from GitHub update themselves."), InfoSeverity.Info);
@@ -368,6 +369,9 @@ public partial class SettingsPage : UserControl
             UpdateProgress.IsVisible = false;
         }
     }
+
+    /// <summary>An app MatLauncher keeps up to date: its page in the launcher (MatLauncher docs/MANAGED-APPS.md).</summary>
+    private void OnShowInLauncherClick(object? sender, RoutedEventArgs e) => LauncherLink.ShowInLauncher();
 
     private void OnReleasePageClick(object? sender, RoutedEventArgs e) => Ui.OpenExternal(UpdateService.ReleasePageUrl(AppInfo.Channel == "local" ? "release" : AppInfo.Channel));
 
