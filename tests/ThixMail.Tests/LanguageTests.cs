@@ -31,5 +31,7 @@ public sealed class LanguageTests
     [
         "Nordlicht", "Donnerstag", "Herbstkollektion", "Workshop", "Beamer", "Messe Köln", "Koelnmesse", "Mittagessen mit Lena", "Kantine", "Sommerfest",
         "Tobias Krüger", "Jürgen Müller", "Abrechnung", "Beispiel Shop",
+        // older mails of the sample: which of them a picture shows depends on the day of the run
+        "Wartung am Wochenende", "Am Samstag zwischen 8 und 12 Uhr", "Angebot 2026-118", "Protokoll Auftakt",
     ];
 }
