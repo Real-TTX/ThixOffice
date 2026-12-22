@@ -435,8 +435,8 @@ jedem Computer und im Browser.
 
 **Verbinden:**
 
-1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › MatDrive*): die Adresse Ihrer MatCloud eintragen
-   (z. B. `https://cloud.example.com`).
+1. *Datei › Einstellungen › Cloud* (oder *Datei › Öffnen › MatDrive*): die Adresse steht schon da
+   (`https://matcloud.info`; nur ändern, wenn Sie eine eigene MatCloud betreiben).
 2. **Im Browser anmelden** (empfohlen, für jedes Konto, auch über MatIdentity): ThixWrite zeigt einen Code und öffnet die
    Anmeldeseite; dort anmelden und prüfen, dass derselbe Code steht – ThixWrite verbindet sich, sobald Sie bestätigen.
    Oder **Mit Benutzername und Passwort** eines Kontos der MatCloud. Das Passwort wird nur für die Anmeldung verwendet und nie

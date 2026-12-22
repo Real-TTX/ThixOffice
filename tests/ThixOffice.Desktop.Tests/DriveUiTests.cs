@@ -36,6 +36,7 @@ public sealed class DriveUiTests
 
         var signIn = browser.SignInPanel;
         signIn.ShowSignInWay(password: true);
+        Assert.Equal("https://matcloud.info", signIn.ServerUrlField.Text); // nobody has to know the address
         signIn.ServerUrlField.Text = SampleCloud.ServerUrl;
         signIn.UserNameField.Text = SampleCloud.UserName;
         signIn.PasswordField.Text = SampleCloud.Password;
@@ -303,6 +304,27 @@ public sealed class DriveUiTests
         Assert.False(settings.ShowsCloudAccount);
         Assert.True(settings.CloudSignInPanel.IsVisible);
         Assert.Contains("POST /api/v1/devices/logout", cloud.Requests);
+        Assert.Equal(SampleCloud.ServerUrl, settings.CloudSignInPanel.ServerUrlField.Text); // the address used before stays
+    }
+
+    [AvaloniaFact]
+    public async Task A_sign_in_made_elsewhere_replaces_the_default_address_for_the_time_after_signing_out()
+    {
+        using var data = new TestData();
+        Use(SampleCloud.WithSampleDrive());
+        var window = TestData.App.NewDocumentWindow();
+        window.ShowSettings(SettingsPage.CloudTab);
+        TestData.Settle();
+        var settings = (SettingsPage)window.Backstage.CurrentPage!;
+        Assert.Equal("https://matcloud.info", settings.CloudSignInPanel.ServerUrlField.Text);
+
+        await CloudService.ConnectAsync(SampleCloud.ServerUrl, SampleCloud.UserName, SampleCloud.Password, "Test"); // e.g. MatLauncher's hand-over
+        TestData.Settle();
+        await CloudService.DisconnectAsync();
+        TestData.Settle();
+
+        Assert.True(settings.CloudSignInPanel.IsVisible);
+        Assert.Equal(SampleCloud.ServerUrl, settings.CloudSignInPanel.ServerUrlField.Text);
     }
 
     [AvaloniaFact]

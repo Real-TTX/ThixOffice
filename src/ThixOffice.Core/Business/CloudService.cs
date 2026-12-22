@@ -45,6 +45,9 @@ public sealed record CloudStatus(CloudState State, string Message);
 /// </summary>
 public static class CloudService
 {
+    /// <summary>The cloud a sign-in starts with while none was used yet; a MatCloud of one's own is typed over it.</summary>
+    public const string DefaultServerUrl = "https://matcloud.info";
+
     private static string NotConnected => T("Nicht angemeldet", "Not signed in");
 
     private static CloudStatus? _status;
@@ -283,7 +286,7 @@ public static class CloudService
         }
         catch (UriFormatException)
         {
-            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", "That is not a valid address (e.g. https://cloud.example.com)."), nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://matcloud.info).", "That is not a valid address (e.g. https://matcloud.info)."), nameof(CloudSettings.ServerUrl));
         }
     }
 

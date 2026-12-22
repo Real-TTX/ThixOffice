@@ -650,6 +650,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
   403 "von der Verwaltung abgeschaltet"); the token in `TokenStore` under `cloud-<user>@<server>` (Keychain service = the app's bundle id),
   `CloudSettings` in settings.json; `Explain(exception)` turns every failure into a German `BusinessException` and moves the state.
   Tests, snapshots and the self test plug `SampleCloud` in through `CloudService.HandlerForTests`.
+  The sign-in at MatCloud starts with `https://matcloud.info` (`CloudService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 - **DriveService** (static, Core): browse (`ListAsync` with sort + paging of `PageSize`, `SearchAsync`, `RecentAsync`, `CreateFolderAsync`,
   `RenameAsync`, `TrashAsync`, `QuotaAsync`, `CheckName` with the cloud's rules, `Matches` = the type filter); `OpenAsync` downloads into
   `AppPaths.DriveDirectory/<account hash>/<item id>/<name>` + `drive.json` (the `DriveOrigin`: server, user, item, parent, name, location,

@@ -27,6 +27,12 @@ public partial class CloudSignInPanel : UserControl
         BrowserText.Text = F("Die Anmeldung öffnet sich im Browser: Melden Sie sich dort an – mit Ihrem Konto der MatCloud oder über MatIdentity – und bestätigen Sie den Code, den {0} Ihnen zeigt.", "The sign-in opens in the browser: sign in there – with your MatCloud account or through MatIdentity – and confirm the code {0} shows you.", app);
         BrowserCodeHint.Text = F("Melden Sie sich auf der Seite der MatCloud an und prüfen Sie, dass dort derselbe Code steht. {0} verbindet sich, sobald Sie bestätigt haben.", "Sign in on the MatCloud page and check that it shows the same code. {0} connects as soon as you have confirmed.", app);
         Load();
+        AttachedToVisualTree += (_, _) =>
+        {
+            CloudService.StatusChanged += OnCloudStatusChanged;
+            KeepAddress();
+        };
+        DetachedFromVisualTree += (_, _) => CloudService.StatusChanged -= OnCloudStatusChanged;
     }
 
     /// <summary>Raised on the UI thread after a successful sign-in.</summary>
@@ -103,13 +109,24 @@ public partial class CloudSignInPanel : UserControl
         }
 
         var cloud = CloudService.Settings;
-        ServerUrlBox.Text = cloud.ServerUrl;
+        ServerUrlBox.Text = cloud.ServerUrl.Length > 0 ? cloud.ServerUrl : CloudService.DefaultServerUrl;
         UserNameBox.Text = cloud.UserName;
         DeviceNameBox.Text = cloud.DeviceName.Length > 0 ? cloud.DeviceName : AppInfo.MachineName;
         IsEnabled = !AccessPolicy.IsCloudDisabled;
         if (CloudService.Status is { State: CloudState.SignedOut } signedOut)
         {
             Message.Show(signedOut.Message, InfoSeverity.Warning);
+        }
+    }
+
+    private void OnCloudStatusChanged(object? sender, CloudStatus status) => Ui.Post(KeepAddress);
+
+    /// <summary>Signed in (the panel is hidden, perhaps through MatLauncher's hand-over): after signing out it starts with the address of that cloud.</summary>
+    private void KeepAddress()
+    {
+        if (AppInfo.IsInitialized && CloudService.IsConnected)
+        {
+            ServerUrlBox.Text = CloudService.Settings.ServerUrl;
         }
     }
 
