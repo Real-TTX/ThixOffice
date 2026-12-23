@@ -8,7 +8,7 @@
     ThixData.Engine/v<version>; a change without a new version here is published with the next one.
   -->
   <PropertyGroup>
-    <ThixDataEngineVersion>1.0.0</ThixDataEngineVersion>
+    <ThixDataEngineVersion>1.1.0</ThixDataEngineVersion>
     <PackageVersion>$(ThixDataEngineVersion)</PackageVersion>
     <IsPackable>true</IsPackable>
     <Authors>Matthias Schmoldt</Authors>
