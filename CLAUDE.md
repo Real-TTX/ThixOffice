@@ -641,7 +641,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 
 ## MatCloud and MatDrive (shared by every app)
 
-- **Opt in:** `OfficeAppDefinition.CloudAppId` (ThixWrite `write`, ThixCalc `calc`, ThixShow `show` – MatCloud's `CloudApps`; the Drive grants
+- **Opt in:** `OfficeAppDefinition.CloudAppId` (ThixWrite `write`, ThixCalc `calc`, ThixShow `show`, ThixData `data` – MatCloud's `CloudApps`; the Drive grants
   its routes to these ids). Nothing else per app: the places, the browser, the Cloud tab, the title bar state, the save flow, the self test
   check and the snapshots come from ThixOffice.Core/Desktop. Without a cloud id (or under the policy DisableCloud) all of it is hidden.
 - **CloudService** (static, Core): `ConnectInBrowserAsync` (code + verification page, polls), `ConnectAsync` (password, used once),

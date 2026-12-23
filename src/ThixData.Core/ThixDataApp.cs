@@ -34,6 +34,7 @@ public static class ThixDataApp
         EnglishUntitledBaseName = "Database",
         BlankDocumentLabel = "Leere Datenbank",
         EnglishBlankDocumentLabel = "Blank database",
+        CloudAppId = MatCloud.Contract.CloudApps.Data, // databases in MatDrive (the Drive grants its routes to "data")
     };
 
     /// <summary>True for the extension of a SQLite file (.sqlite, .sqlite3, .db).</summary>

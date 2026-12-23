@@ -43,6 +43,34 @@ internal sealed class TestData : IDisposable
 public sealed class DocumentFlowTests(ITestOutputHelper output)
 {
     [Fact]
+    public async Task An_Access_file_of_the_Drive_is_changed_and_saved_there_with_everything_else_in_it()
+    {
+        using var data = new TestData();
+        Assert.Equal("data", ThixDataApp.Definition.CloudAppId);
+        Assert.Contains("data", MatCloud.Contract.Drive.DriveContract.GuestApps);
+        var cloud = new ThixOffice.Core.Platform.SampleCloud { App = "data" };
+        CloudService.HandlerForTests = () => cloud;
+        try
+        {
+            await CloudService.ConnectAsync(ThixOffice.Core.Platform.SampleCloud.ServerUrl, ThixOffice.Core.Platform.SampleCloud.UserName, ThixOffice.Core.Platform.SampleCloud.Password, "TEST");
+            var item = cloud.AddFile(null, "Kunden.mdb", AccessReaderTests.Fixture("jet4-types.mdb"));
+            using var document = await DriveService.OpenAsync(item.Id, name => new DataDocument(name));
+            document.Session.SetValue("Kunden", document.Session.RowIds("Kunden", RowQuery.All)[0], "Firma", "Aus der Ablage");
+            Assert.True((await DriveService.SaveAsync(document)).IsUploaded);
+
+            var read = AccessDatabase.Open(cloud.ContentOf(item.Id));
+            Assert.Equal("Aus der Ablage", read.Tables.First(t => t.Name == "Kunden").ReadRows().First()[1]);
+            Assert.Equal(10, read.Queries.Count);
+            Assert.Single(read.Relationships);
+        }
+        finally
+        {
+            await CloudService.DisconnectAsync();
+            CloudService.HandlerForTests = null;
+        }
+    }
+
+    [Fact]
     public void An_Access_file_changed_and_saved_keeps_everything_else_and_Jet_reads_it()
     {
         using var data = new TestData();

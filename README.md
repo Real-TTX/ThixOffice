@@ -13,7 +13,7 @@ und die aussieht wie die übrigen Thix-Apps.
 | **ThixShow** | PowerPoint | pptx, pptm, odp | erste Version (Phase 4), Präsentationen in MatDrive |
 | **ThixContacts** | Outlook › Personen | vCard (Import/Export), CSV | erste Version (Phase 7a), Kontakte über die MatCloud abgeglichen |
 | **ThixMail** | Outlook › E-Mail, Kalender, Personen | IMAP/SMTP, eml, iCalendar-Einladungen | erste Version (Phase 7b/7c), Kalender und Personen über die MatCloud |
-| **ThixData** | Access | accdb, mdb, SQLite, CSV | erste Version (Phase 8) |
+| **ThixData** | Access | accdb, mdb, SQLite, CSV | erste Version (Phase 8), Datenbanken in MatDrive |
 
 Der Plan steht in [docs/PLAN.md](docs/PLAN.md).
 
@@ -430,7 +430,7 @@ Strg++ neuer Datensatz · Umschalt+Eingabe Datensatz speichern · Entf löschen 
 
 ## MatCloud und MatDrive
 
-ThixWrite, ThixCalc und ThixShow öffnen und speichern Dokumente direkt in **MatDrive**, der Ablage Ihrer **MatCloud** – auf
+ThixWrite, ThixCalc, ThixShow und ThixData öffnen und speichern Dokumente direkt in **MatDrive**, der Ablage Ihrer **MatCloud** – auf
 jedem Computer und im Browser.
 
 **Verbinden:**
