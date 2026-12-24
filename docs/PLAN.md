@@ -1023,7 +1023,7 @@ Länge von Text-Parametern nicht oder falsch.
 2. Formulare und Berichte (gelistet und behalten, nicht geöffnet), berechnete Felder (Tabelle wird abgelehnt), Anlagen bearbeiten, mehrwertige Felder.
 3. Verschlüsselte .accdb (Office-Verschlüsselung der Datenbank), Access 97 (Jet 3, nur lesen?).
 4. Abfrageentwurf als Raster (QBE) neben der SQL-Ansicht; Nachschlagefelder; Indizes-Dialog.
-5. MatCloud: App-Id im MatCloud-Vertrag (ThixData nutzt die Cloud noch nicht; im Launcher-Katalog ohne `CloudApp` wie ThixTunnel).
+5. ~~MatCloud: App-Id im MatCloud-Vertrag~~ (`data`, Vertrag 1.43.0: Datenbanken in MatDrive). Offen: `CloudApp` im Launcher-Katalog, sobald die MatCloud mit 1.43.0 live ist.
 6. thixapps.de: eigene Worte in `matcms-websites/_plugins/thix-store/apps.csx` (Gruppe ThixOffice, Akzent, Funktionskacheln) – bis dahin die Standardseite aus dem Katalog.
 
 ## 6. Launcher

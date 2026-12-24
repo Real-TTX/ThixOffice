@@ -40,6 +40,8 @@ public static class OfficeProgram
             return OfficeSnapshot.Run<TApp>(args);
         }
 
+        // A Mac opens no window while its display sleeps (Avalonia cannot start): the start waits until somebody wakes it.
+        MatDesktop.MatDisplay.WaitUntilOn(args);
         return BuildAvaloniaApp<TApp>().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }
 
