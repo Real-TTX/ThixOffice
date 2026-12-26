@@ -39,6 +39,11 @@ on:
         required: true
         type: string
 
+# The calling workflows hand over their right to write for the job "publish"; without this line every job here would inherit it.
+# Every job reads only: a package or a test of a build must not be able to replace the releases installed versions update from.
+permissions:
+  contents: read
+
 env:
   DOTNET_VERSION: '10.0.x'
   DOTNET_NOLOGO: true
@@ -57,6 +62,8 @@ jobs:
       props: ${{ steps.ver.outputs.props }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # One version for every platform of this run (the jobs may run across midnight).
       - name: Determine version metadata
@@ -96,6 +103,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -152,6 +161,8 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-latest' || fromJSON('["self-hosted","macOS","ARM64","mac-mini"]') }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -203,6 +214,8 @@ jobs:
   publish:
     needs: [version, windows, macos]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the releases of the update channels
     # Each app uploads only its own files, so apps may publish side by side; one app's runs still queue.
     concurrency:
       # Per app and branch: a group keeps only ONE waiting job, so one group for all apps cancelled the third app's publish.
@@ -214,6 +227,7 @@ jobs:
       # into the manifest as "installer", where MatLauncher and ThixInstall read it before a quiet install.
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           path: source
           sparse-checkout: |
             src/${{ inputs.app-name }}/installer.json
