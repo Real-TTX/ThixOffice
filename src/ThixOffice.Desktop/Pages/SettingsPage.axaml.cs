@@ -305,7 +305,7 @@ public partial class SettingsPage : UserControl
     {
         LastCheckText.Text = UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–";
         var result = UpdateService.LastResult;
-        InstallUpdateButton.IsVisible = result is { IsUpdateAvailable: true } && UpdateService.CanUpdate;
+        InstallUpdateButton.IsVisible = result is { IsUpdateAvailable: true, CanInstall: true } && UpdateService.CanUpdate; // else the message names the way
         CheckUpdateButton.IsVisible = UpdateService.CanUpdate;
         LauncherManagedCard.IsVisible = LauncherLink.IsManaged;
         if (AppInfo.IsLocalBuild)
