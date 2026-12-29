@@ -121,12 +121,14 @@ public sealed class OfficeWindow : MatWindow
         RibbonBinding = OfficeRibbonBinding.Bind(RibbonDefinition, Commands, Ribbon);
         _editor.RibbonBound(this);
 
+        var wordMark = Ui.WordMark(definition.Suffix);
+        wordMark.Measure(Size.Infinity);
         TitleBar = new MatTitleBar
         {
             AppName = definition.Name,
             Logo = app.Logo,
-            WordMark = Ui.WordMark(definition.Suffix),
-            BrandWidth = 196,
+            WordMark = wordMark,
+            BrandWidth = Math.Max(196, 66 + Math.Ceiling(wordMark.DesiredSize.Width)), // the margin and the logo before it; "ThixContacts" in the wide font of Ubuntu ran into "Rückgängig"
             Center = BuildTitleCenter(),
         };
         TitleBar.CloseRequested += (_, e) =>
