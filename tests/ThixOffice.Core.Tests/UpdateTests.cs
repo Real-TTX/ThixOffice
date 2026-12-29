@@ -56,6 +56,8 @@ public sealed class UpdateTests
     [Theory]
     [InlineData("ThixTestSetup.exe", true)]
     [InlineData("ThixTest-macOS-arm64.zip", true)]
+    [InlineData("ThixTest-linux-x64.tar.gz", true)]
+    [InlineData("../ThixTest-linux-x64.tar.gz", false)]
     [InlineData("../evil.exe", false)]
     [InlineData("sub/ThixTestSetup.exe", false)]
     [InlineData("script.sh", false)]
