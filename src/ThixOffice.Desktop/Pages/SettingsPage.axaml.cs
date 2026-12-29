@@ -320,7 +320,7 @@ public partial class SettingsPage : UserControl
         {
             UpdateMessage.Show(UpdateService.Downloaded is { } downloaded && result.IsUpdateAvailable
                 ? F("Version {0} ist geladen und wird beim Schließen installiert.", "Version {0} is downloaded and will be installed when you close the app.", downloaded.Manifest.Version)
-                : result.Message, result.IsUpdateAvailable ? InfoSeverity.Success : InfoSeverity.Info);
+                : result.Message, result.HasFailed ? InfoSeverity.Warning : result.IsUpdateAvailable ? InfoSeverity.Success : InfoSeverity.Info);
         }
         else
         {
