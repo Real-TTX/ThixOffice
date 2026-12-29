@@ -929,7 +929,7 @@ gespeist über den Sync von MatCloud.** Mail-Konten zuerst über **IMAP und SMTP
   verlängern“); Kalender, die MatCloud abgleicht, lehnen ab („ändern in ThixCalendar“), eine Besprechung mit Teilnehmern ändert man im Termin (dann
   bekommen sie das Update). Erinnerungen, solange ThixMail läuft: ein kleines Fenster über den anderen mit „Schließen“, „Erneut erinnern“ (5/10/15
   Minuten, 1 Stunde) und „Alle schließen“; was beantwortet ist, bleibt auf diesem Computer und gilt für diesen Zeitpunkt (ein verschobener Termin
-  erinnert neu). Läuft ThixCalendar (es hält einen Mutex, `MailReminders.CalendarSign`), zeigt ThixMail keine Erinnerungen – nichts doppelt.
+  erinnert neu). Läuft ThixCalendar (`MailReminders.ThixCalendarRuns`), zeigt ThixMail keine Erinnerungen – nichts doppelt.
   Drucken/PDF in der Ansicht Kalender: Tages-, Wochen- (Arbeitswoche wie gezeigt) und Monatsformat auf A4 quer (Strg+P, Datei › Drucken/Als PDF
   speichern). **Lücken:** ganztägige Termine lassen sich in der Wochenansicht nicht ziehen (im Monat schon), kein Ziehen in einen anderen Kalender,
   keine Erinnerung als System-Toast (nur das Fenster), Erinnerungen nur für die nächsten 30 Tage und nur ohne laufendes ThixCalendar (dessen eigene

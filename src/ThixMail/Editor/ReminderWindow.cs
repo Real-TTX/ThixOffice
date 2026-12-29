@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading;
 using Avalonia;
 using Avalonia.Automation;
@@ -105,8 +106,8 @@ public sealed class ReminderRow : Border
 
 /// <summary>
 /// ThixMail's reminders: every 30 s (and when the calendar changes) the due reminders of the account's calendar (<see cref="CalendarReminders"/>) go into
-/// the <see cref="ReminderWindow"/> – unless ThixCalendar runs on this computer (it shows the same reminders itself: ThixMail never doubles them up; it
-/// holds a named mutex while it runs, <see cref="CalendarSign"/>) or notifications are switched off in ThixMail's settings.
+/// the <see cref="ReminderWindow"/> – unless ThixCalendar runs on this computer (<see cref="ThixCalendarRuns"/>: it shows the same reminders itself,
+/// ThixMail never doubles them up) or notifications are switched off in ThixMail's settings.
 /// </summary>
 public sealed class MailReminders : IDisposable
 {
@@ -233,16 +234,22 @@ public sealed class MailReminders : IDisposable
     }
 
     /// <summary>
-    /// The mutex ThixCalendar holds while it runs (its installed program, not a development run with its own data folder). The name is agreed with ThixCalendar's
-    /// RunningSign: change it in both or in none. On Linux it is one for the whole computer with the user in it, because .NET keeps a plain name per session of
-    /// the kernel and a desktop starts every program in a session of its own.
+    /// The mutex ThixCalendar holds on Windows and macOS while it runs (its installed program, not a development run with its own data folder). The name is agreed
+    /// with ThixCalendar's RunningSign: change it in both or in none.
     /// </summary>
-    internal static string CalendarSign { get; } = OperatingSystem.IsLinux()
-        ? @"Global\ThixCalendar.SingleInstance." + string.Concat(Environment.UserName.Select(sign => char.IsAsciiLetterOrDigit(sign) ? sign : '_'))
-        : "ThixCalendar.SingleInstance";
+    internal const string CalendarSign = "ThixCalendar.SingleInstance";
 
+    /// <summary>
+    /// ThixCalendar runs. On Linux its program is looked for among the running ones: there .NET keeps a mutex per session of the kernel (a desktop starts every program in
+    /// one of its own) or in a folder that is not the same in two versions of .NET.
+    /// </summary>
     internal static bool ThixCalendarRuns()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            return Process.GetProcessesByName("ThixCalendar").Any(IsOfThisUser);
+        }
+
         try
         {
             if (Mutex.TryOpenExisting(CalendarSign, out var mutex))
@@ -257,6 +264,22 @@ public sealed class MailReminders : IDisposable
         }
 
         return false;
+    }
+
+    /// <summary>Linux: only the programs of the same user let their file be read (one that has just ended has none any more).</summary>
+    private static bool IsOfThisUser(Process process)
+    {
+        using (process)
+        {
+            try
+            {
+                return File.ResolveLinkTarget($"/proc/{process.Id}/exe", returnFinalTarget: false) is not null;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
     }
 
     public void Dispose()
