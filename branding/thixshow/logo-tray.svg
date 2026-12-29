@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixShow in the menu bar of a Mac: the slide on its stand with the pie chart, without the tile, in one colour. macOS reads
+    only the opacity (a template image) and paints it itself, so the pie is cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <path d="M120 104V54A50 50 0 1 0 170 104Z" fill="#000000"/>
+      <path d="M138 86V38A48 48 0 0 1 186 86Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="14" width="240" height="164" rx="24" fill="#000000" mask="url(#cut)"/>
+  <path d="M128 172V206M80 240L128 204L176 240" fill="none" stroke="#000000" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

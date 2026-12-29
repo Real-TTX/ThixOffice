@@ -18,6 +18,7 @@ Je App ein Ordner `branding/<id>/` mit den Detailstufen:
 | `logo-small.svg` | reduziert (16–32 px): Kachel randlos und einfarbig, nur die kräftigen Formen | kleine .ico-Größen, Taskleiste, Explorer-Listen |
 | `logo-document.svg` | Dateisymbol (ab 48 px): weißes Blatt mit Eselsohr, App-Kachel als Plakette unten rechts | Dokumente im Explorer / Finder |
 | `logo-document-small.svg` | Dateisymbol reduziert (16–32 px): kräftiger Umriss, große Plakette | kleine Größen des Dateisymbols |
+| `logo-tray.svg` | nur das Zeichen, ohne Kachel, einfarbig, Details ausgeschnitten | Menüleiste am Mac: macOS liest nur die Deckkraft und färbt selbst |
 | `logo-full.svg` | Icon + Wortmarke „Thix" + Suffix in der Akzentfarbe | README, Kopfzeilen |
 
 Gerendert (nach jeder Änderung an einer SVG):
@@ -27,7 +28,14 @@ cd tools && npm install && node render-icons.js
 node render-icons.js --preview <datei.png>   # alle Apps in allen kleinen Größen hell/dunkel – ANSEHEN
 ```
 
-Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) nach
+Das Symbol der Menüleiste rendert ein eigenes Skript nach `src/<App>/Assets/tray-macos.png` (44 px), mit resvg aus dem
+Nachbar-Repo `Matthix.Apps`:
+
+```
+node tools/render-tray.mjs [Ordner von Matthix.Apps]
+```
+
+`render-icons.js` rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) nach
 
 - `branding/<id>/png/` – App-Icon 16–1024 px, macOS-Varianten `-mac-*` (mit Apples Rand; `scripts/package-macos.sh` baut
   daraus das `.icns`), Dateisymbol `-document-*` und `-document-mac-*`, das Logo mit Wortmarke `-full.png`;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixWrite in the menu bar of a Mac: the written page and the pen of its icon, without the tile, in one colour. macOS reads
+    only the opacity (a template image) and paints it itself, so every detail is cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <path d="M130 0V70H200" fill="none" stroke="#000000" stroke-width="16"/>
+      <g fill="#000000"><rect x="52" y="98" width="98" height="20" rx="10"/><rect x="52" y="140" width="76" height="20" rx="10"/><rect x="52" y="182" width="38" height="20" rx="10"/></g>
+      <path d="M-20-92h40V46L0 92L-20 46Z" transform="translate(176 176) rotate(45)" fill="#000000" stroke="#000000" stroke-width="32" stroke-linejoin="round"/>
+      <path d="M111 256V241L241 111H256V256Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <path d="M42 8H130L192 70V230Q192 248 174 248H42Q24 248 24 230V26Q24 8 42 8Z" fill="#000000" mask="url(#cut)"/>
+  <path d="M-20-82Q-20-92-10-92H10Q20-92 20-82V46L0 92L-20 46Z" transform="translate(176 176) rotate(45)" fill="#000000"/>
+</svg>

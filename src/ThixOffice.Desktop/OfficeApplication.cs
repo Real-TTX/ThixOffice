@@ -75,6 +75,13 @@ public abstract class OfficeApplication : Application
     /// <summary>The logo (title bar, about page, setup): avares://&lt;App&gt;/Assets/logo-256.png.</summary>
     public Bitmap Logo => _logo ??= new Bitmap(AssetLoader.Open(new Uri($"avares://{AssetsAssembly}/Assets/logo-256.png")));
 
+    /// <summary>
+    /// The mark the tray icon is drawn from: the logo; on macOS (<paramref name="template"/>) the app's glyph without the tile, in one colour
+    /// (Assets/tray-macos.png) – the menu bar takes a template image, of which macOS reads only the opacity: the logo would be a filled square there.
+    /// </summary>
+    internal Bitmap TrayMark(bool? template = null) =>
+        (template ?? OperatingSystem.IsMacOS()) ? new Bitmap(AssetLoader.Open(new Uri($"avares://{AssetsAssembly}/Assets/tray-macos.png"))) : Logo;
+
     /// <summary>The icon of every window (task bar, Alt+Tab): avares://&lt;App&gt;/Assets/&lt;id&gt;.ico.</summary>
     public WindowIcon AppIcon => _icon ??= new WindowIcon(AssetLoader.Open(new Uri($"avares://{AssetsAssembly}/Assets/{Definition.Id}.ico")));
 
@@ -957,7 +964,7 @@ public abstract class OfficeApplication : Application
         {
             try
             {
-                _tray = new MatTray(this, CreateTrayMenu(), Logo);
+                _tray = new MatTray(this, CreateTrayMenu(), TrayMark());
             }
             catch (Exception exception) when (exception is InvalidOperationException or PlatformNotSupportedException)
             {

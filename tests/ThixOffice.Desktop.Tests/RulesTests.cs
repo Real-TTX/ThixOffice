@@ -1,8 +1,12 @@
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
+using MatDesktop;
 
 namespace ThixOffice.Desktop.Tests;
 
-/// <summary>The house rules the code itself can be held to: colours only from MatDesktop, the copy of MatDesktop untouched.</summary>
+/// <summary>The house rules the code itself can be held to: colours only from MatDesktop, the copy of MatDesktop untouched, a menu bar icon macOS can paint.</summary>
 public sealed class RulesTests
 {
     /// <summary>A literal colour: #RRGGBB, #AARRGGBB, Color.Parse/FromRgb/FromArgb, Colors.X, Brushes.X.</summary>
@@ -20,6 +24,33 @@ public sealed class RulesTests
     public void The_copy_of_MatDesktop_is_unchanged() =>
         Repository.AssertCopy(Path.Combine(Repository.Root, "src", "ThixOffice.Desktop", "MatDesktop"), "matdesktop.version", "MatDesktop ", "*.*",
             "copy it again from MatDesign (node tools/matdesktop-copy.js there) instead of editing it");
+
+    [AvaloniaTheory]
+    [InlineData("ThixWrite")]
+    [InlineData("ThixCalc")]
+    [InlineData("ThixShow")]
+    [InlineData("ThixContacts")]
+    [InlineData("ThixMail")]
+    [InlineData("ThixData")]
+    public void The_menu_bar_of_a_Mac_shows_the_glyph_of_the_app_and_no_filled_square(string app)
+    {
+        // macOS reads only the opacity of the icon and paints it itself: the logo (a glyph on an opaque tile) is a filled square there.
+        var project = Path.Combine(Repository.Root, "src", app);
+        Assert.Contains(@"<AvaloniaResource Include=""Assets\tray-macos.png"" />", File.ReadAllText(Path.Combine(project, $"{app}.csproj")));
+        Assert.InRange(OpaqueShare(Path.Combine(project, "Assets", "tray-macos.png")), 0.15, 0.5);
+        Assert.InRange(OpaqueShare(Path.Combine(project, "Assets", "logo-256.png")), 0.7, 1);
+    }
+
+    /// <summary>How much of the icon MatDesktop draws from <paramref name="file"/> for the menu bar is opaque.</summary>
+    private static double OpaqueShare(string file)
+    {
+        using var mark = new Bitmap(file);
+        using var icon = WriteableBitmap.Decode(new MemoryStream(MatTrayIcons.Png(mark, MatState.Running, template: true)));
+        using var pixels = icon.Lock();
+        var bytes = new byte[pixels.RowBytes * pixels.Size.Height];
+        Marshal.Copy(pixels.Address, bytes, 0, bytes.Length);
+        return bytes.Where((_, index) => index % 4 == 3).Count(alpha => alpha > 127) / (double)(pixels.Size.Width * pixels.Size.Height);
+    }
 
     /// <summary>Every line with a literal colour in the .cs and .axaml files below <paramref name="source"/> (not MatDesktop, bin, obj); the app's accent constant is allowed.</summary>
     internal static List<string> Findings(string source) =>

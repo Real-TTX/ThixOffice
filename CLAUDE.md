@@ -367,8 +367,9 @@ tests/ThixWrite.Tests           the real ThixWrite headless, driven by real key 
                                 selection, formatting shortcuts, ribbon state, lists, mouse, clipboard, IME client, virtualization,
                                 zoom, find bar, page setup / zoom dialogs, unsupported-content warning, docx / txt through the
                                 window flow, PDF export, recent list, prompts, recovery, snapshots, no literal colours
-branding/<id>/             logo-icon, logo-small, logo-document(-small), logo-full SVGs + png/ + .ico; branding/launcher/<id>.png
+branding/<id>/             logo-icon, logo-small, logo-document(-small), logo-full, logo-tray SVGs + png/ + .ico; branding/launcher/<id>.png
 tools/render-icons.js      renders every app's logos (Playwright's headless shell, playwright-core)
+tools/render-tray.mjs      renders logo-tray.svg of every app to src/<App>/Assets/tray-macos.png (resvg of ../Matthix.Apps)
 scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoString "<Name> <version>", document types from
                            scripts/macos-document-types/<id>.plist, icns, ad-hoc signature), zip + dmg
 scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (no root, ~/.local/opt/<Name>; the app's own values in scripts/linux-<id>.conf);
@@ -441,7 +442,8 @@ scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (
   ordinary app in the Dock; like ThixPdf, no "stay until ⌘Q" any more); every start shows a window. Einstellungen › Allgemein changes it at once
   (`SettingsService.Changed` → `ApplyTray`). ThixMail's old switch "Im Infobereich weiterlaufen" (AppValue `mail.keepRunning`) is gone.
 - Words: title "Anwendung ins Tray minimieren", description `TrayBehavior.DescriptionFor` (Windows / macOS), log lines of the setup "Läuft nach dem
-  Schließen im Tray weiter" / "Kein Symbol im Tray, Schließen beendet". The tray icon is the app's logo (on macOS as a template image).
+  Schließen im Tray weiter" / "Kein Symbol im Tray, Schließen beendet". The tray icon is the app's logo; on macOS its glyph
+  without the tile (`TrayMark`, `Assets/tray-macos.png`): macOS reads only the opacity of a template image, the logo would be a filled square.
 
 ## ThixContacts
 

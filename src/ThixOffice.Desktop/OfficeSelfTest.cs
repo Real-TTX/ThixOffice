@@ -154,6 +154,13 @@ public static class OfficeSelfTest
             return Task.FromResult(string.Join(", ", config.FileTypes.Select(type => type.Extension)));
         });
 
+        await Check("tray icon (in colour, for the menu bar of macOS)", () =>
+        {
+            using var mark = app.TrayMark(template: true);
+            Ensure(mark.PixelSize == new Avalonia.PixelSize(44, 44) && app.TrayMark(template: false) == app.Logo, "a mark of the tray icon is wrong");
+            return Task.FromResult("");
+        });
+
         await Check("cloud contract (JSON)", () =>
         {
             const string json = """{"items":[{"collection":"documents","key":"k1","data":"{}","updatedAt":"2026-11-18T12:00:00Z","revision":3}],"latest":3,"hasMore":false}""";

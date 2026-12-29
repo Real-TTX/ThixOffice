@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixCalc in the menu bar of a Mac: the sheet of cells of its icon, without the tile, in one colour. macOS reads only the
+    opacity (a template image) and paints it itself, so the grid is cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <path d="M0 88H256M0 158H256M92 88V256M170 88V256" fill="none" stroke="#000000" stroke-width="18"/>
+    </mask>
+  </defs>
+  <rect x="8" y="24" width="240" height="208" rx="28" fill="#000000" mask="url(#cut)"/>
+</svg>

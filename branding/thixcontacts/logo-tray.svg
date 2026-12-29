@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixContacts in the menu bar of a Mac: the address card of its icon, without the tile, in one colour. macOS reads only the
+    opacity (a template image) and paints it itself, so the person and the lines are cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <circle cx="86" cy="98" r="27" fill="#000000"/>
+      <path d="M38 186V180A48 42 0 0 1 134 180V186Z" fill="#000000"/>
+      <rect x="156" y="88" width="66" height="20" rx="10" fill="#000000"/>
+      <rect x="156" y="132" width="48" height="20" rx="10" fill="#000000"/>
+    </mask>
+  </defs>
+  <rect x="8" y="34" width="240" height="188" rx="28" fill="#000000" mask="url(#cut)"/>
+</svg>

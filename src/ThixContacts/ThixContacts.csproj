@@ -83,6 +83,7 @@
     <AvaloniaResource Include="Assets\thixcontacts.ico" />
     <AvaloniaResource Include="Assets\logo-256.png" />
     <AvaloniaResource Include="Assets\logo-64.png" />
+    <AvaloniaResource Include="Assets\tray-macos.png" />
     <!-- The icon of the document types (InstallService writes it next to the program; the file types point to it). -->
     <EmbeddedResource Include="Assets\thixcontacts-document.ico" LogicalName="thixcontacts-document.ico" />
     <!-- What the setup offers (SETUP-08): read by InstallerOptions, published in the update manifest as "installer" by CI. -->

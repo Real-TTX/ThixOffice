@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixData in the menu bar of a Mac: the drum of three layers of its icon, without the tile, in one colour. macOS reads only
+    the opacity (a template image) and paints it itself, so the gaps are cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <path d="M14 62C14 90 65 112 128 112S242 90 242 62M14 130C14 158 65 180 128 180S242 158 242 130" fill="none" stroke="#000000" stroke-width="18"/>
+    </mask>
+  </defs>
+  <path d="M24 50C24 27 71 8 128 8S232 27 232 50V206C232 229 185 248 128 248S24 229 24 206Z" fill="#000000" mask="url(#cut)"/>
+</svg>

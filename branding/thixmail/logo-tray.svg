@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!--
+    ThixMail in the menu bar of a Mac: the envelope of its icon, without the tile, in one colour. macOS reads only the opacity
+    (a template image) and paints it itself, so the flap is cut out. tools/render-tray.mjs renders it.
+  -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <path d="M-4 48L128 146L260 48" fill="none" stroke="#000000" stroke-width="20" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x="8" y="38" width="240" height="180" rx="28" fill="#000000" mask="url(#cut)"/>
+</svg>
