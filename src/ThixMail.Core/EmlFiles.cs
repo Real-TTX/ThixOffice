@@ -80,7 +80,7 @@ public static class EmlFiles
     /// <summary>An attachment written to a temporary folder of its own for opening with its program (the UI warns before an executable type).</summary>
     public static string ForOpening(MailAttachment attachment)
     {
-        var folder = Path.Combine(Path.GetTempPath(), "ThixMail", Guid.NewGuid().ToString("N")[..12]);
+        var folder = Path.Combine(LinuxFiles.TemporaryFolder("ThixMail"), Guid.NewGuid().ToString("N")[..12]);
         var path = Path.Combine(folder, MailReader.Sanitize(attachment.FileName));
         Save(path, attachment.Content);
         return path;

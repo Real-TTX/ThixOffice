@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using ThixOffice.Core.Business;
 using ThixOffice.Core.Infrastructure;
 
 namespace ThixData.Core.Store;
@@ -22,10 +23,10 @@ public sealed class DataStore : IDisposable
         Execute("PRAGMA journal_mode = MEMORY; PRAGMA synchronous = OFF; PRAGMA temp_store = FILE; PRAGMA foreign_keys = ON; PRAGMA recursive_triggers = ON;");
     }
 
-    /// <summary>The folder of the working copies (in the temporary folder; tests may point it elsewhere).</summary>
+    /// <summary>The folder of the working copies (in the temporary folder, on Linux one for each user; tests may point it elsewhere).</summary>
     public static string WorkingDirectory
     {
-        get => _workingDirectoryForTests ?? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ThixData");
+        get => _workingDirectoryForTests ?? LinuxFiles.TemporaryFolder("ThixData");
         set => _workingDirectoryForTests = value;
     }
 

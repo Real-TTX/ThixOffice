@@ -372,7 +372,8 @@ tools/render-icons.js      renders every app's logos (Playwright's headless shel
 scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoString "<Name> <version>", document types from
                            scripts/macos-document-types/<id>.plist, icns, ad-hoc signature), zip + dmg
 scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (no root, ~/.local/opt/<Name>; the app's own values in scripts/linux-<id>.conf);
-                           scripts/smoke-linux.sh installs and starts it on an empty desktop in CI. The three scripts (also linux-install.sh) and LinuxApp.cs are
+                           scripts/smoke-linux.sh installs and starts it on an empty desktop in CI. The three scripts (also linux-install.sh), LinuxApp.cs and
+                           LinuxFiles.cs (temporary files belong to one user; files handed to other programs: one from the Snap Store sees neither /tmp nor a hidden folder) are
                            COPIES from MatLauncher (tools/linux; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run
                            node tools/linux/copy.mjs ../ThixOffice. It prints with CUPS.
 .github/workflows/         _desktop.yml (reusable: version → windows → macos → linux → publish), thixwrite.yml, thixcalc.yml and thixshow.yml
