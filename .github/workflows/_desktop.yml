@@ -397,3 +397,4 @@ jobs:
             files+=("${APP_NAME}-${version}-macOS-${arch}.dmg")
           done
           gh release create "${APP_ID}-v${version}" --target "$GITHUB_SHA" --title "${APP_NAME} ${version}" --generate-notes "${files[@]}"
+          gh release upload "${APP_ID}-v${version}" *-linux-x64.tar.gz
