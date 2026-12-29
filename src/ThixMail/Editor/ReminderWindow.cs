@@ -106,7 +106,7 @@ public sealed class ReminderRow : Border
 /// <summary>
 /// ThixMail's reminders: every 30 s (and when the calendar changes) the due reminders of the account's calendar (<see cref="CalendarReminders"/>) go into
 /// the <see cref="ReminderWindow"/> – unless ThixCalendar runs on this computer (it shows the same reminders itself: ThixMail never doubles them up; it
-/// holds the named mutex "ThixCalendar.SingleInstance" while it runs) or notifications are switched off in ThixMail's settings.
+/// holds a named mutex while it runs, <see cref="CalendarSign"/>) or notifications are switched off in ThixMail's settings.
 /// </summary>
 public sealed class MailReminders : IDisposable
 {
@@ -232,12 +232,20 @@ public sealed class MailReminders : IDisposable
         shown?.Close();
     }
 
-    /// <summary>ThixCalendar holds this mutex while it runs (its installed instance; a development run with its own data folder adds a suffix).</summary>
-    private static bool ThixCalendarRuns()
+    /// <summary>
+    /// The mutex ThixCalendar holds while it runs (its installed program, not a development run with its own data folder). The name is agreed with ThixCalendar's
+    /// RunningSign: change it in both or in none. On Linux it is one for the whole computer with the user in it, because .NET keeps a plain name per session of
+    /// the kernel and a desktop starts every program in a session of its own.
+    /// </summary>
+    internal static string CalendarSign { get; } = OperatingSystem.IsLinux()
+        ? @"Global\ThixCalendar.SingleInstance." + string.Concat(Environment.UserName.Select(sign => char.IsAsciiLetterOrDigit(sign) ? sign : '_'))
+        : "ThixCalendar.SingleInstance";
+
+    internal static bool ThixCalendarRuns()
     {
         try
         {
-            if (Mutex.TryOpenExisting("ThixCalendar.SingleInstance", out var mutex))
+            if (Mutex.TryOpenExisting(CalendarSign, out var mutex))
             {
                 mutex.Dispose();
                 return true;

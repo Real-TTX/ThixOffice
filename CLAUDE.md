@@ -559,8 +559,9 @@ scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (
 - **7d additions:** dragging in `CalendarView` (`EnableDrag`: a block moves, its lower 6 px change the end; `CalendarMoves` in ThixOffice.Pim: quarter
   hours, length kept, month = another day at the same time) raises `ChangeRequested(CalendarChange)`; the host calls `MailDocument.ChangeAppointment`
   (one step of `MailSession` via `RecordDone`; refuses read-only calendars and meetings with attendees). Reminders: `CalendarReminders` (Due/Dismiss/
-  Snooze, answers in the calendar store's meta `reminder:<key>`, per trigger) + `MailReminders` (30 s timer, `ReminderWindow`; quiet while the mutex
-  "ThixCalendar.SingleInstance" exists; `NowForTests`/`CalendarRunsForTests` – tests, snapshots and the self test keep it quiet). Printing: `CalendarPrinting`
+  Snooze, answers in the calendar store's meta `reminder:<key>`, per trigger) + `MailReminders` (30 s timer, `ReminderWindow`; quiet while ThixCalendar's
+  mutex exists, `MailReminders.CalendarSign`: the name is agreed with `RunningSign` of ThixCalendar; `NowForTests`/`CalendarRunsForTests` –
+  tests, snapshots and the self test keep it quiet). Printing: `CalendarPrinting`
   (ThixOffice.Pim.Desktop: Tages-/Wochen-/Monatsformat, A4 landscape; print colours in `CalendarPalette`), `CalendarView.PrintPages/PrintStyle`;
   `MailPrintPage`/`MailPdfPage` print the calendar while the view Kalender is shown (Strg+P works there too).
 
