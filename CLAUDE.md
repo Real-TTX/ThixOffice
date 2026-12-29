@@ -32,7 +32,7 @@ gaps in docs/PLAN.md). **ThixWrite 1c (done):** footnotes/endnotes, table of con
 launcher entry and ThixWrite 1d (gaps in docs/PLAN.md). Do not build ribbon controls of
 your own (a picture gallery is a `RibbonFlyoutButton` through `CreateRibbonContent`).
 
-Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.4** (a copy; on macOS its `MatAppMenu` is the menu under the app's name: Info and Einstellungen open the backstage, `OfficeApplication.ShowBackstagePage`), xunit +
+Stack: **.NET 10** (`global.json` 10.0.100, latestMinor), C#, **Avalonia 11.3.22** with **MatDesktop 0.6.7** (a copy; on macOS its `MatAppMenu` is the menu under the app's name: Info and Einstellungen open the backstage, `OfficeApplication.ShowBackstagePage`), xunit +
 Avalonia.Headless. Reference apps (sibling folders): ThixCalendar (structure, setup, OTA), ThixNote (document app: file types,
 update on exit), ThixClip (`--snapshot`), ThixFred (CI that publishes Windows even when macOS fails). Never use, reference or
 copy anything from MatOffice.

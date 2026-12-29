@@ -296,11 +296,10 @@ public static partial class SkiaPageRenderer
     }
 
     private static SKTypeface TypefaceOf(FontFace face) =>
-        Typefaces.GetOrAdd(face, key => SKTypeface.FromFamilyName(
-            key.Family,
+        Typefaces.GetOrAdd(face, key => SkiaTypefaces.Find(key.Family, new SKFontStyle(
             key.Bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal,
             SKFontStyleWidth.Normal,
-            key.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright) ?? SKTypeface.Default);
+            key.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright)));
 }
 
 /// <summary>The picture formats a page renders into.</summary>

@@ -150,21 +150,7 @@ public sealed class SkiaTextMeasurer : ITextMeasurer, IDisposable
             return cached;
         }
 
-        // The font itself, else a metric-compatible or look-alike substitute (FontSubstitutes), else the system's default.
-        SKTypeface? typeface = null;
-        foreach (var candidate in FontSubstitutes.CandidatesFor(family))
-        {
-            var match = _fontManager.MatchFamily(candidate, StyleOf(bold, italic));
-            if (match is not null && (string.Equals(match.FamilyName, candidate, StringComparison.OrdinalIgnoreCase) || candidate.StartsWith('.')))
-            {
-                typeface = match;
-                break;
-            }
-        }
-
-        typeface ??= _fontManager.MatchFamily(family, StyleOf(bold, italic))
-                     ?? _fontManager.MatchFamily(null, StyleOf(bold, italic))
-                     ?? SKTypeface.Default;
+        var typeface = SkiaTypefaces.Find(family, StyleOf(bold, italic));
         _typefaces[key] = typeface;
         Register(typeface, bold, italic);
         return typeface;

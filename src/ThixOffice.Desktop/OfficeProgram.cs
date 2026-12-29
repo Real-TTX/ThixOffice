@@ -50,6 +50,7 @@ public static class OfficeProgram
         where TApp : Application, new() =>
         AppBuilder.Configure<TApp>()
             .UsePlatformDetect()
+            .UseMatFonts()
             // "Anwendung ins Tray minimieren" on: the app starts in the menu bar only, the Dock shows it while a window is open (TrayBehavior);
             // off: an ordinary app in the Dock. These options also leave out Avalonia's standard menu items (instead of UseMatAppMenu, whose own
             // MacOSPlatformOptions would undo ShowInDock: the last With of a type wins)

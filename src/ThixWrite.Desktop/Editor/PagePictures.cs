@@ -83,7 +83,7 @@ internal static class FormattingMarks
 
             var layout = placed.Line;
             var size = (float)Math.Max(6, (layout.Ascent + layout.Descent) * 0.72);
-            using var font = new SKFont(SKTypeface.Default, size);
+            using var font = new SKFont(SkiaTypefaces.Default, size);
             var baseline = (float)(placed.Top + layout.Baseline);
             var text = paragraph.Text;
             for (var offset = layout.Start; offset < Math.Min(layout.End, text.Length); offset++)
