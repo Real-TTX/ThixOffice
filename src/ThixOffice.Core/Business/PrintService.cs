@@ -10,7 +10,7 @@ namespace ThixOffice.Core.Business;
 /// <summary>
 /// "Drucken": the printers of the system, which pages a choice means, and the job itself – after the policy check
 /// (<see cref="AccessPolicy.DisablePrinting"/>) and the validation of the input. The system's part is an
-/// <see cref="IPrinterSystem"/> (GDI on Windows, CUPS on macOS). Fields of the errors: <see cref="PrinterField"/>,
+/// <see cref="IPrinterSystem"/> (GDI on Windows, CUPS on macOS and Linux). Fields of the errors: <see cref="PrinterField"/>,
 /// <see cref="CopiesField"/>, <see cref="PagesField"/>.
 /// </summary>
 public static class PrintService
@@ -144,6 +144,6 @@ public static class PrintService
             return new GdiPrinterSystem();
         }
 
-        return OperatingSystem.IsMacOS() ? new CupsPrinterSystem() : new NoPrinterSystem();
+        return OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() ? new CupsPrinterSystem() : new NoPrinterSystem();
     }
 }

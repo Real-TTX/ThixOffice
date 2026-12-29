@@ -198,10 +198,70 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          variable="$(printf '%s' "$APP_NAME" | tr '[:lower:]' '[:upper:]')_SCREENSHOTS"
+          # A failure without a test annotation (a build error, a crashed test host) would only be in the log; its end
+          # becomes one annotation, so the cause can be read without the log.
+          report() {
+            local text
+            text="$(grep -v '^\s*$' "$1" | tail -n 60 | sed -e 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')"
+            echo "::error title=Linux $2 $3::$text"
+          }
+          for project in ${{ inputs.tests }}; do
+            dotnet build "$project" -c Release ${{ needs.version.outputs.props }} > build.log 2>&1 || { cat build.log; report build.log build "$project"; exit 1; }
+            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions > test.log 2>&1 || { cat test.log; report test.log test "$project"; exit 1; }
+            tail -n 5 test.log
+          done
+
+      - name: Publish and package (x64)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish ${{ inputs.project }} -c Release -r linux-x64 --self-contained -o publish/linux-x64 ${{ needs.version.outputs.props }}
+          bash scripts/package-linux.sh publish/linux-x64 linux-x64 "${{ needs.version.outputs.version }}" artifacts "scripts/linux-${{ inputs.app-id }}.conf"
+
+      # installs the package in an empty home folder, starts the app on a virtual screen and removes it again
+      - name: Install, start and remove
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 libcups2t64 > /dev/null
+          bash scripts/smoke-linux.sh "$(ls artifacts/*-linux-x64.tar.gz)" screenshots/start
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app-id }}-linux
+          path: artifacts/
+          retention-days: 2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app-id }}-screenshots-linux
+          path: screenshots/
+          retention-days: 14
+          if-no-files-found: ignore
+
   # Windows and macOS are both a must: a release always has the packages of both. When the macOS job (Mac mini) fails or never
   # runs, nothing is published until the run is repeated ("Re-run failed jobs").
   publish:
-    needs: [version, windows, macos]
+    needs: [version, windows, macos, linux]
     runs-on: ubuntu-latest
     # Each app uploads only its own files, so apps may publish side by side; one app's runs still queue.
     concurrency:
@@ -227,6 +287,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.app-id }}-macos
+          path: artifacts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.app-id }}-linux
           path: artifacts
 
       # The manifest the installed app reads for its update check (UpdateService): "setup"/"sha256" for Windows,
@@ -262,6 +327,17 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('${APP_ID}-update.json','utf8'))"
           ls -l
 
+      - name: Add the Linux package to the manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd artifacts
+          package=$(ls *-linux-x64.tar.gz)
+          for manifest in *-update.json; do
+            jq --arg file "$package" --arg sha "$(sha256sum "$package" | cut -d' ' -f1)" '.packages["linux-x64"] = { file: $file, sha256: $sha }' "$manifest" > manifest.tmp
+            mv manifest.tmp "$manifest"
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.app-name }}-${{ needs.version.outputs.version }}
@@ -286,7 +362,7 @@ jobs:
             gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
               --notes "Neueste Builds des Kanals ${channel}, je App eigene Dateien: Windows <App>Setup.exe installiert oder aktualisiert die App, macOS <App>-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und die App in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst (<app>-update.json)."
           fi
-          gh release upload "$tag" "artifacts/${APP_NAME}Setup.exe" artifacts/${APP_NAME}-macOS-*.zip artifacts/${APP_NAME}-macOS-*.dmg --clobber
+          gh release upload "$tag" "artifacts/${APP_NAME}Setup.exe" artifacts/${APP_NAME}-macOS-*.zip artifacts/${APP_NAME}-macOS-*.dmg artifacts/*-linux-x64.tar.gz --clobber
           gh release upload "$tag" "artifacts/${APP_ID}-update.json" --clobber
           echo "Published ${APP_NAME} $version to $tag"
 

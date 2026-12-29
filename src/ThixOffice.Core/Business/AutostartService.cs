@@ -26,10 +26,15 @@ public static class AutostartService
     /// <summary>macOS (or a test with its own folder): the LaunchAgent; otherwise the Run value.</summary>
     private static bool UsesLaunchAgent => OperatingSystem.IsMacOS() || _launchAgentFolderForTests is not null;
 
-    public static bool IsSupported => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+    public static bool IsSupported => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux();
 
     public static bool IsEnabled()
     {
+        if (OperatingSystem.IsLinux() && _launchAgentFolderForTests is null)
+        {
+            return File.Exists(LinuxApp.AutostartFile(AppInfo.ProductName));
+        }
+
         if (UsesLaunchAgent)
         {
             return File.Exists(LaunchAgentFile);
@@ -53,6 +58,12 @@ public static class AutostartService
     /// <summary>For the setup: installing and uninstalling the user's own program is not a configuration change.</summary>
     internal static void WriteEntry(string executablePath)
     {
+        if (OperatingSystem.IsLinux() && _launchAgentFolderForTests is null)
+        {
+            LinuxApp.WriteAutostart(AppInfo.ProductName, executablePath, StartupArgument);
+            return;
+        }
+
         if (UsesLaunchAgent)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(LaunchAgentFile)!);
@@ -65,6 +76,12 @@ public static class AutostartService
 
     internal static void RemoveEntry()
     {
+        if (OperatingSystem.IsLinux() && _launchAgentFolderForTests is null)
+        {
+            LinuxApp.RemoveAutostart(AppInfo.ProductName);
+            return;
+        }
+
         if (UsesLaunchAgent)
         {
             if (File.Exists(LaunchAgentFile))

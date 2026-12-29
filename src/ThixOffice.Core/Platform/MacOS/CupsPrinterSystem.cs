@@ -12,9 +12,18 @@ namespace ThixOffice.Core.Platform.MacOS;
 /// PDF is deleted right after.
 /// </summary>
 [SupportedOSPlatform("macos")]
+[SupportedOSPlatform("linux")]
 internal sealed unsafe partial class CupsPrinterSystem : IPrinterSystem
 {
     private const string Library = "/usr/lib/libcups.2.dylib";
+
+    static CupsPrinterSystem()
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            NativeLibrary.SetDllImportResolver(typeof(CupsPrinterSystem).Assembly, (name, _, _) => name == Library ? NativeLibrary.Load("libcups.so.2") : IntPtr.Zero);
+        }
+    }
 
     public IReadOnlyList<PrinterInfo> GetPrinters()
     {
