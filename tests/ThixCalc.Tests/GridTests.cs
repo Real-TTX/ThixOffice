@@ -205,7 +205,7 @@ public sealed class GridTests
         Assert.Equal(2, editor.Session.Selection.FirstColumn);
         await ClickAsync(window, SurfacePoint(window, viewport.HeaderWidth / scale / 2, (viewport.Rows[3].Start + 5) / scale));
         Assert.True(editor.Session.Selection.IsWholeRows);
-        await ClickAsync(window, SurfacePoint(window, 3, 3));
+        await ClickAsync(window, SurfacePoint(window, viewport.HeaderWidth / scale / 2, viewport.HeaderHeight / scale / 2)); // not at the edge of the window: on Linux that one resizes it
         Assert.Equal(CellRange.Whole, editor.Session.Selection);
     }
 
