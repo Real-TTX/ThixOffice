@@ -105,7 +105,7 @@ public sealed class InstallTests
     public void Autostart_is_the_Run_value_or_the_LaunchAgent()
     {
         using var data = new TestData();
-        if (!OperatingSystem.IsMacOS())
+        if (OperatingSystem.IsWindows())
         {
             AutostartService.Enable(Executable);
             Assert.Equal($"\"{Executable}\" --autostart", data.Registry.GetValue(@"Software\Microsoft\Windows\CurrentVersion\Run", "ThixTest"));
