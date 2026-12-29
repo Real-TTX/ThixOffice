@@ -5,7 +5,7 @@ The binding plan is `docs/PLAN.md` (German): architecture (section 4), phases (s
 
 ## What ThixOffice is
 
-An office suite of **separate native desktop apps** for **Windows and macOS** in one repository: **ThixWrite** (Word's place,
+An office suite of **separate native desktop apps** for **Windows, macOS and Linux** in one repository: **ThixWrite** (Word's place,
 accent `#185ABD`), **ThixCalc** (Excel, `#107C41`), **ThixShow** (PowerPoint, `#C43E1C`) and **ThixContacts** (Outlook's people, `#8764B8`; a
 workspace app, see "The workspace mode") and **ThixMail** (Outlook's mail, `#0F6CBD`; a workspace app, section "ThixMail") and **ThixData** (Access, `#A4373A`; .accdb, .mdb and SQLite
 files, section "ThixData"). Windows users find everything
@@ -371,7 +371,11 @@ branding/<id>/             logo-icon, logo-small, logo-document(-small), logo-fu
 tools/render-icons.js      renders every app's logos (Playwright's headless shell, playwright-core)
 scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoString "<Name> <version>", document types from
                            scripts/macos-document-types/<id>.plist, icns, ad-hoc signature), zip + dmg
-.github/workflows/         _desktop.yml (reusable: version → windows → macos → publish), thixwrite.yml, thixcalc.yml and thixshow.yml
+scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (no root, ~/.local/opt/<Name>; the app's own values in scripts/linux-<id>.conf);
+                           scripts/smoke-linux.sh installs and starts it on an empty desktop in CI. The three scripts (also linux-install.sh) and LinuxApp.cs are
+                           COPIES from MatLauncher (tools/linux; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run
+                           node tools/linux/copy.mjs ../ThixOffice. It prints with CUPS.
+.github/workflows/         _desktop.yml (reusable: version → windows → macos → linux → publish), thixwrite.yml, thixcalc.yml and thixshow.yml
                            (callers, own path filters: shared projects trigger all, one app's projects only its own)
 ```
 
@@ -1334,7 +1338,7 @@ scripts/package-macos.sh   <Name>.app per app (Info.plist with CFBundleGetInfoSt
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other
   names, no "generated with" lines.** Small logical commits; never push to main without the owner; no manual releases.
 - `.github/workflows/_desktop.yml` (reusable, `workflow_call`: app-name, app-id, project, tests, build-number): version → Windows
-  (test, publish win-x64, self test, `<App>Setup.exe`) → macOS (test, publish osx-arm64 + osx-x64, package-macos.sh) → publish
+  (test, publish win-x64, self test, `<App>Setup.exe`) → macOS (test, publish osx-arm64 + osx-x64, package-macos.sh) → Linux (test, publish linux-x64, package-linux.sh, smoke-linux.sh) → publish
   (manifest `<id>-update.json` with `"installer"` = src/<App>/installer.json, sparse checkout; rolling releases `release-channel` / `nightly-channel` SHARED by all apps – only the app's own
   files are uploaded with `--clobber`, the release keeps its title; one concurrency group per app and branch, `thixoffice-publish-<id>-<branch>` – a group shared by all apps cancelled waiting publish jobs;
   versioned release `<id>-v<version>` on main). Windows publishes even when macOS fails.
