@@ -2,7 +2,7 @@
 
 ![ThixWrite](branding/thixwrite/png/thixwrite-full.png)
 
-Eine Office-Suite aus einzelnen Programmen für **Windows und macOS**, die Windows-Nutzer sofort bedienen können –
+Eine Office-Suite aus einzelnen Programmen für **Windows, macOS und Linux**, die Windows-Nutzer sofort bedienen können –
 Menüband, „Datei“ als Backstage, Schnellzugriff und „Was möchten Sie tun?“ dort, wo Word, Excel und PowerPoint sie haben –
 und die aussieht wie die übrigen Thix-Apps.
 
@@ -517,6 +517,7 @@ Text (.txt) oder CSV fragt die App, ob ohne Kennwort gespeichert werden soll.
   Tray-Standard (entschieden 13.12.2026): ThixMail Tray an / Autostart an, ThixWrite, ThixCalc, ThixShow, ThixContacts und
   ThixData aus / aus; fehlt der Wert in settings.json, gilt dieser Standard (keine Migration). Auf einem Mac ungetestet.
 - **macOS:** `ThixWrite-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixWrite in „Programme“ ziehen.
+- **Linux** (x64): `<Programm>-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder.
 - Updates kommen automatisch aus dem eigenen Kanal (`release-channel` für main, `nightly-channel` für dev) und werden
   installiert, wenn ThixWrite geschlossen wird – nie mitten in der Arbeit. „Jetzt installieren“ (Einstellungen › Updates)
   schließt alle Fenster und startet die App danach mit den geöffneten Dokumenten wieder.
