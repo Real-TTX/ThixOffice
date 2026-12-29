@@ -254,8 +254,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb openbox dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 libcups2t64 > /dev/null
+          . scripts/ci-retry.sh   # install_packages
+          install_packages xvfb openbox dbus-x11 x11-utils imagemagick desktop-file-utils libsecret-1-0 libcups2t64
           bash scripts/smoke-linux.sh "$(ls artifacts/*-linux-x64.tar.gz)" screenshots/start
 
       - uses: actions/upload-artifact@v4
@@ -293,6 +293,7 @@ jobs:
           path: source
           sparse-checkout: |
             src/${{ inputs.app-name }}/installer.json
+            scripts/ci-retry.sh
           sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v4
@@ -364,32 +365,34 @@ jobs:
       # up BEFORE the manifest, so an installation never reads a manifest whose package is not there yet.
       - name: Publish to the update channel
         if: github.event_name != 'pull_request' && needs.version.outputs.channel != 'local'
+        timeout-minutes: 30
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          . source/scripts/ci-retry.sh   # create_release, retry
           channel="${{ needs.version.outputs.channel }}"
           version="${{ needs.version.outputs.version }}"
           tag="${channel}-channel"
           if [ "$channel" = "release" ]; then prerelease=""; title="ThixOffice (Release-Kanal)"; else prerelease="--prerelease"; title="ThixOffice (Nightly-Kanal)"; fi
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
-              --notes "Neueste Builds des Kanals ${channel}, je App eigene Dateien: Windows <App>Setup.exe installiert oder aktualisiert die App, macOS <App>-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und die App in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst (<app>-update.json)."
-          fi
-          gh release upload "$tag" "artifacts/${APP_NAME}Setup.exe" artifacts/${APP_NAME}-macOS-*.zip artifacts/${APP_NAME}-macOS-*.dmg artifacts/*-linux-x64.tar.gz --clobber
-          gh release upload "$tag" "artifacts/${APP_ID}-update.json" --clobber
+          create_release "$tag" --target "$GITHUB_SHA" --title "$title" $prerelease \
+            --notes "Neueste Builds des Kanals ${channel}, je App eigene Dateien: Windows <App>Setup.exe installiert oder aktualisiert die App, macOS <App>-macOS-arm64.dmg (Apple Silicon) bzw. -x64.dmg (Intel) öffnen und die App in „Programme“ ziehen. Installierte Versionen aktualisieren sich von hier aus selbst (<app>-update.json)."
+          retry 120 gh release upload "$tag" "artifacts/${APP_NAME}Setup.exe" artifacts/${APP_NAME}-macOS-*.zip artifacts/${APP_NAME}-macOS-*.dmg artifacts/*-linux-x64.tar.gz --clobber
+          retry 120 gh release upload "$tag" "artifacts/${APP_ID}-update.json" --clobber
           echo "Published ${APP_NAME} $version to $tag"
 
       - name: Versioned release
         if: github.event_name != 'pull_request' && needs.version.outputs.channel == 'release'
+        timeout-minutes: 30
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          . source/scripts/ci-retry.sh   # create_release, retry
           version="${{ needs.version.outputs.version }}"
           cd artifacts
           files=("${APP_NAME}Setup-${version}.exe")
@@ -398,5 +401,7 @@ jobs:
             cp "${APP_NAME}-macOS-${arch}.dmg" "${APP_NAME}-${version}-macOS-${arch}.dmg"
             files+=("${APP_NAME}-${version}-macOS-${arch}.dmg")
           done
-          gh release create "${APP_ID}-v${version}" --target "$GITHUB_SHA" --title "${APP_NAME} ${version}" --generate-notes "${files[@]}"
-          gh release upload "${APP_ID}-v${version}" *-linux-x64.tar.gz
+          # a draft until all files are there, so that nobody sees a release half done
+          create_release "${APP_ID}-v${version}" --draft --target "$GITHUB_SHA" --title "${APP_NAME} ${version}" --generate-notes
+          retry 120 gh release upload "${APP_ID}-v${version}" "${files[@]}" *-linux-x64.tar.gz --clobber
+          retry 60 gh release edit "${APP_ID}-v${version}" --draft=false
