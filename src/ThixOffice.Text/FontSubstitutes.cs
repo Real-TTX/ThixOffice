@@ -2,15 +2,15 @@ namespace ThixOffice.Text;
 
 /// <summary>
 /// What to measure and draw with when a document's font is not installed: metric-compatible substitutes first (Carlito for Calibri,
-/// Caladea for Cambria, Liberation Sans/Serif/Mono for Arial, Times New Roman and Courier New – same advance widths, so lines break
+/// Caladea for Cambria, Liberation or Nimbus Sans/Serif/Mono for Arial, Times New Roman and Courier New – same advance widths, so lines break
 /// where Word breaks them), then fonts that look alike on Windows and macOS. Only measuring and drawing use them: the document keeps
 /// its font names.
 /// </summary>
 public static class FontSubstitutes
 {
-    // the fonts that come with the desktops of Linux, always last: Windows and macOS have one of those before them
-    private static readonly string[] LinuxSans = ["Noto Sans", "Ubuntu", "DejaVu Sans"];
-    private static readonly string[] LinuxSerif = ["Noto Serif", "DejaVu Serif"];
+    // the fonts that come with the desktops of Linux, always last: Windows and macOS have one of those before them (Nimbus: with every printing system there)
+    private static readonly string[] LinuxSans = ["Nimbus Sans", "Noto Sans", "Ubuntu", "DejaVu Sans"];
+    private static readonly string[] LinuxSerif = ["Nimbus Roman", "Noto Serif", "DejaVu Serif"];
     private static readonly string[] LinuxMono = ["DejaVu Sans Mono", "Noto Sans Mono"];
 
     private static readonly string[] Sans = ["Helvetica Neue", "Arial", "Liberation Sans", "Arimo", "Helvetica", .. LinuxSans];
@@ -33,8 +33,8 @@ public static class FontSubstitutes
         ["Arial Narrow"] = ["Liberation Sans Narrow", "Helvetica Neue Condensed", .. Sans],
         ["Times New Roman"] = ["Liberation Serif", "Tinos", "Times", .. LinuxSerif],
         ["Times"] = ["Times New Roman", "Liberation Serif", "Tinos", .. LinuxSerif],
-        ["Courier New"] = ["Liberation Mono", "Cousine", "Courier", "Menlo", "Consolas", .. LinuxMono],
-        ["Courier"] = ["Courier New", "Liberation Mono", "Cousine", "Menlo", .. LinuxMono],
+        ["Courier New"] = ["Liberation Mono", "Cousine", "Courier", "Nimbus Mono PS", "Menlo", "Consolas", .. LinuxMono],
+        ["Courier"] = ["Courier New", "Liberation Mono", "Cousine", "Nimbus Mono PS", "Menlo", .. LinuxMono],
         ["Consolas"] = ["Menlo", "Liberation Mono", "Cousine", "Courier New", .. LinuxMono],
         ["Segoe UI"] = ["Helvetica Neue", ".AppleSystemUIFont", "SF Pro Text", "Arial", "Liberation Sans", .. LinuxSans],
         ["Segoe UI Light"] = ["Segoe UI", "Helvetica Neue", "Arial", "Liberation Sans", .. LinuxSans],

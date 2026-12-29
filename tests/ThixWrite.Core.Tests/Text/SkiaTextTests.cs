@@ -25,6 +25,16 @@ public sealed class SkiaTextMeasurerTests : IDisposable
         Assert.Equal("Liberation Mono", FontSubstitutes.CandidatesFor("Courier New")[1]);
         Assert.Equal(["Unbekannt"], FontSubstitutes.CandidatesFor("Unbekannt"));
 
+        // Linux: Nimbus has the widths of Arial, Times New Roman and Courier New too, so it comes before the fonts that only look alike
+        Assert.True(Before("Arial", "Nimbus Sans", "Noto Sans"));
+        Assert.True(Before("Times New Roman", "Nimbus Roman", "Noto Serif"));
+        Assert.True(Before("Courier New", "Nimbus Mono PS", "DejaVu Sans Mono"));
+        static bool Before(string family, string first, string second)
+        {
+            var candidates = FontSubstitutes.CandidatesFor(family).ToList();
+            return candidates.IndexOf(first) is >= 0 and var place && place < candidates.IndexOf(second);
+        }
+
         // Aptos is missing on most machines: the face that shapes it is Aptos or one of its substitutes when any is installed.
         var installed = _measurer.GetFamilies().ToHashSet(StringComparer.OrdinalIgnoreCase);
         var candidates = FontSubstitutes.CandidatesFor("Aptos");
