@@ -123,6 +123,15 @@ public static class AccountService
         SetOAuthTokens(store, accountId, null);
     }
 
+    /// <summary>Linux: what the account signs in with is there, but in a closed keyring: no reason to ask the person for it anew.</summary>
+    private static void ThrowWhenLocked(AccountStore store, string accountId, string kind)
+    {
+        if (store.ProtectedSecret(accountId, kind) is not null && TokenStore.IsLocked(TokenKey(accountId, kind)))
+        {
+            throw new MailConnectionException(MailErrorKind.KeyringLocked, T("Der Schlüsselbund ist gesperrt. Starten Sie ThixMail neu und geben Sie sein Kennwort ein.", "The keyring is locked. Restart ThixMail and enter its password."));
+        }
+    }
+
     private static string TokenKey(string accountId, string kind) => $"mail-{accountId}-{kind}";
 
     // ===== OAuth =====
@@ -188,7 +197,13 @@ public static class AccountService
     {
         if (!account.UsesOAuth)
         {
-            return Password(store, account, kind);
+            if (Password(store, account, kind) is { } password)
+            {
+                return password;
+            }
+
+            ThrowWhenLocked(store, account.Id, kind == SmtpSecret && account.SmtpUsesImapPassword ? ImapSecret : kind);
+            return null;
         }
 
         var provider = OAuthProviders.Find(account.OAuthProvider);
@@ -203,8 +218,12 @@ public static class AccountService
         await gate.WaitAsync(cancellationToken);
         try
         {
-            var tokens = OAuthTokensOf(store, account.Id)
-                         ?? throw new MailConnectionException(MailErrorKind.SignInRequired, F("Bitte melden Sie sich bei {0} an (Datei › Konten).", "Please sign in to {0} (File › Accounts).", name));
+            if (OAuthTokensOf(store, account.Id) is not { } tokens)
+            {
+                ThrowWhenLocked(store, account.Id, OAuthSecret);
+                throw new MailConnectionException(MailErrorKind.SignInRequired, F("Bitte melden Sie sich bei {0} an (Datei › Konten).", "Please sign in to {0} (File › Accounts).", name));
+            }
+
             var renewedMeanwhile = asked is not null && tokens.AccessToken != asked.AccessToken;
             if (tokens.IsFresh(DateTimeOffset.UtcNow) && (!renew || renewedMeanwhile))
             {
@@ -240,7 +259,7 @@ public static class AccountService
     /// <summary>Removing an account: revokes its OAuth sign-in where the provider can (best effort), then everything secret of it goes.</summary>
     public static async Task ForgetAsync(AccountStore store, MailAccount account, CancellationToken cancellationToken)
     {
-        if (account.UsesOAuth && OAuthProviders.Find(account.OAuthProvider) is { } provider && OAuthTokensOf(store, account.Id) is { } tokens)
+        if (account.UsesOAuth && OAuthProviders.Find(account.OAuthProvider) is { } provider && await Task.Run(() => OAuthTokensOf(store, account.Id), cancellationToken) is { } tokens)
         {
             await OAuthService.RevokeAsync(provider, tokens.RefreshToken ?? tokens.AccessToken, cancellationToken);
         }

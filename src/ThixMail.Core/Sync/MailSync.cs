@@ -3,6 +3,7 @@ using ThixMail.Core.Mime;
 using ThixMail.Core.Model;
 using ThixMail.Core.Store;
 using ThixMail.Core.Transport;
+using ThixOffice.Core.Business;
 using ThixOffice.Core.Infrastructure;
 
 namespace ThixMail.Core.Sync;
@@ -247,6 +248,15 @@ public sealed class MailSync : IAsyncDisposable
                 SetStatus(_status with { Phase = SyncPhase.SignInFailed, Message = message, Pending = PendingCount() });
                 await WaitForTriggerAsync(stop);
             }
+            catch (MailConnectionException exception) when (exception.Kind == MailErrorKind.KeyringLocked)
+            {
+                // the account stays signed in: a computer that signs in without a password has a closed keyring
+                SetStatus(_status with { Phase = SyncPhase.Offline, Message = exception.Message, Pending = PendingCount() });
+                if (!OperatingSystem.IsLinux() || !await LinuxApp.WaitForKeyringAsync(stop))
+                {
+                    await WaitAsync(Backoff, stop); // opened just now
+                }
+            }
             catch (MailConnectionException exception) when (exception.Kind == MailErrorKind.Certificate)
             {
                 SetStatus(_status with { Phase = SyncPhase.CertificateProblem, Message = T("Das Zertifikat des Servers ist nicht vertrauenswürdig.", "The server’s certificate is not trusted."), Certificate = exception.Certificate, Pending = PendingCount() });
@@ -348,7 +358,7 @@ public sealed class MailSync : IAsyncDisposable
     }
 
     private async Task<string> SecretAsync(MailAccount account, string kind, bool renew, CancellationToken cancellationToken) =>
-        await _credentials(account, kind, renew, cancellationToken)
+        await Task.Run(() => _credentials(account, kind, renew, cancellationToken), cancellationToken).WaitAsync(cancellationToken) // the keyring may ask: the app can end meanwhile
         ?? throw new MailConnectionException(MailErrorKind.Authentication, kind == Accounts.AccountService.SmtpSecret
             ? T("Für den Postausgangsserver ist kein Kennwort gespeichert.", "No password is stored for the outgoing mail server.")
             : T("Für dieses Konto ist kein Kennwort gespeichert.", "No password is stored for this account."));

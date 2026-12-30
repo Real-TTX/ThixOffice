@@ -600,7 +600,7 @@ public sealed class AccountForm : UserControl
             {
                 try
                 {
-                    password = await AccountService.CredentialAsync(_document.Accounts, _existing, AccountService.ImapSecret, false, CancellationToken.None) ?? "";
+                    password = await Task.Run(() => AccountService.CredentialAsync(_document.Accounts, _existing, AccountService.ImapSecret, false, CancellationToken.None)) ?? "";
                 }
                 catch (MailConnectionException exception)
                 {
@@ -617,7 +617,15 @@ public sealed class AccountForm : UserControl
         }
         else if (password.Length == 0 && _existing is not null && !_document.NeedsConfirmation(_existing)) // never this computer's password to servers another computer named
         {
-            password = AccountService.Password(_document.Accounts, _existing, AccountService.ImapSecret) ?? "";
+            try
+            {
+                password = await Task.Run(() => AccountService.CredentialAsync(_document.Accounts, _existing, AccountService.ImapSecret, false, CancellationToken.None)) ?? "";
+            }
+            catch (MailConnectionException exception) // a closed keyring
+            {
+                _result.Show(exception.Message, InfoSeverity.Error);
+                return false;
+            }
         }
 
         var smtpPassword = !account.UsesOAuth && SmtpOwnPassword.IsChecked == true ? SmtpPasswordBox.Text ?? "" : password;

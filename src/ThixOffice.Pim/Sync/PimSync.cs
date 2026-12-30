@@ -79,7 +79,7 @@ public sealed class PimSync(PimStore store, Func<MatCloudClient> client, string?
         try
         {
             SetStatus(new SyncStatus(SyncState.Syncing, T("Wird synchronisiert …", "Syncing …"), store.LastSync, store.DirtyCount));
-            using var cloud = client();
+            using var cloud = await Task.Run(client, ct).WaitAsync(ct); // on Linux the desktop may ask for the password of its keyring: the app can end meanwhile
             var photos = await UploadPhotosAsync(cloud, ct);
             var (pushed, conflicts) = await PushAsync(cloud, ct);
             var pulled = await PullAsync(cloud, ct);

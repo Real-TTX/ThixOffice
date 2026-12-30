@@ -228,7 +228,7 @@ public static class CloudService
     public static async Task DisconnectAsync()
     {
         var cloud = Settings;
-        if (cloud.IsConnected && ReadToken(cloud) is { } token)
+        if (cloud.IsConnected && await Task.Run(() => ReadToken(cloud)) is { } token)
         {
             try
             {
@@ -255,7 +255,7 @@ public static class CloudService
 
         try
         {
-            using var client = CreateClient();
+            using var client = await CreateClientAsync(cancellationToken);
             var account = await client.GetAccountAsync(cancellationToken);
             ReportOnline();
             if (account.DisplayName != Settings.DisplayName || account.DeviceName != Settings.DeviceName)
@@ -297,13 +297,23 @@ public static class CloudService
     {
         EnsureAllowed();
         var cloud = Settings;
-        if (!cloud.IsConnected || ReadToken(cloud) is not { } token)
+        var token = ReadToken(cloud);
+        if (token is null && cloud.IsConnected && TokenStore.IsLocked(AccountKey(cloud)))
+        {
+            SetStatus(new CloudStatus(CloudState.Offline, T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it")));
+            throw new BusinessException(F("Der Schlüsselbund ist gesperrt. Starten Sie {0} neu und geben Sie sein Kennwort ein.", "The keyring is locked. Restart {0} and enter its password.", AppInfo.ProductName));
+        }
+
+        if (token is null)
         {
             throw new BusinessException(F("{0} ist nicht bei MatCloud angemeldet. Bitte melden Sie sich an (Datei › Einstellungen › Cloud).", "{0} is not signed in to MatCloud. Please sign in (File › Settings › Cloud).", AppInfo.ProductName));
         }
 
         return CreateClient(cloud.ServerUrl, token);
     }
+
+    /// <summary>The same for the thread of the window, and until <paramref name="cancellationToken"/>: on Linux the desktop may ask for the password of its keyring meanwhile.</summary>
+    internal static Task<MatCloudClient> CreateClientAsync(CancellationToken cancellationToken) => Task.Run(CreateClient, cancellationToken).WaitAsync(cancellationToken);
 
     /// <summary>The cloud answered: the state is Online again.</summary>
     internal static void ReportOnline()

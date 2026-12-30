@@ -439,7 +439,7 @@ public static class DriveService
         DriveItem item;
         try
         {
-            using var client = CloudService.CreateClient();
+            using var client = await CloudService.CreateClientAsync(cancellationToken);
             await using var stream = File.OpenRead(path);
             item = await client.SaveDriveFileAsync(origin.ItemId, stream, ifMatch, cancellationToken, progress);
         }
@@ -543,7 +543,7 @@ public static class DriveService
     /// </summary>
     private static async Task<T> RunAsync<T>(Func<MatCloudClient, Task<T>> call, CancellationToken cancellationToken, bool passConflicts = false)
     {
-        using var client = CloudService.CreateClient();
+        using var client = await CloudService.CreateClientAsync(cancellationToken);
         try
         {
             var result = await call(client);

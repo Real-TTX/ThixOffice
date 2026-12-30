@@ -145,6 +145,9 @@ public enum MailErrorKind
 
     /// <summary>The browser sign-in (OAuth) of the account has ended (refresh token expired or revoked): the person signs in again; the mail stays.</summary>
     SignInRequired,
+
+    /// <summary>Linux: what the account signs in with lies in a closed keyring; no server was asked.</summary>
+    KeyringLocked,
 }
 
 /// <summary>The certificate of a server as the person sees it before deciding.</summary>
