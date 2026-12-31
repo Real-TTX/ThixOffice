@@ -63,10 +63,12 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Test the product
-        run: dotnet test tests/ThixContacts.Web.Tests -c Release --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixContacts.Web.Tests -c Release --logger GitHubActions --blame-hang-timeout 8m
 
       - name: Test the adapter
-        run: dotnet test tests/ThixContacts.CloudModule.Tests -c Release --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixContacts.CloudModule.Tests -c Release --logger GitHubActions --blame-hang-timeout 8m
 
       - name: Version
         id: ver

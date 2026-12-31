@@ -113,12 +113,13 @@ jobs:
       # The shared core and desktop and the app, their tests and the UI rendered headless (snapshots of every window).
       - name: Build and test
         shell: bash
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           variable="$(printf '%s' "$APP_NAME" | tr '[:lower:]' '[:upper:]')_SCREENSHOTS"
           for project in ${{ inputs.tests }}; do
             dotnet build "$project" -c Release ${{ needs.version.outputs.props }}
-            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions
+            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
           done
 
       - name: Publish (win-x64, self-contained single file)
@@ -170,6 +171,7 @@ jobs:
 
       - name: Build and test
         shell: bash
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           variable="$(printf '%s' "$APP_NAME" | tr '[:lower:]' '[:upper:]')_SCREENSHOTS"
@@ -182,7 +184,7 @@ jobs:
           }
           for project in ${{ inputs.tests }}; do
             dotnet build "$project" -c Release ${{ needs.version.outputs.props }} > build.log 2>&1 || { cat build.log; report build.log build "$project"; exit 1; }
-            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions > test.log 2>&1 || { cat test.log; report test.log test "$project"; exit 1; }
+            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m > test.log 2>&1 || { cat test.log; report test.log test "$project"; exit 1; }
             tail -n 5 test.log
           done
 
@@ -223,6 +225,7 @@ jobs:
 
       - name: Build and test
         shell: bash
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           variable="$(printf '%s' "$APP_NAME" | tr '[:lower:]' '[:upper:]')_SCREENSHOTS"
@@ -235,7 +238,7 @@ jobs:
           }
           for project in ${{ inputs.tests }}; do
             dotnet build "$project" -c Release ${{ needs.version.outputs.props }} > build.log 2>&1 || { cat build.log; report build.log build "$project"; exit 1; }
-            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions > test.log 2>&1 || { cat test.log; report test.log test "$project"; exit 1; }
+            env "$variable=$GITHUB_WORKSPACE/screenshots" dotnet test "$project" -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m > test.log 2>&1 || { cat test.log; report test.log test "$project"; exit 1; }
             tail -n 5 test.log
           done
 

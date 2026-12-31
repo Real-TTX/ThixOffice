@@ -1247,6 +1247,8 @@ scripts/package-linux.sh   <Name>-linux-x64.tar.gz per app with its install.sh (
 ## Build / run / test
 
 - `dotnet build ThixOffice.slnx` – expected: 0 warnings, 0 errors. `dotnet test ThixOffice.slnx` – all green.
+- In every workflow a step that runs tests has `timeout-minutes` and `--blame-hang-timeout` (`WorkflowTests` in tests/ThixOffice.Core.Tests): a test
+  that hangs is named and ends the job.
 - ThixCalc the same way: `dotnet run --project src/ThixCalc` (`THIXCALC_DATA_DIR`), snapshots `-- --snapshot <folder>` (scenes
   `-main-formula`, `-main-edit` (F2 on a text cell), `-main-view`, `-main-find`, `-dialog-format-cells`, `-dialog-function`, `-dialog-page-setup`, `-backstage-print`,
   `-main-chart`, `-main-chart-design`, `-main-table`, `-main-pivot`, `-main-pivot-design`, `-dialog-function-arguments` on the budget sample `SampleWorkbook`), `THIXCALC_SCREENSHOTS=<folder> dotnet test
